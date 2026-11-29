@@ -36,4 +36,18 @@ opt-level = 3
 lto = true
 
 [profile.dev]
+opt-level = 0
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+opt-level = 2
+debug = false
+
+[profile.dev.package.render_engine]
 opt-level = 1
+
+[profile.dev.package.media_engine]
+opt-level = 1
+
+[profile.dev.build-override]
+opt-level = 3
