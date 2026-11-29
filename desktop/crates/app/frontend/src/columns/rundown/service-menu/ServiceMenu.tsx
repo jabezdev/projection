@@ -1,0 +1,79 @@
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { Icon } from '../../../ui/Icons';
+import ActionMenu from '../../../ui/ActionMenu';
+import { isPast, type LiveService, type Service } from '../../../api/models';
+import { useTemplateFlows } from '../../../modals/templates/useTemplateFlows';
+import ServicePopover from './ServicePopover';
+import { when } from './serviceDates';
+import { useServiceCommands } from './useServiceCommands';
+
+type Props = {
+  live: LiveService | null;
+  services: Service[];
+  persist: (service: Service) => Promise<void>;
+  onLoad: (serviceId: string) => Promise<boolean>;
+  onEdit: () => void;
+  onListChanged: () => Promise<void>;
+  confirm: (message: string, action: string) => Promise<boolean>;
+  onError: (message: string) => void;
+};
+
+export default function ServiceMenu({ live, services, persist, onLoad, onEdit, onListChanged, confirm, onError }: Props) {
+  const project = live?.service ?? null;
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const search = useRef<HTMLInputElement>(null);
+  const popoverId = useId();
+  const close = () => { setOpen(false); setRenaming(null); setQuery(''); };
+  const commands = useServiceCommands({ project, persist, onLoad, onListChanged, confirm, onError, onLoaded: close });
+  const { working, act } = commands;
+  const flows = useTemplateFlows({ onError, onCreated: async created => { await onListChanged(); await commands.load(created.id); } });
+  useLayoutEffect(() => { if (open) search.current?.focus({ preventScroll: true }); }, [open]);
+  useEffect(() => {
+    if (!open) return;
+    const away = (event: PointerEvent) => {
+      if (!root.current?.contains(event.target as Node) && !(event.target as HTMLElement).closest('.rundown-action-menu')) {
+        setOpen(false); setRenaming(null); setQuery('');
+      }
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented || document.querySelector('.rundown-action-menu')) return;
+      event.preventDefault(); event.stopPropagation();
+      if (renaming) setRenaming(null);
+      else { setOpen(false); setQuery(''); trigger.current?.focus({ preventScroll: true }); }
+    };
+    document.addEventListener('pointerdown', away);
+    document.addEventListener('keydown', escape);
+    return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', escape); };
+  }, [open, renaming]);
+  const newService = () => { close(); flows.newService(); };
+  const editTemplates = () => { close(); flows.editTemplates(); };
+  const saveAsTemplate = (service: Service) => { close(); flows.saveAsTemplate(service); };
+
+  return <>
+    <div className="service-menu rundown-service" ref={root}>
+      <div className="service-heading">
+        <button ref={trigger} className="service-name" aria-label={project ? `Switch service, ${project.title}` : 'Choose a service'} aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? popoverId : undefined} disabled={working}
+          onClick={() => open ? close() : setOpen(true)}>
+          <span>{project?.title || 'Choose a service'}</span><Icon name="chevron"/>
+        </button>
+        {!project && <button className="service-new" disabled={working} onClick={newService} aria-label="New service" title="New service"><Icon name="plus"/></button>}
+        {project && <ActionMenu label="Service actions" disabled={working}>
+          <button role="menuitem" onClick={newService}><Icon name="plus"/>New service</button>
+          <button role="menuitem" onClick={() => { close(); onEdit(); }}><Icon name="edit"/>Service details</button>
+          <button role="menuitem" onClick={() => void act(() => commands.duplicate(project, true))}><Icon name="copy"/>Duplicate service</button>
+          <button role="menuitem" onClick={() => saveAsTemplate(project)}><Icon name="template"/>Save as template…</button>
+          <button role="menuitem" onClick={editTemplates}><Icon name="template"/>Manage templates…</button>
+          {!isPast(project) && <button role="menuitem" onClick={() => void act(() => commands.end(project))}>End service…</button>}
+        </ActionMenu>}
+      </div>
+      {project && <div className="service-context"><time dateTime={new Date(project.scheduledAtMs).toISOString()}>{when(project.scheduledAtMs)}</time>{project.leader && <span title={project.leader}>{project.leader}</span>}{isPast(project) && <span title="Song versions are preserved">Past</span>}</div>}
+      {open && <ServicePopover id={popoverId} search={search} services={services} currentId={project?.id} query={query} renaming={renaming} commands={commands}
+        onQuery={setQuery} onRenaming={setRenaming} onClose={close} onNewService={newService} onTemplates={editTemplates} onSaveAsTemplate={saveAsTemplate}/>}
+    </div>
+    {flows.dialogs}
+  </>;
+}

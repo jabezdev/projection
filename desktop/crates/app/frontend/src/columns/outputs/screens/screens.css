@@ -1,0 +1,22 @@
+.screen-popover label {
+  font-family: var(--font-label); font-weight: 600; text-transform: uppercase; letter-spacing: .09em;
+}
+.screen-switch { position: relative; display: inline-flex; flex-shrink: 0; gap: 1px; margin-left: auto; border-radius: var(--radius); background: var(--seam); box-shadow: 0 0 0 1px var(--seam); }
+.screen-switch > button { display: flex; align-items: center; gap: 7px; min-height: 28px; background: var(--bg-4); color: var(--fg-2); font-size: 13px; font-weight: 600; box-shadow: inset 0 1px 0 var(--sheen); }
+.screen-switch > button:hover:not(:disabled) { background: var(--bg-5); color: var(--fg-1); }
+.screen-switch > button:active:not(:disabled) { box-shadow: var(--key-press); }
+.screen-switch .ui-icon { width: 15px; height: 15px; }
+.screen-switch-show { padding: 0 12px 0 10px; border-radius: var(--radius); }
+.screen-switch-show::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #3b3c40; box-shadow: inset 0 1px 1px #0008; transition: background-color var(--med) var(--ease), box-shadow var(--med) var(--ease); }
+.screen-switch-show .ui-icon { display: none; }
+.screen-switch-more { padding: 0 9px 0 7px; border-radius: var(--radius); }
+.screen-switch-more .ui-icon { transition: transform var(--med) var(--ease); }
+.screen-switch-more[aria-expanded=true] { background: var(--bg-5); color: var(--fg-1); }
+.screen-switch-more[aria-expanded=true] .ui-icon { transform: rotate(180deg); }
+.screen-switch.is-shown .screen-switch-show { color: var(--fg-1); background: var(--live-wash); }
+.screen-switch.is-shown .screen-switch-show::before { background: var(--live); box-shadow: 0 0 0 2px #ff5a3633, 0 0 8px var(--live); }
+.screen-switch > button:focus-visible { outline-offset: -3px; }
+.screen-popover { position: absolute; top: calc(100% + 6px); right: 0; z-index: 40; display: grid; gap: 12px; width: min(280px, calc(100vw - 24px)); padding: 14px; border-radius: var(--radius); background: var(--bg-3); box-shadow: 0 16px 40px #000d, 0 0 0 1px var(--seam), inset 0 1px 0 var(--sheen); transform-origin: top right; animation: pop-in var(--med) var(--ease); }
+@keyframes pop-in { from { opacity: 0; transform: translateY(-4px) scale(.97); } }
+.screen-popover label { display: grid; gap: 5px; font-size: 12px; color: var(--fg-3); }
+.screen-popover select { width: 100%; padding: 7px 8px; border-radius: var(--radius); background: var(--bg-0); color: var(--fg-1); font-family: var(--font); font-size: 13px; font-weight: 400; text-transform: none; letter-spacing: 0; }

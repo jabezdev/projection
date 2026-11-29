@@ -1,0 +1,17 @@
+.surface-header small {
+  font-family: var(--font-label); font-weight: 600; text-transform: uppercase; letter-spacing: .09em;
+}
+.modal-backdrop { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 24px; background: #000c; }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(10px) scale(.985); } }
+@keyframes drop-in { from { opacity: 0; transform: translateY(-4px); } }
+.compact-modal { width: min(520px, 100%); display: grid; gap: 18px; max-height: 85vh; overflow: auto; padding: 22px; border-radius: var(--radius); background: var(--bg-3); box-shadow: 0 24px 60px #000c, inset 0 1px 0 var(--sheen); }
+.compact-modal header { display: flex; align-items: center; justify-content: space-between; font-size: 18px; font-weight: 600; }
+.modal-actions { display: flex; align-items: center; justify-content: flex-end; gap: 18px; }
+.surface-header small { font-size: 11px; color: var(--fg-3); }
+.surface-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 20px; flex-shrink: 0; background: var(--bg-3); box-shadow: 0 1px 0 var(--seam), inset 0 1px 0 var(--sheen); }
+.surface-header h2, .surface-header input { font-size: 22px; font-weight: 600; letter-spacing: -.01em; background: transparent; }
+.surface-header > div { min-width: 0; flex: 1; display: grid; }
+.surface-header input { width: 100%; min-width: 0; }
+@media (max-width: 720px) { .modal-backdrop { padding: 12px; } }
+.confirm-modal p { margin: 0; font-size: 15px; line-height: 1.5; }

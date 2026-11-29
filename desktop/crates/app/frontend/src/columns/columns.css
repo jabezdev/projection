@@ -1,0 +1,11 @@
+.operator-shell { height: 100dvh; min-height: 0; display: flex; flex-direction: column; overflow: hidden; font-size: 13px; background: var(--seam); }
+.operator-panes { --output-max: min(420px, calc((100dvh - 112px) * 0.888889)); --output-min: min(240px, var(--output-max)); display: grid; flex: 1; min-height: 0; overflow: hidden; background: var(--seam); }
+.column-divider { position: relative; cursor: col-resize; touch-action: none; background: var(--seam); }
+.column-divider::after { content: ''; position: absolute; inset: 0 2px; background: transparent; transition: background-color var(--fast) var(--ease); }
+.column-divider:hover::after, .column-divider:focus-visible::after, .is-resizing .column-divider::after { background: var(--fg-3); }
+.column-divider:focus-visible { outline: none; }
+.pane-scroll { flex: 1; min-height: 0; overflow-y: auto; }
+.operator-panes.is-resizing { user-select: none; cursor: col-resize; }
+.operator-panes.is-resizing .confidence-preview-surface { pointer-events: none; }
+.operator-shell { user-select: none; -webkit-user-select: none; }
+.operator-shell input:not([type=range]):not([type=checkbox]):not([type=radio]), .operator-shell textarea, .operator-shell [contenteditable=true] { user-select: text; -webkit-user-select: text; }

@@ -1,0 +1,135 @@
+import { useEffect, useMemo, useRef, useState, type DragEvent, type MutableRefObject } from 'react';
+import { useHandlers } from '../../ui/useHandlers';
+import { invoke } from '../../api/tauri';
+import type { LiveService, Service, ServiceTemplate, SessionItem } from '../../api/models';
+import type { ProgramState } from '../../api/useEngine';
+import type { useServiceActions } from '../../service/useServiceActions';
+import { sectionsOf } from '../../service/templates';
+import type { PartEdit } from '../../modals/part-editor/PartEditor';
+import ServiceMenu from './service-menu/ServiceMenu';
+import RundownToolbar from './RundownToolbar';
+import RundownGroup from './RundownGroup';
+import RundownEmpty from './RundownEmpty';
+import InsertGap from './InsertGap';
+import JumpToCurrent from './JumpToCurrent';
+import SessionFooter from './SessionFooter';
+import RemoveSectionDialog, { type Removal } from './RemoveSectionDialog';
+import { useCollapsed } from './useCollapsed';
+import { useRundownDrag } from './useRundownDrag';
+import { useCurrentVisible } from './useCurrentVisible';
+import { usePaneWidth } from './usePaneWidth';
+import { cueStatus, groupRundown } from './rundown';
+
+type Props = {
+  live: LiveService | null;
+  pending?: boolean;
+  projectionShown: boolean;
+  serviceRef: MutableRefObject<Service | null>;
+  services: Service[];
+  program: ProgramState | null;
+  run: (work: () => Promise<unknown>) => Promise<void>;
+  persist: (service: Service) => Promise<void>;
+  actions: ReturnType<typeof useServiceActions>;
+  onInsert: (after: string | null, anchor: HTMLElement) => void;
+  onAddSection: (after: string | null) => void;
+  onOpenSettings: () => void;
+  onOpenBible: () => void;
+  onLoadService: (serviceId: string) => Promise<boolean>;
+  onEditService: (itemId?: string) => void;
+  onOpenLibrary: () => void;
+  onServicesChanged: () => Promise<void>;
+  confirm: (message: string, action: string) => Promise<boolean>;
+  onError: (message: string) => void;
+  onEditPart: (part: PartEdit) => void;
+  onCue: (item: SessionItem, index?: number) => Promise<unknown>;
+};
+
+const anchorFor = (root: HTMLElement | null, id: string | null | undefined) => [...(root?.querySelectorAll<HTMLElement>('[data-rundown-item]') ?? [])].find(element => element.dataset.rundownItem === id);
+
+export default function RundownColumn({ live, pending, projectionShown, serviceRef, services, program, run, persist, actions, onInsert, onAddSection, onOpenSettings, onOpenBible, onLoadService, onEditService, onOpenLibrary, onServicesChanged, confirm, onError, onEditPart, onCue }: Props) {
+  const [collapsed, setCollapsed] = useCollapsed();
+  const [removing, setRemoving] = useState<Removal | null>(null);
+  const [templates, setTemplates] = useState<ServiceTemplate[]>([]);
+  const pane = useRef<HTMLElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  useEffect(() => { void invoke<ServiceTemplate[]>('list_templates').then(setTemplates, () => {}); }, [live?.service.id]);
+  usePaneWidth(pane);
+  const activeId = program?.active_item_id;
+  const items = live?.service.items ?? [];
+  const sections = sectionsOf(items);
+  const groups = groupRundown(live?.items ?? []);
+  const sources = new Map(items.map(item => [item.id, item]));
+  const numbers = new Map(items.filter(item => item.content.kind !== 'header').map((item, index) => [item.id, index + 1]));
+  const status = useMemo(() => cueStatus(projectionShown, !!pending, program?.display), [projectionShown, pending, program?.display]);
+  const activeItem = live?.items.find(item => item.id === activeId);
+  const drag = useRundownDrag(groups, sections);
+  const { dragged, drop, draggedSection } = drag;
+  const currentVisible = useCurrentVisible(list, activeId, live, collapsed);
+
+  function jumpToCurrent() {
+    const group = groups.find(group => group.items.some(item => item.id === activeId));
+    if (group?.section) setCollapsed(group.section.id, false);
+    requestAnimationFrame(() => anchorFor(list.current, activeId)?.scrollIntoView({ block: 'center', behavior: 'smooth' }));
+  }
+  function remove(id: string) {
+    const current = serviceRef.current;
+    const section = current && sectionsOf(current.items).find(section => section.header.id === id);
+    if (section && section.end > section.start + 1) setRemoving({ id, title: section.header.title || 'Section', count: section.end - section.start - 1 });
+    else void run(() => actions.remove(id));
+  }
+  function moveTarget(id: string, direction: -1 | 1, currentItems = items, headers = currentItems === items ? sections : sectionsOf(currentItems)) {
+    const index = currentItems.findIndex(item => item.id === id);
+    const sectionIndex = headers.findIndex(section => section.header.id === id);
+    return currentItems[index]?.content.kind === 'header' ? headers[sectionIndex + direction]?.header : currentItems[index + direction];
+  }
+  function moveBy(id: string, direction: -1 | 1) {
+    const target = moveTarget(id, direction, serviceRef.current?.items ?? []);
+    if (target) void run(() => actions.move(id, target.id, direction < 0));
+  }
+  const handlers = useHandlers({
+    cue: (item: SessionItem, index?: number) => void run(() => onCue(item, index)),
+    edit: (id: string) => onEditService(id),
+    editPart: (part: PartEdit) => onEditPart(part),
+    insertAfter: (id: string) => {
+      const anchor = anchorFor(list.current, id);
+      if (anchor) onInsert(id, anchor);
+    },
+    moveBy,
+    duplicate: (id: string) => void run(() => actions.duplicate(id)),
+    remove,
+    dragStart: (id: string, event: DragEvent) => { drag.setDragged(id); event.dataTransfer.setData('text/plain', id); event.dataTransfer.effectAllowed = 'move'; },
+    dragEnd: drag.finish,
+    dragOver: (id: string, event: DragEvent<HTMLElement>) => { if (!dragged) return; event.preventDefault(); event.stopPropagation(); drag.dropAt(drag.destination(id, event)); },
+    drop: (id: string, event: DragEvent<HTMLElement>) => {
+      event.preventDefault(); event.stopPropagation();
+      const target = drag.destination(id, event);
+      if (dragged && target) void run(() => actions.move(dragged, target.id, target.before));
+      drag.finish();
+    },
+  });
+  const gap = (after: string | null) => <InsertGap dragging={!!dragged} disabled={actions.busy || !!dragged} onInsert={anchor => onInsert(after, anchor)}
+    label={after ? `Insert after ${live?.items.find(item => item.id === after)?.title || 'this item'}` : 'Insert at the top'}/>;
+
+  return <section ref={pane} className="session-pane rundown-pane" aria-label="Service rundown">
+    <ServiceMenu live={live} services={services} persist={persist} onLoad={onLoadService} onEdit={() => onEditService()} onListChanged={onServicesChanged} confirm={confirm} onError={onError}/>
+    {live && <RundownToolbar lastId={items.at(-1)?.id ?? null} sections={sections} itemCount={numbers.size} templates={templates} busy={actions.busy} history={actions.history}
+      onInsert={onInsert} onAddSection={onAddSection} onLoadTemplates={() => void run(async () => setTemplates(await invoke<ServiceTemplate[]>('list_templates')))}
+      onAddPart={(template, partId) => void run(() => actions.addPart(template, partId))} onStep={redo => void run(() => actions.step(redo))}
+      onCollapse={setCollapsed} onRemoveEmpty={() => void run(actions.removeEmpty)}/>}
+    <div ref={list} className="pane-scroll run-list" aria-label="Service items"
+      onDragOver={event => { if (dragged) event.preventDefault(); }}
+      onDrop={event => { event.preventDefault(); if (dragged && drop) void run(() => actions.move(dragged, drop.id, drop.before)); drag.finish(); }}
+      onDragLeave={event => { if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) drag.setDrop(null); }}>
+      {(!live || !items.length) && <RundownEmpty loaded={!!live} onInsert={anchor => onInsert(null, anchor)}/>}
+      {live && items.length > 0 && gap(null)}
+      {groups.map(group => <RundownGroup key={group.section?.id ?? 'loose'} group={group} hidden={group.section ? collapsed.has(group.section.id) : false}
+        program={program} status={status} busy={actions.busy} sources={sources} numbers={numbers} drag={drag} handlers={handlers}
+        canMove={(id, direction) => !!moveTarget(id, direction)} gap={gap} onToggle={hide => group.section && setCollapsed(group.section.id, hide)} onInsert={onInsert}/>)}
+    </div>
+    {dragged && <div className="rundown-drag-notice" role="status">{draggedSection ? `Moving section and ${draggedSection.end - draggedSection.start - 1} items together` : 'Drop between items to reorder'}</div>}
+    {activeItem && !currentVisible && !dragged && <JumpToCurrent title={activeItem.title} status={status} onJump={jumpToCurrent}/>}
+    {actions.notice && <div className="schedule-notice" role="status"><span>{actions.notice}</span>{actions.history.undo && <button disabled={actions.busy} onClick={() => void run(() => actions.step(false))}>Undo</button>}</div>}
+    <SessionFooter onOpenLibrary={onOpenLibrary} onOpenBible={onOpenBible} onOpenSettings={onOpenSettings}/>
+    {removing && <RemoveSectionDialog removal={removing} onClose={() => setRemoving(null)} onRemove={withItems => void run(() => withItems ? actions.remove(removing.id, true) : actions.remove(removing.id))}/>}
+  </section>;
+}

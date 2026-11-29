@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { isShader, isVideoPath, shaderStyle, useOutputConfig, withOpacity } from '../outputs/preview';
+import { isShader, isVideoPath, shaderStyle, useOutputConfig, withOpacity } from '../output/preview';
 import { useMediaUrl } from '../library/useMediaUrl';
 import { useVideoPoster } from '../library/useVideoPoster';
 import { isTauri } from '../api/tauri';

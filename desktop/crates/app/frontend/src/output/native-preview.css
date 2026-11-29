@@ -1,0 +1,3 @@
+.native-preview { display: block; width: 100%; height: 100%; object-fit: contain; background: #000; }
+.native-preview.is-empty { background: #050505; }
+img.native-preview { animation: fade-in var(--med) var(--ease); }

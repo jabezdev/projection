@@ -1,0 +1,43 @@
+.stage-panel { flex: 0 0 101px; height: 101px; min-height: 101px; overflow: hidden; }
+.stage-panel .stage-header { flex: 0 0 40px; min-width: 0; gap: 8px; padding: 0 12px; }
+.stage-header h2 { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+.stage-readout { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.stage-clock { width: 8ch; color: var(--fg-1); font-family: 'Geist Mono Variable', monospace; font-variant-numeric: tabular-nums; font-size: 22px; font-weight: 500; line-height: 1.3; letter-spacing: -.04em; text-align: right; }
+.stage-clock.is-near { color: var(--warn); }
+.stage-clock.is-over { color: var(--live); }
+.stage-panel .ui-icon { width: 14px; height: 14px; }
+.stage-console { display: grid; grid-template-rows: 30px 30px; gap: 1px; flex: 1; min-height: 0; min-width: 0; background: var(--seam); }
+.stage-timer-rail { min-width: 0; overflow: hidden; container-type: inline-size; }
+.stage-timer-setup { display: flex; gap: 1px; height: 30px; background: var(--seam); }
+.stage-preset { display: inline-flex; flex: 1 1 0; align-items: center; justify-content: center; min-width: 32px; height: 30px; padding: 0; background: var(--bg-4); color: var(--fg-2); font-size: 12px; font-weight: 500; }
+.stage-preset:hover:not(:disabled) { background: var(--bg-5); color: var(--fg-1); }
+.stage-preset.is-active, .stage-preset.is-active:hover:not(:disabled) { background: var(--warn); color: var(--bg-0); }
+@container (width < 368px) { .stage-preset:nth-child(n+8) { display: none; } }
+@container (width < 335px) { .stage-preset:nth-child(n+7) { display: none; } }
+@container (width < 302px) { .stage-preset:nth-child(n+6) { display: none; } }
+@container (width < 269px) { .stage-preset:nth-child(n+5) { display: none; } }
+@container (width < 236px) { .stage-preset:nth-child(n+4) { display: none; } }
+@container (width < 203px) { .stage-preset:nth-child(n+3) { display: none; } }
+@container (width < 170px) { .stage-preset:nth-child(n+2) { display: none; } }
+@container (width < 137px) { .stage-preset:nth-child(n+1) { display: none; } }
+.stage-custom { display: flex; flex: 1.8 1 0; align-items: center; min-width: 104px; height: 30px; background: var(--bg-0); }
+.stage-custom.is-active { box-shadow: inset 0 0 0 1px var(--warn); }
+.stage-custom input { width: 0; flex: 1; min-width: 0; height: 100%; padding: 0 0 0 8px; background: transparent; font-size: 12px; }
+.stage-custom > span { padding: 0 4px 0 2px; color: var(--fg-3); font-size: 11px; }
+.stage-custom button { display: grid; place-items: center; align-self: stretch; flex: 0 0 30px; background: var(--bg-4); color: var(--fg-1); }
+.stage-custom button:hover:not(:disabled) { background: var(--bg-5); }
+.stage-custom.is-active button { background: var(--warn); color: var(--bg-0); }
+.stage-transport { display: flex; gap: 1px; height: 26px; border-radius: var(--radius); overflow: hidden; }
+.stage-transport button { display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 100%; padding: 0; background: var(--bg-4); color: var(--fg-2); font-size: 11px; font-weight: 500; }
+.stage-transport button:hover:not(:disabled) { background: var(--bg-5); color: var(--fg-1); }
+.stage-note-card { display: grid; min-height: 0; min-width: 0; overflow: hidden; background: var(--bg-0); box-shadow: inset 0 0 0 1px transparent; transition: box-shadow var(--fast) var(--ease); }
+.stage-note-card.is-live { box-shadow: inset 0 0 0 1px var(--warn); }
+.stage-note-compose { display: flex; align-items: stretch; gap: 1px; height: 100%; min-width: 0; }
+.stage-note-compose input { flex: 1; min-width: 0; height: 100%; padding: 0 0 0 8px; background: transparent; font-size: 13px; }
+.stage-note-clear { display: grid; flex: 0 0 30px; place-items: center; color: var(--fg-3); }
+.stage-note-clear:hover:not(:disabled) { background: var(--bg-5); color: var(--fg-1); }
+.stage-note-send { display: inline-flex; flex: 0 0 52px; align-items: center; justify-content: center; padding: 0; background: var(--fg-1); color: var(--bg-0); font-size: 11px; font-weight: 600; }
+.stage-note-send:hover:not(:disabled) { background: #fff; }
+.stage-note-send:disabled { background: var(--bg-4); color: var(--fg-3); opacity: 1; }
+.stage-note-send.is-live { background: var(--warn); color: var(--bg-0); }
+.stage-note-send.is-live:hover { background: var(--warn); filter: brightness(1.1); }

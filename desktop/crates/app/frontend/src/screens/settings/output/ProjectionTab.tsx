@@ -1,0 +1,26 @@
+import type { OutputConfig } from '../../../output/outputState';
+import { configFields } from './configFields';
+import StylePreview from './StylePreview';
+
+type Props = { config: OutputConfig; update: (patch: Partial<OutputConfig>) => void; onReset: () => void };
+
+export default function ProjectionTab({ config, update, onReset }: Props) {
+  const { range, color, toggle, select, fontField } = configFields(config, update);
+  return <div className="settings-body"><div className="settings-fields">
+    <fieldset><legend>Typography</legend>{fontField('font', 'Font family')}
+      {range('size', 'Font size (% of screen width)', 1, 16, .1)}{range('weight', 'Font weight', 100, 900, 100)}
+      <div className="setting-toggles"><button aria-pressed={config.weight >= 700} onClick={() => update({ weight: config.weight >= 700 ? 400 : 700 })}><b>Bold</b></button><button aria-pressed={config.italic} onClick={() => update({ italic: !config.italic })}><i>Italic</i></button><button aria-pressed={config.caps} onClick={() => update({ caps: !config.caps })}>ALL CAPS</button></div>
+      {color('color', 'Text color')}{range('lineHeight', 'Line height', .8, 2, .05)}{range('letterSpacing', 'Letter spacing', -2, 15, .5)}
+    </fieldset>
+    <fieldset><legend>Placement</legend>{select('vertical', 'Vertical position', [['top', 'Top'], ['center', 'Center'], ['bottom', 'Bottom']])}{select('align', 'Text alignment', [['left', 'Left'], ['center', 'Center'], ['right', 'Right']])}{range('marginX', 'Horizontal safe margin (%)', 0, 30)}{range('marginY', 'Vertical safe margin (%)', 0, 30)}</fieldset>
+    <fieldset><legend>Text box</legend>{range('border', 'Border width', 0, 10)}{color('borderColor', 'Border color')}{color('boxColor', 'Box fill')}{range('boxOpacity', 'Box opacity (%)', 0, 100)}</fieldset>
+    <fieldset><legend>Transition</legend>{select('transitionKind', 'Style', [['fade', 'Crossfade'], ['cut', 'Cut'], ['slide', 'Slide']])}
+      {config.transitionKind !== 'cut' && <>{range('transition', 'Duration (ms)', 0, 1500, 50)}{select('transitionEasing', 'Easing', [['linear', 'Linear'], ['ease', 'Ease'], ['ease_in', 'Ease in'], ['ease_out', 'Ease out'], ['ease_in_out', 'Ease in and out']])}</>}
+      {config.transitionKind === 'slide' && select('transitionDirection', 'Direction', [['left', 'To the left'], ['right', 'To the right'], ['up', 'Upward'], ['down', 'Downward']])}
+      <small>Applies to lyrics and to backgrounds, images and slides on the projection.</small></fieldset>
+    <fieldset><legend>Shadow</legend>{toggle('textShadow', 'Text shadow')}<fieldset className="setting-group" disabled={!config.textShadow}>{range('shadowSize', 'Blur', 0, 40)}{range('shadowOffsetX', 'Offset across', -30, 30)}{range('shadowOffsetY', 'Offset down', -30, 30)}{color('shadowColor', 'Color')}{range('shadowOpacity', 'Opacity (%)', 0, 100)}</fieldset></fieldset>
+    <fieldset><legend>Outline & glow</legend>{toggle('textOutline', 'Outline')}<fieldset className="setting-group" disabled={!config.textOutline}>{range('outlineWidth', 'Outline width', 1, 24)}{color('outlineColor', 'Outline color')}</fieldset>
+      {toggle('textGlow', 'Glow')}<fieldset className="setting-group" disabled={!config.textGlow}>{range('glowSize', 'Glow size', 1, 48)}{color('glowColor', 'Glow color')}{range('glowOpacity', 'Glow opacity (%)', 0, 100)}</fieldset>
+      <small>Effects add GPU work; check them on the church PC before a service.</small></fieldset>
+    </div><StylePreview target="style" onReset={onReset} note="Changes apply live to the projection and are saved automatically."/></div>;
+}

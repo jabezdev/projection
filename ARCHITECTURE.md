@@ -2,6 +2,8 @@
 
 PALTO: a React control panel in Tauri; the projection and confidence screens are native wgpu windows with no webview. `core_engine` decides what is on air. One `media_engine` session decodes each video once for both screens and owns the only audio output. `render_engine` draws, `protocol` holds the wire types and the shared data model (`protocol::model`, mirrored in Convex), `persistence` is SQLite and resolves a service into what the engine plays, `bible` holds the Bibles and reads references, `network_server` is the remote and OSC.
 
+The control panel (`desktop/crates/app/frontend/src`) is split by what the operator sees: `app/` wires the engine to the UI and owns which dialog is open, `columns/` holds the three operator columns (`rundown`, `lyrics`, `outputs`), `screens/` the full-window editors (library, song, item, presentation, settings), `modals/` the small dialogs, and `ui/` the shared controls. Code without UI lives in `api/`, `service/`, `song/`, `library/` and `output/`.
+
 ## Decisions
 
 1. Native outputs only. If they fail, use a separate output process, never a webview.
@@ -16,3 +18,4 @@ PALTO: a React control panel in Tauri; the projection and confidence screens are
 10. Templates are a list of parts; a service made from one is plain items with a section per part, so changing a template never changes planned services.
 11. A Bible passage is stored as a reference and translation ids, never as text, so licensed Bibles never leave the computer that imported them. Bibles are gzipped TSV, loaded on first use; the two bundled ones are compiled in.
 12. Slides are fitted when the service resolves: text that would not fit at 70 % of the set size splits into more slides, measured with the projection's fonts at 16:9. The renderer still shrinks anything that overflows.
+13. Every dialog goes through `ui/modal/Modal` (backdrop, Escape, focus trap). Each feature folder owns its CSS file; `styles/index.css` imports them once, in an order where no two equally specific rules compete.

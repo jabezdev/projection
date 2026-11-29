@@ -1,0 +1,2 @@
+.part-edit-modal textarea { min-height: 240px; resize: vertical; padding: 12px; border-radius: var(--radius); background: var(--bg-0); line-height: 1.7; }
+.part-edit-modal > small { color: var(--fg-3); font-size: 12px; }
