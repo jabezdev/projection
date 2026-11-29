@@ -62,17 +62,7 @@ function pinned(engine: UiOnlyEngine, versionId: string) {
 function refresh(engine: UiOnlyEngine) {
   engine.bumpVersion();
   saveUiOnlyStore(engine.store);
-  const step = engine.store.program_state.active_step_index;
-  engine.setActiveItem(engine.store.program_state.active_item_id);
-  const item = engine.items().find(i => i.id === engine.store.program_state.active_item_id);
-  if (item?.kind.kind === 'presentation' && step != null) { const paths = item.kind.data.slides || [item.kind.data.path]; const index = Math.min(step, paths.length - 1); engine.store.program_state.active_step_index = index; engine.store.program_state.background = { kind: 'image', path: paths[index] }; }
-  if (item?.kind.kind === 'text' && step != null && item.kind.data.steps.length) {
-    const index = Math.min(step, item.kind.data.steps.length - 1);
-    engine.store.program_state.active_step_index = index;
-    engine.store.program_state.active_text = item.kind.data.steps[index];
-    engine.store.program_state.active_caption = item.kind.data.captions?.[index] ?? '';
-    engine.store.program_state.active_parallel = item.kind.data.parallel?.[index] ?? '';
-  }
+  engine.setActiveItem(engine.store.program_state.active_item_id, engine.store.program_state.active_step_index ?? 0);
   engine.persistAndBroadcast();
 }
 
@@ -87,7 +77,16 @@ export async function runDemoCommand<T = unknown>(engine: UiOnlyEngine, command:
         const media: MediaFile = { id: newId(), title: String(args?.title || ''), kind: args?.kind as MediaFile['kind'], path: String(args?.path || '') };
         engine.store.media = [...engine.store.media, media]; saveUiOnlyStore(engine.store); return media as T;
       }
-      case 'delete_media': engine.store.media = engine.store.media.filter(m => m.id !== id); saveUiOnlyStore(engine.store); return undefined as T;
+      case 'delete_media': {
+        const path = engine.store.media.find(m => m.id === id)?.path;
+        const usedBySong = Object.values(engine.store.songs).some(song => song.current.background === id);
+        const usedByService = Object.values(engine.store.services).some(service => service.items.some(item => {
+          const c = item.content;
+          return item.background === id || (c.kind === 'media' && c.mediaId === id) || (c.kind === 'presentation' && (c.mediaId === id || !!path && c.slides.includes(path))) || (c.kind === 'song' && !!c.versionId && engine.store.versions[c.versionId]?.background === id);
+        }));
+        if (usedBySong || usedByService) throw new Error('This file is used by a service or song. Remove those references before deleting it from the library.');
+        engine.store.media = engine.store.media.filter(m => m.id !== id); saveUiOnlyStore(engine.store); return undefined as T;
+      }
       case 'rename_media': {
         const title = String(args?.title ?? '').trim();
         if (!title) throw new Error('Enter a title.');
@@ -212,11 +211,7 @@ export async function runDemoCommand<T = unknown>(engine: UiOnlyEngine, command:
 
       case 'cue': {
         const itemId = String(args?.itemId);
-        engine.setActiveItem(itemId);
-        const item = engine.items().find(item => item.id === itemId);
-        const index = Number(args?.index ?? 0);
-        if (item?.kind.kind === 'text' && index < item.kind.data.steps.length) { const p = engine.store.program_state; p.active_step_index = index; p.active_text = item.kind.data.steps[index]; p.active_caption = item.kind.data.captions?.[index] ?? ''; p.active_parallel = item.kind.data.parallel?.[index] ?? ''; }
-        if (item?.kind.kind === 'presentation') { const paths = item.kind.data.slides || [item.kind.data.path]; if (paths[index]) { engine.store.program_state.active_step_index = index; engine.store.program_state.background = { kind: 'image', path: paths[index] }; } }
+        engine.setActiveItem(itemId, Number(args?.index ?? 0));
         engine.bumpVersion(); engine.persistAndBroadcast(); return undefined as T;
       }
       case 'go_to_item': {
@@ -226,20 +221,7 @@ export async function runDemoCommand<T = unknown>(engine: UiOnlyEngine, command:
       case 'go_to_step': {
         const index = Number(args?.index);
         if (!Number.isFinite(index)) throw new Error('go_to_step requires { index }');
-        const activeId = engine.store.program_state.active_item_id;
-        const item = engine.items().find(it => it.id === activeId) ?? null;
-        if (item?.kind.kind === 'presentation') {
-          const images = item.kind.data.slides || [item.kind.data.path];
-          const clamped = Math.max(0, Math.min(index, images.length - 1));
-          engine.store.program_state.active_step_index = clamped;
-          engine.store.program_state.background = { kind: 'image', path: images[clamped] };
-        }
-        if (item?.kind.kind === 'text') {
-          const steps = item.kind.data.steps;
-          const clamped = Math.max(0, Math.min(index, Math.max(0, steps.length - 1)));
-          engine.store.program_state.active_step_index = steps.length > 0 ? clamped : null;
-          engine.store.program_state.active_text = steps[clamped] || '';
-        }
+        engine.setActiveItem(engine.store.program_state.active_item_id, index);
         engine.bumpVersion(); engine.persistAndBroadcast(); return undefined as T;
       }
       case 'nav_next':
@@ -252,11 +234,10 @@ export async function runDemoCommand<T = unknown>(engine: UiOnlyEngine, command:
         else {
           const activeIndex = items.findIndex(it => it.id === activeId);
           const item = activeIndex >= 0 ? items[activeIndex] : null;
-          const steps = item?.kind.kind === 'text' ? item.kind.data.steps : [];
+          const steps = item?.kind.kind === 'text' ? item.kind.data.steps : item?.kind.kind === 'presentation' ? item.kind.data.slides ?? [] : [];
           const current = engine.store.program_state.active_step_index ?? 0;
           if (steps.length && current + dir >= 0 && current + dir < steps.length) {
-            engine.store.program_state.active_step_index = current + dir;
-            engine.store.program_state.active_text = steps[current + dir];
+            engine.setActiveItem(activeId, current + dir);
           } else if (activeIndex >= 0) {
             let target = activeIndex + dir;
             while (target >= 0 && target < items.length && items[target].kind.kind === 'section') target += dir;

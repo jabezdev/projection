@@ -18,11 +18,24 @@ pub trait ServiceWriter: Send + 'static {
 }
 
 pub type StepReply = Result<Option<Service>, String>;
+pub type SaveReply = Result<(), String>;
 
 #[derive(Default)]
 struct Replies {
     next: AtomicU64,
     waiting: Mutex<HashMap<u64, Sender<StepReply>>>,
+}
+
+struct SaveWaiter {
+    expected: Service,
+    bound: Option<u64>,
+    reply: Sender<SaveReply>,
+}
+
+#[derive(Default)]
+struct Saves {
+    next: AtomicU64,
+    waiting: Mutex<HashMap<u64, SaveWaiter>>,
 }
 
 #[derive(Default)]
@@ -34,23 +47,37 @@ struct Queued {
 #[derive(Clone)]
 pub struct StorageWorker<W> {
     writer: Arc<W>,
-    saves: Sender<Service>,
+    saves: Sender<(u64, Service)>,
     queued: Arc<Queued>,
     replies: Arc<Replies>,
+    waiters: Arc<Saves>,
 }
 
 impl<W: ServiceWriter + Sync> StorageWorker<W> {
     pub fn start(writer: W, events: broadcast::Sender<EngineEvent>) -> anyhow::Result<Self> {
         let writer = Arc::new(writer);
         let queued = Arc::new(Queued::default());
+        let waiters = Arc::new(Saves::default());
         let (saves, received) = unbounded();
         {
-            let (writer, queued) = (writer.clone(), queued.clone());
+            let (writer, queued, waiters) = (writer.clone(), queued.clone(), waiters.clone());
             std::thread::Builder::new()
                 .name("storage".into())
-                .spawn(move || run(&*writer, &received, &queued, &events))?;
+                .spawn(move || run(&*writer, &received, &queued, &waiters, &events))?;
         }
-        Ok(Self { writer, saves, queued, replies: Arc::default() })
+        Ok(Self { writer, saves, queued, replies: Arc::default(), waiters })
+    }
+
+    pub fn expect_save(&self, expected: &Service) -> (u64, Receiver<SaveReply>) {
+        let request = self.waiters.next.fetch_add(1, Ordering::Relaxed) + 1;
+        let (reply, receiver) = crossbeam::channel::bounded(1);
+        let waiter = SaveWaiter { expected: expected.clone(), bound: None, reply };
+        self.waiters.waiting.lock().expect("save waiters poisoned").insert(request, waiter);
+        (request, receiver)
+    }
+
+    pub fn forget_save(&self, request: u64) {
+        self.waiters.waiting.lock().expect("save waiters poisoned").remove(&request);
     }
 
     pub fn expect_step(&self) -> (u64, Receiver<StepReply>) {
@@ -88,7 +115,7 @@ impl<W: ServiceWriter + Sync> ServiceStore for StorageWorker<W> {
 
     fn save_service(&self, service: &Service) -> anyhow::Result<LiveService> {
         *self.queued.count.lock().expect("storage queue poisoned") += 1;
-        if self.saves.send(service.clone()).is_err() {
+        if !self.enqueue(service) {
             self.finished(1);
             anyhow::bail!("The storage worker has stopped");
         }
@@ -109,6 +136,20 @@ impl<W: ServiceWriter + Sync> ServiceStore for StorageWorker<W> {
 }
 
 impl<W> StorageWorker<W> {
+    fn enqueue(&self, service: &Service) -> bool {
+        let mut waiting = self.waiters.waiting.lock().expect("save waiters poisoned");
+        let sequence = self.waiters.next.fetch_add(1, Ordering::Relaxed) + 1;
+        for waiter in waiting.values_mut().filter(|w| w.expected.id == service.id) {
+            // A different same-service command may reach storage before this one.
+            // Never acknowledge it as the expected edit. Once bound, a later
+            // coalesced write can still settle this request.
+            if *service == waiter.expected && waiter.bound.is_none() {
+                waiter.bound = Some(sequence);
+            }
+        }
+        self.saves.send((sequence, service.clone())).is_ok()
+    }
+
     fn finished(&self, saves: usize) {
         finish(&self.queued, saves);
     }
@@ -122,27 +163,35 @@ fn finish(queued: &Queued, saves: usize) {
     }
 }
 
-fn run<W: ServiceWriter>(writer: &W, saves: &Receiver<Service>, queued: &Queued, events: &broadcast::Sender<EngineEvent>) {
+fn settle(saves: &Saves, id: &str, written: u64, result: &SaveReply) {
+    let mut waiting = saves.waiting.lock().expect("save waiters poisoned");
+    let done: Vec<u64> = waiting.iter().filter(|(_, w)| w.expected.id == id && w.bound.is_some_and(|bound| bound <= written)).map(|(request, _)| *request).collect();
+    for request in done {
+        if let Some(waiter) = waiting.remove(&request) {
+            let _ = waiter.reply.send(result.clone());
+        }
+    }
+}
+
+fn run<W: ServiceWriter>(writer: &W, saves: &Receiver<(u64, Service)>, queued: &Queued, waiters: &Saves, events: &broadcast::Sender<EngineEvent>) {
     while let Ok(first) = saves.recv() {
         let mut batch = vec![first];
         batch.extend(saves.try_iter());
         let count = batch.len();
-        let mut latest: Vec<Service> = Vec::new();
-        for service in batch {
+        let mut latest: Vec<(u64, Service)> = Vec::new();
+        for (sequence, service) in batch {
             match latest.last_mut() {
-                Some(last) if last.id == service.id => *last = service,
-                _ => latest.push(service),
+                Some((last_sequence, last)) if last.id == service.id => (*last_sequence, *last) = (sequence, service),
+                _ => latest.push((sequence, service)),
             }
         }
-        for service in latest {
-            if let Err(e) = writer.save(&service) {
-                log::error!("Saving service {}: {e:#}", service.id);
-                let _ = events.send(EngineEvent::Error {
-                    source: "service".into(),
-                    message: format!("Failed to save service {}: {e:#}", service.id),
-                    recoverable: true,
-                });
+        for (sequence, service) in latest {
+            let result = writer.save(&service).map_err(|e| format!("Failed to save service {}: {e:#}", service.id));
+            if let Err(message) = &result {
+                log::error!("{message}");
+                let _ = events.send(EngineEvent::Error { source: "service".into(), message: message.clone(), recoverable: true });
             }
+            settle(waiters, &service.id, sequence, &result);
         }
         finish(queued, count);
     }
@@ -244,6 +293,111 @@ mod tests {
         unblock.join().unwrap();
         assert_eq!(live.map(|l| l.service.title).as_deref(), Some("second undone"), "the step saw every earlier save");
         assert_eq!(reply.try_recv().unwrap().unwrap().map(|s| s.title).as_deref(), Some("second undone"));
+    }
+
+    fn unblock_soon(disk: &Arc<SlowDisk>) {
+        let disk = disk.clone();
+        std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_millis(30));
+            disk.blocked.store(false, Ordering::Release);
+        });
+    }
+
+    #[test]
+    fn a_save_waiter_is_answered_only_once_its_document_is_written() {
+        let disk = Arc::new(SlowDisk::default());
+        disk.blocked.store(true, Ordering::Release);
+        let (events, _) = broadcast::channel(8);
+        let store = StorageWorker::start(disk.clone(), events).unwrap();
+        let edited = service("1", "edited");
+        let (_, reply) = store.expect_save(&edited);
+        store.save_service(&edited).unwrap();
+        assert!(reply.recv_timeout(Duration::from_millis(50)).is_err(), "nothing is durable while the disk is blocked");
+        unblock_soon(&disk);
+        assert_eq!(reply.recv_timeout(Duration::from_secs(5)).unwrap(), Ok(()));
+        assert_eq!(disk.written.lock().unwrap().last(), Some(&("1".to_string(), "edited".to_string())));
+    }
+
+    #[test]
+    fn a_save_waiter_reports_a_failed_write() {
+        let disk = Arc::new(SlowDisk::default());
+        disk.fail.store(true, Ordering::Release);
+        let (events, _errors) = broadcast::channel(8);
+        let store = StorageWorker::start(disk, events).unwrap();
+        let edited = service("2", "lost");
+        let (_, reply) = store.expect_save(&edited);
+        store.save_service(&edited).unwrap();
+        let error = reply.recv_timeout(Duration::from_secs(5)).unwrap().unwrap_err();
+        assert!(error.contains("disk full"), "{error}");
+    }
+
+    #[test]
+    fn coalesced_saves_answer_waiters_of_both_the_dropped_and_the_written_document() {
+        let disk = Arc::new(SlowDisk::default());
+        disk.blocked.store(true, Ordering::Release);
+        let (events, _) = broadcast::channel(8);
+        let store = StorageWorker::start(disk.clone(), events).unwrap();
+        store.save_service(&service("1", "older")).unwrap();
+        let (first, second) = (service("1", "first"), service("1", "second"));
+        let (_, first_reply) = store.expect_save(&first);
+        let (_, dropped_reply) = store.expect_save(&service("1", "never enqueued"));
+        store.save_service(&first).unwrap();
+        let (_, second_reply) = store.expect_save(&second);
+        store.save_service(&second).unwrap();
+        unblock_soon(&disk);
+        assert_eq!(first_reply.recv_timeout(Duration::from_secs(5)).unwrap(), Ok(()));
+        assert_eq!(second_reply.recv_timeout(Duration::from_secs(5)).unwrap(), Ok(()));
+        assert!(dropped_reply.try_recv().is_err(), "a document that never reached storage cannot be acknowledged");
+        assert_eq!(disk.written.lock().unwrap().last(), Some(&("1".to_string(), "second".to_string())));
+    }
+
+    #[test]
+    fn an_earlier_queued_save_does_not_answer_a_later_waiter_or_another_service() {
+        let disk = Arc::new(SlowDisk::default());
+        disk.blocked.store(true, Ordering::Release);
+        let (events, _) = broadcast::channel(8);
+        let store = StorageWorker::start(disk.clone(), events).unwrap();
+        store.save_service(&service("1", "earlier")).unwrap();
+        let wanted = service("1", "wanted");
+        let (_, reply) = store.expect_save(&wanted);
+        let (_, other) = store.expect_save(&service("2", "elsewhere"));
+        store.save_service(&service("3", "unrelated")).unwrap();
+        disk.blocked.store(false, Ordering::Release);
+        assert!(store.flush(Duration::from_secs(5)));
+        assert!(reply.try_recv().is_err(), "the earlier document was written before this save was enqueued");
+        assert!(other.try_recv().is_err());
+        store.save_service(&wanted).unwrap();
+        assert_eq!(reply.recv_timeout(Duration::from_secs(5)).unwrap(), Ok(()));
+    }
+
+
+    #[test]
+    fn a_different_same_service_save_cannot_acknowledge_an_unbound_edit() {
+        let disk = Arc::new(SlowDisk::default());
+        let (events, _) = broadcast::channel(8);
+        let store = StorageWorker::start(disk, events).unwrap();
+        let expected = service("1", "expected");
+        let (_, reply) = store.expect_save(&expected);
+        store.save_service(&service("1", "unrelated edit")).unwrap();
+        assert!(store.flush(Duration::from_secs(5)));
+        assert!(reply.try_recv().is_err());
+        store.save_service(&expected).unwrap();
+        assert_eq!(reply.recv_timeout(Duration::from_secs(5)).unwrap(), Ok(()));
+    }
+
+    #[test]
+    fn a_forgotten_save_waiter_is_removed() {
+        let disk = Arc::new(SlowDisk::default());
+        let (events, _) = broadcast::channel(8);
+        let store = StorageWorker::start(disk, events).unwrap();
+        let edited = service("1", "edited");
+        let (request, reply) = store.expect_save(&edited);
+        assert_eq!(store.waiters.waiting.lock().unwrap().len(), 1);
+        store.forget_save(request);
+        assert!(store.waiters.waiting.lock().unwrap().is_empty());
+        store.save_service(&edited).unwrap();
+        assert!(store.flush(Duration::from_secs(5)));
+        assert!(reply.try_recv().is_err());
     }
 
     #[test]

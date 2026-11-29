@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { Icon } from '../ui/Icons';
 import { running, sendMedia, usePlayback, type MediaAction, type PlaybackState } from '../api/playback';
 import type { SessionItem } from '../api/models';
@@ -13,10 +13,10 @@ function positionOf(p: PlaybackState, now: number) {
   return p.position_ms + Math.max(0, now - p.position_at_ms) * p.rate_percent / 100;
 }
 
-export default function NowPlaying({ items, nextItemId }: { items: SessionItem[]; nextItemId?: string | null }) {
+export default memo(function NowPlaying({ items, nextItemId }: { items: SessionItem[]; nextItemId?: string | null }) {
   const playback = usePlayback();
   return playback ? <MediaTransport key={playback.session_id} playback={playback} items={items} nextItemId={nextItemId}/> : null;
-}
+});
 
 function MediaTransport({ playback, items, nextItemId }: { playback: PlaybackState; items: SessionItem[]; nextItemId?: string | null }) {
   const [now, setNow] = useState(() => Date.now());
@@ -63,8 +63,8 @@ function MediaTransport({ playback, items, nextItemId }: { playback: PlaybackSta
   return <section className={`now-playing ${paused ? 'is-paused' : 'is-playing'}`} aria-label="Now playing">
     <div className="np-what">
       <MediaThumb kind={playback.kind} path={playback.path}/>
-      <span className="np-title"><strong>{item?.title || playback.path.split(/[\\/]/).pop()}</strong>
-        <small>{playback.error ? <span className="cue-problem">{playback.error}</span> : playback.looping ? 'Loops until the next cue' : next ? <>Next: {next.title || next.kind.kind}</> : 'Last item in the service'}</small>
+      <span className="np-title"><strong>{item?.title?.replaceAll(' · ', ' / ') || playback.path.split(/[\\/]/).pop()}</strong>
+        <small>{playback.error ? <span className="cue-problem">{playback.error}</span> : playback.looping ? 'Loops until the next cue' : next ? <>Next: {next.title?.replaceAll(' · ', ' / ') || next.kind.kind}</> : 'Last item in the service'}</small>
       </span>
     </div>
     <div className="np-transport">

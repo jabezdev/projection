@@ -9,7 +9,7 @@ export default function SaveTemplateDialog({ service, templates, onSave, onClose
   const [keepSongs, setKeepSongs] = useState(false);
   const replacing = templates.find(t => t.id === target);
   const sections = service.items.filter(i => i.content.kind === 'header').length;
-  return <div className="modal-backdrop" onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }}>
+  return <div className="modal-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }} onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }}>
     <section className="compact-modal" role="dialog" aria-modal="true" aria-label="Save as template">
       <header>Save as template</header>
       <div className="settings-fields new-service-fields">

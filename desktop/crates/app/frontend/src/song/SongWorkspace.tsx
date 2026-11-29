@@ -55,7 +55,7 @@ export default function SongWorkspace({ title, onTitle, song, onSong, background
       {notice}
       <div className="song-preview">
         <SlidePreview text={shownSlides[shownIndex] || ''} background={backgroundPath(song.background, backgrounds)}/>
-        <div className="song-preview-caption"><span>As on the projection</span>{shownPart && <span className="tabular">{sectionCode(shownPart)} · slide {shownIndex + 1} of {Math.max(1, shownSlides.length)}</span>}</div>
+        <div className="song-preview-caption"><span>As on the projection</span>{shownPart && <span className="tabular">{sectionCode(shownPart)}: slide {shownIndex + 1} of {Math.max(1, shownSlides.length)}</span>}</div>
       </div>
       <label className="song-field song-title-field">Title<input aria-label="Song title" placeholder="Untitled song" value={title} autoFocus={autoFocusTitle} onChange={e => onTitle(e.target.value)}/></label>
       {details}
@@ -111,7 +111,7 @@ function Arrangement({ song, onChange, onPreview }: { song: SongDraft; onChange:
         onDragStart={e => { setDragging(index); e.dataTransfer.setData('text/plain', String(index)); e.dataTransfer.effectAllowed = 'move'; }}
         onDragEnd={() => setDragging(null)} onDragOver={e => e.preventDefault()}
         onDrop={e => { e.preventDefault(); if (dragging === null || dragging === index) return; const next = [...song.arrangement]; const [id] = next.splice(dragging, 1); next.splice(index, 0, id); onChange(next); setDragging(null); }}>
-        <button className="arrangement-code" onClick={() => onPreview(part.id)} title={`${sectionLabel(part)} · drag to reorder`}>{sectionCode(part)}</button>
+        <button className="arrangement-code" onClick={() => onPreview(part.id)} title={`${sectionLabel(part)} (drag to reorder)`}>{sectionCode(part)}</button>
         <button className="arrangement-remove" aria-label={`Remove ${sectionCode(part)}, position ${index + 1}`} onClick={() => onChange(song.arrangement.filter((_, i) => i !== index))}><Icon name="close"/></button>
       </span>)}
       <div className="arrangement-add" ref={menu}>

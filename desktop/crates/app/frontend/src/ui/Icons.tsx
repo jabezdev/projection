@@ -36,6 +36,7 @@ const icons = {
   template: LayoutList,
   bible: BookOpen,
   timer: Timer,
+  stop: Square,
   message: MessageSquare,
   text: Type,
 } satisfies Record<string, LucideIcon>;

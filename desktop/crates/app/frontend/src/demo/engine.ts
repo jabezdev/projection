@@ -138,13 +138,15 @@ export class UiOnlyEngine {
     this.store.program_state.next_item_id = next ? next.id : null;
   }
 
-  setActiveItem(itemId: string | null): void {
+  setActiveItem(itemId: string | null, step = 0): void {
     const listed = this.items();
     let index = itemId == null ? -1 : listed.findIndex(it => it.id === itemId);
     while (index >= 0 && index < listed.length && listed[index].kind.kind === 'section') index++;
     if (index >= listed.length) index = -1;
     if (index >= 0) itemId = listed[index].id;
     this.store.program_state.active_item_id = itemId;
+    this.store.program_state.active_caption = '';
+    this.store.program_state.active_parallel = '';
     this.syncPlayback(index >= 0 ? listed[index] : null);
     this.recomputeNextItem();
 
@@ -153,13 +155,20 @@ export class UiOnlyEngine {
     if (item?.kind.kind === 'text') {
       if (item.background) this.store.program_state.background = { kind: /\.(mp4|mov|webm|mkv)$/i.test(item.background) ? 'video' : 'image', path: item.background };
       const steps = item.kind.data.steps || [];
-      const idx = steps.length > 0 ? 0 : null;
+      const idx = steps.length > 0 ? (Number.isInteger(step) && step >= 0 && step < steps.length ? step : 0) : null;
       this.store.program_state.active_step_index = idx;
       this.store.program_state.active_text = idx != null ? steps[idx] || '' : '';
+      this.store.program_state.active_caption = idx != null ? item.kind.data.captions?.[idx] ?? '' : '';
+      this.store.program_state.active_parallel = idx != null ? item.kind.data.parallel?.[idx] ?? '' : '';
     } else {
       if (item?.kind.kind === 'image' || item?.kind.kind === 'video') this.store.program_state.background = { kind: item.kind.kind, path: item.kind.data.path };
-      if (item?.kind.kind === 'presentation') this.store.program_state.background = { kind: 'image', path: item.kind.data.slides?.[0] || item.kind.data.path };
-      this.store.program_state.active_step_index = item?.kind.kind === 'presentation' ? 0 : null;
+      this.store.program_state.active_step_index = null;
+      if (item?.kind.kind === 'presentation') {
+        const paths = item.kind.data.slides ?? [];
+        const index = Number.isInteger(step) && step >= 0 && step < paths.length ? step : 0;
+        this.store.program_state.background = { kind: 'image', path: paths[index] || item.kind.data.path };
+        this.store.program_state.active_step_index = paths.length ? index : null;
+      }
       this.store.program_state.active_text = '';
     }
   }

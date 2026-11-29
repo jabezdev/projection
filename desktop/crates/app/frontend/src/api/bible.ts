@@ -41,7 +41,7 @@ export function usePassage(reference: string, translation: string, parallel: str
     }, 180);
     return () => { disposed = true; window.clearTimeout(timer); };
   }, [key, reference, translation, parallel]);
-  return key && passage ? passage.value : null;
+  return key && passage?.key === key ? passage.value : null;
 }
 
 export function useBibleSearch(query: string, translation: string) {

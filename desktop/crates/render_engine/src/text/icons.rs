@@ -1,6 +1,10 @@
 use std::collections::HashMap;
 use std::sync::OnceLock;
 
+pub(super) const GEIST_FONTS: [&[u8]; 2] = [
+    include_bytes!("../../assets/geist/Geist-Variable.ttf"),
+    include_bytes!("../../assets/geist/Geist-Italic-Variable.ttf"),
+];
 pub(super) const ICON_FONT: &[u8] = include_bytes!("../../assets/lucide/lucide.ttf");
 pub(super) const ICON_FAMILY: &str = "lucide";
 pub(super) const ICON_NAMES: &str = include_str!("../../assets/lucide/names.txt");

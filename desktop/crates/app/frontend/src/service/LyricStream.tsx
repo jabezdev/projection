@@ -7,7 +7,7 @@ const StreamItem = memo(function StreamItem({ item, active, step, onSelect }: { 
   const parts = useMemo(() => occurrences(item), [item]);
   if (item.kind.kind === 'section') return <div className="stream-section" data-item-id={item.id}><span>{item.title || 'Section'}</span></div>;
   const cue = (index?: number) => onSelect(item, index);
-  return <article className="stream-song" data-item-id={item.id}><h2>{item.title || item.kind.kind}</h2>{item.kind.kind === 'text'
+  return <article className="stream-song" data-item-id={item.id}><h2>{item.title?.replaceAll(' · ', ' / ') || item.kind.kind}</h2>{item.kind.kind === 'text'
     ? parts.map(({ key, section, lines, start }) => <section className="stream-part" key={key}><div className={`part-rail part-${section.kind}`} style={{ backgroundColor: sectionColor(section) }} title={sectionLabel(section)}><span>{sectionCode(section)}</span></div><div className="part-lines">{lines.map((line, index) => <button data-step-index={start + index} className={`lyric-line ${active && step === start + index ? 'is-live' : ''}`} key={index} onClick={() => onSelect(item, start + index)}><span className="line-code">{sectionCode(section)}.{index + 1}</span><span>{line}</span></button>)}</div></section>)
     : item.kind.kind === 'presentation' ? <SlidesCue item={item} active={active} step={step} onCue={cue}/>
     : item.kind.kind === 'image' ? <ImageCue item={item} active={active} onCue={cue}/>

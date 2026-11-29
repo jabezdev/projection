@@ -47,7 +47,7 @@ export function MediaCue({ item, active, onCue }: { item: SessionItem; active: b
       {!active && <span className="cue-tile-play"><Icon name="play"/></span>}
     </CueTile>
     <div className="media-cue-notes">
-      <span>{active ? 'On air · controls are in the bar below' : `Click to ${item.kind.kind === 'video' ? 'show and play' : 'play'}`}</span>
+      <span>{active ? 'On air. Controls are in the bar below' : `Click to ${item.kind.kind === 'video' ? 'show and play' : 'play'}`}</span>
       {notes.length > 0 && <div className="note-chips">{notes.map(note => <span key={note}>{note}</span>)}</div>}
     </div>
   </div>;

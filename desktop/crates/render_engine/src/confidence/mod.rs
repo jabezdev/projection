@@ -32,7 +32,7 @@ pub struct ConfidenceRenderer {
     focused: Option<(u64, (u32, u32))>,
     clock: Option<(String, u32, Arc<TextLayout>)>,
     timer: Option<(String, u32, Arc<TextLayout>)>,
-    message: Option<(String, u32, Arc<TextLayout>)>,
+    message: Option<stage::StageText>,
 }
 
 impl Default for ConfidenceRenderer {

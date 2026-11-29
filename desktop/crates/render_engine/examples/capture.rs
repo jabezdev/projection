@@ -113,6 +113,10 @@ fn scene(name: &str) -> Scene {
             Scene::Confidence(c) => Scene::Confidence(ConfidenceScene { stage: StageOverlay { message: "Two minutes left, please wrap up".into(), timer: Some(StageClock { remaining_ms: 95_000, ends_at_ms: None }) }, ..c }),
             other => other,
         },
+        "conf-long" => match scene("conf-default") {
+            Scene::Confidence(c) => Scene::Confidence(ConfidenceScene { stage: StageOverlay { message: "Please welcome the visiting choir after this song, then hand over to Pastor Mark for the announcements and the offering".into(), timer: Some(StageClock { remaining_ms: 3_600_000, ends_at_ms: None }) }, ..c }),
+            other => other,
+        },
         "conf-overtime" => match scene("conf-default") {
             Scene::Confidence(c) => Scene::Confidence(ConfidenceScene { stage: StageOverlay { message: String::new(), timer: Some(StageClock { remaining_ms: -75_000, ends_at_ms: None }) }, ..c }),
             other => other,

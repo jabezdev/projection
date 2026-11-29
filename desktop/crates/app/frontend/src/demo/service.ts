@@ -43,7 +43,7 @@ export function demoService(): Service {
   const at = new Date(); at.setHours(10, 0, 0, 0);
   return {
     id: DEMO_SERVICE_ID,
-    title: 'Demo · Every item type',
+    title: 'Demo: Every item type',
     scheduledAtMs: at.getTime(),
     items: [
       item('i100', 'Welcome', { kind: 'header' }),
@@ -53,7 +53,7 @@ export function demoService(): Service {
       item('i103', undefined, { kind: 'song', songId: 's-faithfulness' }),
       item('i104', undefined, { kind: 'song', songId: 's-vision' }),
       item('i113', 'Message', { kind: 'header' }),
-      item('i105', 'Scripture · Psalm 23', { kind: 'presentation', slides: scriptureSlides }),
+      item('i105', 'Scripture: Psalm 23', { kind: 'presentation', slides: scriptureSlides }),
       item('i106', 'Sermon slides (PDF)', { kind: 'presentation', slides: sermonSlides }),
       item('i107', 'Sermon notes window', { kind: 'capture', source: { kind: 'window', id: 'demo:window-1', name: 'Sermon notes — PowerPoint' }, options: { ...defaultCaptureOptions, confidence: true } }),
       item('i114', 'Response', { kind: 'header' }),

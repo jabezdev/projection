@@ -1,6 +1,7 @@
-:root { color-scheme: dark; --bg-0: #0b0c0d; --bg-1: #121314; --bg-2: #18191b; --bg-3: #1f2022; --bg-4: #27282b; --line: #2e2f33; --fg-1: #ecebe6; --fg-2: #a6a59f; --fg-3: #74736e; --live: #ff5a36; --live-wash: #ff5a3624; --warn: #f2a93b; --ok: #6fcf8f; --error: #ff7a6b; --label: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif; }
+@font-face { font-family: Geist; font-weight: 100 900; font-display: swap; src: url(/geist.woff2) format("woff2"); }
+:root { color-scheme: dark; --bg-0: #0b0c0d; --bg-1: #121314; --bg-2: #18191b; --bg-3: #1f2022; --bg-4: #27282b; --line: #2e2f33; --fg-1: #ecebe6; --fg-2: #a6a59f; --fg-3: #74736e; --live: #ff5a36; --live-wash: #ff5a3624; --warn: #f2a93b; --ok: #6fcf8f; --error: #ff7a6b; --label: Geist, system-ui, sans-serif; }
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; background: var(--bg-1); color: var(--fg-1); font: 16px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+html, body { margin: 0; height: 100%; background: var(--bg-1); color: var(--fg-1); font: 16px/1.4 Geist, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
 main { display: flex; flex-direction: column; gap: 10px; height: 100%; padding: max(10px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom)); }
 main[hidden], [hidden] { display: none !important; }
 #pair { justify-content: center; max-width: 420px; margin: 0 auto; gap: 14px; }

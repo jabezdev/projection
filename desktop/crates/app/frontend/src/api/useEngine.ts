@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { invoke, listen } from './tauri';
 import { startOfToday, type LiveService, type MediaFile, type Service } from './models';
-import type { PlaybackState } from './playback';
+import { sameValue, ServiceSaves } from './serviceSave';
 
 export type DisplayMode = 'logo' | 'black' | 'clear' | 'live';
 export type Background = { kind: 'image' | 'video' | 'shader'; path: string };
@@ -21,24 +21,24 @@ export type StageTimer = { duration_ms: number; remaining_ms: number; running_si
 export type StageState = { message: string; timer: StageTimer | null };
 export type TimerAction = { type: 'start'; duration_ms: number } | { type: 'pause' } | { type: 'resume' } | { type: 'adjust'; delta_ms: number } | { type: 'clear' };
 export const timerRemaining = (timer: StageTimer, now = Date.now()) => timer.running_since_ms == null ? timer.remaining_ms : timer.remaining_ms - Math.max(0, now - timer.running_since_ms);
-type EngineSnapshot = { program_state: ProgramState; version: number; service: LiveService | null; playback?: PlaybackState | null };
+type EngineSnapshot = { program_state: ProgramState; version: number; service: LiveService | null };
+const keepStage = (old: ProgramState | null, next: ProgramState) => old?.stage && sameValue(old.stage, next.stage) ? { ...next, stage: old.stage } : next;
 
 type EngineEvent =
   | { type: 'service_changed'; payload: { service: LiveService | null; version: number } }
   | { type: 'program_changed'; payload: { program_state: ProgramState; version: number } }
-  | { type: 'playback_changed'; payload: { playback: PlaybackState | null; revision: number } }
   | { type: 'error'; payload: { source: string; message: string; recoverable: boolean } };
 
 export function useEngine() {
   const [live, setLive] = useState<LiveService | null>(null);
   const [services, setServices] = useState<Service[]>([]);
   const [program, setProgram] = useState<ProgramState | null>(null);
-  const [playback, setPlayback] = useState<PlaybackState | null>(null);
   const [media, setMedia] = useState<MediaFile[]>([]);
   const [error, setError] = useState('');
   const saveQueue = useRef(Promise.resolve());
   const serviceRef = useRef<Service | null>(null);
   const pendingSaves = useRef(0);
+  const serviceSaves = useRef(new ServiceSaves());
   const run = useCallback(async (work: () => Promise<unknown>) => { setError(''); try { await work(); } catch (e) { setError(String(e)); } }, [setError]);
   useEffect(() => {
     let disposed = false;
@@ -47,11 +47,15 @@ export function useEngine() {
       const unlisten = await listen<EngineEvent>('engine:event', ({ payload }) => {
         if (disposed) return;
         if (payload.type === 'service_changed') {
-          serviceRef.current = payload.payload.service?.service ?? null;
-          if (!pendingSaves.current) setLive(payload.payload.service);
+          serviceSaves.current.observe(payload.payload.service?.service ?? null);
+          if (!pendingSaves.current) {
+            serviceRef.current = payload.payload.service?.service ?? null;
+            setLive(payload.payload.service);
+            const updated = payload.payload.service?.service;
+            if (updated) setServices(old => old.map(s => s.id === updated.id ? updated : s));
+          }
         }
-        if (payload.type === 'program_changed') setProgram(payload.payload.program_state);
-        if (payload.type === 'playback_changed') setPlayback(payload.payload.playback);
+        if (payload.type === 'program_changed') setProgram(old => keepStage(old, payload.payload.program_state));
         if (payload.type === 'error') setError(payload.payload.message);
       });
       if (disposed) { unlisten(); return; }
@@ -59,20 +63,31 @@ export function useEngine() {
       await invoke('freeze_past_services', { todayStartsAtMs: startOfToday() });
       const [snapshot, list, assets] = await Promise.all([invoke<EngineSnapshot>('get_engine_snapshot'), invoke<Service[]>('list_services'), invoke<MediaFile[]>('list_media')]);
       if (disposed) return;
-      setProgram(snapshot.program_state); setLive(snapshot.service); serviceRef.current = snapshot.service?.service ?? null; setPlayback(snapshot.playback ?? null);
+      setProgram(snapshot.program_state); setLive(snapshot.service); serviceRef.current = snapshot.service?.service ?? null;
       setServices(list); setMedia(assets);
       const warnings = await invoke<string[] | undefined>('get_startup_warnings');
       if (!disposed && warnings?.length) setError(warnings.join(' '));
     })().catch(e => { if (!disposed) setError(String(e)); });
-    return () => { disposed = true; cleanup?.(); };
+    const saves = serviceSaves.current;
+    return () => { disposed = true; cleanup?.(); saves.clear(); };
   }, []);
   const persist = useCallback((updated: Service) => {
+    const loaded = serviceRef.current?.id === updated.id;
     serviceRef.current = updated; pendingSaves.current++;
     setServices(old => old.map(s => s.id === updated.id ? updated : s));
-    const task = saveQueue.current.then(() => invoke('save_service', { service: updated })).then(() => {});
-    saveQueue.current = task.catch(e => setError(String(e))).finally(() => {
+    const task = saveQueue.current.then(async () => {
+      const observed = loaded ? serviceSaves.current.expect(updated) : null;
+      try { await Promise.all([invoke('save_service', { service: updated }), observed?.applied]); }
+      finally { observed?.cancel(); }
+    });
+    saveQueue.current = task.catch(e => setError(String(e))).finally(async () => {
       pendingSaves.current--;
-      if (!pendingSaves.current) void invoke<EngineSnapshot>('get_engine_snapshot').then(s => setLive(s.service));
+      if (!pendingSaves.current) {
+        try {
+          const snapshot = await invoke<EngineSnapshot>('get_engine_snapshot');
+          if (!pendingSaves.current) { serviceRef.current = snapshot.service?.service ?? null; setLive(snapshot.service); }
+        } catch (e) { setError(String(e)); }
+      }
     });
     return task;
   }, [setError]);
@@ -81,5 +96,5 @@ export function useEngine() {
     setServices(old => old.map(s => s.id === updated.id ? updated : s));
     void saveQueue.current.then(() => invoke<EngineSnapshot>('get_engine_snapshot')).then(s => { if (!pendingSaves.current) setLive(s.service); });
   }, []);
-  return { live, serviceRef, services, setServices, program, playback, media, setMedia, error, setError, run, persist, adopt, saveQueue };
+  return { live, serviceRef, services, setServices, program, media, setMedia, error, setError, run, persist, adopt, saveQueue };
 }

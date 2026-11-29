@@ -145,7 +145,7 @@ pub struct LyricStyle {
 impl Default for LyricStyle {
     fn default() -> Self {
         Self {
-            font: "Arial".into(),
+            font: "Geist".into(),
             size: 6.0,
             weight: 800,
             italic: false,
@@ -200,7 +200,7 @@ pub struct ConfidenceStyle {
 
 impl Default for ConfidenceStyle {
     fn default() -> Self {
-        Self { font: "Segoe UI".into(), line_height: 1.35, caps: false, clock: true, tape: true }
+        Self { font: "Geist".into(), line_height: 1.35, caps: false, clock: true, tape: true }
     }
 }
 

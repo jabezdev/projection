@@ -44,8 +44,14 @@ impl RenderEngine {
     }
 
     pub fn set_monitor(&self, role: OutputRole, size: Option<(u32, u32)>) {
-        if let Some(monitor) = self.monitors.lock().expect("monitors poisoned").get(&role) {
+        let placed = {
+            let monitors = self.monitors.lock().expect("monitors poisoned");
+            let Some(monitor) = monitors.get(&role) else { return };
             monitor.set_surface(size);
+            size.is_some_and(|(width, height)| width > 0 && height > 0)
+        };
+        if let Some(previews) = self.previews.lock().expect("previews poisoned").as_ref() {
+            previews.set_monitor_live(role, placed);
         }
     }
 

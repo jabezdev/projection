@@ -39,7 +39,7 @@ export default function TemplatesDialog({ templates, initialId, describe, onSave
     setSelected(template.id);
   }
 
-  return <div className="modal-backdrop" onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }}>
+  return <div className="modal-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }} onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }}>
     <section className="compact-modal templates-modal" role="dialog" aria-modal="true" aria-label="Service templates">
       <header>Service templates<button className="icon-button" aria-label="Close" onClick={onClose}><Icon name="close"/></button></header>
       <div className="template-picker">

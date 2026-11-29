@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { invoke, isTauri, listen } from '../api/tauri';
 import { useVideoPoster } from '../library/useVideoPoster';
+import { coverChanged, visibleMonitorRect, type MonitorRect } from './monitorVisibility';
 
 type Target = 'projection' | 'confidence' | 'style' | 'confidence-style';
 export function NativePreview({ target, label }: { target: Target; label: string }) {
@@ -34,10 +35,6 @@ export function VideoPosterPreview({ path }: { path: string }) {
   return poster ? <img className="native-preview" src={poster} alt="Confidence video" draggable={false}/> : <div className="native-preview is-empty" role="img" aria-label="Confidence video"/>;
 }
 
-type Rect = { x: number; y: number; width: number; height: number };
-
-const OVERLAYS = '.modal-backdrop, [aria-modal="true"], [data-covers-monitors]';
-
 export function LiveMonitor({ target, label }: { target: 'projection' | 'confidence'; label: string }) {
   const element = useRef<HTMLDivElement>(null);
   const [live, setLive] = useState(isTauri);
@@ -47,7 +44,7 @@ export function LiveMonitor({ target, label }: { target: 'projection' | 'confide
     let disposed = false;
     let frame = 0;
     let sent = 'unsent';
-    const send = (rect: Rect | null) => {
+    const send = (rect: MonitorRect | null) => {
       const key = JSON.stringify(rect);
       if (key === sent) return;
       sent = key;
@@ -58,13 +55,13 @@ export function LiveMonitor({ target, label }: { target: 'projection' | 'confide
     const update = () => {
       frame = 0;
       if (disposed) return;
-      send(visibleRect(node));
+      send(visibleMonitorRect(node));
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
     const resize = new ResizeObserver(() => { if (frame) cancelAnimationFrame(frame); update(); });
     resize.observe(node);
-    const mutations = new MutationObserver(() => { if (document.querySelector(OVERLAYS)) send(null); schedule(); });
-    mutations.observe(document.body, { childList: true, subtree: true });
+    const mutations = new MutationObserver(records => { if (coverChanged(records) && !visibleMonitorRect(node)) send(null); schedule(); });
+    mutations.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class', 'hidden', 'aria-modal', 'data-covers-monitors'] });
     window.addEventListener('resize', schedule);
     window.addEventListener('scroll', schedule, true);
     document.addEventListener('visibilitychange', schedule);
@@ -81,20 +78,4 @@ export function LiveMonitor({ target, label }: { target: 'projection' | 'confide
     };
   }, [target, live]);
   return <div ref={element} className="live-monitor"><NativePreview target={target} label={label}/></div>;
-}
-
-function visibleRect(node: HTMLElement): Rect | null {
-  if (document.visibilityState !== 'visible' || document.querySelector(OVERLAYS)) return null;
-  const box = node.getBoundingClientRect();
-  if (box.width < 2 || box.height < 2) return null;
-  const inside = (outer: DOMRect) => box.left >= outer.left - 0.5 && box.top >= outer.top - 0.5 && box.right <= outer.right + 0.5 && box.bottom <= outer.bottom + 0.5;
-  if (!inside(new DOMRect(0, 0, window.innerWidth, window.innerHeight))) return null;
-  for (let parent = node.parentElement; parent; parent = parent.parentElement) {
-    const style = getComputedStyle(parent);
-    if (style.display === 'none' || style.visibility === 'hidden') return null;
-    if (style.overflow !== 'visible' && !inside(parent.getBoundingClientRect())) return null;
-  }
-  const scale = window.devicePixelRatio || 1;
-  const x = Math.round(box.left * scale), y = Math.round(box.top * scale);
-  return { x, y, width: Math.round(box.right * scale) - x, height: Math.round(box.bottom * scale) - y };
 }

@@ -49,6 +49,18 @@ fn cueing_a_video_opens_one_session_and_leaving_closes_it_once() {
 }
 
 #[test]
+fn schedule_reordering_and_insertion_do_not_restart_the_active_video() {
+    let mut h = video_setup();
+    h.send(EngineCommand::Cue { item_id: "20".into(), index: 0 });
+    let session = h.playback().session_id;
+    h.take_directives();
+    h.save(|items| { items.swap(0, 1); items.push(text_item(40, &["Added"])); });
+    assert_eq!(h.playback().session_id, session);
+    assert_eq!(h.engine.snapshot().program_state.active_item_id.as_deref(), Some("20"));
+    assert!(h.take_directives().is_empty(), "a structural schedule edit must not reopen or reconfigure playback");
+}
+
+#[test]
 fn a_foreground_video_never_becomes_the_next_song_background() {
     let mut h = video_setup();
     h.send(EngineCommand::GoToItem { item_id: "20".into() });

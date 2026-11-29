@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
@@ -36,6 +36,10 @@ impl PreviewTarget {
         }
     }
 
+    fn follows_monitor(self) -> bool {
+        matches!(self, PreviewTarget::Projection | PreviewTarget::Confidence)
+    }
+
     fn role(self) -> OutputRole {
         match self {
             PreviewTarget::Confidence | PreviewTarget::ConfidenceStyle => OutputRole::Confidence,
@@ -56,6 +60,7 @@ pub type SnapshotSink = Box<dyn Fn(PreviewTarget, Snapshot) + Send>;
 struct Pending {
     scenes: HashMap<PreviewTarget, Scene>,
     sizes: HashMap<OutputRole, (u32, u32)>,
+    monitors: HashMap<OutputRole, bool>,
 }
 
 pub(crate) struct Previews {
@@ -67,7 +72,7 @@ pub(crate) struct Previews {
 
 impl Previews {
     pub fn start(resources: Resources, sizes: HashMap<OutputRole, (u32, u32)>, sink: SnapshotSink) -> anyhow::Result<Self> {
-        let pending = Arc::new(Mutex::new(Pending { scenes: HashMap::new(), sizes }));
+        let pending = Arc::new(Mutex::new(Pending { scenes: HashMap::new(), sizes, monitors: HashMap::new() }));
         let (wake, woken) = bounded(1);
         let running = Arc::new(AtomicBool::new(true));
         let thread = {
@@ -86,6 +91,11 @@ impl Previews {
 
     pub fn resize(&self, role: OutputRole, width: u32, height: u32) {
         self.pending.lock().expect("preview poisoned").sizes.insert(role, (width, height));
+        let _ = self.wake.try_send(());
+    }
+
+    pub fn set_monitor_live(&self, role: OutputRole, live: bool) {
+        self.pending.lock().expect("preview poisoned").monitors.insert(role, live);
         let _ = self.wake.try_send(());
     }
 
@@ -109,8 +119,10 @@ fn run(resources: &Resources, pending: &Mutex<Pending>, woken: &Receiver<()>, ru
     let mut painter = Painter::new(&resources.gpu.device, FORMAT);
     let mut slots: HashMap<PreviewTarget, Slot> = HashMap::new();
     let mut sizes: HashMap<OutputRole, (u32, u32)> = HashMap::new();
+    let mut live: HashSet<OutputRole> = HashSet::new();
+    let paused = |target: PreviewTarget, live: &HashSet<OutputRole>| target.follows_monitor() && live.contains(&target.role());
     while running.load(Ordering::Acquire) {
-        let busy = slots.values().any(|slot| slot.since.is_some());
+        let busy = slots.iter().any(|(target, slot)| slot.since.is_some() && !paused(*target, &live));
         match woken.recv_timeout(if busy { BUSY_POLL } else { IDLE_POLL }) {
             Ok(()) | Err(RecvTimeoutError::Timeout) => {}
             Err(RecvTimeoutError::Disconnected) => return,
@@ -130,6 +142,13 @@ fn run(resources: &Resources, pending: &Mutex<Pending>, woken: &Receiver<()>, ru
                     }
                 }
             }
+            for (role, shown) in pending.monitors.drain() {
+                if shown {
+                    live.insert(role);
+                } else {
+                    live.remove(&role);
+                }
+            }
             for (target, scene) in pending.scenes.drain() {
                 let slot = slots.entry(target).or_insert_with(|| Slot {
                     renderer: Renderer::for_role(target.role()),
@@ -144,12 +163,15 @@ fn run(resources: &Resources, pending: &Mutex<Pending>, woken: &Receiver<()>, ru
         }
         let clock = chrono::Local::now().format("%H:%M").to_string();
         for (target, slot) in &mut slots {
-            if *target == PreviewTarget::Confidence && slot.has_scene && slot.since.is_none() && slot.clock != clock {
+            if *target == PreviewTarget::Confidence && slot.has_scene && slot.since.is_none() && slot.clock != clock && !paused(*target, &live) {
                 slot.since = Some(now);
             }
         }
         for (target, slot) in &mut slots {
             let Some(since) = slot.since else { continue };
+            if paused(*target, &live) {
+                continue;
+            }
             let Some(&(width, height)) = sizes.get(&target.role()).filter(|(w, h)| *w > 0 && *h > 0) else { continue };
             let size = render_size(width, height);
             let list = slot.renderer.frame(&resources.fonts, size, now);
@@ -223,6 +245,29 @@ mod tests {
 
         previews.set_scene(PreviewTarget::Style, scene("Sample"));
         assert_eq!(received.recv_timeout(Duration::from_secs(5)).expect("a style preview").0, PreviewTarget::Style);
+        previews.stop();
+    }
+
+    #[test]
+    fn live_monitors_pause_their_previews_until_hidden() {
+        let gpu = Arc::new(Gpu::headless().expect("headless GPU"));
+        let resources = Resources { gpu: gpu.clone(), fonts: Fonts::load(), media: MediaTextures::new(gpu), status: Arc::default() };
+        let (sent, received) = crossbeam::channel::unbounded();
+        let sink: SnapshotSink = Box::new(move |target, snapshot| {
+            let _ = sent.send((target, snapshot));
+        });
+        let sizes = HashMap::from([(OutputRole::Projection, (1920, 1080))]);
+        let previews = Previews::start(resources, sizes, sink).expect("start previews");
+        let scene = |text: &str| Scene::Main(MainScene { text: text.into(), transition_ms: 0.0, ..Default::default() });
+
+        previews.set_monitor_live(OutputRole::Projection, true);
+        previews.set_scene(PreviewTarget::Projection, scene("Behind the monitor"));
+        previews.set_scene(PreviewTarget::Style, scene("Sample"));
+        assert_eq!(received.recv_timeout(Duration::from_secs(5)).expect("a style preview").0, PreviewTarget::Style);
+        assert!(received.recv_timeout(Duration::from_millis(500)).is_err(), "no projection preview while its monitor is live");
+
+        previews.set_monitor_live(OutputRole::Projection, false);
+        assert_eq!(received.recv_timeout(Duration::from_secs(5)).expect("a preview once hidden").0, PreviewTarget::Projection);
         previews.stop();
     }
 

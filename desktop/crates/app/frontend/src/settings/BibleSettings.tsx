@@ -28,7 +28,7 @@ export default function BibleSettings() {
       onTranslation={id => choose({ translation: id, parallel: preference.parallel === id ? '' : preference.parallel })} onParallel={id => choose({ ...preference, parallel: id })}/>
     <h3>Bibles on this computer</h3>
     <ul className="bible-list">{bibles.map(b => <li key={b.id}>
-      <strong>{b.abbreviation}</strong><span>{b.name}</span><small>{b.bundled ? 'Included' : 'Imported'} · {b.language}</small>
+      <strong>{b.abbreviation}</strong><span>{b.name}</span><small className="metadata-row"><span>{b.bundled ? 'Included' : 'Imported'}</span><span>{b.language}</span></small>
       {!b.bundled && <button className="icon-button" aria-label={`Remove ${b.name}`} onClick={() => void remove(b)}><Icon name="trash"/></button>}
     </li>)}</ul>
     <div><button disabled={busy || !isTauri()} title={isTauri() ? undefined : 'Needs the desktop app'} onClick={() => void importBible()}><Icon name="import"/>{busy ? 'Importing…' : 'Import a Bible…'}</button></div>

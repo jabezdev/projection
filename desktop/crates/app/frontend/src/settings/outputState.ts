@@ -21,14 +21,14 @@ export type OutputConfig = {
   logoPath: string;
 };
 export const defaultOutputConfig: OutputConfig = {
-  font: 'Arial', size: 6, weight: 800, italic: false, caps: false, color: '#ffffff', align: 'center', vertical: 'bottom',
+  font: 'Geist', size: 6, weight: 800, italic: false, caps: false, color: '#ffffff', align: 'center', vertical: 'bottom',
   marginX: 5, marginY: 10, lineHeight: 1.2, letterSpacing: 0, border: 0, borderColor: '#ffffff', boxColor: '#000000', boxOpacity: 0,
   backgroundFit: 'cover', transition: 250, transitionKind: 'fade', transitionEasing: 'linear', transitionDirection: 'left',
   textShadow: false, shadowSize: 8, shadowOffsetX: 0, shadowOffsetY: 4, shadowColor: '#000000', shadowOpacity: 80,
   textOutline: false, outlineWidth: 3, outlineColor: '#000000',
   textGlow: false, glowSize: 12, glowColor: '#ffffff', glowOpacity: 60,
   shaderColorA: '#14213d', shaderColorB: '#47c6bd', shaderSpeed: 1, shaderAnimate: true,
-  confidenceSize: 4, confidenceFont: 'Segoe UI', confidenceLineHeight: 1.35, confidenceCaps: false,
+  confidenceSize: 4, confidenceFont: 'Geist', confidenceLineHeight: 1.35, confidenceCaps: false,
   confidenceClock: true, confidenceTape: true, confidenceTransition: 250,
   logoPath: '',
 };

@@ -1,6 +1,6 @@
 use crate::paint::{css_color, Rgba};
 
-pub(super) const UI_FONT: &str = "Segoe UI";
+pub(super) const UI_FONT: &str = "Geist";
 pub(super) const MONO_FONT: &str = "monospace";
 
 pub(super) fn rgb(hex: &str) -> Rgba {

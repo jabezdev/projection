@@ -107,8 +107,33 @@ pub(super) fn add_media(app: &tauri::AppHandle, title: String, kind: MediaKind, 
 #[tauri::command]
 pub fn delete_media(state: tauri::State<AppState>, id: String) -> Result<(), String> {
     let db = state.db.lock().map_err(|e| e.to_string())?;
+    if media_in_use(&db, &id).map_err(|e| e.to_string())? {
+        return Err("This file is used by a service or song. Remove those references before deleting it from the library.".into());
+    }
     db.delete_media_file(&id).map_err(|e| e.to_string())?;
     Ok(())
+}
+
+fn media_in_use(db: &persistence::Repository, id: &str) -> anyhow::Result<bool> {
+    use protocol::model::ItemContent;
+    let path = db.media_file(id)?.and_then(|m| m.path);
+    if db.list_library(true)?.iter().any(|song| song.current.background.as_deref() == Some(id)) { return Ok(true); }
+    for service in db.list_services()? {
+        for item in service.items {
+            if item.background.as_deref() == Some(id) { return Ok(true); }
+            match item.content {
+                ItemContent::Media { media_id, .. } if media_id == id => return Ok(true),
+                ItemContent::Presentation { media_id, slides } if media_id.as_deref() == Some(id) || path.as_ref().is_some_and(|path| slides.contains(path)) => return Ok(true),
+                ItemContent::Song(song) => {
+                    if let Some(version_id) = song.version_id {
+                        if db.song_version(&version_id)?.is_some_and(|v| v.background.as_deref() == Some(id)) { return Ok(true); }
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+    Ok(false)
 }
 
 #[tauri::command]
@@ -128,6 +153,49 @@ pub fn media_kind_of(path: &std::path::Path) -> Option<MediaKind> {
         "mp4" | "m4v" | "mov" | "mkv" | "webm" | "avi" => Some(MediaKind::Video),
         "mp3" | "wav" | "ogg" | "flac" | "m4a" | "aac" => Some(MediaKind::Audio),
         _ => None,
+    }
+}
+
+#[cfg(test)]
+mod usage_tests {
+    use super::*;
+    use protocol::model::{ItemContent, Service, ServiceItem, Song, SongItem, SongVersion};
+
+    fn item(content: ItemContent) -> ServiceItem {
+        ServiceItem { id: new_id(), title: None, notes: None, background: None, content }
+    }
+
+    fn service(items: Vec<ServiceItem>) -> Service {
+        Service { id: new_id(), scheduled_at_ms: 1, title: "Sunday".into(), leader: None, notes: None, ended_at_ms: None, items }
+    }
+
+    #[test]
+    fn referenced_media_stays_protected_until_the_service_reference_is_removed() {
+        let db = persistence::Repository::new(":memory:").unwrap();
+        let media = MediaFile { id: "m".into(), title: "Video".into(), kind: MediaKind::Video, hash: None, path: Some("clip.mp4".into()) };
+        db.save_media_file(&media).unwrap();
+        assert!(!media_in_use(&db, "m").unwrap());
+        let mut service = service(vec![item(ItemContent::Media { media_id: "m".into(), options: Default::default() })]);
+        db.save_service(&service, 1).unwrap();
+        assert!(media_in_use(&db, "m").unwrap());
+        service.items.clear();
+        db.save_service(&service, 2).unwrap();
+        assert!(!media_in_use(&db, "m").unwrap());
+    }
+
+    #[test]
+    fn pinned_song_backgrounds_are_protected_even_after_the_library_background_changes() {
+        let db = persistence::Repository::new(":memory:").unwrap();
+        let song = Song { id: "song".into(), title: "Song".into(), archived: false, credits: Default::default(), key: None, tags: vec![], current: SongVersion { id: "v1".into(), number: 1, sections: vec![], arrangement: vec![], background: Some("m".into()) } };
+        db.insert_song(&song, 1).unwrap();
+        assert!(media_in_use(&db, "m").unwrap());
+        let service = service(vec![item(ItemContent::Song(SongItem { song_id: song.id.clone(), version_id: None, key: None, arrangement: None }))]);
+        db.save_service(&service, 1).unwrap();
+        db.end_service(&service.id, 2).unwrap();
+        db.edit_song_content(&song.id, vec![], vec![], None, 3).unwrap();
+        assert!(media_in_use(&db, "m").unwrap(), "past services still need the earlier song background");
+        db.delete_service(&service.id).unwrap();
+        assert!(!media_in_use(&db, "m").unwrap());
     }
 }
 

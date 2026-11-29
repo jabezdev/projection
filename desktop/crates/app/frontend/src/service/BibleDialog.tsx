@@ -1,13 +1,12 @@
 import { useState } from 'react';
-import type { Service } from '../api/models';
-import { invoke } from '../api/tauri';
+import type { Service, ServiceItem } from '../api/models';
 import { readPreference, useBibles, useBibleSearch, usePassage, writePreference } from '../api/bible';
 import { PassagePreview, TranslationPicker } from './ScriptureFields';
 import { scriptureItem } from './serviceItems';
 import { Icon } from '../ui/Icons';
 
-export default function BibleDialog({ service, activeItemId, persist, onClose }: {
-  service: Service | null; activeItemId?: string | null; persist: (service: Service) => Promise<void>; onClose: () => void;
+export default function BibleDialog({ service, onAdd, onClose }: {
+  service: Service | null; onAdd: (item: ServiceItem, show: boolean) => Promise<void>; onClose: () => void;
 }) {
   const bibles = useBibles();
   const [preference, setPreference] = useState(readPreference);
@@ -25,10 +24,7 @@ export default function BibleDialog({ service, activeItemId, persist, onClose }:
     setBusy(true); setError('');
     try {
       const item = scriptureItem(query.trim(), preference.translation, preference.parallel || undefined);
-      const after = show && activeItemId ? service.items.findIndex(i => i.id === activeItemId) + 1 : service.items.length;
-      const at = after > 0 ? after : service.items.length;
-      await persist({ ...service, items: [...service.items.slice(0, at), item, ...service.items.slice(at)] });
-      if (show) await invoke('cue', { itemId: item.id, index: 0 });
+      await onAdd(item, show);
       onClose();
     } catch (e) {
       setError(String(e));
@@ -36,7 +32,7 @@ export default function BibleDialog({ service, activeItemId, persist, onClose }:
     }
   }
 
-  return <div className="modal-backdrop" onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }}>
+  return <div className="modal-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }} onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }}>
     <form className="compact-modal bible-dialog" role="dialog" aria-modal="true" aria-label="Bible" onSubmit={e => { e.preventDefault(); void add(true); }}>
       <header className="bible-dialog-head"><Icon name="bible"/><h2>Bible</h2><button type="button" className="icon-button" aria-label="Close" onClick={onClose}><Icon name="close"/></button></header>
       <input autoFocus aria-label="Reference or words" placeholder="John 3:16, Awit 23, or words like “shepherd”" value={query} onChange={e => setQuery(e.target.value)}/>

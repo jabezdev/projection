@@ -232,6 +232,20 @@ fn saving_the_loaded_service_reresolves_selection() {
     assert_eq!(selection(&h.engine), (Some(10), Some(0), "a (edited)"));
     assert_eq!(h.engine.snapshot().program_state.active_text, "a (edited)");
 }
+
+#[test]
+fn editing_the_schedule_keeps_the_current_item_and_slide_by_id() {
+    let mut h = setup();
+    h.load();
+    h.send(EngineCommand::Cue { item_id: "10".into(), index: 1 });
+    h.save(|items| items.swap(0, 1));
+    assert_eq!(selection(&h.engine), (Some(10), Some(1), "b"));
+    assert_eq!(h.engine.snapshot().program_state.next_item_id.as_deref(), Some("30"));
+    h.save(|items| items.insert(0, text_item(40, &["new item"])));
+    assert_eq!(selection(&h.engine), (Some(10), Some(1), "b"));
+    h.save(|items| items.retain(|item| item.id != "10"));
+    assert_eq!(selection(&h.engine), (Some(40), Some(0), "new item"));
+}
 #[test]
 fn presentation_steps_cue_images_and_follow_navigation() {
     let mut h = setup();

@@ -28,10 +28,11 @@ impl ConfidenceRenderer {
         let scrolling = self.scroll.running(now) || self.tape.running(now);
         let clock_changed = self.scene.style.clock && self.clock.as_ref().is_none_or(|(text, ..)| *text != clock_text());
         let timer_changed = self.scene.stage.timer.is_some_and(|t| self.timer.as_ref().is_none_or(|(text, ..)| *text != super::stage::timer_text(&t)));
+        let marquee = self.message.as_ref().is_some_and(|m| m.scrolls);
         let built = self.building.as_ref().is_some_and(|(_, done)| !done.is_empty());
         let building = self.building.is_some();
         self.video.activity(now).and(Activity {
-            redraw: scrolling || clock_changed || timer_changed || built,
+            redraw: scrolling || clock_changed || timer_changed || built || marquee,
             settled: !scrolling && !building,
             generation: 0,
             loading: false,
@@ -174,7 +175,7 @@ impl ConfidenceRenderer {
             list.fill(full, [0.0, 0.0, 0.0, video_opacity]);
             self.video.draw(&mut list, full, now);
         }
-        self.draw_stage(&mut list, fonts, &m, size);
+        self.draw_stage(&mut list, fonts, &m, size, now);
         list
     }
 

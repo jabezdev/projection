@@ -7,7 +7,7 @@ import UpdateSettings from './UpdateSettings';
 
 type Tab = 'projection' | 'confidence' | 'backgrounds' | 'system';
 const TABS: [Tab, string][] = [['projection', 'Projection'], ['confidence', 'Confidence'], ['backgrounds', 'Logo & backgrounds'], ['system', 'System']];
-const FONTS = ['Arial', 'Verdana', 'Tahoma', 'Segoe UI', 'Georgia', 'Times New Roman', 'Trebuchet MS', 'Impact', 'sans-serif', 'serif', 'monospace'];
+const FONTS = ['Geist', 'Arial', 'Verdana', 'Tahoma', 'Segoe UI', 'Georgia', 'Times New Roman', 'Trebuchet MS', 'Impact', 'sans-serif', 'serif', 'monospace'];
 
 export default function OutputSettings({ config, onChange, onClose, extraTabs, initialTab }: { config: OutputConfig; onChange: (config: OutputConfig) => Promise<void>; onClose: () => void; extraTabs?: { id: string; label: string; content: ReactNode }[]; initialTab?: string }) {
   const [error, setError] = useState('');
@@ -18,17 +18,17 @@ export default function OutputSettings({ config, onChange, onClose, extraTabs, i
   const color = (key: keyof OutputConfig, label: string) => <label className="setting-color">{label}<input aria-label={label} type="color" value={String(config[key])} onChange={e => update({ [key]: e.target.value })}/></label>;
   const toggle = (key: keyof OutputConfig, label: string) => <label className="setting-check"><input type="checkbox" checked={Boolean(config[key])} onChange={e => update({ [key]: e.target.checked })}/>{label}</label>;
   const select = <K extends keyof OutputConfig>(key: K, label: string, options: [OutputConfig[K], string][]) => <label>{label}<select aria-label={label} value={String(config[key])} onChange={e => update({ [key]: e.target.value } as Partial<OutputConfig>)}>{options.map(([value, text]) => <option key={String(value)} value={String(value)}>{text}</option>)}</select></label>;
-  const fontField = (key: 'font' | 'confidenceFont', label: string) => <><label>{label}<input aria-label={label} list="projection-fonts" value={config[key]} onChange={e => update({ [key]: e.target.value })}/></label><small>Use any font installed on this computer.</small></>;
+  const fontField = (key: 'font' | 'confidenceFont', label: string) => <><label>{label}<input aria-label={label} list="projection-fonts" value={config[key]} onChange={e => update({ [key]: e.target.value })}/></label><small>Geist is built in. Any font installed on this computer also works.</small></>;
   const preview = (target: 'style' | 'confidence-style', note: string) => <aside className="settings-preview"><div className="preview-label">Live preview</div><div className="settings-native-preview"><NativePreview target={target} label={`${target === 'style' ? 'Projection' : 'Confidence'} style preview`}/></div><p>{note}</p><button onClick={() => void onChange(defaultOutputConfig).catch(e => setError(String(e)))}>Reset all output settings</button></aside>;
   const extra = extraTabs?.find(t => t.id === tab);
-  return <div className="modal-backdrop" onKeyDown={e => { if (e.key === 'Escape') onClose();
+  return <div className="modal-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }} onKeyDown={e => { if (e.key === 'Escape') onClose();
     if (e.key === 'Tab') {
       const targets = e.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled), input, select');
       const first = targets[0], last = targets[targets.length - 1];
       if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); }
       if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
     } }}><section className="output-settings" role="dialog" aria-modal="true" aria-label="Settings">
-    <header className="surface-header"><div><small>SETTINGS</small><h2>Screens & system</h2></div><button autoFocus className="icon-button" aria-label="Close settings" onClick={onClose}><Icon name="close"/></button></header>
+    <header className="surface-header"><div><h2>Screens & system</h2></div><button autoFocus className="icon-button" aria-label="Close settings" onClick={onClose}><Icon name="close"/></button></header>
     <nav className="settings-tabs" role="tablist" aria-label="Settings sections">{[...TABS, ...(extraTabs || []).map(t => [t.id, t.label] as [string, string])].map(([id, label]) => <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)}>{label}</button>)}</nav>
     {error && <p role="alert" className="ui-error">{error}</p>}
     <datalist id="projection-fonts">{FONTS.map(font => <option key={font}>{font}</option>)}</datalist>

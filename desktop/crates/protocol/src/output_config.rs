@@ -118,7 +118,7 @@ impl Default for OutputConfig {
     fn default() -> Self {
         Self {
             version: OUTPUT_CONFIG_VERSION,
-            font: "Arial".into(),
+            font: "Geist".into(),
             size: 6.0,
             weight: 800.0,
             italic: false,
@@ -157,7 +157,7 @@ impl Default for OutputConfig {
             shader_speed: 1.0,
             shader_animate: true,
             confidence_size: 4.0,
-            confidence_font: "Segoe UI".into(),
+            confidence_font: "Geist".into(),
             confidence_line_height: 1.35,
             confidence_caps: false,
             confidence_clock: true,
@@ -251,7 +251,7 @@ mod tests {
     fn missing_fields_take_operator_defaults_and_unknown_fields_survive() {
         let config: OutputConfig = serde_json::from_str(r#"{"size": 5, "futureOption": {"a": 1}}"#).unwrap();
         assert_eq!(config.size, 5.0);
-        assert_eq!(config.font, "Arial");
+        assert_eq!(config.font, "Geist");
         assert_eq!(config.transition, 250.0);
         let written = serde_json::to_value(&config).unwrap();
         assert_eq!(written["futureOption"], serde_json::json!({"a": 1}));

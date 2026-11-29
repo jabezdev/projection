@@ -1,0 +1,397 @@
+{
+  "title": "Demo Sunday Service",
+  "notes": "A complete offline practice service following the Sunday Service template. All songs and notices are sample content. The optional Special Number and Special Program sections are included so you can try them. Edit, duplicate, or delete this service freely. Media samples are intentionally short.",
+  "songs": [
+    {
+      "id": "demo-song-joy",
+      "title": "Sing with Joy (Demo)",
+      "archived": false,
+      "tags": [
+        "Demo"
+      ],
+      "credits": {
+        "copyright": "Original PALTO demo words. MIT license."
+      },
+      "current": {
+        "id": "demo-song-joy-v1",
+        "number": 1,
+        "sections": [
+          {
+            "id": "demo-song-joy-v1-part",
+            "kind": "verse",
+            "number": 1,
+            "lyrics": "We gather here with thankful hearts\nTo sing of hope and grace\n\nWith open hands we lift our praise\nTogether in this place"
+          },
+          {
+            "id": "demo-song-joy-c",
+            "kind": "chorus",
+            "lyrics": "Sing with joy, sing with joy\nLet every heart give praise\n\nFor every gift and every breath\nWe bless Your name today"
+          },
+          {
+            "id": "demo-song-joy-v2-part",
+            "kind": "verse",
+            "number": 2,
+            "lyrics": "Through every season You are near\nYour love will lead us on\n\nWe bring our doubts, we bring our dreams\nAnd make Your goodness known"
+          }
+        ],
+        "arrangement": [
+          "demo-song-joy-v1-part",
+          "demo-song-joy-c",
+          "demo-song-joy-v2-part",
+          "demo-song-joy-c"
+        ],
+        "background": "demo-loop"
+      }
+    },
+    {
+      "id": "demo-song-faithful",
+      "title": "You Are Faithful (Demo)",
+      "archived": false,
+      "tags": [
+        "Demo"
+      ],
+      "credits": {
+        "copyright": "Original PALTO demo words. MIT license."
+      },
+      "current": {
+        "id": "demo-song-faithful-v1",
+        "number": 1,
+        "sections": [
+          {
+            "id": "demo-song-faithful-v1-part",
+            "kind": "verse",
+            "number": 1,
+            "lyrics": "When morning light begins to shine\nYour mercy meets us here\n\nThrough quiet days and restless nights\nYour steady love is near"
+          },
+          {
+            "id": "demo-song-faithful-c",
+            "kind": "chorus",
+            "lyrics": "You are faithful, You are good\nOur hope in every storm\n\nWe will trust You, we will follow\nYour love will lead us home"
+          },
+          {
+            "id": "demo-song-faithful-v2-part",
+            "kind": "verse",
+            "number": 2,
+            "lyrics": "When we cannot see the road\nYou walk beside us still\n\nYou give us strength to take one step\nAnd courage for Your will"
+          }
+        ],
+        "arrangement": [
+          "demo-song-faithful-v1-part",
+          "demo-song-faithful-c",
+          "demo-song-faithful-v2-part",
+          "demo-song-faithful-c"
+        ],
+        "background": "shader:aurora"
+      }
+    },
+    {
+      "id": "demo-song-peace",
+      "title": "Go in Peace (Demo)",
+      "archived": false,
+      "tags": [
+        "Demo"
+      ],
+      "credits": {
+        "copyright": "Original PALTO demo words. MIT license."
+      },
+      "current": {
+        "id": "demo-song-peace-v1",
+        "number": 1,
+        "sections": [
+          {
+            "id": "demo-song-peace-v1-part",
+            "kind": "verse",
+            "number": 1,
+            "lyrics": "Let the hope we found together\nBe the hope we take outside\n\nLet our hands bring help and kindness\nLet Your love become our guide"
+          },
+          {
+            "id": "demo-song-peace-c",
+            "kind": "chorus",
+            "lyrics": "We go in peace, we go in hope\nTo love the world You love\n\nIn every word, in every deed\nMay grace be more than enough"
+          },
+          {
+            "id": "demo-song-peace-v2-part",
+            "kind": "verse",
+            "number": 2,
+            "lyrics": "For the lonely and the weary\nMay our doors be open wide\n\nIn our homes and in our city\nLet Your light be multiplied"
+          }
+        ],
+        "arrangement": [
+          "demo-song-peace-v1-part",
+          "demo-song-peace-c",
+          "demo-song-peace-v2-part",
+          "demo-song-peace-c"
+        ],
+        "background": "demo-loop"
+      }
+    }
+  ],
+  "media": [
+    {
+      "id": "demo-welcome",
+      "title": "Demo welcome",
+      "kind": "image",
+      "path": "welcome.png"
+    },
+    {
+      "id": "demo-logo",
+      "title": "Demo church logo",
+      "kind": "image",
+      "path": "logo.png"
+    },
+    {
+      "id": "demo-offering",
+      "title": "Demo giving slide",
+      "kind": "image",
+      "path": "offering.png"
+    },
+    {
+      "id": "demo-special",
+      "title": "Demo special number",
+      "kind": "image",
+      "path": "special-number.png"
+    },
+    {
+      "id": "demo-outreach",
+      "title": "Demo community outreach",
+      "kind": "image",
+      "path": "outreach.png"
+    },
+    {
+      "id": "demo-closing",
+      "title": "Demo closing",
+      "kind": "image",
+      "path": "closing.png"
+    },
+    {
+      "id": "demo-countdown",
+      "title": "Demo countdown (10 seconds)",
+      "kind": "video",
+      "path": "countdown.mp4"
+    },
+    {
+      "id": "demo-loop",
+      "title": "Demo worship background",
+      "kind": "video",
+      "path": "worship-loop.mp4"
+    },
+    {
+      "id": "demo-music",
+      "title": "Demo instrumental (20 seconds)",
+      "kind": "audio",
+      "path": "offering-music.mp3"
+    },
+    {
+      "id": "demo-message-title",
+      "title": "Demo sermon: The Good Shepherd",
+      "kind": "image",
+      "path": "message-title.png"
+    },
+    {
+      "id": "demo-message-provides",
+      "title": "Demo sermon: God provides",
+      "kind": "image",
+      "path": "message-provides.png"
+    },
+    {
+      "id": "demo-message-presence",
+      "title": "Demo sermon: God is with us",
+      "kind": "image",
+      "path": "message-presence.png"
+    },
+    {
+      "id": "demo-message-goodness",
+      "title": "Demo sermon: Goodness follows us",
+      "kind": "image",
+      "path": "message-goodness.png"
+    }
+  ],
+  "parts": {
+    "sunday-welcoming": [
+      {
+        "id": "source-7-welcome",
+        "title": "Welcome",
+        "content": {
+          "kind": "media",
+          "mediaId": "demo-welcome"
+        }
+      },
+      {
+        "id": "source-13-announcements",
+        "title": "Announcements",
+        "content": {
+          "kind": "text",
+          "steps": [
+            "Welcome to our Sunday Service.\nWe are glad you are here.",
+            "Prayer gathering\nWednesday at 7:00 PM",
+            "Meet the team\nStay for a conversation after the service."
+          ]
+        },
+        "notes": "Sample announcements and times. Replace these with your church’s real notices."
+      }
+    ],
+    "sunday-countdown": [
+      {
+        "id": "source-36-service-begins-soon-(10-second-demo)",
+        "title": "Service begins soon (10-second demo)",
+        "content": {
+          "kind": "media",
+          "mediaId": "demo-countdown",
+          "options": {
+            "volume": 0,
+            "confidence": true
+          }
+        },
+        "notes": "A short countdown for trying the controls. Replace with your normal pre-service countdown."
+      }
+    ],
+    "sunday-worship": [
+      {
+        "id": "source-0-",
+        "title": "",
+        "content": {
+          "kind": "song",
+          "songId": "demo-song-joy"
+        }
+      },
+      {
+        "id": "source-0-",
+        "title": "",
+        "content": {
+          "kind": "song",
+          "songId": "demo-song-faithful"
+        }
+      }
+    ],
+    "sunday-offering": [
+      {
+        "id": "source-16-a-cheerful-giver",
+        "title": "A cheerful giver",
+        "content": {
+          "kind": "scripture",
+          "reference": "2 Corinthians 9:6-8",
+          "translation": "kjv"
+        }
+      },
+      {
+        "id": "source-19-tithes-and-offering",
+        "title": "Tithes and Offering",
+        "content": {
+          "kind": "media",
+          "mediaId": "demo-offering"
+        }
+      },
+      {
+        "id": "source-21-offering-instrumental",
+        "title": "Offering instrumental",
+        "content": {
+          "kind": "media",
+          "mediaId": "demo-music",
+          "options": {
+            "looping": true,
+            "volume": 35
+          }
+        },
+        "notes": "Short instrumental sample. Stop or advance when the next part begins."
+      }
+    ],
+    "sunday-special-number": [
+      {
+        "id": "source-14-special-number",
+        "title": "Special Number",
+        "content": {
+          "kind": "media",
+          "mediaId": "demo-special"
+        }
+      },
+      {
+        "id": "source-34-special-number-(instrumental-demo)",
+        "title": "Special number (instrumental demo)",
+        "content": {
+          "kind": "media",
+          "mediaId": "demo-music",
+          "options": {
+            "looping": true,
+            "volume": 55
+          }
+        },
+        "notes": "Short instrumental sample. Stop or advance when the next part begins."
+      }
+    ],
+    "sunday-message": [
+      {
+        "id": "source-17-the-good-shepherd",
+        "title": "The Good Shepherd",
+        "content": {
+          "kind": "scripture",
+          "reference": "Psalm 23:1-6",
+          "translation": "kjv",
+          "parallel": "adb1905"
+        }
+      },
+      {
+        "id": "source-34-the-good-shepherd-—-message-slides",
+        "title": "The Good Shepherd — message slides",
+        "content": {
+          "kind": "presentation",
+          "slides": [
+            "message-title.png",
+            "message-provides.png",
+            "message-presence.png",
+            "message-goodness.png"
+          ]
+        },
+        "notes": "Sample four-slide message outline. Use the Bible cue for the full reading."
+      }
+    ],
+    "sunday-special-program": [
+      {
+        "id": "source-18-community-outreach",
+        "title": "Community outreach",
+        "content": {
+          "kind": "media",
+          "mediaId": "demo-outreach"
+        }
+      },
+      {
+        "id": "source-24-prayer-for-our-community",
+        "title": "Prayer for our community",
+        "content": {
+          "kind": "text",
+          "steps": [
+            "For our neighbours\nFor those who need comfort and practical help",
+            "For our church\nGive us wisdom, courage, and generous hearts."
+          ]
+        },
+        "notes": "Optional example: outreach presentation and prayer. Replace with a testimony, dedication, or other special program."
+      }
+    ],
+    "sunday-closing": [
+      {
+        "id": "source-0-",
+        "title": "",
+        "content": {
+          "kind": "song",
+          "songId": "demo-song-peace"
+        }
+      },
+      {
+        "id": "source-11-benediction",
+        "title": "Benediction",
+        "content": {
+          "kind": "scripture",
+          "reference": "Numbers 6:24-26",
+          "translation": "kjv"
+        }
+      },
+      {
+        "id": "source-24-thank-you-for-joining-us",
+        "title": "Thank you for joining us",
+        "content": {
+          "kind": "media",
+          "mediaId": "demo-closing"
+        }
+      }
+    ]
+  }
+}

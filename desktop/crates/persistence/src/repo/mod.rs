@@ -3,10 +3,12 @@ use rusqlite::{params, Connection};
 use std::path::Path;
 
 pub use history::History;
+pub use demo::DemoBundle;
 pub use remote::Applied;
 pub use sync::DirtyRecord;
 
 mod history;
+mod demo;
 mod media;
 mod remote;
 mod resolve;

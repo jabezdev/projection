@@ -16,3 +16,10 @@ test('media matches by file name, and an empty query lists everything', () => {
   assert.equal(searchLibrary('', songs, media).length, 4);
   assert.equal(searchLibrary('nothing here', songs, media).length, 0);
 });
+
+
+test('song lyrics are searched consistently by quick-add and the Library pickers', () => {
+  const library = [{ id: 'lyrics', title: 'A song', current: { sections: [{ lyrics: 'How sweet the sound' }] } }];
+  assert.equal(searchLibrary('sweet sound', library, [])[0].song.id, 'lyrics');
+  assert.equal(searchLibrary('a sound', library, [])[0].song.id, 'lyrics');
+});

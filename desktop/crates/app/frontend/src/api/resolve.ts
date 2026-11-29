@@ -50,7 +50,7 @@ export function resolveItem(item: ServiceItem, { songs, versions, media }: Catal
 }
 
 export const scriptureTitle = (content: { reference: string; translation: string; parallel?: string }) =>
-  [content.reference.trim() || 'Bible passage', content.translation.toUpperCase(), content.parallel?.toUpperCase()].filter(Boolean).join(' · ');
+  [content.reference.trim() || 'Bible passage', content.translation.toUpperCase(), content.parallel?.toUpperCase()].filter(Boolean).join(' / ');
 
 export function resolveService(service: Service, from: Catalog): LiveService {
   return { service, items: service.items.map(item => resolveItem(item, from)) };

@@ -1,7 +1,22 @@
+use std::time::Duration;
+
+use tauri::{Emitter, Manager};
+
 use core_engine::EngineCommand;
 use protocol::model::{new_id, Service};
 
-use crate::{now_ms, AppState};
+use crate::{now_ms, AppState, Storage};
+
+const SAVE_TIMEOUT: Duration = Duration::from_secs(15);
+
+#[tauri::command]
+pub fn add_demo_service(app: tauri::AppHandle, state: tauri::State<AppState>, dir: tauri::State<crate::commands::DataDir>) -> Result<Service, String> {
+    let db = state.db.lock().map_err(|e| e.to_string())?;
+    let service = crate::startup::demo::add(&db, &dir.0, now_ms()).map_err(|e| e.to_string())?;
+    drop(db);
+    let _ = app.emit("library:changed", vec![service.id.clone()]);
+    Ok(service)
+}
 
 #[tauri::command]
 pub fn list_services(state: tauri::State<AppState>) -> Result<Vec<Service>, String> {
@@ -30,8 +45,24 @@ pub fn load_service(state: tauri::State<AppState>, service_id: String) -> Result
 }
 
 #[tauri::command]
-pub fn save_service(state: tauri::State<AppState>, service: Service) -> Result<(), String> {
-    state.send(EngineCommand::SaveService { service })
+pub async fn save_service(app: tauri::AppHandle, service: Service) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let (state, store) = (app.state::<AppState>(), app.state::<Storage>());
+        let (request, written) = store.expect_save(&service);
+        if let Err(e) = state.send(EngineCommand::SaveService { service }) {
+            store.forget_save(request);
+            return Err(e);
+        }
+        match written.recv_timeout(SAVE_TIMEOUT) {
+            Ok(result) => result,
+            Err(_) => {
+                store.forget_save(request);
+                Err("Saving the service timed out. Your changes may not have been written.".into())
+            }
+        }
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 #[tauri::command]

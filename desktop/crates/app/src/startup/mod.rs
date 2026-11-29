@@ -1,5 +1,6 @@
 mod automatic_backups;
 mod crash_recovery;
+pub(crate) mod demo;
 mod event_bridge;
 mod operator_window;
 mod outputs;
@@ -63,11 +64,22 @@ pub(crate) fn run(app: &mut tauri::App, channels: Channels) -> Result<(), Box<dy
     let mut warnings = settings_files::load_output_and_input_settings(app, &dir);
     let (config, config_path) = settings_files::load_app_config(app, &dir, &channels.engine);
     let mut repo = Repository::new(dir.join(DB_FILENAME))?;
+    let bundled_demo = match demo::install(&repo, &dir, crate::now_ms()) {
+        Ok(id) => id,
+        Err(error) => {
+            log::warn!("Installing the bundled demo: {error:#}");
+            warnings.push(format!("The demo service could not be installed: {error}. PALTO will try again next time."));
+            None
+        }
+    };
     repo.seed_default_template(crate::now_ms())?;
     let bibles = Arc::new(bible::Bibles::new(Some(dir.join(crate::library::bibles::BIBLE_FOLDER))));
     repo.set_bibles(bibles.clone());
     app.manage(crate::library::bibles::BibleStore(bibles));
     let db = Db::new(repo);
+    if let Some(service_id) = bundled_demo {
+        channels.engine.command(core_engine::EngineCommand::LoadService { service_id })?;
+    }
     warnings.extend(crash_recovery::restore_last_service(app, &dir, &db, &channels)?);
 
     app.manage(StartupWarnings(warnings));

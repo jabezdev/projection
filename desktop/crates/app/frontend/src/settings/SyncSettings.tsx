@@ -58,7 +58,7 @@ export default function SyncSettings() {
       </li>)}</ul>
     </fieldset>
     <fieldset><legend>This computer</legend>
-      <small>{status.deviceName} · {status.deployment}</small>
+      <small className="metadata-row"><span>{status.deviceName}</span><span>{status.deployment}</span></small>
       <button className="danger-action" disabled={busy} onClick={() => void run('unpair_sync')}>Disconnect</button>
       <small>Everything stays on this computer. To stop it for good, also remove it on the web: Team → Projection computers.</small>
     </fieldset>
@@ -67,13 +67,13 @@ export default function SyncSettings() {
 }
 
 function CompareDialog({ conflict, onKeep, onClose }: { conflict: Conflict; onKeep: (mine: boolean) => void; onClose: () => void }) {
-  return <div className="modal-backdrop" onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }}>
+  return <div className="modal-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }} onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }}>
     <section className="compact-modal compare-modal" role="dialog" aria-modal="true" aria-label="Compare changes">
       <header>{conflict.title}</header>
       <p className="field-hint">{conflict.label}. It was changed online while it was also changed here. For now both use the online version.</p>
       <div className="compare-columns">
-        <div><span className="eyebrow">Here</span><Shown value={conflict.mine}/></div>
-        <div><span className="eyebrow">Online</span><Shown value={conflict.theirs}/></div>
+        <div><h3>Here</h3><Shown value={conflict.mine}/></div>
+        <div><h3>Online</h3><Shown value={conflict.theirs}/></div>
       </div>
       <div className="modal-actions"><button onClick={onClose}>Decide later</button><button onClick={() => onKeep(false)}>Keep online</button><button className="primary-action" autoFocus onClick={() => onKeep(true)}>Keep mine</button></div>
     </section>

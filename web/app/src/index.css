@@ -1,8 +1,11 @@
 @import "tailwindcss";
 
+@font-face { font-family: Geist; font-style: normal; font-weight: 100 900; font-display: swap; src: url(./fonts/geist.woff2) format("woff2"); }
+@font-face { font-family: Geist; font-style: italic; font-weight: 100 900; font-display: swap; src: url(./fonts/geist-italic.woff2) format("woff2"); }
+
 @theme {
-  --font-sans: Barlow, "Segoe UI", system-ui, sans-serif;
-  --font-label: "Barlow Condensed", Barlow, "Segoe UI", sans-serif;
+  --font-sans: Geist, system-ui, sans-serif;
+  --font-label: Geist, system-ui, sans-serif;
   --color-accent: #ff5a36;
   --color-accent-soft: #ff5a3624;
   --color-variation: #f2a93b;

@@ -750,7 +750,7 @@ export const serviceEvent = {
 } satisfies { type: 'service_changed'; payload: { service: LiveService | null; version: number } };
 export const outputConfig = {
   "version": 2,
-  "font": "Arial",
+  "font": "Geist",
   "size": 6.0,
   "weight": 800.0,
   "italic": false,
@@ -789,7 +789,7 @@ export const outputConfig = {
   "shaderSpeed": 1.0,
   "shaderAnimate": true,
   "confidenceSize": 4.0,
-  "confidenceFont": "Segoe UI",
+  "confidenceFont": "Geist",
   "confidenceLineHeight": 1.35,
   "confidenceCaps": false,
   "confidenceClock": true,

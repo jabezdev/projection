@@ -25,12 +25,12 @@ export default function QuickSearch({ songs, media, canAdd, onAdd, onClose }: { 
     <ul role="listbox" aria-label="Results">{results.map((result, index) => {
       const key = result.kind === 'song' ? `song-${result.song.id}` : `media-${result.media.id}`;
       const title = result.kind === 'song' ? result.song.title : result.media.title;
-      const detail = result.kind === 'song' ? 'Song' : `${result.media.kind} · ${fileName(result.media.path ?? '')}`;
+      const detail = result.kind === 'song' ? 'Song' : `${result.media.kind}: ${fileName(result.media.path ?? '')}`;
       return <li key={key} role="option" aria-selected={index === active} className={index === active ? 'is-active' : ''} onMouseEnter={() => setActive(index)} onClick={() => void add(result)}>
         <Icon name={result.kind === 'song' ? 'library' : result.media.kind === 'image' || result.media.kind === 'presentation' ? 'logo' : result.media.kind}/><span>{title}<small>{detail}</small></span>
       </li>;
     })}</ul>
     {!results.length && <p className="empty-panel">{query ? 'Nothing matches.' : 'The library is empty.'}</p>}
-    <footer><kbd>↑</kbd><kbd>↓</kbd> choose · <kbd>Enter</kbd> add to the service · <kbd>Esc</kbd> close</footer>
+    <footer className="shortcut-hints"><span><kbd>↑</kbd><kbd>↓</kbd> choose</span><span><kbd>Enter</kbd> add to the service</span><span><kbd>Esc</kbd> close</span></footer>
   </section></div>;
 }

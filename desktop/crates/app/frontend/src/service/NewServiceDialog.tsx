@@ -32,7 +32,7 @@ export default function NewServiceDialog({ templates, onCreate, onEditTemplates,
     try { await onCreate(template?.id ?? null, template ? template.parts.filter(p => parts.includes(p.id)).map(p => p.id) : [], title, ms); }
     finally { setBusy(false); }
   }
-  return <div className="modal-backdrop" onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }}>
+  return <div className="modal-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }} onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }}>
     <section className="compact-modal new-service-modal" role="dialog" aria-modal="true" aria-label="New service">
       <header>New service<button className="icon-button" aria-label="Close" onClick={onClose}>✕</button></header>
       <div className="settings-fields new-service-fields">

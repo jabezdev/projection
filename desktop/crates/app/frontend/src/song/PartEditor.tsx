@@ -6,7 +6,7 @@ export type PartEdit = { itemId: string; occurrence: number; label: string; lyri
 export default function PartEditor({ part, onClose, onSave }: { part: PartEdit; onClose: () => void; onSave: (part: PartEdit) => Promise<void> }) {
   const [lyrics, setLyrics] = useState(part.lyrics);
   const [saving, setSaving] = useState(false);
-  return <div className="modal-backdrop" onKeyDown={e => {
+  return <div className="modal-backdrop" onMouseDown={e => { if (e.target === e.currentTarget && !saving) onClose(); }} onKeyDown={e => {
     if (e.key === 'Escape' && !saving) onClose();
     if (e.key === 'Tab') {
       const targets = e.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled), textarea');

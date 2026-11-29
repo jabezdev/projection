@@ -71,8 +71,23 @@ pub(super) fn resolve_face(system: &FontSystem, family: &FamilyChoice, weight: u
     } else {
         Style::Normal
     };
-    let weights: Vec<u16> = faces.iter().filter(|f| f.style == style).map(|f| f.weight.0).collect();
+    let styled: Vec<_> = faces.into_iter().filter(|f| f.style == style).collect();
+    if styled.iter().any(|f| weight_axis_covers(db, f.id, weight)) {
+        return (name, Weight(weight), style);
+    }
+    let weights: Vec<u16> = styled.iter().map(|f| f.weight.0).collect();
     (name, Weight(css_weight(weight, &weights).unwrap_or(weight)), style)
+}
+
+fn weight_axis_covers(db: &cosmic_text::fontdb::Database, id: cosmic_text::fontdb::ID, weight: u16) -> bool {
+    use cosmic_text::skrifa::{MetadataProvider, Tag};
+    db.with_face_data(id, |data, index| {
+        let font = cosmic_text::skrifa::FontRef::from_index(data, index).ok()?;
+        let axis = font.axes().get_by_tag(Tag::new(b"wght"))?;
+        Some((axis.min_value()..=axis.max_value()).contains(&(weight as f32)))
+    })
+    .flatten()
+    .unwrap_or(false)
 }
 
 pub(super) fn css_weight(desired: u16, available: &[u16]) -> Option<u16> {

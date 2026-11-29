@@ -10,12 +10,13 @@ const MAX_HEAD: usize = 16 * 1024;
 const MAX_BODY: usize = 4 * 1024;
 pub const READ_TIMEOUT: Duration = Duration::from_secs(10);
 
-const FILES: &[(&str, &str, &str)] = &[
-    ("/", "text/html; charset=utf-8", include_str!("../remote/index.html")),
-    ("/remote.js", "text/javascript; charset=utf-8", include_str!("../remote/remote.js")),
-    ("/remote.css", "text/css; charset=utf-8", include_str!("../remote/remote.css")),
-    ("/manifest.webmanifest", "application/manifest+json", include_str!("../remote/manifest.webmanifest")),
-    ("/icon.svg", "image/svg+xml", include_str!("../remote/icon.svg")),
+const FILES: &[(&str, &str, &[u8])] = &[
+    ("/", "text/html; charset=utf-8", include_bytes!("../remote/index.html")),
+    ("/remote.js", "text/javascript; charset=utf-8", include_bytes!("../remote/remote.js")),
+    ("/remote.css", "text/css; charset=utf-8", include_bytes!("../remote/remote.css")),
+    ("/manifest.webmanifest", "application/manifest+json", include_bytes!("../remote/manifest.webmanifest")),
+    ("/icon.svg", "image/svg+xml", include_bytes!("../remote/icon.svg")),
+    ("/geist.woff2", "font/woff2", include_bytes!("../remote/geist.woff2")),
 ];
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -125,7 +126,7 @@ pub async fn serve(mut stream: TcpStream, request: Request, pairing: &Pairing, i
                 return respond(&mut stream, status, "application/json", &check(identity, known)).await;
             }
             match FILES.iter().find(|(p, ..)| *p == path || (*p == "/" && path == "/index.html")) {
-                Some((_, content_type, body)) => respond(&mut stream, "200 OK", content_type, body.as_bytes()).await,
+                Some((_, content_type, body)) => respond(&mut stream, "200 OK", content_type, body).await,
                 None => respond(&mut stream, "404 Not Found", "text/plain", b"Not found").await,
             }
         }

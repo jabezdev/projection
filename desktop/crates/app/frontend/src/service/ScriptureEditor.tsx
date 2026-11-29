@@ -19,8 +19,8 @@ export default function ScriptureEditor({ item, content, onContent, onTitle }: {
   return <div className="item-layout">
     <div className="item-layout-top">
       <div className="item-preview"><div className="thumb"><span className="thumb-tile"><Icon name="bible"/><small>Bible</small></span></div></div>
-      <div className="item-layout-head"><span className="eyebrow">Bible passage</span>
-        <label className="item-field item-title">Title<input aria-label="Item title" placeholder={passage?.title ?? 'Shown title'} value={item.title || ''} onChange={e => onTitle(e.target.value)}/></label>
+      <div className="item-layout-head">
+        <label className="item-field item-title">Title<input aria-label="Item title" placeholder={passage?.title.replaceAll(' · ', ' / ') ?? 'Shown title'} value={item.title || ''} onChange={e => onTitle(e.target.value)}/></label>
       </div>
     </div>
     <label className="item-field">Reference <small>Like John 3:16-18, Ps 23 or Juan 3:16; Rom 5:8</small>

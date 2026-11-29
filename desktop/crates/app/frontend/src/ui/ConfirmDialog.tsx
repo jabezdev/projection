@@ -12,7 +12,7 @@ export function useConfirm(): [ReactNode, (message: string, action: string) => P
     setRequest(next);
   }), []);
   const answer = (ok: boolean) => { request?.resolve(ok); requestRef.current = null; setRequest(null); };
-  const dialog = request && <div className="modal-backdrop" onKeyDown={e => { if (e.key === 'Escape') answer(false); }}>
+  const dialog = request && <div className="modal-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) answer(false); }} onKeyDown={e => { if (e.key === 'Escape') answer(false); }}>
     <section className="compact-modal confirm-modal" role="alertdialog" aria-modal="true" aria-label="Confirm">
       <p>{request.message}</p>
       <div className="modal-actions"><button autoFocus onClick={() => answer(false)}>Cancel</button><button className="primary-action" onClick={() => answer(true)}>{request.action}</button></div>

@@ -1,15 +1,22 @@
 import { useEffect, useState } from 'react';
 import { invoke, isTauri, listen } from '../api/tauri';
 
-export function useOutputsShown(): boolean {
+export function useOutputsShown(output?: 'projection' | 'confidence'): boolean {
   const [shown, setShown] = useState(false);
   useEffect(() => {
     let disposed = false;
     let cleanup: (() => void) | undefined;
-    void listen<boolean>('output:shown', ({ payload }) => { if (!disposed) setShown(payload); }).then(unlisten => { if (disposed) unlisten(); else cleanup = unlisten; });
-    void invoke<{ shown: boolean }>('get_output_displays').then(displays => { if (!disposed) setShown(displays.shown); }).catch(() => {});
+    let request = 0;
+    const refresh = () => {
+      const current = ++request;
+      void invoke<{ shown: boolean; outputs: Record<string, { shown: boolean }> }>('get_output_displays').then(displays => {
+        if (!disposed && current === request) setShown(output ? !!displays.outputs[output]?.shown : displays.shown);
+      }).catch(() => {});
+    };
+    void listen<boolean>('output:shown', ({ payload }) => { if (disposed) return; if (output) refresh(); else { ++request; setShown(payload); } }).then(unlisten => { if (disposed) unlisten(); else cleanup = unlisten; });
+    refresh();
     return () => { disposed = true; cleanup?.(); };
-  }, []);
+  }, [output]);
   return shown;
 }
 

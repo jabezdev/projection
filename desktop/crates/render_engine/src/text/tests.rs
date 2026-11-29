@@ -87,3 +87,10 @@ fn missing_families_fall_back_to_installed_aliases() {
         assert_ne!(fonts.resolve(system, "Definitely Not A Font"), FamilyChoice::Named("Definitely Not A Font".into()));
     });
 }
+
+#[test]
+fn geist_is_built_in_and_bold_is_wider_than_light() {
+    assert!(fonts().has_family("Geist"));
+    let width = |weight| layout(&fonts(), "Great is Thy faithfulness", &TextStyle { weight, ..TextStyle::new("Geist", 48.0) }, None).width;
+    assert!(width(800) > width(300), "{} {}", width(800), width(300));
+}

@@ -3,7 +3,7 @@ import { isTauri } from '../api/tauri';
 
 const DIVIDERS = 10;
 const MIN_COLUMN = 140;
-const DEFAULT: Fractions = [0.3, 0.2];
+const DEFAULT: Fractions = [1 / 3, 1 / 3];
 const STORAGE_KEY = 'palto.operator-columns.maximized';
 
 type Fractions = [number, number];

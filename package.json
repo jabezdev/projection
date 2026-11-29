@@ -1,0 +1,8 @@
+{
+  "name": "palto",
+  "private": true,
+  "scripts": {
+    "dev": "bun run --cwd desktop/crates/app dev",
+    "dev:ui": "bun run --cwd desktop/crates/app/frontend dev --port 5175"
+  }
+}

@@ -89,6 +89,7 @@ pub fn handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static 
         set_display,
         get_engine_snapshot,
         list_services,
+        add_demo_service,
         create_service,
         get_service,
         load_service,

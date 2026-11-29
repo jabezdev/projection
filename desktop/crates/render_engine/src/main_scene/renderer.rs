@@ -125,7 +125,7 @@ impl MainRenderer {
                 let laid = match &self.logo_text {
                     Some((width, laid)) if *width == size.0 => laid.clone(),
                     _ => {
-                        let style = TextStyle { weight: 800, line_height: 15.0 * cq, align: TextAlign::Center, ..TextStyle::new("Segoe UI", 10.0 * cq) };
+                        let style = TextStyle { weight: 800, line_height: 15.0 * cq, align: TextAlign::Center, ..TextStyle::new("Geist", 10.0 * cq) };
                         let laid = Arc::new(layout(fonts, "MAGI", &style, Some(geometry.area.w)));
                         self.logo_text = Some((size.0, laid.clone()));
                         laid

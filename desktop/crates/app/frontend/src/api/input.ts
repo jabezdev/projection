@@ -27,7 +27,7 @@ export function triggerLabel(trigger: InputTrigger): string {
     const key = keyNames[trigger.key] || (trigger.key.length === 1 ? trigger.key.toUpperCase() : trigger.key);
     return [trigger.ctrl && 'Ctrl', trigger.alt && 'Alt', trigger.shift && 'Shift', key].filter(Boolean).join('+');
   }
-  if (trigger.device === 'midi') return `MIDI ${trigger.message === 'note' ? 'note' : trigger.message === 'control' ? 'CC' : 'program'} ${trigger.number} · ch ${trigger.channel}`;
+  if (trigger.device === 'midi') return `MIDI ${trigger.message === 'note' ? 'note' : trigger.message === 'control' ? 'CC' : 'program'} ${trigger.number} (channel ${trigger.channel})`;
   return `Stream Deck key ${trigger.button + 1}`;
 }
 
@@ -37,7 +37,7 @@ function ignored(event: KeyboardEvent) {
   const target = event.target as HTMLElement | null;
   if (event.defaultPrevented || event.isComposing || event.repeat) return true;
   if (target?.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]')) return true;
-  return !!document.querySelector('[aria-modal="true"]');
+  return !!document.querySelector('[role="dialog"], [role="alertdialog"], [role="menu"]');
 }
 
 export function useInputBindings(): InputBindings | null {

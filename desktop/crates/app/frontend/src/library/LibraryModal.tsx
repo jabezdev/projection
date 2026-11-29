@@ -9,6 +9,7 @@ import { authorsText } from '../song/credits';
 import { MediaThumb } from './Thumbs';
 import { SlidePreview } from '../song/SlidePreview';
 import { isVideoPath } from '../outputs/preview';
+import { searchLibrary, type SearchResult } from './search';
 import { useVideoPoster } from './useVideoPoster';
 
 type Filter = 'all' | 'song' | Exclude<MediaKind, 'presentation'>;
@@ -21,11 +22,12 @@ type Props = {
   onCatalogChanged: () => Promise<void>;
   onNewSong: () => void;
   onEditSong: (id: string) => void;
+  onAdd?: (entry: SearchResult) => Promise<void>;
   confirm: (message: string, action: string) => Promise<boolean>;
 };
 const key = (entry: Entry) => entry.kind === 'song' ? `s${entry.song.id}` : `m${entry.media.id}`;
 
-export default function LibraryModal({ songs, media: allMedia, onClose, onCatalogChanged, onNewSong, onEditSong, confirm }: Props) {
+export default function LibraryModal({ songs, media: allMedia, onClose, onCatalogChanged, onNewSong, onEditSong, onAdd, confirm }: Props) {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
   const [selected, setSelected] = useState<string | null>(null);
@@ -43,20 +45,17 @@ export default function LibraryModal({ songs, media: allMedia, onClose, onCatalo
   }, []);
   async function run(work: () => Promise<void>) { setBusy(true); setError(''); setNotice(''); try { await work(); } catch (e) { setError(String(e)); } finally { setBusy(false); } }
 
-  const q = query.trim().toLowerCase();
-  const entries: Entry[] = useMemo(() => [
-    ...songs.filter(s => !q || s.title.toLowerCase().includes(q) || draftSteps(s.current).some(t => t.toLowerCase().includes(q))).map(song => ({ kind: 'song' as const, song })),
-    ...media.filter(m => !q || m.title.toLowerCase().includes(q)).map(m => ({ kind: 'media' as const, media: m })),
-  ].filter(e => filter === 'all' || (e.kind === 'song' ? filter === 'song' : e.media.kind === filter)), [songs, media, q, filter]);
+  const q = query.trim();
+  const entries: Entry[] = useMemo(() => searchLibrary(query, songs, media, Infinity).filter(e => filter === 'all' || (e.kind === 'song' ? filter === 'song' : e.media.kind === filter)), [songs, media, query, filter]);
   const current = [...songs.map(song => ({ kind: 'song' as const, song })), ...media.map(m => ({ kind: 'media' as const, media: m }))].find(e => key(e) === selected) ?? null;
   const counts: [Filter, string, number][] = [['all', 'All', songs.length + media.length], ['song', 'Songs', songs.length], ['video', 'Videos', media.filter(m => m.kind === 'video').length], ['image', 'Images', media.filter(m => m.kind === 'image').length], ['audio', 'Audio', media.filter(m => m.kind === 'audio').length]];
 
-  function usedIn(entry: Entry) {
-    return services.filter(service => service.items.some(item => {
+  function usedIn(entry: Entry, list = services) {
+    return list.filter(service => service.items.some(item => {
       const content = item.content;
       if (entry.kind === 'song') return content.kind === 'song' && content.songId === entry.song.id;
       const id = entry.media.id;
-      return (content.kind === 'media' && content.mediaId === id) || (content.kind === 'presentation' && !!entry.media.path && content.slides.includes(entry.media.path)) || item.background === id;
+      return (content.kind === 'media' && content.mediaId === id) || (content.kind === 'presentation' && (content.mediaId === id || !!entry.media.path && content.slides.includes(entry.media.path))) || item.background === id;
     })).map(s => s.title);
   }
   async function importFiles() {
@@ -80,31 +79,35 @@ export default function LibraryModal({ songs, media: allMedia, onClose, onCatalo
     setNotice(result.found ? `Relinked ${result.found} file${result.found === 1 ? '' : 's'}.${result.missing ? ` ${result.missing} still missing.` : ''}` : 'No missing files were found in that folder.');
   }
   async function remove(entry: Entry) {
-    const used = usedIn(entry);
-    const name = entry.kind === 'song' ? entry.song.title : entry.media.title;
-    const message = entry.kind === 'song'
-      ? `Delete “${name}” from the library?${used.length ? ` Services that use it (${used.join(', ')}) keep showing it.` : ''}`
-      : `Remove “${name}” from the library?${used.length ? ` It is used in ${used.join(', ')}; those keep working, since the file itself stays.` : ''}`;
-    if (!(await confirm(message, 'Delete'))) return;
-    await run(async () => {
+    if (busy) return;
+    setBusy(true); setError(''); setNotice('');
+    try {
+      const latest = await invoke<Service[]>('list_services');
+      setServices(latest);
+      const used = usedIn(entry, latest);
+      const name = entry.kind === 'song' ? entry.song.title : entry.media.title;
+      const message = entry.kind === 'song'
+        ? `Delete “${name}” from the library?${used.length ? ` Services that use it (${used.join(', ')}) keep showing it.` : ''}`
+        : `Remove “${name}” from the library?${used.length ? ` It is used in ${used.join(', ')}; remove its uses before deleting it.` : ''}`;
+      if (!(await confirm(message, 'Delete'))) return;
       if (entry.kind === 'song') await invoke('archive_song', { id: entry.song.id, archived: true });
       else await invoke('delete_media', { id: entry.media.id });
       setSelected(null);
       await onCatalogChanged();
       setNotice(`Deleted ${name}.`);
-    });
+    } catch (e) { setError(String(e)); } finally { setBusy(false); }
   }
 
-  return <div className="modal-backdrop" onKeyDown={e => { if (e.key === 'Escape' && !busy && !e.defaultPrevented) onClose(); }}>
+  return <div className="modal-backdrop" onMouseDown={e => { if (e.target === e.currentTarget && !busy) onClose(); }} onKeyDown={e => { if (e.key === 'Escape' && !busy && !e.defaultPrevented) onClose(); }}>
     <section className="library-modal" role="dialog" aria-modal="true" aria-label="Library">
       <header className="library-modal-head">
         <h2>Library</h2>
         <div className="library-search-box"><Icon name="search"/><input autoFocus aria-label="Search the library" placeholder="Search titles and lyrics…" value={query} onChange={e => setQuery(e.target.value)}/></div>
         <span className="grow"/>
-        <button className="primary-action" onClick={onNewSong}><Icon name="plus"/>New song</button>
+        <button className="primary-action" disabled={busy} onClick={onNewSong}><Icon name="plus"/>New song</button>
         <button disabled={busy || !isTauri()} title={isTauri() ? 'Images, videos and audio' : 'Needs the desktop app'} onClick={() => void run(importFiles)}><Icon name="import"/>Import files…</button>
         {isTauri() && <button disabled={busy} onClick={() => void run(importOpenLyrics)}>Import OpenLyrics…</button>}
-        <button className="icon-button" aria-label="Close library" onClick={onClose}><Icon name="close"/></button>
+        <button className="icon-button" aria-label="Close library" disabled={busy} onClick={onClose}><Icon name="close"/></button>
       </header>
       <nav className="library-filters" aria-label="Type">{counts.map(([value, label, count]) => <button key={value} aria-pressed={filter === value} onClick={() => setFilter(value)}>{label}<span>{count}</span></button>)}</nav>
       {missing.length > 0 && <div className="library-banner" role="status"><span>{missing.length} file{missing.length === 1 ? ' is' : 's are'} missing (moved, or on another computer).</span><button disabled={busy} onClick={() => void run(relink)}>{busy ? 'Searching…' : 'Find them in a folder…'}</button></div>}
@@ -112,17 +115,18 @@ export default function LibraryModal({ songs, media: allMedia, onClose, onCatalo
       {notice && <p className="library-notice" role="status">{notice}</p>}
       <div className={`library-modal-body ${current ? 'has-detail' : ''}`}>
         <div className="library-grid" role="list">
-          {entries.map(entry => { const k = key(entry); return <button key={k} role="listitem" className="library-tile" aria-pressed={selected === k} onClick={() => setSelected(selected === k ? null : k)} onDoubleClick={() => { if (entry.kind === 'song') onEditSong(entry.song.id); }}>
+          {entries.map(entry => { const k = key(entry); return <button key={k} role="listitem" className="library-tile" aria-pressed={selected === k} onClick={() => setSelected(selected === k ? null : k)} onDoubleClick={() => { if (entry.kind === 'song' && !busy) onEditSong(entry.song.id); }}>
             {entry.kind === 'song' ? <div className="thumb"><SlidePreview text={draftSteps(entry.song.current)[0] || ''} background={backgroundPath(entry.song.current.background, media)}/></div> : <MediaThumb kind={entry.media.kind} path={entry.media.path ?? ''}/>}
             <strong>{entry.kind === 'song' ? entry.song.title : entry.media.title}</strong>
-            <span>{entry.kind === 'song' ? `Song · ${arranged(entry.song.current).map(sectionCode).join(' ')}` : kindName[entry.media.kind]}</span>
+            <span>{entry.kind === 'song' ? `Song (${arranged(entry.song.current).map(sectionCode).join(' ')})` : kindName[entry.media.kind]}</span>
           </button>; })}
           {!entries.length && <p className="empty-panel">{q ? 'Nothing matches. Song lyrics are searched too.' : filter === 'song' || filter === 'all' ? 'Your library is empty. Create a song or import files.' : 'Nothing of this type yet. Import files to add some.'}</p>}
         </div>
         {current && <Details key={key(current)} entry={current} usedIn={usedIn(current)} busy={busy} media={media}
+          onAdd={onAdd ? () => void run(async () => { await onAdd(current); setServices(await invoke<Service[]>('list_services')); setNotice('Added to the loaded service.'); }) : undefined}
           onEdit={() => current.kind === 'song' && onEditSong(current.song.id)}
           onRename={title => run(async () => { if (current.kind !== 'media') return; await invoke('rename_media', { id: current.media.id, title }); await onCatalogChanged(); })}
-          onDelete={() => void remove(current)}/>}
+          onDelete={() => void remove(current).catch(e => setError(String(e)))}/>}
       </div>
     </section>
   </div>;
@@ -130,7 +134,7 @@ export default function LibraryModal({ songs, media: allMedia, onClose, onCatalo
 
 const kindName: Record<MediaKind, string> = { image: 'Image', video: 'Video', audio: 'Audio', presentation: 'Slides' };
 
-function Details({ entry, usedIn, media, busy, onEdit, onRename, onDelete }: { entry: Entry; usedIn: string[]; media: MediaFile[]; busy: boolean; onEdit: () => void; onRename: (title: string) => Promise<void>; onDelete: () => void }) {
+function Details({ entry, usedIn, media, busy, onAdd, onEdit, onRename, onDelete }: { entry: Entry; usedIn: string[]; media: MediaFile[]; busy: boolean; onAdd?: () => void; onEdit: () => void; onRename: (title: string) => Promise<void>; onDelete: () => void }) {
   const [title, setTitle] = useState(entry.kind === 'song' ? entry.song.title : entry.media.title);
   const original = entry.kind === 'song' ? entry.song.title : entry.media.title;
   return <aside className="library-detail" aria-label="Details">
@@ -150,7 +154,8 @@ function Details({ entry, usedIn, media, busy, onEdit, onRename, onDelete }: { e
       <dt>Used in</dt><dd>{usedIn.length ? usedIn.join(', ') : 'No services'}</dd>
     </dl>
     <div className="library-detail-actions">
-      {entry.kind === 'song' && <button className="primary-action" onClick={onEdit}><Icon name="edit"/>Edit song</button>}
+      {onAdd && <button className="primary-action" disabled={busy} onClick={onAdd}><Icon name="plus"/>Add to service</button>}
+      {entry.kind === 'song' && <button className="primary-action" disabled={busy} onClick={onEdit}><Icon name="edit"/>Edit library song</button>}
       <button className="danger-action" disabled={busy} onClick={onDelete}><Icon name="trash"/>Delete</button>
     </div>
   </aside>;

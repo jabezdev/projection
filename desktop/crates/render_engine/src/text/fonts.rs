@@ -13,6 +13,9 @@ impl Fonts {
             .spawn(|| {
                 let mut system = FontSystem::new();
                 set_generic_families(&mut system);
+                for font in GEIST_FONTS {
+                    system.db_mut().load_font_data(font.to_vec());
+                }
                 system.db_mut().load_font_data(ICON_FONT.to_vec());
                 system
             })

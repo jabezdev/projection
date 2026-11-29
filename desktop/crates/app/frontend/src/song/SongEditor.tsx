@@ -63,14 +63,14 @@ export default function SongEditor({ song, backgrounds = [], heading = 'Library 
       <label className="song-field">Year<input aria-label="Year" inputMode="numeric" value={credits.year ?? ''} onChange={e => { const year = Number(e.target.value); setDirty(true); setCredits(c => ({ ...c, year: e.target.value && Number.isInteger(year) ? year : undefined })); }}/></label>
     </div>
   </div>;
-  return <div ref={dialog} className="song-editor" role="dialog" aria-modal="true" aria-label="Song editor" onKeyDown={e => {
+  return <div className="modal-backdrop song-editor-backdrop" onMouseDown={e => { if (e.target === e.currentTarget && !saving) onClose(); }}><div ref={dialog} className="song-editor" role="dialog" aria-modal="true" aria-label={heading} onKeyDown={e => {
     if (e.key === 'Escape' && !saving && !e.defaultPrevented) onClose();
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); void save(); }
     const key = song && historyKey(e);
     if (key) { e.preventDefault(); void step(key === 'redo'); }
   }}>
-    <header className="song-editor-bar"><span className="eyebrow">{heading}</span><span className="song-editor-name">{name || 'Untitled song'}</span>{song && <HistoryButtons history={history} busy={saving} blocked={dirty ? 'Save or cancel your changes to step through saved edits' : undefined} onStep={redo => void step(redo)}/>}<button disabled={saving} onClick={onClose}>Cancel</button><button className="primary-action" disabled={saving} onClick={() => void save()}>{saving ? 'Saving…' : 'Save song'}</button></header>
+    <header className="song-editor-bar"><span className="song-editor-name">{name || 'Untitled song'}</span>{song && <HistoryButtons history={history} busy={saving} blocked={dirty ? 'Save or cancel your changes to step through saved edits' : undefined} onStep={redo => void step(redo)}/>}<button disabled={saving} onClick={onClose}>Cancel</button><button className="primary-action" disabled={saving} onClick={() => void save()}>{saving ? 'Saving…' : 'Save song'}</button></header>
     {error && <p className="ui-error" role="alert">{error}</p>}
     <SongWorkspace key={revision} title={name} onTitle={changed(setName)} song={draft} onSong={changed(setDraft)} backgrounds={backgrounds} details={details} autoFocusTitle={!song}/>
-  </div>;
+  </div></div>;
 }

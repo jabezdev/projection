@@ -14,14 +14,14 @@ impl Metrics {
         Self { cq: size.0 as f32 / 100.0, w: size.0 as f32, h: size.1 as f32, clock: style.clock, tape: style.tape, footer: 0.0 }
     }
     pub(super) fn with_stage(mut self, shown: bool) -> Self {
-        self.footer = if shown { (10.0 * self.cq).max(36.0) } else { 0.0 };
+        self.footer = if shown { (12.0 * self.cq).max(44.0) } else { 0.0 };
         self
     }
     pub(super) fn footer_top(&self) -> f32 {
         self.h - self.footer
     }
-    pub(super) fn timer_width(&self) -> f32 {
-        28.0 * self.cq
+    pub(super) fn timer_width(&self, text_width: f32) -> f32 {
+        (text_width + 5.0 * self.cq).max(28.0 * self.cq).min(0.6 * self.w)
     }
     pub(super) fn bar(&self) -> bool {
         self.clock || self.tape

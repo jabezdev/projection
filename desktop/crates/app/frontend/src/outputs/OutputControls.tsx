@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { memo, type CSSProperties } from 'react';
 import { Icon } from '../ui/Icons';
 import { LiveMonitor } from './NativePreview';
 import { ScreenSwitch } from './OutputScreens';
@@ -14,7 +14,7 @@ const OVERRIDES: [Override, string, string][] = [
   ['clear', 'Clear', 'Hide the text, keep the background'],
 ];
 
-export default function OutputControls({ display, stage, loading, onDisplay, onError }: { display: DisplayMode; stage?: StageState; loading: Record<string, boolean>; onDisplay: (display: DisplayMode) => void; onError: (message: string) => void }) {
+export default memo(function OutputControls({ display, stage, loading, onDisplay, onError }: { display: DisplayMode; stage?: StageState; loading: Record<string, boolean>; onDisplay: (display: DisplayMode) => void; onError: (message: string) => void }) {
   const outputSizes = useOutputSizes(true);
   const screens = useScreens(onError);
   return <aside className="operator-controls" aria-label="Output controls and previews">
@@ -43,4 +43,4 @@ export default function OutputControls({ display, stage, loading, onDisplay, onE
     </section>
     <StageControls stage={stage} onError={onError}/>
   </aside>;
-}
+});
