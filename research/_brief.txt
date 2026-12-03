@@ -1,0 +1,26 @@
+Research one church/worship presentation software product in depth and write ONE Markdown file about it.
+
+Product: {NAME}
+Hints: {HINT}
+Output file (create it, overwrite nothing else): /home/jabez/Projects/magi/projection-rust/research/{SLUG}.md
+
+Use the web extensively: official site, docs/knowledge base/support articles, release notes or changelogs (every version you can find), GitHub/SourceForge/Launchpad repos (README, releases, tags, package files like package.json/Cargo.toml/requirements, commit history), app store listings, forums, Reddit, review sites, interviews. For open-source projects, inspect the source tree to establish the tech stack with evidence. Do not edit any other file in the repository. Do not run builds.
+
+The file must be a snapshot of this product only (no comparisons to other products, no recommendations, no rankings). Write plain, factual English. Structure:
+
+# {NAME}
+One intro paragraph: what it is, who makes it (company or solo developer, country), license/business model, platforms, first release year, current version and date, and a line saying when and from which sources it was researched.
+
+## Development history
+A timeline table: | When | Version | What landed |, one row per release or release group, from the first public release to today, as complete as the sources allow (for long-lived products, group older years and be detailed for the last 3-4 years). Then a "Patterns" bullet list: release cadence, beta channels, direction of development, recurring themes in fixes, ownership/company changes, notable controversies (pricing changes, subscriptions).
+
+## Features (current version)
+Exhaustive, grouped under ### headings such as: Service planning / playlist, Songs and lyrics, Chords and music, Bible/Scripture, Slides and presentations (PowerPoint/PDF/Keynote), Media (images, video, audio, backgrounds), Live input (cameras, NDI, capture), Text styling and themes/templates, Transitions and animations, Audience output and multiple screens, Stage/confidence display, Remote control and mobile apps, Broadcast and streaming (NDI, alpha key, OBS, SDI), Timers and messages, Integrations (Planning Center, CCLI SongSelect, MIDI, DMX, Stream Deck, etc.), Cloud, sync and collaboration, Import/export and backup, App, settings and languages, Licensing and pricing. Quote specifics: numbers, formats, limits, shortcuts, platform names, prices with currency and date. Mark Pro/paid-tier-only items.
+
+## Tech stack
+Split into "Confirmed" (with the evidence: file names, frameworks in repos, installer contents, job postings, release notes mentioning engines, system requirements) and "Inferred" (with reasoning). Cover UI framework, rendering engine for output, video playback, database/storage, networking for remotes, cloud backend, packaging/updater, OS requirements.
+
+## Sources
+Bullet list of every URL used.
+
+Aim for depth comparable to a long, careful product dossier (typically 250-600 lines). If some section has no public information, say so in one line rather than inventing anything. When finished, reply with the file path and a 3-line summary.

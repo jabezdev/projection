@@ -1,0 +1,5 @@
+Read /home/jabez/Projects/magi/projection-rust/research/_brief.txt and follow it exactly, with these changes:
+- {NAME}, {SLUG} and {HINT} are given below.
+- Write the file to /home/jabez/Projects/magi/projection-rust/research/indie/{SLUG}.md (not research/{SLUG}.md).
+- Starting context only (verify everything): the matching section of /home/jabez/Projects/magi/projection-rust/research/indie-presenters.md if the app is there, and its row in research/indie/_candidates.md.
+- Small projects may be shorter than 250 lines; do not pad. If the file already exists from an interrupted run, finish and improve it.

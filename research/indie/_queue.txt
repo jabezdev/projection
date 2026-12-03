@@ -1,0 +1,92 @@
+lyricdisplay|LyricDisplay| PeterAlaks ; Windows, macOS, Linux; Electron + React 19 + Express/Socket.IO (GPL-3.0+) ; https://lyricdisplay.app 
+cantara|Cantara| Jan Martin Reckel (`reckel-jm` / `CantaraProject`) ; Win, macOS, Linux, Android, Web; Lazarus/FPC (2.x) & Rust/Dioxus (3.x alpha) ; https://www.cantara.app 
+praisenter|Praisenter| William Bittle (`praisenter`) ; Windows, macOS, Linux; Java 25 + JavaFX 26 + Lucene (BSD-3-Clause) ; https://praisenter.org 
+sdb2|Song Database 2 (SDB2)| Mathis (`mathisdt`, Germany) ; Windows, macOS, Linux + Android remote; Java + XML + MQTT (GPL-3.0) ; https://codeberg.org/mathisdt/sdb2 
+epicworship|EpicWorship and EpicWorshipNeo| `iyobo` / Esific ; Windows, macOS, Linux; JavaFX (1.x) & Electron/React (Neo, MIT) ; https://github.com/esific/epicworship 
+praisebase-presenter|PraiseBase Presenter| PraiseBase org ; Windows; C# / WinForms (GPL-3.0) ; https://github.com/PraiseBase-Presenter/PraiseBase-Presenter 
+datasoul|Datasoul| `eduschnell` & `svmello` ; Cross-platform; Java Swing (GPL-2.0) ; https://sourceforge.net/projects/datasoul/ 
+show-slid|Show Slid| `danielqualhato` (Brazil) ; Windows; Lazarus/Free Pascal + SQLite (GPL-3.0) ; https://sourceforge.net/p/showslid/ 
+softprojector|SoftProjector| SoftProjector team (`dmaksimov`, `matvey83`, `vladozar`) ; Windows, macOS, Linux; C++ / Qt (GPL-3.0) ; https://sourceforge.net/p/softprojector 
+worship-him|Worship Him| Freedom Software ; Windows; proprietary commercial / Lite & Power editions ; https://www.sourceforge.net/software/product/Worship-Him 
+songpro|SongPro| Creation Software (UK) ; Windows; proprietary subscription ; https://alternativeto.net/software/songpro/about 
+big-screen|Big Screen| Launch Interactive ; Web / Online; proprietary subscription ; https://www.capterra.com/p/174105/Big-Screen/ 
+crater|Crater Bible Project| Eyetu Kingsley (`vygr-labs` / `CodeKing12`, Nigeria) ; Windows, macOS, Linux; Electron + Astro 5 + SolidJS + NDI ; https://github.com/CodeKing12/crater 
+softpresenter|SoftPresenter| `esraell` ; macOS, Windows, Linux; Rust + Vello + Parley + egui (GPL-3.0+) ; https://softpresenter.com 
+solideoworship|SolideoWorship| `MikeNoppo` (Indonesia) ; Windows, macOS; Rust + iced 0.14 + rusqlite (GPL-3.0) ; https://solideoworship.com/app 
+openpresenter-open-mission|OpenPresenter (open-mission)| `open-mission` (Portuguese) ; Desktop, Web, Docker; Rust/Axum + Svelte 5 + SQLite (GPL-3.0) ; https://github.com/open-mission/openpresenter 
+slovo|Slovo| `roman885-85` (Ukraine) ; macOS (Swift), Windows (.NET), Android (Java), Web remote ; https://github.com/roman885-85/slovo 
+lumen-presenter|Lumen Presenter| Tom (`blue-tj01`) ; Windows, Linux, Web; Electron + Node 24 + TypeScript (GPL-3.0+) ; https://github.com/blue-tj01/LumenPresenter 
+bible-song-pro|Bible Song Pro| Johnson Olakotan (`Johnbatey`) ; OBS/vMix dock + Win/macOS/Linux Electron desktop (`biblesongpro.app`) ; https://biblesongpro.app 
+worship-presentation-assistant|Worship Presentation Assistant| `semiromest` ("IPCA") ; Windows, macOS, Linux, Web; Electron + React + TypeScript (MIT) ; https://github.com/semiromest/Worship-Presentation-Assistant 
+himnova-live|Himnova Live| Nicolas Amorosi ; Windows, macOS, Linux; Electron + TypeScript + libmpv engine (GPL-3.0+) ; https://github.com/NicolasAmorosi/himnova-live 
+worship-q|Worship Q| `iphren` ; macOS, Windows, iOS, Android, Server; Tauri 2 (Rust) + Axum + Vite (MIT) ; https://worship-q.com 
+scripture-pod|Scripture Pod| Joshua Pavan (`Joshuapavan`) ; macOS, Windows, Linux; Tauri (Rust) + JS ; https://github.com/Joshuapavan/Scripture-Pod 
+clearstage|ClearStage| Jeremy Russell (`JemIsaac`) ; Windows; Electron 33 + pdfjs (GPL-3.0-only) ; https://github.com/JemIsaac/ClearStage 
+sermon|Sermon| `AndreyYushchenko` ; Windows, macOS; releases-only binary repo ; https://github.com/AndreyYushchenko/Sermon-Releases 
+vezy-worship|VezyWorship| VEZwolle (Jan-Paul Kleemans & Jeroen Faber, Netherlands) ; Web + Electron; Quasar/Vue + Firebase ; https://github.com/VEZwolle/vezy-worship 
+barymusic|BaryMusic| `barypia` (Poland) ; Web, Windows portable, Docker; Node.js + JS (GPL-3.0) ; https://github.com/barypia/barymusic 
+serif|Serif| Hizkia Felix & Jonathan Filbert (`lytebox`) ; Web (over Resolume); React + Redux ; https://github.com/lytebox/serif 
+gods-assembly-songbook|God's Assembly Songbook| `adonai-reigns` ; Linux, Windows + iPad browser control; TypeScript + Node (AGPL-3.0) ; https://github.com/adonai-reigns/Gods-Assembly-Songbook 
+worship-studio|Worship Studio| `hwalangx` (South Korea) ; Browser (single-file offline HTML5); HTML/JS/CSS ; https://github.com/hwalangx/worship-studio 
+lyrical|Lyrical| `jamesgecko` ; Desktop; Python (ISC) ; https://github.com/jamesgecko/Lyrical 
+freeworship|FreeWorship| FreeWorship team (UK) ; Windows; proprietary freeware + paid Pro tier (C#/.NET) ; https://freeworship.co.uk 
+verseview|VerseVIEW| Biju Thomas (USA / India community) ; Windows, macOS, Android, iOS; Adobe AIR / JS / mobile apps + OBS lower-thirds ; https://verseview.com 
+diatar|Diatár| Diatár team (`diatar-eu`, Hungary) ; Windows, Linux (Flatpak), Android, iOS; Lazarus/Free Pascal + Java + Flutter/Dart (GPL) ; https://diatar.eu 
+visiobible|VisioBible| LaserBeam Soft (Eastern Europe) ; Windows (`VisioBible.exe`); proprietary freeware ; https://visiobible.org.ua 
+cecylia|Cecylia| cheruMedia (Poland) ; Windows + dedicated parish hardware; proprietary commercial ; https://cherumedia.com 
+cloud-of-worship|Cloud of Worship| CoW Labs (Nigeria; `CoW-Labs/cloudofworship`) ; Web + Windows/macOS/Linux desktop; Vue 3, TypeScript, Electron, IndexedDB (AGPL-3.0) ; https://cloudofworship.com 
+worshipstorm-projector|WorshipStorm Projector (Plus & Classic)| kadosh3, LLC (USA) ; iOS, iPadOS, macOS/web hybrid; commercial App Store app ; https://apps.apple.com/us/app/worshipstorm-projector-plus/id6761730242 
+versecast|VerseCAST| Maniacs s.r.o. / "Church Apps" (Slovakia) ; iOS, Android; mobile-first wireless presenter (Chromecast, browser receiver, AirPlay) ; https://versecast.app 
+reuna-presenter|Reuna Presenter| Martin (solo developer) ; Web + Windows (Microsoft Store); browser-native multi-screen app ; https://reunapresenter.com 
+pewbeam|Pewbeam| Dara Sobaloju (Nigeria) ; Windows, macOS; desktop app with offline AI + NDI output ; https://pewbeam.com 
+smartverses|SmartVerses| Emmanuel Crown / RiseByte ; macOS, Windows; desktop app with Whisper/cloud STT, NDI/ProPresenter bridge & MCP ; https://smartverses.app 
+worshipscreen|WorshipScreen| Yevhen Davydenko & small team (Ukraine) ; Web + Windows (`WorshipScreen Studio` on Microsoft Store) ; https://worshipscreen.live 
+salmospro|SalmosPro| SalmosPro (Brazil) ; Windows; offline desktop app (.NET / WPF) ; https://salmospro.com.br 
+projecult|Projecult| Projecult (Brazil) ; Windows / Web; dual-monitor church presenter with QR Wi-Fi remote ; https://projecult.com 
+piano-louvor-ja|Piano Louvor JA| Piano-Louvor-JA org (Brazil; `Piano-Louvor-JA/app`) ; Desktop, Web, Smart TV receivers (webOS/Tizen/AndroidTV); TypeScript + Hono/SQLite ; https://app.pianolouvorja.com.br 
+tajicast|TajiCast| Stefan Wallach (`stefanwallach/TajiCast-releases`) ; Windows; proprietary/freeware desktop installer with NDI & OBS/vMix output ; https://tajicast.com 
+anchorcast|AnchorCast| AnchorCast team (`anchorcastapp-team/anchorcastapp`) ; Windows, macOS, Linux; Electron / JavaScript desktop app (MIT) ; https://www.anchorcastapp.com 
+omni-presenter|Omni Presenter| OmniFaith (`OmniFaith/omni-presenter`) ; Desktop (Windows/macOS/Linux); Rust (152 commits) ; https://github.com/OmniFaith/omni-presenter 
+worship-presenter-kr|WorshipPresenter (hahadark)| `hahadark` (South Korea) ; Desktop; Rust (GPL-3.0) ; https://github.com/hahadark/WorshipPresenter 
+gospel-presenter|GospelPresenter| Lars Arvidsson (`larsabrasha/GospelPresenter`) ; Web / Desktop; TypeScript (AGPL-3.0) ; https://github.com/larsabrasha/GospelPresenter 
+acts2-phyto|acts2-phyto (phyto)| studio-liturgy (`studio-liturgy/acts2-phyto`) ; Web; TypeScript (GPL-3.0) ; https://phyto.live 
+worship-deck|worship-deck| Wira Delta Indonesia (`wiradeltaid/worship-deck`) ; Web + offline PPTX export; JavaScript (MIT) ; https://wiradelta.com/worship-deck 
+isingworship|iSingWorship| Movation Productions Ltd (UK) ; iOS, iPadOS, Android; commercial app ; https://isingworship.com 
+proyecthor|ProyecThor| Eitr Software (`Eitr-Software/ProyecThor`) ; Desktop; C++ ; https://eitr-software.github.io/ProyecThor/ 
+gottesdienst-regie|GottesdienstRegie| `cmoere` (Germany) ; Desktop; TypeScript / Electron ; https://github.com/cmoere/GottesdienstRegie 
+u-control|U-Control| `brunomint` (Brazil / Portuguese) ; Desktop / Web; JavaScript (MIT) ; https://brunomint.github.io/U-Control/ 
+open-adoration|OpenAdoration| Gabri Elles (Colombia; `g0elles/OpenAdoration`) ; Windows / Desktop; C# on .NET 10 (MIT) ; https://github.com/g0elles/OpenAdoration 
+eucaly|eucaly| suku (Sydney, Australia; `sukujgrg/eucaly`) ; macOS; native Swift ; https://sukujgrg.github.io/eucaly/ 
+top-presenter|TopPresenter| `RobyRew` (`RobyRew/TopPresenter`) ; macOS; native SwiftUI + SwiftData (Apache-2.0) ; https://github.com/RobyRew/TopPresenter 
+emetpro|EmetPro| José Chávez (Dominican Republic; `joseMChavez/emetpro`) ; Desktop; TypeScript / Electron (GPL-3.0) ; https://github.com/joseMChavez/emetpro 
+lumen-orisabinone|Lumen (Orisabinone)| Orisabinone Daniel Oluwaseyifunmi (`OrisabinoneDanielO/Lumen`) ; Desktop; C++ (GPL-3.0) ; https://github.com/OrisabinoneDanielO/Lumen 
+lumen-presenter-gowtham|Lumen Presenter (gowthamrajum)| `gowthamrajum` (`gowthamrajum/lumen-presenter`) ; Windows, macOS, Linux; TypeScript / Electron ; https://github.com/gowthamrajum/lumen-presenter 
+royman-worship-app|Royman Worship App| Royman (Indonesia; `roymandev/worship-app`) ; Web; TypeScript ; https://worship-app.royman.dev/ 
+voxxa|Voxxa| `nategroks` (`nategroks/voxxa`) ; Desktop; Rust (GPL-3.0) ; https://github.com/nategroks/voxxa 
+messageflow-media|MessageFlow Media| Josue Kabuya (South Africa; `josuekb09/messageflow-media`) ; Windows; C# ; https://messageflow-media.vercel.app 
+church-projector-de|Church-Projector| `Church-Projector` (`Church-Projector/Church-Projector`, Germany) ; Windows / Desktop; C# (MIT) ; https://church-projector.de/ 
+chrome-bible-utilities|Chrome Bible Utilities| Nicolae Matei (Cluj-Napoca, Romania; `nmatei/chrome-bible-utilities`) ; Chrome / Chromium browser extension; JavaScript ; https://github.com/nmatei/chrome-bible-utilities 
+lentera-worship|Lentera Worship| Kornelius Jonathan Manik (Indonesia; `Kornelius1/lentera-worship`) ; Desktop; JavaScript (Apache-2.0) ; https://github.com/Kornelius1/lentera-worship 
+ceflyrics|CEFLYRICS| `Dust-03` (`Dust-03/CEFLYRICS`) ; Desktop + mobile web remote; TypeScript (GPL-3.0) ; https://github.com/Dust-03/CEFLYRICS 
+luxpresenter|LuxPresenter| `Luxbane` (`Luxbane/LuxPresenter` & `LuxPresenter-Qt6`) ; Windows / Linux; C# WPF on .NET 10 + companion C++/Qt6 port (GPL-3.0) ; https://github.com/Luxbane/LuxPresenter 
+videopsalm-gpui|VideoPsalm GPUI| Jeremy Nwachukwu (`Jemo69/videopsalm-gpui`) ; Desktop; Rust + Zed GPUI ; https://github.com/Jemo69/videopsalm-gpui 
+zioncast|ZionCast| `GreatDev14` (`GreatDev14/ZionCast`) ; Desktop; Electron + JavaScript ; https://zioncast.vercel.app 
+live-church-captions|Live Church Captions| Church Cap (`Church-Cap/Live-Church-Captions`) ; Windows, macOS, Linux; Python + Whisper (MIT) ; https://www.churchcap.org 
+lyrix-cast|LyriX Cast| Faith Companion Studios ; Windows (Microsoft Store) + Wi-Fi mobile remote ; https://apps.microsoft.com 
+cueworship-slides|CueWorship Slides| CueWorship LLC ; iOS / iPadOS; native mobile presenter ; https://cueworship.org 
+worshipflow-presenter|WorshipFlow: Church Presenter| WorshipFlow (Google Play) ; Android + browser/TV Wi-Fi receiver ; https://play.google.com 
+gospelslides|GospelSlides| GospelSlides ; Web; browser-based SaaS presenter ; https://gospelslides.com 
+floodlight-presenter|Floodlight Presenter| Floodlight (`gitlab.com/floodlight/presenter`) ; Linux; Vala / GTK + Meson (packaged on AUR) ; https://gitlab.com/floodlight/presenter 
+vista-presenter|Vista| Pipeline Youth Media (`gitlab.com/pipeline-youth/media/vista`) ; Windows; Python + Inno Setup ; https://gitlab.com/pipeline-youth/media/vista 
+dauf|Dauf| Daniel B. Landes (`gitlab.com/dauf-l/dauf-app`) ; Web / Docker; TypeScript ; https://gitlab.com/dauf-l/dauf-app 
+prompt-live|Prompt-Live| `jfpucheu` (`jfpucheu/prompt-live`) ; macOS, Windows; Python ; https://jfpucheu.github.io/prompt-live/ 
+openworship-jaycho|OpenWorship (Jay Cho)| Jay Cho (Seoul, South Korea; `jaycho1214/openworship`) ; macOS, Windows, Linux; TypeScript / Electron (MIT) ; https://github.com/jaycho1214/openworship 
+bibletime-presenter|BibleTime (anthonycifuentes)| Anthony Cifuentes (`anthonycifuentes/bibletime`) ; Web / Desktop; TypeScript (MIT) ; https://bibletime-app.vercel.app 
+bible-projector-cn|bible-projector (mpureagent)| `mpureagent` (`mpureagent/bible-projector`) ; Desktop; Python ; https://github.com/mpureagent/bible-projector 
+open-sacred-music|Open Sacred Music| `hifihedgehog` (USA; `hifihedgehog/open-sacred-music`) ; Windows; C# (MIT) ; https://github.com/hifihedgehog/open-sacred-music 
+arabic-church-assistant|Arabic Church Assistant| Sameh Faragallah (`SamehFaragallah/arabic-church-assistant`) ; Web / Desktop; JavaScript ; https://samehfaragallah.github.io/arabic-church-assistant/ 
+anthem|Anthem (Euthus)| Ratnakar Boddu (`Rtnkr/anthem` & `Rtnkr/euthus`) ; macOS, Windows; releases-only desktop builds ; https://github.com/Rtnkr/anthem 
+orthodox-presenter|Orthodox Presenter| David Bishai (USA; `dbishai/orthodox-presenter`) ; Web; JavaScript (MIT) ; https://dbishai.github.io/orthodox-presenter 
+ramedia|RAMEDIA| `michaelyuswandi` (`michaelyuswandi/RAMEDIA`) ; Windows, macOS, Linux; TypeScript / Electron (GPL-3.0) ; https://github.com/michaelyuswandi/RAMEDIA 
+kinak|Kinak| `pkt2021` (`pkt2021/Kinak`, Slovakia) ; Desktop; Python + HTML + PyInstaller ; https://github.com/pkt2021/Kinak 
+bible-presenter-tn|Bible_Presenter (Tamil Nadu)| `navinrajrofficial-hub` (`navinrajrofficial-hub/Bible_Presenter`) ; Desktop / Web; JavaScript ; https://github.com/navinrajrofficial-hub/Bible_Presenter 
