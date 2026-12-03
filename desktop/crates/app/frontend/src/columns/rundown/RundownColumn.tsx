@@ -16,7 +16,6 @@ import SessionFooter from './SessionFooter';
 import RemoveSectionDialog, { type Removal } from './RemoveSectionDialog';
 import { useCollapsed } from './useCollapsed';
 import { useRundownDrag } from './useRundownDrag';
-import { useCurrentVisible } from './useCurrentVisible';
 import { usePaneWidth } from './usePaneWidth';
 import { cueStatus, groupRundown } from './rundown';
 
@@ -59,12 +58,11 @@ export default function RundownColumn({ live, pending, projectionShown, serviceR
   const sections = sectionsOf(items);
   const groups = groupRundown(live?.items ?? []);
   const sources = new Map(items.map(item => [item.id, item]));
-  const numbers = new Map(items.filter(item => item.content.kind !== 'header').map((item, index) => [item.id, index + 1]));
+  const itemCount = items.filter(item => item.content.kind !== 'header').length;
   const status = useMemo(() => cueStatus(projectionShown, !!pending, program?.display), [projectionShown, pending, program?.display]);
   const activeItem = live?.items.find(item => item.id === activeId);
   const drag = useRundownDrag(groups, sections);
   const { dragged, drop, draggedSection } = drag;
-  const currentVisible = useCurrentVisible(list, activeId, live, collapsed);
 
   function jumpToCurrent() {
     const group = groups.find(group => group.items.some(item => item.id === activeId));
@@ -112,22 +110,24 @@ export default function RundownColumn({ live, pending, projectionShown, serviceR
 
   return <section ref={pane} className="session-pane rundown-pane" aria-label="Service rundown">
     <ServiceMenu live={live} services={services} persist={persist} onLoad={onLoadService} onEdit={() => onEditService()} onListChanged={onServicesChanged} confirm={confirm} onError={onError}/>
-    {live && <RundownToolbar lastId={items.at(-1)?.id ?? null} sections={sections} itemCount={numbers.size} templates={templates} busy={actions.busy} history={actions.history}
+    {live && <RundownToolbar lastId={items.at(-1)?.id ?? null} sections={sections} itemCount={itemCount} templates={templates} busy={actions.busy} history={actions.history}
       onInsert={onInsert} onAddSection={onAddSection} onLoadTemplates={() => void run(async () => setTemplates(await invoke<ServiceTemplate[]>('list_templates')))}
       onAddPart={(template, partId) => void run(() => actions.addPart(template, partId))} onStep={redo => void run(() => actions.step(redo))}
       onCollapse={setCollapsed} onRemoveEmpty={() => void run(actions.removeEmpty)}/>}
-    <div ref={list} className="pane-scroll run-list" aria-label="Service items"
-      onDragOver={event => { if (dragged) event.preventDefault(); }}
-      onDrop={event => { event.preventDefault(); if (dragged && drop) void run(() => actions.move(dragged, drop.id, drop.before)); drag.finish(); }}
-      onDragLeave={event => { if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) drag.setDrop(null); }}>
-      {(!live || !items.length) && <RundownEmpty loaded={!!live} onInsert={anchor => onInsert(null, anchor)}/>}
-      {live && items.length > 0 && gap(null)}
-      {groups.map(group => <RundownGroup key={group.section?.id ?? 'loose'} group={group} hidden={group.section ? collapsed.has(group.section.id) : false}
-        program={program} status={status} busy={actions.busy} sources={sources} numbers={numbers} drag={drag} handlers={handlers}
-        canMove={(id, direction) => !!moveTarget(id, direction)} gap={gap} onToggle={hide => group.section && setCollapsed(group.section.id, hide)} onInsert={onInsert}/>)}
+    <div className="rundown-scroll-frame">
+      <div tabIndex={0} ref={list} className="pane-scroll run-list" data-has-current={activeItem ? true : undefined} aria-label="Service items"
+        onDragOver={event => { if (dragged) event.preventDefault(); }}
+        onDrop={event => { event.preventDefault(); if (dragged && drop) void run(() => actions.move(dragged, drop.id, drop.before)); drag.finish(); }}
+        onDragLeave={event => { if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) drag.setDrop(null); }}>
+        {(!live || !items.length) && <RundownEmpty loaded={!!live} onInsert={anchor => onInsert(null, anchor)}/>}
+        {live && items.length > 0 && gap(null)}
+        {groups.map(group => <RundownGroup key={group.section?.id ?? 'loose'} group={group} hidden={group.section ? collapsed.has(group.section.id) : false}
+          program={program} status={status} busy={actions.busy} sources={sources} drag={drag} handlers={handlers}
+          canMove={(id, direction) => !!moveTarget(id, direction)} gap={gap} onToggle={hide => group.section && setCollapsed(group.section.id, hide)} onInsert={onInsert}/>)}
+      </div>
+      {activeItem && !dragged && <JumpToCurrent list={list} item={activeItem} live={live} collapsed={collapsed} status={status} onJump={jumpToCurrent}/>}
     </div>
     {dragged && <div className="rundown-drag-notice" role="status">{draggedSection ? `Moving section and ${draggedSection.end - draggedSection.start - 1} items together` : 'Drop between items to reorder'}</div>}
-    {activeItem && !currentVisible && !dragged && <JumpToCurrent title={activeItem.title} status={status} onJump={jumpToCurrent}/>}
     {actions.notice && <div className="schedule-notice" role="status"><span>{actions.notice}</span>{actions.history.undo && <button disabled={actions.busy} onClick={() => void run(() => actions.step(false))}>Undo</button>}</div>}
     <SessionFooter onOpenLibrary={onOpenLibrary} onOpenBible={onOpenBible} onOpenSettings={onOpenSettings}/>
     {removing && <RemoveSectionDialog removal={removing} onClose={() => setRemoving(null)} onRemove={withItems => void run(() => withItems ? actions.remove(removing.id, true) : actions.remove(removing.id))}/>}

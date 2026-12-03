@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { invoke, isTauri, listen } from '../api/tauri';
 import { useVideoPoster } from '../library/useVideoPoster';
-import { coverChanged, visibleMonitorRect, type MonitorRect } from './monitorVisibility';
+import { coverChanged, monitorOverlays, visibleMonitorRect, type MonitorRect } from './monitorVisibility';
 
 type Target = 'projection' | 'confidence' | 'style' | 'confidence-style';
 export function NativePreview({ target, label }: { target: Target; label: string }) {
@@ -44,6 +44,7 @@ export function LiveMonitor({ target, label }: { target: 'projection' | 'confide
     let disposed = false;
     let frame = 0;
     let sent = 'unsent';
+    let overlays = monitorOverlays();
     const send = (rect: MonitorRect | null) => {
       const key = JSON.stringify(rect);
       if (key === sent) return;
@@ -55,15 +56,26 @@ export function LiveMonitor({ target, label }: { target: 'projection' | 'confide
     const update = () => {
       frame = 0;
       if (disposed) return;
-      send(visibleMonitorRect(node));
+      overlays = monitorOverlays();
+      send(visibleMonitorRect(node, overlays));
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    const onScroll = (event: Event) => {
+      const scroller = event.target;
+      if (!(scroller instanceof HTMLElement) || scroller.contains(node)) {
+        schedule();
+        return;
+      }
+      for (const overlay of overlays) {
+        if (scroller.contains(overlay)) { schedule(); return; }
+      }
+    };
     const resize = new ResizeObserver(() => { if (frame) cancelAnimationFrame(frame); update(); });
     resize.observe(node);
     const mutations = new MutationObserver(records => { if (coverChanged(records) && !visibleMonitorRect(node)) send(null); schedule(); });
     mutations.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class', 'hidden', 'aria-modal', 'data-covers-monitors'] });
     window.addEventListener('resize', schedule);
-    window.addEventListener('scroll', schedule, true);
+    window.addEventListener('scroll', onScroll, { capture: true, passive: true });
     document.addEventListener('visibilitychange', schedule);
     schedule();
     return () => {
@@ -72,7 +84,7 @@ export function LiveMonitor({ target, label }: { target: 'projection' | 'confide
       resize.disconnect();
       mutations.disconnect();
       window.removeEventListener('resize', schedule);
-      window.removeEventListener('scroll', schedule, true);
+      window.removeEventListener('scroll', onScroll, true);
       document.removeEventListener('visibilitychange', schedule);
       send(null);
     };

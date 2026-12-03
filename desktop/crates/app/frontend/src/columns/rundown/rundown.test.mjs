@@ -84,23 +84,25 @@ async function drag(element, type, y = 0) {
   await act(async () => element.dispatchEvent(event));
 }
 
-test('rundown starts compact, counts cues without section headings, and identifies the next item', async () => {
+test('rundown starts expanded, counts cues without section headings, and omits secondary labels', async () => {
   await render();
-  expect(document.querySelector('.rundown-count').textContent).toBe('11 items');
+  expect(document.querySelector('.schedule-heading small').textContent).toBe('11');
   expect(document.querySelectorAll('.run-item')).toHaveLength(11);
-  expect(document.querySelectorAll('.run-item-details')).toHaveLength(0);
-  expect(row('i103').textContent).toContain('4 parts');
-  expect(row('i106').textContent).toContain('4 slides');
-  expect(row('i102').querySelector('.run-state').textContent).toBe('Next');
-  expect(row('i101').querySelector('.run-state').textContent).toBe('Cued');
+  expect(document.querySelectorAll('.run-item-details')).toHaveLength(document.querySelectorAll('.run-expand').length);
+  expect(row('i103').textContent).not.toContain('4 parts');
+  expect(row('i106').textContent).not.toContain('4 slides');
+  expect(row('i102').querySelector('.run-state')).toBeNull();
+  expect(row('i101').querySelector('.run-state')).toBeNull();
 });
 
 test('cue, inspect, edit, and part editing have separate hit targets', async () => {
   await render();
+  await click(button('Hide parts for Great Is Thy Faithfulness'));
   await click(button('Show parts for Great Is Thy Faithfulness'));
   expect(row('i103').querySelector('.run-item-details')).not.toBeNull();
   expect(props.onCue).not.toHaveBeenCalled();
-  await click(button('Edit Great Is Thy Faithfulness'));
+  await click(button('Actions for Great Is Thy Faithfulness'));
+  await click(button('Edit for this service'));
   expect(props.onEditService).toHaveBeenCalledWith('i103');
   expect(props.onCue).not.toHaveBeenCalled();
   await click(button('Cue Great Is Thy Faithfulness'));
@@ -112,14 +114,15 @@ test('cue, inspect, edit, and part editing have separate hit targets', async () 
   expect(props.onEditPart.mock.calls.at(-1)[0]).toMatchObject({ itemId: 'i103', occurrence: 1 });
 });
 
-test('current content expands automatically and another item can be inspected alongside it', async () => {
+test('manual collapse persists when the current cue changes', async () => {
   await render({ program: { ...props.program, active_item_id: 'i103' } });
   expect(row('i103').querySelector('.run-item-details')).not.toBeNull();
-  await click(button('Show parts for Be Thou My Vision'));
-  expect(row('i104').querySelector('.run-item-details')).not.toBeNull();
+  await click(button('Hide parts for Be Thou My Vision'));
+  expect(row('i104').querySelector('.run-item-details')).toBeNull();
   expect(row('i103').querySelector('.run-item-details')).not.toBeNull();
   await render({ program: { ...props.program, active_item_id: 'i106' } });
-  expect(row('i103').querySelector('.run-item-details')).toBeNull();
+  expect(row('i104').querySelector('.run-item-details')).toBeNull();
+  expect(row('i103').querySelector('.run-item-details')).not.toBeNull();
   expect(row('i106').querySelectorAll('.slide-key')).toHaveLength(4);
   expect(props.onCue).not.toHaveBeenCalled();
   await click(button('Cue slide 3 of Sermon slides (PDF)'));
@@ -140,9 +143,9 @@ test('on-air status requires the projection to be shown, loaded, and in live mod
   await render({ pending: false });
   expect(row('i101').querySelector('.run-state').textContent).toBe('On air');
   await render({ program: { ...props.program, display: 'black' } });
-  expect(row('i101').querySelector('.run-state').textContent).toBe('Cued');
+  expect(row('i101').querySelector('.run-state')).toBeNull();
   await render({ projectionShown: false });
-  expect(row('i101').querySelector('.run-state').textContent).toBe('Cued');
+  expect(row('i101').querySelector('.run-state')).toBeNull();
   expect(cueStatus(false, true).label).toBe('Cued');
   expect(cueStatus(true, false, 'logo').description).toContain('Logo');
   expect(cueStatus(true, false, 'clear').description).toContain('Clear');
@@ -153,7 +156,7 @@ test('section collapse and jump to current preserve the cue', async () => {
   const section = document.querySelector('[data-rundown-item="i112"]');
   await click(section.querySelector('.run-section-toggle'));
   expect(row('i103')).toBeNull();
-  expect(section.textContent).toContain('Cued');
+  expect(section.textContent).not.toContain('Cued');
   await act(() => intersections.at(-1).callback([{ isIntersecting: false, intersectionRatio: 0 }]));
   await click(document.querySelector('.rundown-jump'));
   await act(async () => { await new Promise(resolve => setTimeout(resolve, 5)); });
@@ -213,7 +216,7 @@ test('service selector, item picker, and section controls focus without scrollin
     expect(document.activeElement.getAttribute('aria-label')).toBe('Find a service');
     expect(focus).toHaveBeenLastCalledWith({ preventScroll: true });
 
-    await click(button('Add a section or template part'));
+    await click(button('Schedule options'));
     expect(document.activeElement.textContent).toBe('New section');
     expect(focus).toHaveBeenLastCalledWith({ preventScroll: true });
 
@@ -244,8 +247,9 @@ test('projection keyboard shortcuts are suspended while an action menu is open',
 test('busy state blocks changes while cue and inspection remain available', async () => {
   await render({ actions: { ...props.actions, busy: true } });
   expect(button('Add item').disabled).toBe(true);
-  expect(button('Edit Great Is Thy Faithfulness').disabled).toBe(true);
+  expect(button('Actions for Great Is Thy Faithfulness').disabled).toBe(true);
   expect(button('Reorder Great Is Thy Faithfulness').getAttribute('draggable')).toBe('false');
+  await click(button('Hide parts for Great Is Thy Faithfulness'));
   await click(button('Show parts for Great Is Thy Faithfulness'));
   expect(row('i103').querySelector('.run-item-details')).not.toBeNull();
   await click(button('Cue Great Is Thy Faithfulness'));
@@ -338,4 +342,16 @@ test('grouping preserves loose cues and empty sections; metadata uses the source
   const groups = groupRundown([text, section('a'), section('b')]);
   expect(groups.map(group => [group.section?.id ?? null, group.items.length])).toEqual([[null, 1], ['a', 0], ['b', 0]]);
   expect(itemSummary(text, { id: 'text', content: { kind: 'scripture', reference: 'John 3:16', translation: 'KJV' } })).toEqual(['KJV', '1 slide']);
+});
+
+test('scrolling past the current cue toggles the jump button without scanning the schedule', async () => {
+  await render();
+  const search = spyOn(props.live.items, 'find');
+  try {
+    for (const visible of [false, true, false, true]) {
+      await act(() => intersections.at(-1).callback([{ isIntersecting: visible, intersectionRatio: Number(visible) }]));
+      expect(!!document.querySelector('.rundown-jump')).toBe(!visible);
+    }
+    expect(search.mock.calls.length).toBe(0);
+  } finally { search.mockRestore(); }
 });

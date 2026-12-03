@@ -140,3 +140,35 @@ test('ordinary page changes wait for the next frame before measuring', async () 
     expect(monitorCalls()).toEqual([]);
   } finally { browser.HTMLElement.prototype.getBoundingClientRect = measure; }
 });
+
+test('scrolling either operator list skips unrelated monitor measurements', async () => {
+  const schedule = document.createElement('div');
+  const lyrics = document.createElement('div');
+  await settle(() => document.body.append(schedule, lyrics));
+  const measure = browser.HTMLElement.prototype.getBoundingClientRect;
+  let reads = 0;
+  browser.HTMLElement.prototype.getBoundingClientRect = function () {
+    reads++;
+    return measure.call(this);
+  };
+  try {
+    for (const list of [schedule, lyrics]) {
+      for (let i = 0; i < 10; i++) {
+        await settle(() => list.dispatchEvent(new browser.Event('scroll')));
+      }
+    }
+    expect(reads).toBe(0);
+    await settle(() => host.dispatchEvent(new browser.Event('scroll')));
+    expect(reads).toBeGreaterThan(0);
+  } finally { browser.HTMLElement.prototype.getBoundingClientRect = measure; }
+});
+
+test('scrolling an overlay ancestor still updates monitor coverage', async () => {
+  const list = document.createElement('div');
+  const panel = popup(new DOMRect(12, 80, 350, 210));
+  list.append(panel);
+  await settle(() => document.body.append(list));
+  boxes.set(panel, new DOMRect(850, 90, 350, 210));
+  await settle(() => list.dispatchEvent(new browser.Event('scroll')));
+  expect(monitorCalls()).toEqual([{ target: 'projection', rect: null }]);
+});

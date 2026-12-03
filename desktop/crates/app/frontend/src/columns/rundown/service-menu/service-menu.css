@@ -24,6 +24,7 @@
 .rundown-pane .service-new .ui-icon { width: 13px; height: 13px; }
 .rundown-pane .service-heading > .icon-button { width: 24px; height: 24px; }
 .rundown-pane .service-name { flex: 1; min-width: 0; min-height: 28px; gap: 8px; padding: 0; box-shadow: none; background: transparent; font-size: 16px; font-weight: 550; line-height: 1.3; letter-spacing: 0; }
+.rundown-pane .rundown-service:has(> .service-heading:is(:hover, :focus-within)) { background-color: var(--bg-4); }
 .rundown-pane .service-name:hover { color: #fff; background: transparent; }
 .rundown-pane .service-name > span { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .rundown-pane .service-name > .ui-icon { width: 16px; height: 16px; margin-right: 3px; }

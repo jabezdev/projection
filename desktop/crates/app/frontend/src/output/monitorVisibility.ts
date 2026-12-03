@@ -9,7 +9,11 @@ export function coverChanged(records: MutationRecord[]): boolean {
     : [...record.addedNodes].some(added => added.nodeType === 1 && ((added as Element).matches(OVERLAYS) || !!(added as Element).querySelector(OVERLAYS))));
 }
 
-export function visibleMonitorRect(node: HTMLElement): MonitorRect | null {
+export function monitorOverlays() {
+  return document.querySelectorAll<HTMLElement>(OVERLAYS);
+}
+
+export function visibleMonitorRect(node: HTMLElement, overlays = monitorOverlays()): MonitorRect | null {
   if (document.visibilityState !== 'visible') return null;
   const box = node.getBoundingClientRect();
   if (box.width < 2 || box.height < 2) return null;
@@ -20,7 +24,7 @@ export function visibleMonitorRect(node: HTMLElement): MonitorRect | null {
     if (parent.hidden || style.display === 'none' || style.visibility === 'hidden') return null;
     if (style.overflow !== 'visible' && !inside(parent.getBoundingClientRect())) return null;
   }
-  for (const overlay of document.querySelectorAll<HTMLElement>(OVERLAYS)) {
+  for (const overlay of overlays) {
     if (overlay.closest('[hidden]')) continue;
     const style = getComputedStyle(overlay);
     if (style.display === 'none' || style.visibility === 'hidden') continue;
