@@ -1,6 +1,6 @@
 import type { Cleared, LayerCommand, ProgramState } from '../api/useEngine';
 
-const NONE: Cleared = { background: false, slide: false, audio: false, messages: false };
+const NONE: Cleared = { background: false, slide: false, audio: false, messages: false, graphics: false };
 const any = (cleared: Cleared) => Object.values(cleared).some(Boolean);
 const same = (a: Cleared, b: Cleared) => (Object.keys(a) as (keyof Cleared)[]).every(key => a[key] === b[key]);
 
@@ -14,7 +14,7 @@ export class DemoLayers {
       if (this.restore) this.set(program, this.restore, null);
       return;
     }
-    const next = command.type === 'clear_all' ? { background: true, slide: true, audio: true, messages: old.messages }
+    const next = command.type === 'clear_all' ? { background: true, slide: true, audio: true, messages: old.messages, graphics: true }
       : { ...old, [command.payload.layer]: !old[command.payload.layer] };
     if (!same(next, old)) this.set(program, next, any(next) ? old : null);
   }

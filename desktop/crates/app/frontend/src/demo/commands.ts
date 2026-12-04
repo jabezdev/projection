@@ -7,6 +7,7 @@ import { isPast, newId, type MediaFile, type Service, type ServiceItem, type Son
 import { dropHistory, historyOf, recordService, recordSong, stepService, stepSong } from './history';
 import { runTemplateCommand } from './templates';
 import { runThemeCommand } from './themes';
+import { runEmphasis } from './emphasis';
 import { runBibleCommand } from './bible';
 import type { TimerAction } from '../api/useEngine';
 
@@ -189,7 +190,8 @@ export async function runDemoCommand<T = unknown>(engine: UiOnlyEngine, command:
 
       case 'engine_command': {
         const raw = args?.command as { type: string; payload?: Record<string, unknown> } | undefined;
-        if (raw && ['save_theme', 'delete_theme', 'set_item_theme'].includes(raw.type)) {
+        if (raw && runEmphasis(engine.store, engine.items(), raw.type, raw.payload, now)) { engine.bumpVersion(); engine.persistAndBroadcast(); return undefined as T; }
+        if (raw && ['save_theme', 'delete_theme'].includes(raw.type)) {
           runThemeCommand(engine.store, raw.type, raw.payload);
           refresh(engine); return undefined as T;
         }

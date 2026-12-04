@@ -1,8 +1,8 @@
-import type { Entry, Section } from "../sections";
+import type { EmphasisCue, Entry, Section } from "../sections";
 
 export type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 
-export type ItemContentRecord = { kind: string; songId?: string; versionId?: string; key?: string; arrangement?: Entry[]; [field: string]: unknown };
+export type ItemContentRecord = { kind: string; songId?: string; versionId?: string; key?: string; arrangement?: Entry[]; cues?: EmphasisCue[]; [field: string]: unknown };
 export type ItemRecord = { id: string; title?: string; notes?: string; background?: string; content: ItemContentRecord };
 export type ServiceRecord = { id: string; scheduledAtMs: number; title: string; leader?: string; notes?: string; endedAtMs?: number; items: ItemRecord[] };
 export type SongRecord = {
@@ -12,12 +12,12 @@ export type SongRecord = {
   credits?: Record<string, unknown>;
   key?: string;
   tags?: string[];
-  current: { sections: Section[]; arrangement: string[]; background?: string };
+  current: { sections: Section[]; arrangement: string[]; background?: string; cues?: EmphasisCue[] };
 };
 
 export type ServiceField = "scheduledAtMs" | "title" | "leader" | "notes" | "endedAtMs";
-export type ItemField = "title" | "notes" | "background" | "content" | "key" | "arrangement" | "versionId";
-export type SongField = "title" | "archived" | "credits" | "key" | "tags" | "background" | "arrangement";
+export type ItemField = "title" | "notes" | "background" | "content" | "key" | "arrangement" | "cues" | "versionId";
+export type SongField = "title" | "archived" | "credits" | "key" | "tags" | "background" | "cues" | "arrangement";
 
 export type ServiceOp =
   | { op: "set"; field: ServiceField; before: Json; after: Json }

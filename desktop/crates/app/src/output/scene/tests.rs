@@ -21,15 +21,14 @@ fn section(id: &str, kind: SectionKind, lyrics: &str) -> Section {
 
 fn song_item(id: i64) -> SessionItem {
     let verse = section("v", SectionKind::Verse, "one\n\ntwo");
-    let song = LiveSong { song_id: "s".into(), version_id: "v1".into(), sections: vec![verse.clone(), section("c", SectionKind::Chorus, "chorus"), verse], title: "Song".into(), credits: Default::default() };
+    let song = LiveSong { song_id: "s".into(), version_id: "v1".into(), sections: vec![verse.clone(), section("c", SectionKind::Chorus, "chorus"), verse], title: "Song".into(), credits: Default::default(), cues: Vec::new() };
     SessionItem {
         id: id.to_string(),
         title: Some("Song".into()),
         kind: SessionItemKind::text(vec!["one".into(), "two".into(), "chorus".into(), "one".into(), "two".into()]),
         song: Some(song),
         background: None,
-        theme_id: None,
-    }
+        }
 }
 
 fn video_item(id: i64, confidence: bool) -> SessionItem {
@@ -39,8 +38,7 @@ fn video_item(id: i64, confidence: bool) -> SessionItem {
         kind: SessionItemKind::Video { path: "/v/clip.mp4".into(), options: VideoOptions { confidence, ..Default::default() } },
         song: None,
         background: None,
-        theme_id: None,
-    }
+        }
 }
 
 fn playback(session_id: u64, item_id: i64) -> PlaybackState {
@@ -88,8 +86,7 @@ fn plain_text_items_are_one_group_of_their_steps() {
         kind: SessionItemKind::text(vec!["first".into(), "second".into()]),
         song: None,
         background: None,
-        theme_id: None,
-    };
+        };
     let project = project(vec![legacy]);
     let program = ProgramState { active_item_id: Some("5".into()), active_step_index: Some(1), ..Default::default() };
     let scene = confidence_scene(&OutputConfig::default(), &program, Some(&project), None);
@@ -169,14 +166,14 @@ fn effects_and_transitions_follow_the_settings() {
 }
 
 fn image_item(id: i64, path: &str) -> SessionItem {
-    SessionItem { id: id.to_string(), title: None, kind: SessionItemKind::Image { path: path.into() }, song: None, background: None, theme_id: None }
+    SessionItem { id: id.to_string(), title: None, kind: SessionItemKind::Image { path: path.into() }, song: None, background: None }
 }
 
 #[test]
 fn the_cues_either_side_are_prepared() {
     let mut song = song_item(2);
     song.background = Some("/bg/next-loop.mp4".into());
-    let slides = SessionItem { id: "4".into(), title: None, kind: SessionItemKind::Presentation { path: "/s/1.png".into(), slides: vec!["/s/1.png".into(), "/s/2.png".into(), "/s/3.png".into()] }, song: None, background: None, theme_id: None };
+    let slides = SessionItem { id: "4".into(), title: None, kind: SessionItemKind::Presentation { path: "/s/1.png".into(), slides: vec!["/s/1.png".into(), "/s/2.png".into(), "/s/3.png".into()] }, song: None, background: None };
     let project = project(vec![image_item(1, "/i/before.png"), video_item(3, false), song, slides]);
     let config = OutputConfig { logo_path: "/logo/spin.mov".into(), ..Default::default() };
 
@@ -218,7 +215,7 @@ fn box_opacity_applies_to_the_box_color() {
 fn a_capture_shows_on_the_screens_it_is_routed_to() {
     use protocol::{CaptureFit, CaptureKind, CaptureOptions, CaptureSource};
     let source = CaptureSource { kind: CaptureKind::Window, id: "window:app|Slides".into(), name: "Slides".into() };
-    let capture = |options: CaptureOptions| SessionItem { id: "9".into(), title: None, kind: SessionItemKind::Capture { source: source.clone(), options }, song: None, background: None, theme_id: None };
+    let capture = |options: CaptureOptions| SessionItem { id: "9".into(), title: None, kind: SessionItemKind::Capture { source: source.clone(), options }, song: None, background: None };
     let config = OutputConfig::default();
     let song_bg = Background { kind: BackgroundKind::Image, path: "/bg.png".into() };
     let program = ProgramState { active_item_id: Some("9".into()), background: Some(song_bg), ..ProgramState::default() };
@@ -264,7 +261,7 @@ fn cleared_layers_drop_out_of_the_scenes() {
 
 #[test]
 fn clearing_the_words_hides_a_presentation_slide() {
-    let slides = SessionItem { id: "1".into(), title: None, kind: SessionItemKind::Presentation { path: "/p/1.png".into(), slides: vec!["/p/1.png".into()] }, song: None, background: None, theme_id: None };
+    let slides = SessionItem { id: "1".into(), title: None, kind: SessionItemKind::Presentation { path: "/p/1.png".into(), slides: vec!["/p/1.png".into()] }, song: None, background: None };
     let project = project(vec![slides]);
     let mut program = ProgramState { active_item_id: Some("1".into()), active_step_index: Some(0), background: Some(Background { kind: BackgroundKind::Image, path: "/p/1.png".into() }), ..Default::default() };
     program.cleared.background = true;
@@ -293,4 +290,25 @@ fn a_freeze_holds_the_pictures_but_lets_stage_messages_through() {
     let released = ProgramState { frozen: false, ..moved };
     assert_eq!(shown(&mut held, &released).0, "two");
     assert!(held.is_none());
+}
+
+#[test]
+fn an_emphasis_graphic_shows_only_while_its_layer_and_the_live_picture_are_up() {
+    use protocol::model::Theme;
+    let template = motion::presets::all().into_iter().next().expect("a preset");
+    let themes = [Theme { id: "t".into(), name: "T".into(), motion: Some(template) }];
+    let motion = protocol::MotionState { theme_id: Some("t".into()), cue_id: Some("c".into()), out_at_ms: Some(9), ..Default::default() };
+    let mut program = ProgramState { motion, ..Default::default() };
+    let config = OutputConfig::default();
+    let shown = |program: &ProgramState| main_scene(&config, program, None, None, &themes).motion.map(|m| m.out_at_ms);
+    assert_eq!(shown(&program), Some(Some(9)));
+    program.cleared.graphics = true;
+    assert_eq!(shown(&program), None);
+    program.cleared.graphics = false;
+    for display in [DisplayMode::Black, DisplayMode::Logo] {
+        program.display = display;
+        assert_eq!(shown(&program), None);
+    }
+    program.display = DisplayMode::Clear;
+    assert!(shown(&program).is_some());
 }

@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use super::{Section, SectionPatch, SongVersion};
+use super::{EmphasisCue, Section, SectionPatch, SongVersion};
 use crate::{CaptureOptions, CaptureSource, VideoOptions};
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -35,8 +35,6 @@ pub struct ServiceItem {
     pub notes: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub background: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub theme_id: Option<String>,
     pub content: ItemContent,
 }
 
@@ -82,6 +80,8 @@ pub struct SongItem {
     pub key: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub arrangement: Option<Vec<Entry>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cues: Option<Vec<EmphasisCue>>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -106,8 +106,12 @@ impl ItemContent {
 
 impl SongItem {
     pub fn resolve(&self, version: &SongVersion) -> Vec<Section> {
+        self.resolve_with_sources(version).into_iter().map(|(_, section)| section).collect()
+    }
+
+    pub fn resolve_with_sources(&self, version: &SongVersion) -> Vec<(Option<String>, Section)> {
         match &self.arrangement {
-            None => version.arrangement.iter().filter_map(|id| version.section(id).cloned()).collect(),
+            None => version.arrangement.iter().filter_map(|id| version.section(id).cloned().map(|s| (Some(id.clone()), s))).collect(),
             Some(entries) => entries
                 .iter()
                 .filter_map(|entry| {
@@ -115,9 +119,13 @@ impl SongItem {
                     if entry.section_id.is_some() && base.is_none() && entry.variation.is_empty() {
                         return None;
                     }
-                    Some(entry.variation.apply(&entry.id, base))
+                    Some((entry.section_id.clone(), entry.variation.apply(&entry.id, base)))
                 })
                 .collect(),
         }
+    }
+
+    pub fn cues<'a>(&'a self, version: &'a SongVersion) -> &'a [EmphasisCue] {
+        self.cues.as_deref().unwrap_or(&version.cues)
     }
 }

@@ -61,15 +61,15 @@ export default function App() {
     <div ref={panesRef} className="operator-panes" style={panesStyle}>
       <RundownColumn live={live} pending={outputsLoading.projection} projectionShown={projectionShown} serviceRef={serviceRef} services={services} program={program} run={run} persist={persist} actions={actions}
         onInsert={(after, anchor) => void run(() => dialogs.openInsert(after, anchor))} onAddSection={dialogs.addSection}
-        onOpenSettings={() => dialogs.setSettings({})} onOpenBible={() => dialogs.setBible(true)} onOpenThemes={() => dialogs.setThemes(true)} onPickTheme={dialogs.setThemePick}
+        onOpenSettings={() => dialogs.setSettings({})} onOpenBible={() => dialogs.setBible(true)} onOpenThemes={() => dialogs.setThemes(true)}
         onLoadService={loadService} onEditService={itemId => void run(() => dialogs.openService(itemId))} onOpenLibrary={() => void run(dialogs.openLibrary)}
         onServicesChanged={catalog.refreshServices} confirm={confirm} onError={setError} onEditPart={dialogs.editPart} onCue={cueFromRundown}/>
       <ColumnDivider index={0} columns={divider}/>
-      <LyricsColumn streamRef={streamRef} items={live?.items} program={program} onSelect={cueItem}/>
+      <LyricsColumn streamRef={streamRef} items={live?.items} program={program} onSelect={cueItem} onError={setError}/>
       <ColumnDivider index={1} columns={divider}/>
       <OutputsColumn display={program?.display || 'live'} cleared={program?.cleared} frozen={program?.frozen} canRestore={program?.can_restore}
-        stage={program?.stage} loading={outputsLoading} activeItemId={program?.active_item_id} activeThemeId={live?.items.find(i => i.id === program?.active_item_id)?.theme_id}
-        onPickTheme={dialogs.setThemePick} onDisplay={setDisplay} onLayer={sendLayer} onError={setError}/>
+        stage={program?.stage} loading={outputsLoading} motion={program?.motion} items={live?.items}
+        onDisplay={setDisplay} onLayer={sendLayer} onError={setError}/>
     </div>
     <Dialogs operator={operator} dialogs={dialogs} config={outputConfig} onConfig={setOutputConfig} bindings={bindings}/>
     {confirmDialog}

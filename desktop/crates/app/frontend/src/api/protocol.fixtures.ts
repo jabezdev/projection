@@ -3,7 +3,7 @@ import type { MediaAction, MediaDirective, PlaybackReport, PlaybackState } from 
 import type { Conflict, LiveService, MediaFile, Service, ServiceTemplate, SessionItem, Song, SyncStatus } from './models';
 import type { OutputConfig } from '../output/outputState';
 import type { InputBindings } from './input';
-import type { Theme } from './motion';
+import type { MotionCommand, Theme } from './motion';
 import type { LayerCommand, ProgramState, TimerAction } from './useEngine';
 
 export const videoPlayback = {
@@ -241,7 +241,24 @@ export const items = [
         "copyright": "Public Domain",
         "ccli": "22025",
         "year": 1779
-      }
+      },
+      "cues": [
+        {
+          "cue": {
+            "id": "cue1",
+            "themeId": "theme1",
+            "fields": {
+              "line": "HOLY"
+            },
+            "autoOutMs": 4000,
+            "sectionId": "v1",
+            "slide": 1
+          },
+          "steps": [
+            1
+          ]
+        }
+      ]
     }
   },
   {
@@ -426,6 +443,12 @@ export const layerCommands = [
     }
   },
   {
+    "type": "clear_layer",
+    "payload": {
+      "layer": "graphics"
+    }
+  },
+  {
     "type": "clear_all"
   },
   {
@@ -460,15 +483,21 @@ export const program = {
     "background": true,
     "slide": false,
     "audio": true,
-    "messages": false
+    "messages": false,
+    "graphics": false
   },
   "frozen": true,
   "can_restore": true,
   "motion": {
-    "theme_id": null,
+    "theme_id": "theme1",
+    "cue_id": "cue1",
+    "item_id": "8",
     "region": "in",
-    "region_started_ms": 0,
-    "fields": {}
+    "region_started_ms": 1795000000000,
+    "out_at_ms": 1795000004400,
+    "fields": {
+      "line": "HOLY"
+    }
   }
 } satisfies ProgramState;
 export const theme = {
@@ -682,30 +711,16 @@ export const motionCommands = [
     }
   },
   {
-    "type": "set_item_theme",
+    "type": "show_emphasis",
     "payload": {
       "item_id": "item1",
-      "theme_id": "theme1"
+      "cue_id": "cue1"
     }
   },
   {
-    "type": "motion_play"
-  },
-  {
-    "type": "motion_next"
-  },
-  {
-    "type": "motion_out"
-  },
-  {
-    "type": "motion_update",
-    "payload": {
-      "fields": {
-        "line": "Amazing grace"
-      }
-    }
+    "type": "hide_emphasis"
   }
-] satisfies ({ type: 'save_theme'; payload: { theme: Theme } } | { type: 'delete_theme'; payload: { theme_id: string } } | { type: 'set_item_theme'; payload: { item_id: string; theme_id: string | null } } | { type: 'motion_play' | 'motion_next' | 'motion_out' } | { type: 'motion_update'; payload: { fields: Record<string, string> } })[];
+] satisfies MotionCommand[];
 export const song = {
   "id": "song1",
   "title": "Amazing Grace",
@@ -750,7 +765,19 @@ export const song = {
       "v1",
       "x"
     ],
-    "background": "med1"
+    "background": "med1",
+    "cues": [
+      {
+        "id": "cue1",
+        "themeId": "theme1",
+        "fields": {
+          "line": "HOLY"
+        },
+        "autoOutMs": 4000,
+        "sectionId": "v1",
+        "slide": 1
+      }
+    ]
   }
 } satisfies Song;
 export const media = [
@@ -779,7 +806,6 @@ export const service = {
       "title": "Item",
       "notes": "Note",
       "background": "shader:aurora",
-      "themeId": "theme1",
       "content": {
         "kind": "song",
         "songId": "song1",
@@ -807,6 +833,16 @@ export const service = {
               "lyrics": "Amen"
             }
           }
+        ],
+        "cues": [
+          {
+            "id": "cue1",
+            "themeId": "theme1",
+            "fields": {
+              "line": "HOLY"
+            },
+            "slide": 0
+          }
         ]
       }
     },
@@ -815,7 +851,6 @@ export const service = {
       "title": "Item",
       "notes": "Note",
       "background": "shader:aurora",
-      "themeId": "theme1",
       "content": {
         "kind": "text",
         "steps": [
@@ -828,7 +863,6 @@ export const service = {
       "title": "Item",
       "notes": "Note",
       "background": "shader:aurora",
-      "themeId": "theme1",
       "content": {
         "kind": "media",
         "mediaId": "med1",
@@ -847,7 +881,6 @@ export const service = {
       "title": "Item",
       "notes": "Note",
       "background": "shader:aurora",
-      "themeId": "theme1",
       "content": {
         "kind": "presentation",
         "mediaId": "med2",
@@ -861,7 +894,6 @@ export const service = {
       "title": "Item",
       "notes": "Note",
       "background": "shader:aurora",
-      "themeId": "theme1",
       "content": {
         "kind": "capture",
         "options": {
@@ -882,7 +914,6 @@ export const service = {
       "title": "Item",
       "notes": "Note",
       "background": "shader:aurora",
-      "themeId": "theme1",
       "content": {
         "kind": "scripture",
         "reference": "John 3:16-17",
@@ -895,7 +926,6 @@ export const service = {
       "title": "Item",
       "notes": "Note",
       "background": "shader:aurora",
-      "themeId": "theme1",
       "content": {
         "kind": "header"
       }
@@ -918,7 +948,6 @@ export const serviceEvent = {
             "title": "Item",
             "notes": "Note",
             "background": "shader:aurora",
-            "themeId": "theme1",
             "content": {
               "kind": "song",
               "songId": "song1",
@@ -946,6 +975,16 @@ export const serviceEvent = {
                     "lyrics": "Amen"
                   }
                 }
+              ],
+              "cues": [
+                {
+                  "id": "cue1",
+                  "themeId": "theme1",
+                  "fields": {
+                    "line": "HOLY"
+                  },
+                  "slide": 0
+                }
               ]
             }
           },
@@ -954,7 +993,6 @@ export const serviceEvent = {
             "title": "Item",
             "notes": "Note",
             "background": "shader:aurora",
-            "themeId": "theme1",
             "content": {
               "kind": "text",
               "steps": [
@@ -967,7 +1005,6 @@ export const serviceEvent = {
             "title": "Item",
             "notes": "Note",
             "background": "shader:aurora",
-            "themeId": "theme1",
             "content": {
               "kind": "media",
               "mediaId": "med1",
@@ -986,7 +1023,6 @@ export const serviceEvent = {
             "title": "Item",
             "notes": "Note",
             "background": "shader:aurora",
-            "themeId": "theme1",
             "content": {
               "kind": "presentation",
               "mediaId": "med2",
@@ -1000,7 +1036,6 @@ export const serviceEvent = {
             "title": "Item",
             "notes": "Note",
             "background": "shader:aurora",
-            "themeId": "theme1",
             "content": {
               "kind": "capture",
               "options": {
@@ -1021,7 +1056,6 @@ export const serviceEvent = {
             "title": "Item",
             "notes": "Note",
             "background": "shader:aurora",
-            "themeId": "theme1",
             "content": {
               "kind": "scripture",
               "reference": "John 3:16-17",
@@ -1034,7 +1068,6 @@ export const serviceEvent = {
             "title": "Item",
             "notes": "Note",
             "background": "shader:aurora",
-            "themeId": "theme1",
             "content": {
               "kind": "header"
             }
@@ -1105,7 +1138,7 @@ export const outputConfig = {
   "logoPath": ""
 } satisfies OutputConfig;
 export const inputBindings = {
-  "version": 2,
+  "version": 3,
   "bindings": [
     {
       "trigger": {
@@ -1300,6 +1333,16 @@ export const inputBindings = {
     {
       "trigger": {
         "device": "key",
+        "key": "F6",
+        "ctrl": false,
+        "alt": false,
+        "shift": false
+      },
+      "action": "clear_graphics"
+    },
+    {
+      "trigger": {
+        "device": "key",
         "key": "F8",
         "ctrl": false,
         "alt": false,
@@ -1357,7 +1400,6 @@ export const templates = [
             "title": "Item",
             "notes": "Note",
             "background": "shader:aurora",
-            "themeId": "theme1",
             "content": {
               "kind": "media",
               "mediaId": "med1",

@@ -17,6 +17,7 @@ export default function SongEditor({ song, backgrounds = [], heading = 'Library 
   const [credits, setCredits] = useState<Credits>(initial.credits);
   const [authors, setAuthors] = useState(authorsText(initial.credits.authors));
   const [key, setKey] = useState(initial.key ?? '');
+  const [cues, setCues] = useState(initial.current.cues ?? []);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const [history, setHistory] = useState<History>({});
@@ -32,7 +33,7 @@ export default function SongEditor({ song, backgrounds = [], heading = 'Library 
       setHistory(result.history);
       const next = result.song;
       if (next) {
-        setInitial(next); setName(next.title); setDraft(next.current); setCredits(next.credits); setAuthors(authorsText(next.credits.authors)); setKey(next.key ?? '');
+        setInitial(next); setName(next.title); setDraft(next.current); setCredits(next.credits); setAuthors(authorsText(next.credits.authors)); setKey(next.key ?? ''); setCues(next.current.cues ?? []);
         setRevision(r => r + 1);
         await onStepped?.();
       }
@@ -48,7 +49,7 @@ export default function SongEditor({ song, backgrounds = [], heading = 'Library 
     }
     setSaving(true); setError('');
     const parsed = parseAuthors(authors);
-    const full: Song = { ...initial, title: name.trim(), key: key.trim() || undefined, credits: { ...credits, authors: parsed.length ? parsed : undefined }, current: { ...initial.current, ...draft } };
+    const full: Song = { ...initial, title: name.trim(), key: key.trim() || undefined, credits: { ...credits, authors: parsed.length ? parsed : undefined }, current: { ...initial.current, ...draft, cues: cues.length ? cues : undefined } };
     try { await onSave(full); } catch (e) { setError(String(e)); setSaving(false); }
   }
   const text = (field: 'copyright' | 'ccli' | 'publisher') => (value: string) => { setDirty(true); setCredits(c => ({ ...c, [field]: value.trim() ? value : undefined })); };
@@ -71,6 +72,6 @@ export default function SongEditor({ song, backgrounds = [], heading = 'Library 
   }}>
     <header className="song-editor-bar"><span className="song-editor-name">{name || 'Untitled song'}</span>{song && <HistoryButtons history={history} busy={saving} blocked={dirty ? 'Save or cancel your changes to step through saved edits' : undefined} onStep={redo => void step(redo)}/>}<button disabled={saving} onClick={onClose}>Cancel</button><button className="primary-action" disabled={saving} onClick={() => void save()}>{saving ? 'Saving…' : 'Save song'}</button></header>
     {error && <p className="ui-error" role="alert">{error}</p>}
-    <SongWorkspace key={revision} title={name} onTitle={changed(setName)} song={draft} onSong={changed(setDraft)} backgrounds={backgrounds} details={details} autoFocusTitle={!song}/>
+    <SongWorkspace key={revision} title={name} onTitle={changed(setName)} song={draft} onSong={changed(setDraft)} backgrounds={backgrounds} details={details} autoFocusTitle={!song} cues={cues} onCues={changed(setCues)} onError={setError}/>
   </div></Modal>;
 }

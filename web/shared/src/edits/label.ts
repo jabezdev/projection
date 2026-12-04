@@ -2,7 +2,7 @@ import { sectionLabel } from "../sections";
 import type { Change, ServiceOp, SongOp } from "./types";
 
 const SERVICE_FIELDS = { title: "Rename service", scheduledAtMs: "Change date", leader: "Change leader", notes: "Edit service notes", endedAtMs: "End service" };
-const SONG_FIELDS = { title: "Rename song", credits: "Edit credits", key: "Change key", tags: "Edit tags", background: "Change background", arrangement: "Change arrangement" };
+const SONG_FIELDS = { title: "Rename song", credits: "Edit credits", key: "Change key", tags: "Edit tags", background: "Change background", cues: "Edit graphics", arrangement: "Change arrangement" };
 
 export function describe(change: Change, itemName: (id: string) => string): string {
   return change.kind === "service" ? service(change.ops, itemName) : song(change.ops);
@@ -24,7 +24,7 @@ function service(ops: ServiceOp[], name: (id: string) => string): string {
       case "move_item": return `Move ${name(op.id)}`;
       case "set_item": {
         const n = name(op.id);
-        const labels: Record<string, string> = { title: `Rename ${n}`, key: `Change key of ${n}`, arrangement: `Change arrangement of ${n}`, background: `Change background of ${n}`, notes: `Edit notes of ${n}` };
+        const labels: Record<string, string> = { title: `Rename ${n}`, key: `Change key of ${n}`, arrangement: `Change arrangement of ${n}`, background: `Change background of ${n}`, cues: `Change graphics of ${n}`, notes: `Edit notes of ${n}` };
         return labels[op.field] ?? `Edit ${n}`;
       }
     }

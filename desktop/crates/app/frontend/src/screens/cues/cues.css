@@ -1,0 +1,37 @@
+.cue-list { display: grid; gap: 1px; background: var(--seam); }
+.cue-list-head { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; background: var(--bg-2); }
+.cue-list-head span { color: var(--fg-2); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; }
+.cue-list-head small { color: var(--fg-3); font-size: 11px; }
+.cue-row { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 6px 10px; background: var(--bg-3); color: var(--fg-1); text-align: left; }
+.cue-row:hover { background: var(--bg-4); }
+.cue-row .ui-icon { width: 14px; height: 14px; flex-shrink: 0; color: var(--live); }
+.cue-row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.cue-row-main strong, .cue-row-main small, .cue-row-meta { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.cue-row-main strong { font-size: 13px; font-weight: 700; }
+.cue-row-main small, .cue-row-meta { color: var(--fg-3); font-size: 11px; }
+.cue-row-meta { flex-shrink: 0; max-width: 40%; }
+.cue-add { display: flex; align-items: center; gap: 6px; min-height: var(--control-h); padding: 0 10px; background: var(--bg-2); color: var(--fg-2); font-size: 12px; font-weight: 600; }
+.cue-add:hover { background: var(--bg-4); color: var(--fg-1); }
+.cue-add .ui-icon { width: 14px; height: 14px; }
+.cue-dialog { display: flex; flex-direction: column; width: min(860px, calc(100vw - 32px)); max-height: calc(100vh - 48px); background: var(--bg-2); box-shadow: 0 20px 60px #000a; }
+.cue-dialog-body { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1px; min-height: 0; overflow: auto; background: var(--seam); }
+.cue-look { display: flex; flex-direction: column; gap: 0; padding: 0; background: var(--bg-1); color: var(--fg-1); text-align: left; }
+.cue-look:hover { background: var(--bg-3); }
+.cue-look > span:last-child { display: flex; flex-direction: column; padding: 8px 10px; }
+.cue-look small { color: var(--fg-3); font-size: 10px; text-transform: uppercase; letter-spacing: .08em; }
+.cue-look strong { font-size: 13px; }
+.cue-form { display: flex; flex-direction: column; gap: 10px; padding: 12px; background: var(--bg-2); }
+.cue-form textarea { resize: vertical; min-height: 44px; font-size: 14px; }
+.cue-note { margin: 0; color: var(--fg-3); font-size: 12px; }
+.cue-auto { display: flex; align-items: center; gap: 8px; color: var(--fg-2); font-size: 12px; }
+.cue-auto label { display: flex; align-items: center; gap: 6px; }
+.cue-auto input[type=number] { width: 64px; }
+.cue-dialog-foot { display: flex; gap: 1px; background: var(--seam); border-top: 1px solid var(--seam); }
+.cue-dialog-foot .grow { flex: 1; background: var(--bg-2); }
+.cue-dialog-foot button { min-height: 34px; padding: 0 14px; border-radius: 0; background: var(--bg-3); color: var(--fg-1); font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.cue-dialog-foot button:hover:not(:disabled) { background: var(--bg-4); }
+.cue-dialog-foot button.primary { background: var(--fg-1); color: var(--bg-0); }
+.cue-dialog-foot button.primary:disabled { background: var(--bg-3); color: var(--fg-3); }
+.cue-dialog-foot button.danger { color: #ff8a7a; }
+.cue-dialog-foot .ui-icon { width: 14px; height: 14px; }
+@media (max-width: 720px) { .cue-dialog-body { grid-template-columns: 1fr; } }

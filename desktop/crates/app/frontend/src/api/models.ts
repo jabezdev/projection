@@ -15,11 +15,12 @@ export type SectionPatch = Partial<Omit<Section, 'id'>>;
 export type AuthorRole = 'words' | 'music' | 'translation';
 export type Author = { name: string; role?: AuthorRole };
 export type Credits = { authors?: Author[]; copyright?: string; ccli?: string; publisher?: string; year?: number };
-export type SongVersion = { id: string; number: number; sections: Section[]; arrangement: string[]; background?: string };
+export type EmphasisCue = { id: string; themeId: string; fields: Record<string, string>; autoOutMs?: number; sectionId?: string; slide: number };
+export type SongVersion = { id: string; number: number; sections: Section[]; arrangement: string[]; background?: string; cues?: EmphasisCue[] };
 export type Song = { id: string; title: string; archived: boolean; credits: Credits; key?: string; tags: string[]; current: SongVersion };
 
 export type Entry = { id: string; sectionId?: string; variation?: SectionPatch };
-export type SongItem = { songId: string; versionId?: string; key?: string; arrangement?: Entry[] };
+export type SongItem = { songId: string; versionId?: string; key?: string; arrangement?: Entry[]; cues?: EmphasisCue[] };
 export type ItemContent =
   | ({ kind: 'song' } & SongItem)
   | { kind: 'text'; steps: string[] }
@@ -28,10 +29,11 @@ export type ItemContent =
   | { kind: 'capture'; options: CaptureOptions; source?: CaptureSource }
   | { kind: 'scripture'; reference: string; translation: string; parallel?: string }
   | { kind: 'header' };
-export type ServiceItem = { id: string; title?: string; notes?: string; background?: string; themeId?: string; content: ItemContent };
+export type ServiceItem = { id: string; title?: string; notes?: string; background?: string; content: ItemContent };
 export type Service = { id: string; scheduledAtMs: number; title: string; leader?: string; notes?: string; endedAtMs?: number; items: ServiceItem[] };
 
-export type LiveSong = { song_id: string; version_id: string; sections: Section[]; title?: string; credits?: Credits };
+export type LiveCue = { cue: EmphasisCue; steps: number[] };
+export type LiveSong = { song_id: string; version_id: string; sections: Section[]; title?: string; credits?: Credits; cues?: LiveCue[] };
 export type SessionItemKind =
   | { kind: 'text'; data: { steps: string[]; parallel?: string[]; captions?: string[] } }
   | { kind: 'image'; data: { path: string } }
@@ -39,7 +41,7 @@ export type SessionItemKind =
   | { kind: 'presentation'; data: { path: string; slides?: string[] } }
   | { kind: 'capture'; data: { source: CaptureSource; options?: CaptureOptions } }
   | { kind: 'section'; data: Record<string, never> };
-export type SessionItem = { id: string; title: string | null; kind: SessionItemKind; song?: LiveSong; background?: string; theme_id?: string };
+export type SessionItem = { id: string; title: string | null; kind: SessionItemKind; song?: LiveSong; background?: string };
 export type LiveService = { service: Service; items: SessionItem[] };
 
 const ALPHABET = '0123456789abcdefghjkmnpqrstvwxyz';

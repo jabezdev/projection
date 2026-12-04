@@ -10,12 +10,12 @@ fn version() -> SongVersion {
         number: 1,
         sections: vec![section("a", SectionKind::Verse, "one"), section("b", SectionKind::Chorus, "two")],
         arrangement: vec!["a".into(), "b".into(), "b".into()],
-        background: None,
+        background: None, cues: Vec::new(),
     }
 }
 
 fn item(arrangement: Option<Vec<Entry>>) -> SongItem {
-    SongItem { song_id: "s".into(), version_id: None, key: None, arrangement }
+    SongItem { song_id: "s".into(), version_id: None, key: None, arrangement, cues: None }
 }
 
 #[test]

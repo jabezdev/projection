@@ -1,17 +1,13 @@
-.motion-row { display: flex; align-items: stretch; gap: 1px; flex-shrink: 0; min-height: 34px; background: var(--seam); border-top: 1px solid var(--seam); }
 .motion-label { display: flex; align-items: center; padding: 0 10px 0 12px; background: var(--bg-3); color: var(--fg-3); font-family: var(--font-label); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; }
-.motion-theme { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; padding: 0 10px; background: var(--bg-3); color: var(--fg-1); font-size: 12px; font-weight: 600; }
-.motion-theme > span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.motion-theme .ui-icon { width: 14px; height: 14px; flex-shrink: 0; color: var(--fg-3); }
-.motion-theme.is-empty > span { color: var(--fg-3); font-weight: 500; }
-.motion-theme em { margin-left: auto; font-style: normal; color: var(--fg-2); white-space: nowrap; }
-.motion-theme:hover:not(:disabled) { background: var(--bg-4); }
-.motion-theme:disabled { cursor: default; opacity: .6; }
 .motion-progress { display: flex; gap: 1px; }
 .motion-segment { display: flex; align-items: center; padding: 0 8px; background: var(--bg-2); color: var(--fg-3); font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
 .motion-segment[aria-current=true] { background: var(--live); color: var(--bg-0); }
-.motion-buttons { display: flex; gap: 1px; }
-.motion-buttons button { padding: 0 10px; background: var(--bg-3); color: var(--fg-2); font-size: 12px; font-weight: 600; }
-.motion-buttons button:hover { background: var(--bg-4); color: var(--fg-1); }
-.motion-buttons button:active { background: var(--bg-5); }
-@container (max-width: 470px) { .motion-label { display: none; } .motion-segment { padding: 0 5px; } .motion-buttons button { padding: 0 7px; } }
+@container (max-width: 470px) { .motion-label { display: none; } .motion-segment { padding: 0 5px; } }
+.graphic-row { display: flex; align-items: stretch; gap: 1px; flex-shrink: 0; min-height: 38px; background: var(--seam); border-top: 1px solid var(--seam); }
+.graphic-name { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 10px; background: var(--bg-3); color: var(--fg-3); font-size: 12px; font-weight: 500; }
+.graphic-name > span, .graphic-name small { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.graphic-name.is-up { color: var(--fg-1); font-weight: 700; box-shadow: inset 3px 0 0 var(--live); }
+.graphic-name small { color: var(--fg-3); font-size: 10px; font-weight: 500; }
+.graphic-out { padding: 0 12px; background: var(--bg-3); color: var(--fg-1); font-size: 12px; font-weight: 600; }
+.graphic-out:hover:not(:disabled) { background: var(--bg-4); }
+.graphic-out:disabled { color: var(--fg-3); opacity: .55; }

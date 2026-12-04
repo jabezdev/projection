@@ -43,7 +43,7 @@ export class UiOnlyEngine {
     const service = id == null ? null : this.store.services[id];
     if (!service) return null;
     const live = resolveService(service, catalog(Object.values(this.store.songs), this.store.media, Object.values(this.store.versions)));
-    return { ...live, items: live.items.map((item, i) => { const content = service.items[i]?.content; const themed = service.items[i]?.themeId ? { ...item, theme_id: service.items[i].themeId } : item; return content?.kind === 'scripture' ? demoScripture(themed, content) : themed; }) };
+    return { ...live, items: live.items.map((item, i) => { const content = service.items[i]?.content; return content?.kind === 'scripture' ? demoScripture(item, content) : item; }) };
   }
 
   items(): SessionItem[] {

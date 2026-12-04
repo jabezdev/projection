@@ -37,6 +37,15 @@ impl Engine {
         }
     }
 
+    pub(super) fn unclear_graphics(&mut self, ports: &mut Ports) {
+        let mut cleared = self.state.program_state.cleared;
+        if cleared.graphics {
+            cleared.graphics = false;
+            self.restore = None;
+            self.apply_clears(cleared, ports);
+        }
+    }
+
     pub(super) fn set_frozen(&mut self, frozen: bool, ports: &mut Ports) {
         if self.state.program_state.frozen == frozen {
             return;

@@ -73,7 +73,6 @@ fn text_item(id: i64, steps: &[&str]) -> SessionItem {
     SessionItem {
         song: None,
         background: None,
-        theme_id: None,
         id: id.to_string(),
         title: None,
         kind: SessionItemKind::text(steps.iter().map(|s| s.to_string()).collect()),
@@ -84,7 +83,6 @@ fn image_item(id: i64, path: &str) -> SessionItem {
     SessionItem {
         song: None,
         background: None,
-        theme_id: None,
         id: id.to_string(),
         title: None,
         kind: SessionItemKind::Image {
@@ -150,5 +148,5 @@ fn selection(engine: &Engine) -> (Option<i64>, Option<u32>, &str) {
 }
 
 fn section(id: i64) -> SessionItem {
-    SessionItem { song: None, background: None, theme_id: None, id: id.to_string(), title: Some("Worship".into()), kind: SessionItemKind::Section {} }
+    SessionItem { song: None, background: None, id: id.to_string(), title: Some("Worship".into()), kind: SessionItemKind::Section {} }
 }

@@ -57,10 +57,13 @@ pub fn style_sample_scene(config: &OutputConfig) -> MainScene {
 }
 
 fn motion_input(program: &ProgramState, themes: &[Theme]) -> Option<MotionSceneInput> {
+    if program.cleared.graphics || matches!(program.display, DisplayMode::Black | DisplayMode::Logo) {
+        return None;
+    }
     let state = &program.motion;
     let id = state.theme_id.as_deref()?;
     let template = themes.iter().find(|t| t.id == id)?.motion.clone()?;
     let mut fields: std::collections::HashMap<String, String> = template.fields.iter().map(|f| (f.key.clone(), f.default.clone())).collect();
     fields.extend(state.fields.iter().map(|(k, v)| (k.clone(), v.clone())));
-    Some(MotionSceneInput { template, region: state.region, region_started_ms: state.region_started_ms, preview_time: None, fields })
+    Some(MotionSceneInput { template, region: state.region, region_started_ms: state.region_started_ms, preview_time: None, fields, out_at_ms: state.out_at_ms })
 }

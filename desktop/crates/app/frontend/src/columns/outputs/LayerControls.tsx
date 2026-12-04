@@ -6,9 +6,10 @@ const LAYERS: [Layer, string, string][] = [
   ['background', 'Background', 'F3'],
   ['audio', 'Audio', 'F4'],
   ['messages', 'Messages', 'F5'],
+  ['graphics', 'Graphics', 'F6'],
 ];
 
-const NOTHING_CLEARED: Cleared = { background: false, slide: false, audio: false, messages: false };
+const NOTHING_CLEARED: Cleared = { background: false, slide: false, audio: false, messages: false, graphics: false };
 
 type Props = { cleared?: Cleared; canRestore?: boolean; display: DisplayMode; onDisplay: (display: DisplayMode) => void; onCommand: (command: LayerCommand) => void };
 
@@ -22,7 +23,7 @@ export default function LayerControls({ cleared = NOTHING_CLEARED, canRestore, d
       <span className="layer-tile-name">{label}</span>
       <span className="layer-tile-state">{isCleared(layer) ? 'Off' : 'On'}<kbd>{key}</kbd></span>
     </button>)}
-    <button className="layer-tile is-action" title="Clear the words, background and audio; messages stay (F1)" onClick={() => onCommand({ type: 'clear_all' })}>
+    <button className="layer-tile is-action" title="Clear the words, background, audio and graphics; messages stay (F1)" onClick={() => onCommand({ type: 'clear_all' })}>
       <Icon name="clear-all"/><span className="layer-tile-name">Clear</span><kbd>F1</kbd>
     </button>
     <button className="layer-tile is-action" disabled={!canRestore} title={canRestore ? 'Bring back what the last clear took off (Shift+F1)' : 'Nothing to restore'} onClick={() => onCommand({ type: 'restore_clears' })}>

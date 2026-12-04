@@ -82,7 +82,7 @@ form button { background: var(--live); border-color: var(--live); color: #1b0a05
 .modes button { padding: 10px 4px; font: 600 .85rem/1 var(--label); letter-spacing: .1em; text-transform: uppercase; }
 .modes button[aria-pressed="true"] { background: var(--fg-1); border-color: var(--fg-1); color: var(--bg-1); }
 .modes button[data-display="live"][aria-pressed="true"] { background: var(--live); border-color: var(--live); color: #1b0a05; }
-.modes.layers { grid-template-columns: repeat(5, 1fr); }
+.modes.layers { grid-template-columns: repeat(6, 1fr); }
 .modes.layers button { letter-spacing: .04em; }
 .modes button:disabled { opacity: .4; }
 #freeze[aria-pressed="true"] { background: #6cc4ff; border-color: #6cc4ff; color: #04121c; }
@@ -119,4 +119,8 @@ form button { background: var(--live); border-color: var(--live); color: #1b0a05
 .motion-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .motion-head span { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .motion-head small { color: var(--warn); font: 600 .78rem/1 var(--label); letter-spacing: .1em; text-transform: uppercase; }
-.motion-buttons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.graphic-out { padding: 6px 12px; border-radius: 8px; }
+.graphic-cues { display: flex; flex-wrap: wrap; gap: 6px; }
+.graphic-cues button { flex: 1 1 auto; padding: 10px 12px; border-radius: 8px; font-weight: 700; }
+.graphic-cues button.is-here { outline: 1px solid var(--warn); }
+.graphic-cues button[aria-pressed=true] { background: var(--live, #ff5a36); color: #111; }

@@ -40,7 +40,7 @@ fn a_new_slide_brings_the_words_back_and_a_new_item_brings_everything_back() {
     assert!(!h.engine.snapshot().program_state.can_restore);
     h.send(EngineCommand::ClearLayer { layer: Layer::Messages });
     h.send(EngineCommand::GoToItem { item_id: "30".into() });
-    assert_eq!(cleared(&h), Cleared { messages: true, ..Cleared::default() });
+    assert_eq!(cleared(&h), Cleared { messages: true, graphics: true, ..Cleared::default() });
 }
 
 #[test]

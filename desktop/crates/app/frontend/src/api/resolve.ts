@@ -1,5 +1,6 @@
 import type { LiveService, MediaFile, Service, ServiceItem, SessionItem, SessionItemKind, Song, SongVersion } from './models';
 import { resolveSong, slides } from '../song/song';
+import { placeCues } from '../song/cues';
 
 export type Catalog = { songs: Map<string, Song>; versions: Map<string, SongVersion>; media: Map<string, MediaFile> };
 
@@ -26,7 +27,8 @@ export function resolveItem(item: ServiceItem, { songs, versions, media }: Catal
       const version = content.versionId ? versions.get(content.versionId) : library?.current;
       if (version) {
         const sections = resolveSong(content, version);
-        song = { song_id: content.songId, version_id: version.id, sections, title: library?.title ?? '', credits: library?.credits ?? {} };
+        const cues = placeCues(content, version);
+        song = { song_id: content.songId, version_id: version.id, sections, title: library?.title ?? '', credits: library?.credits ?? {}, ...(cues.length ? { cues } : {}) };
         background ??= version.background;
         kind = { kind: 'text', data: { steps: sections.flatMap(slides) } };
       } else kind = { kind: 'text', data: { steps: [] } };

@@ -188,6 +188,7 @@ pub struct MotionSceneInput {
     pub region_started_ms: i64,
     pub preview_time: Option<f32>,
     pub fields: std::collections::HashMap<String, String>,
+    pub out_at_ms: Option<i64>,
 }
 
 #[derive(Debug, Clone, PartialEq)]

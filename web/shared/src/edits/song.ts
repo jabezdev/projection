@@ -2,7 +2,7 @@ import { json, same, stored } from "./json";
 import { diffList, insert, moveTo, predecessor, remove } from "./list";
 import type { Json, SongField, SongOp, SongRecord } from "./types";
 
-const FIELDS: SongField[] = ["title", "archived", "credits", "key", "tags", "background"];
+const FIELDS: SongField[] = ["title", "archived", "credits", "key", "tags", "background", "cues"];
 
 export function diffSong(before: SongRecord, after: SongRecord): SongOp[] {
   const ops: SongOp[] = FIELDS.flatMap((field) => setOp(before, after, field));
@@ -31,12 +31,13 @@ function get(song: SongRecord, field: SongField): Json {
     case "tags": return json(song.tags ?? []);
     case "background": return json(song.current.background);
     case "arrangement": return json(song.current.arrangement);
+    case "cues": return json(song.current.cues);
     default: return json(song[field]);
   }
 }
 
 function set(song: SongRecord, field: SongField, value: Json) {
-  const target = (field === "background" || field === "arrangement" ? song.current : song) as Record<string, unknown>;
+  const target = (field === "background" || field === "arrangement" || field === "cues" ? song.current : song) as Record<string, unknown>;
   const next = stored(value);
   if (next === undefined) delete target[field]; else target[field] = next;
 }

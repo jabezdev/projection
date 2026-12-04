@@ -1,8 +1,8 @@
-import { defaultCaptureOptions, defaultVideoOptions, type CaptureSource, type MediaFile, type Section, type SectionKind, type Service, type ServiceItem, type Song } from '../api/models';
+import { defaultCaptureOptions, defaultVideoOptions, type CaptureSource, type EmphasisCue, type MediaFile, type Section, type SectionKind, type Service, type ServiceItem, type Song } from '../api/models';
 
 const part = (id: string, kind: SectionKind, number: number | undefined, lyrics: string): Section => ({ id, kind, number, lyrics });
-const song = (id: string, title: string, sections: Section[], arrangement: string[], background?: string, ccli?: string): Song =>
-  ({ id, title, archived: false, credits: ccli ? { ccli } : {}, tags: [], current: { id: `${id}-v1`, number: 1, sections, arrangement, background } });
+const song = (id: string, title: string, sections: Section[], arrangement: string[], background?: string, ccli?: string, cues?: EmphasisCue[]): Song =>
+  ({ id, title, archived: false, credits: ccli ? { ccli } : {}, tags: [], current: { id: `${id}-v1`, number: 1, sections, arrangement, background, ...(cues ? { cues } : {}) } });
 
 export const demoMedia: MediaFile[] = [
   { id: 'm-welcome', title: 'Welcome slide', kind: 'image', path: '/demo/welcome.svg' },
@@ -18,7 +18,11 @@ export const demoSongs: Song[] = [
     part('v1', 'verse', 1, 'Great is Thy faithfulness, O God my Father\nThere is no shadow of turning with Thee\n\nThou changest not, Thy compassions they fail not\nAs Thou hast been, Thou forever wilt be'),
     part('c1', 'chorus', 1, 'Great is Thy faithfulness\nGreat is Thy faithfulness\n\nMorning by morning new mercies I see\nAll I have needed Thy hand hath provided\n\nGreat is Thy faithfulness\nLord, unto me'),
     part('v2', 'verse', 2, 'Summer and winter and springtime and harvest\nSun, moon and stars in their courses above\n\nJoin with all nature in manifold witness\nTo Thy great faithfulness, mercy and love'),
-  ], ['v1', 'c1', 'v2', 'c1'], 'm-dawn', '18723'),
+  ], ['v1', 'c1', 'v2', 'c1'], 'm-dawn', '18723', [
+    { id: 'cue-faithful', themeId: 'preset-accent-bar', fields: { text: 'GREAT IS THY FAITHFULNESS' }, sectionId: 'c1', slide: 0 },
+    { id: 'cue-mercies', themeId: 'preset-lower-third', fields: { text: 'New mercies' }, autoOutMs: 4000, sectionId: 'c1', slide: 1 },
+    { id: 'cue-welcome', themeId: 'preset-lower-third', fields: { text: 'Lamentations 3:22–23' }, slide: 0 },
+  ]),
   song('s-vision', 'Be Thou My Vision', [
     part('v1', 'verse', 1, 'Be Thou my vision, O Lord of my heart\nNaught be all else to me, save that Thou art\n\nThou my best thought, by day or by night\nWaking or sleeping, Thy presence my light'),
     part('v2', 'verse', 2, 'Be Thou my wisdom, and Thou my true word\nI ever with Thee and Thou with me, Lord'),

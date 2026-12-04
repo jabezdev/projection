@@ -9,17 +9,21 @@ pub fn now_ms() -> i64 {
     SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_millis() as i64
 }
 
-fn local_time(input: &MotionSceneInput, now: i64) -> f32 {
+fn current(input: &MotionSceneInput, now: i64) -> (Region, f32) {
     if let Some(time) = input.preview_time {
-        return time.max(0.0);
+        return (input.region, time.max(0.0));
     }
-    (now - input.region_started_ms).max(0) as f32 / 1000.0
+    let (region, started) = match input.out_at_ms {
+        Some(at) if input.region != Region::Out && now >= at => (Region::Out, at),
+        _ => (input.region, input.region_started_ms),
+    };
+    (region, (now - started).max(0) as f32 / 1000.0)
 }
 
 pub fn playhead(input: &MotionSceneInput, now: i64) -> Playhead {
-    match input.region {
-        Region::Hold => Playhead::new(Region::Hold, 0.0),
-        region => Playhead::new(region, local_time(input, now)),
+    match current(input, now) {
+        (Region::Hold, _) => Playhead::new(Region::Hold, 0.0),
+        (region, local) => Playhead::new(region, local),
     }
 }
 
@@ -36,7 +40,8 @@ pub fn animating(input: &MotionSceneInput, now: i64) -> bool {
     if input.preview_time.is_some() {
         return false;
     }
-    input.region != Region::Hold && local_time(input, now) < region_duration(&input.template, input.region) + MARGIN
+    let (region, local) = current(input, now);
+    region != Region::Hold && local < region_duration(&input.template, region) + MARGIN
 }
 
 pub fn activity(input: Option<&MotionSceneInput>, now: i64) -> Activity {

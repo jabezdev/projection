@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-pub const INPUT_BINDINGS_VERSION: u32 = 2;
+pub const INPUT_BINDINGS_VERSION: u32 = 3;
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Hash)]
 #[serde(rename_all = "snake_case")]
@@ -20,12 +20,13 @@ pub enum InputAction {
     ClearBackground,
     ClearAudio,
     ClearMessages,
+    ClearGraphics,
     RestoreClears,
     Freeze,
 }
 
 impl InputAction {
-    pub const ALL: [InputAction; 17] = [
+    pub const ALL: [InputAction; 18] = [
         InputAction::Next,
         InputAction::Previous,
         InputAction::NextItem,
@@ -41,6 +42,7 @@ impl InputAction {
         InputAction::ClearBackground,
         InputAction::ClearAudio,
         InputAction::ClearMessages,
+        InputAction::ClearGraphics,
         InputAction::RestoreClears,
         InputAction::Freeze,
     ];
@@ -119,6 +121,7 @@ fn layer_bindings() -> Vec<InputBinding> {
         ("F3", false, InputAction::ClearBackground),
         ("F4", false, InputAction::ClearAudio),
         ("F5", false, InputAction::ClearMessages),
+        ("F6", false, InputAction::ClearGraphics),
         ("F8", false, InputAction::Freeze),
     ];
     keys.into_iter()

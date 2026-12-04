@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use crate::model::{Credits, Section, Service};
+use crate::model::{Credits, EmphasisCue, Section, Service};
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct LiveService {
@@ -27,6 +27,44 @@ pub struct LiveSong {
     pub title: String,
     #[serde(default)]
     pub credits: Credits,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub cues: Vec<LiveCue>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct LiveCue {
+    pub cue: EmphasisCue,
+    #[serde(default)]
+    pub steps: Vec<u32>,
+}
+
+impl LiveCue {
+    pub fn place(cues: &[EmphasisCue], sections: &[(Option<String>, Section)]) -> Vec<LiveCue> {
+        let mut offsets = Vec::with_capacity(sections.len());
+        let mut step = 0u32;
+        for (_, section) in sections {
+            let count = section.slides().len() as u32;
+            offsets.push((step, count));
+            step += count;
+        }
+        cues.iter()
+            .map(|cue| {
+                let steps = sections
+                    .iter()
+                    .zip(&offsets)
+                    .filter(|((source, _), (_, count))| cue.section_id.is_some() && *source == cue.section_id && cue.slide < *count)
+                    .map(|(_, (start, _))| start + cue.slide)
+                    .collect();
+                LiveCue { cue: cue.clone(), steps }
+            })
+            .collect()
+    }
+}
+
+impl LiveService {
+    pub fn cue(&self, item_id: &str, cue_id: &str) -> Option<&EmphasisCue> {
+        self.item(item_id)?.song.as_ref()?.cues.iter().map(|c| &c.cue).find(|c| c.id == cue_id)
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -38,8 +76,6 @@ pub struct SessionItem {
     pub song: Option<LiveSong>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub background: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub theme_id: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]

@@ -5,7 +5,7 @@ use super::service::read;
 use super::{SongField, SongOp};
 use crate::model::Song;
 
-const FIELDS: [SongField; 7] = [SongField::Title, SongField::Archived, SongField::Credits, SongField::Key, SongField::Tags, SongField::Background, SongField::Arrangement];
+const FIELDS: [SongField; 8] = [SongField::Title, SongField::Archived, SongField::Credits, SongField::Key, SongField::Tags, SongField::Background, SongField::Cues, SongField::Arrangement];
 
 pub(super) fn diff(before: &Song, after: &Song) -> Vec<SongOp> {
     let mut ops: Vec<SongOp> = FIELDS
@@ -104,6 +104,7 @@ fn get(song: &Song, field: SongField) -> Value {
         SongField::Tags => json!(song.tags),
         SongField::Background => json!(song.current.background),
         SongField::Arrangement => json!(song.current.arrangement),
+        SongField::Cues => json!(song.current.cues),
     }
 }
 
@@ -116,5 +117,6 @@ fn set(song: &mut Song, field: SongField, value: &Value) -> bool {
         SongField::Tags => read(value).map(|v| song.tags = v).is_some(),
         SongField::Background => read(value).map(|v| song.current.background = v).is_some(),
         SongField::Arrangement => read(value).map(|v| song.current.arrangement = v).is_some(),
+        SongField::Cues => read(value).map(|v| song.current.cues = v).is_some(),
     }
 }

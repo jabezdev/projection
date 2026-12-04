@@ -39,7 +39,7 @@ fn service(ops: &[ServiceOp], name: &dyn Fn(&str) -> String) -> String {
             ItemField::Key => format!("Change key of {}", name(id)),
             ItemField::Arrangement => format!("Change arrangement of {}", name(id)),
             ItemField::Background => format!("Change background of {}", name(id)),
-            ItemField::ThemeId => format!("Change theme of {}", name(id)),
+            ItemField::Cues => format!("Change graphics of {}", name(id)),
             ItemField::Notes => format!("Edit notes of {}", name(id)),
             ItemField::Content | ItemField::VersionId => format!("Edit {}", name(id)),
         },
@@ -66,6 +66,7 @@ fn song(ops: &[SongOp]) -> String {
             SongField::Tags => "Edit tags",
             SongField::Background => "Change background",
             SongField::Arrangement => "Change arrangement",
+            SongField::Cues => "Edit graphics",
         }
         .into(),
         [SongOp::InsertSection { section, .. }, rest @ ..] if rest.iter().all(|op| matches!(op, SongOp::Set { field: SongField::Arrangement, .. })) => {

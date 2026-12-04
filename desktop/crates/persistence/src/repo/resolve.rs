@@ -1,6 +1,6 @@
 use anyhow::Result;
 use protocol::model::{split_slides, ItemContent, MediaKind, Service, ServiceItem};
-use protocol::{LiveService, LiveSong, SessionItem, SessionItemKind, SHADER_PREFIX};
+use protocol::{LiveCue, LiveService, LiveSong, SessionItem, SessionItemKind, SHADER_PREFIX};
 
 use super::Repository;
 
@@ -23,11 +23,13 @@ impl Repository {
                 };
                 match version {
                     Some(version) => {
-                        let sections = song_item.resolve(&version);
+                        let sourced = song_item.resolve_with_sources(&version);
+                        let cues = LiveCue::place(song_item.cues(&version), &sourced);
+                        let sections: Vec<_> = sourced.into_iter().map(|(_, section)| section).collect();
                         let steps = sections.iter().flat_map(|s| split_slides(&s.lyrics)).collect();
                         background = version.background.clone();
                         let (title, credits) = library.map(|s| (s.title, s.credits)).unwrap_or_default();
-                        song = Some(LiveSong { song_id: song_item.song_id.clone(), version_id: version.id.clone(), sections, title, credits });
+                        song = Some(LiveSong { song_id: song_item.song_id.clone(), version_id: version.id.clone(), sections, title, credits, cues });
                         SessionItemKind::text(steps)
                     }
                     None => SessionItemKind::text(Vec::new()),
@@ -78,6 +80,6 @@ impl Repository {
             None => None,
         };
         let title = item.title.clone().filter(|t| !t.trim().is_empty()).or(fallback_title).or_else(|| song.as_ref().and_then(|s: &LiveSong| self.song(&s.song_id).ok().flatten().map(|s| s.title)));
-        Ok(SessionItem { id: item.id.clone(), title, kind, song, background, theme_id: item.theme_id.clone() })
+        Ok(SessionItem { id: item.id.clone(), title, kind, song, background })
     }
 }

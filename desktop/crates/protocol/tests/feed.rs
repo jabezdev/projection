@@ -18,13 +18,12 @@ fn snapshot(display: DisplayMode, item: Option<&str>, step: Option<u32>) -> Engi
         id: "i1".into(),
         title: None,
         kind: SessionItemKind::text(steps),
-        song: Some(LiveSong { song_id: "s1".into(), version_id: "v1".into(), sections, title: "Amazing Grace".into(), credits }),
+        song: Some(LiveSong { song_id: "s1".into(), version_id: "v1".into(), sections, title: "Amazing Grace".into(), credits, cues: Vec::new() }),
         background: None,
-        theme_id: None,
-    };
-    let welcome = SessionItem { id: "i2".into(), title: Some("Welcome".into()), kind: SessionItemKind::text(vec!["Welcome home".into()]), song: None, background: None, theme_id: None };
+        };
+    let welcome = SessionItem { id: "i2".into(), title: Some("Welcome".into()), kind: SessionItemKind::text(vec!["Welcome home".into()]), song: None, background: None };
     let service = Service { id: "svc".into(), scheduled_at_ms: 0, title: "Sunday".into(), leader: None, notes: None, ended_at_ms: None, items: Vec::new() };
-    let verse = SessionItem { id: "i3".into(), title: Some("John 3:16 · KJV".into()), kind: SessionItemKind::Text { steps: vec!["For God so loved the world".into()], parallel: Vec::new(), captions: vec!["John 3:16 · KJV".into()] }, song: None, background: None, theme_id: None };
+    let verse = SessionItem { id: "i3".into(), title: Some("John 3:16 · KJV".into()), kind: SessionItemKind::Text { steps: vec!["For God so loved the world".into()], parallel: Vec::new(), captions: vec!["John 3:16 · KJV".into()] }, song: None, background: None };
     let live = LiveService { service, items: vec![song, welcome, verse] };
     let text = item.zip(step).and_then(|(id, step)| match &live.item(id)?.kind {
         SessionItemKind::Text { steps, .. } => steps.get(step as usize).cloned(),

@@ -5,7 +5,6 @@ import type { PartEdit } from '../../modals/part-editor/PartEditor';
 export type RunHandlers = {
   cue: (item: SessionItem, index?: number) => void;
   edit: (id: string) => void;
-  theme: (id: string) => void;
   editPart: (part: PartEdit) => void;
   insertAfter: (id: string) => void;
   moveBy: (id: string, direction: -1 | 1) => void;

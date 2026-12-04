@@ -1,5 +1,6 @@
 import { useState, type CSSProperties, type ReactNode } from 'react';
-import { newId, type MediaFile, type Section, type SectionKind } from '../../api/models';
+import { newId, type EmphasisCue, type MediaFile, type Section, type SectionKind } from '../../api/models';
+import CueList from '../cues/CueList';
 import { arranged, kindColor, sectionCode, sectionKinds, slides, type SongDraft } from '../../song/song';
 import { SlidePreview } from '../../song/SlidePreview';
 import { backgroundPath } from '../../api/resolve';
@@ -16,11 +17,14 @@ type Props = {
   notice?: ReactNode;
   details?: ReactNode;
   autoFocusTitle?: boolean;
+  cues?: EmphasisCue[];
+  onCues?: (cues: EmphasisCue[]) => void;
+  onError?: (message: string) => void;
 };
 
 type Part = Section;
 
-export default function SongWorkspace({ title, onTitle, song, onSong, backgrounds, notice, details, autoFocusTitle }: Props) {
+export default function SongWorkspace({ title, onTitle, song, onSong, backgrounds, notice, details, autoFocusTitle, cues, onCues, onError = () => {} }: Props) {
   const [cursor, setCursor] = useState<{ partId: string; slide: number } | null>(null);
   const update = (patch: Partial<SongDraft>) => onSong({ ...song, ...patch });
   const setPart = (id: string, patch: Partial<Part>) => update({ sections: song.sections.map(p => p.id === id ? { ...p, ...patch } : p) });
@@ -62,6 +66,7 @@ export default function SongWorkspace({ title, onTitle, song, onSong, background
       {details}
       <Arrangement song={song} onChange={arrangement => update({ arrangement })} onPreview={partId => setCursor({ partId, slide: 0 })}/>
       <div className="song-field">Background<BackgroundButton value={song.background ?? ''} backgrounds={backgrounds} onChange={background => update({ background: background || undefined })}/></div>
+      {cues && onCues && <CueList sections={song.sections} cues={cues} onChange={onCues} anchor={shownPart ? { sectionId: shownPart.id, slide: shownIndex } : undefined} onError={onError}/>}
     </aside>
   </div>;
 }

@@ -1,10 +1,10 @@
 use std::path::PathBuf;
 
 use motion::{Ease, Effect, FieldDef, Keyframe, Layer as MotionLayer, LayerKind, MotionTemplate, Prop, TextAlign};
-use protocol::model::{Theme, Author, AuthorRole, Change, Credits, Entry, ItemContent, MediaFile, MediaKind, Section, SectionKind, SectionPatch, Service, ServiceItem, ServiceTemplate, Song, SongItem, SongVersion};
+use protocol::model::{EmphasisCue, Theme, Author, AuthorRole, Change, Credits, Entry, ItemContent, MediaFile, MediaKind, Section, SectionKind, SectionPatch, Service, ServiceItem, ServiceTemplate, Song, SongItem, SongVersion};
 use protocol::sync::{Conflict, Push, RecordKind, SyncState, SyncStatus};
 use protocol::{
-    CaptureFit, Cleared, Layer, LiveService, LiveSong, CaptureKind, CaptureOptions, CaptureSource, EngineCommand, EngineEvent, InputBinding, InputBindings, InputTrigger, MediaAction, MediaDirective, MidiMessage, OutputConfig, PlaybackKind,
+    CaptureFit, Cleared, Layer, LiveCue, LiveService, LiveSong, MotionState, CaptureKind, CaptureOptions, CaptureSource, EngineCommand, EngineEvent, InputBinding, InputBindings, InputTrigger, MediaAction, MediaDirective, MidiMessage, OutputConfig, PlaybackKind,
     PlaybackPhase, PlaybackReport, PlaybackState, ProgramState, SessionItem, SessionItemKind, StageState, StageTimer, TimerAction, VideoOptions,
 };
 use serde::Serialize;
@@ -35,15 +35,19 @@ fn playback(kind: PlaybackKind) -> PlaybackState {
 }
 
 fn item(id: i64, kind: SessionItemKind) -> SessionItem {
-    SessionItem { id: id.to_string(), title: Some("Item".into()), kind, song: None, background: None, theme_id: None }
+    SessionItem { id: id.to_string(), title: Some("Item".into()), kind, song: None, background: None }
 }
 
 fn section(id: &str, kind: SectionKind, lyrics: &str) -> Section {
     Section { id: id.into(), kind, number: Some(1), name: None, color: None, lyrics: lyrics.into() }
 }
 
+fn cue() -> EmphasisCue {
+    EmphasisCue { id: "cue1".into(), theme_id: "theme1".into(), fields: [("line".to_string(), "HOLY".to_string())].into(), auto_out_ms: Some(4_000), section_id: Some("v1".into()), slide: 1 }
+}
+
 fn song() -> Song {
-    let current = SongVersion { id: "ver1".into(), number: 1, sections: vec![section("v1", SectionKind::Verse, "Line one\n\nLine two"), Section { name: Some("Vamp".into()), color: Some("#123456".into()), number: None, ..section("x", SectionKind::Other, "Oh") }], arrangement: vec!["v1".into(), "x".into()], background: Some("med1".into()) };
+    let current = SongVersion { id: "ver1".into(), number: 1, sections: vec![section("v1", SectionKind::Verse, "Line one\n\nLine two"), Section { name: Some("Vamp".into()), color: Some("#123456".into()), number: None, ..section("x", SectionKind::Other, "Oh") }], arrangement: vec!["v1".into(), "x".into()], background: Some("med1".into()), cues: vec![cue()] };
     let credits = Credits { authors: vec![Author { name: "John Newton".into(), role: Some(AuthorRole::Words) }, Author { name: "Anon".into(), role: None }], copyright: Some("Public Domain".into()), ccli: Some("22025".into()), publisher: None, year: Some(1779) };
     Song { id: "song1".into(), title: "Amazing Grace".into(), archived: false, credits, key: Some("G".into()), tags: vec!["hymn".into()], current }
 }
@@ -55,7 +59,7 @@ fn service(options: VideoOptions) -> Service {
             entry("e1", Some("v1"), SectionPatch::default()),
             entry("e2", Some("v1"), SectionPatch { lyrics: Some("Softly".into()), ..Default::default() }),
             entry("e3", None, SectionPatch { kind: Some(SectionKind::Tag), number: Some(2), name: Some("End".into()), color: Some("#ffffff".into()), lyrics: Some("Amen".into()) }),
-        ]) }),
+        ]), cues: Some(vec![EmphasisCue { auto_out_ms: None, section_id: None, slide: 0, ..cue() }]) }),
         ItemContent::Text { steps: vec!["Welcome".into()] },
         ItemContent::Media { media_id: "med1".into(), options },
         ItemContent::Presentation { media_id: Some("med2".into()), slides: vec!["/media/p1.png".into()] },
@@ -63,7 +67,7 @@ fn service(options: VideoOptions) -> Service {
         ItemContent::Scripture { reference: "John 3:16-17".into(), translation: "kjv".into(), parallel: Some("adb1905".into()) },
         ItemContent::Header,
     ];
-    let items = content.into_iter().enumerate().map(|(i, content)| ServiceItem { id: format!("item{i}"), title: Some("Item".into()), notes: Some("Note".into()), background: Some("shader:aurora".into()), theme_id: Some("theme1".into()), content }).collect();
+    let items = content.into_iter().enumerate().map(|(i, content)| ServiceItem { id: format!("item{i}"), title: Some("Item".into()), notes: Some("Note".into()), background: Some("shader:aurora".into()), content }).collect();
     Service { id: "svc1".into(), scheduled_at_ms: 1_795_000_000_000, title: "Sunday".into(), leader: Some("Ana".into()), notes: None, ended_at_ms: Some(1_795_000_100_000), items }
 }
 
@@ -128,7 +132,7 @@ fn generated() -> String {
             "items",
             "SessionItem[]",
             [
-                SessionItem { song: Some(LiveSong { song_id: "song1".into(), version_id: "ver1".into(), sections: song().current.sections, title: song().title, credits: song().credits }), ..item(1, SessionItemKind::text(vec!["Line one".into()])) },
+                SessionItem { song: Some(LiveSong { song_id: "song1".into(), version_id: "ver1".into(), sections: song().current.sections, title: song().title, credits: song().credits, cues: vec![LiveCue { cue: cue(), steps: vec![1] }] }), ..item(1, SessionItemKind::text(vec!["Line one".into()])) },
                 item(2, SessionItemKind::Image { path: "/media/a.png".into() }),
                 item(3, SessionItemKind::Video { path: "/media/b.mp4".into(), options: options.clone() }),
                 item(4, SessionItemKind::Audio { path: "/media/c.mp3".into(), options }),
@@ -164,6 +168,7 @@ fn generated() -> String {
                 EngineCommand::ClearLayer { layer: Layer::Slide },
                 EngineCommand::ClearLayer { layer: Layer::Audio },
                 EngineCommand::ClearLayer { layer: Layer::Messages },
+                EngineCommand::ClearLayer { layer: Layer::Graphics },
                 EngineCommand::ClearAll,
                 EngineCommand::RestoreClears,
                 EngineCommand::SetFrozen { frozen: true },
@@ -179,24 +184,22 @@ fn generated() -> String {
                 active_parallel: "Sapagka't".into(),
                 active_caption: "John 3:16 · KJV · ADB1905".into(),
                 stage: StageState { message: "Wrap up".into(), timer: Some(StageTimer { duration_ms: 1_800_000, remaining_ms: 900_000, running_since_ms: Some(1_795_000_000_000) }) },
-                cleared: Cleared { background: true, slide: false, audio: true, messages: false },
+                cleared: Cleared { background: true, slide: false, audio: true, messages: false, graphics: false },
                 frozen: true,
                 can_restore: true,
+                motion: MotionState { theme_id: Some("theme1".into()), cue_id: Some("cue1".into()), item_id: Some("8".into()), region: motion::Region::In, region_started_ms: 1_795_000_000_000, out_at_ms: Some(1_795_000_004_400), fields: [("line".to_string(), "HOLY".to_string())].into() },
                 ..ProgramState::default()
             },
         ),
         sample("theme", "Theme", theme()),
         sample(
             "motionCommands",
-            "({ type: 'save_theme'; payload: { theme: Theme } } | { type: 'delete_theme'; payload: { theme_id: string } } | { type: 'set_item_theme'; payload: { item_id: string; theme_id: string | null } } | { type: 'motion_play' | 'motion_next' | 'motion_out' } | { type: 'motion_update'; payload: { fields: Record<string, string> } })[]",
+            "MotionCommand[]",
             [
                 EngineCommand::SaveTheme { theme: theme() },
                 EngineCommand::DeleteTheme { theme_id: "theme1".into() },
-                EngineCommand::SetItemTheme { item_id: "item1".into(), theme_id: Some("theme1".into()) },
-                EngineCommand::MotionPlay,
-                EngineCommand::MotionNext,
-                EngineCommand::MotionOut,
-                EngineCommand::MotionUpdate { fields: [("line".to_string(), "Amazing grace".to_string())].into() },
+                EngineCommand::ShowEmphasis { item_id: "item1".into(), cue_id: "cue1".into() },
+                EngineCommand::HideEmphasis,
             ],
         ),
         sample("song", "Song", song()),
@@ -238,7 +241,7 @@ fn generated() -> String {
          import type { Conflict, LiveService, MediaFile, Service, ServiceTemplate, SessionItem, Song, SyncStatus } from './models';\n\
          import type { OutputConfig } from '../output/outputState';\n\
          import type { InputBindings } from './input';\n\
-         import type { Theme } from './motion';\n\
+         import type { MotionCommand, Theme } from './motion';\n\
          import type { LayerCommand, ProgramState, TimerAction } from './useEngine';\n\n",
     );
     for sample in samples {

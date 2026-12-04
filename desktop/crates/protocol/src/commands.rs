@@ -1,4 +1,3 @@
-use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
@@ -71,19 +70,9 @@ pub enum EngineCommand {
 
     SaveTheme { theme: Theme },
     DeleteTheme { theme_id: String },
-    SetItemTheme {
-        item_id: String,
-        #[serde(default)]
-        theme_id: Option<String>,
-    },
 
-    MotionPlay,
-    MotionNext,
-    MotionOut,
-    MotionUpdate {
-        #[serde(default)]
-        fields: BTreeMap<String, String>,
-    },
+    ShowEmphasis { item_id: String, cue_id: String },
+    HideEmphasis,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
@@ -117,7 +106,7 @@ impl EngineCommand {
 
     pub fn domain(&self) -> CommandDomain {
         match self {
-            EngineCommand::LoadService { .. } | EngineCommand::SaveService { .. } | EngineCommand::SaveTheme { .. } | EngineCommand::DeleteTheme { .. } | EngineCommand::SetItemTheme { .. } | EngineCommand::StepServiceHistory { .. } | EngineCommand::RefreshService => {
+            EngineCommand::LoadService { .. } | EngineCommand::SaveService { .. } | EngineCommand::SaveTheme { .. } | EngineCommand::DeleteTheme { .. } | EngineCommand::StepServiceHistory { .. } | EngineCommand::RefreshService => {
                 CommandDomain::Editor
             }
 

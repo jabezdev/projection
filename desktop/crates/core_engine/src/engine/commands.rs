@@ -15,7 +15,6 @@ impl Engine {
             }
             EngineCommand::SetDisplay { display } => {
                 program.display = display;
-                self.sync_motion(ports.now_ms);
                 self.resuspend(ports);
             }
             EngineCommand::ClearLayer { layer } => self.clear_layer(layer, ports),
@@ -58,12 +57,9 @@ impl Engine {
                 Err(e) => errors.push(error("service", format!("Failed to {} service {service_id}: {e:#}", if redo { "redo" } else { "undo" }))),
             },
             EngineCommand::SaveTheme { theme } => self.save_theme(theme),
-            EngineCommand::DeleteTheme { theme_id } => return self.delete_theme(&theme_id, ports, errors),
-            EngineCommand::SetItemTheme { item_id, theme_id } => return self.set_item_theme(&item_id, theme_id, ports, errors),
-            EngineCommand::MotionPlay => self.motion_play(ports.now_ms),
-            EngineCommand::MotionNext => self.motion_next(ports.now_ms),
-            EngineCommand::MotionOut => self.motion_out(ports.now_ms),
-            EngineCommand::MotionUpdate { fields } => self.motion_update(fields, ports.now_ms),
+            EngineCommand::DeleteTheme { theme_id } => self.delete_theme(&theme_id),
+            EngineCommand::ShowEmphasis { item_id, cue_id } => self.show_emphasis(&item_id, &cue_id, ports),
+            EngineCommand::HideEmphasis => self.hide_emphasis(ports.now_ms),
             EngineCommand::RefreshService => {
                 let Some(current) = self.state.service.as_ref().map(|s| s.service.clone()) else { return false };
                 let resolved = ports.store.resolve_service(&current);

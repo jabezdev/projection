@@ -58,7 +58,7 @@ pub fn preview_motion(
     let fields = merged;
     let scene = MainScene {
         display: Display::Live,
-        motion: Some(MotionSceneInput { template, region, region_started_ms: 0, preview_time: Some(local_time.max(0.0)), fields }),
+        motion: Some(MotionSceneInput { template, region, region_started_ms: 0, preview_time: Some(local_time.max(0.0)), fields, out_at_ms: None }),
         ..MainScene::default()
     };
     let pixels = {

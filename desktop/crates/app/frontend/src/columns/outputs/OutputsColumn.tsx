@@ -1,4 +1,6 @@
 import { memo } from 'react';
+import type { MotionState } from '../../api/motion';
+import type { SessionItem } from '../../api/models';
 import type { Cleared, DisplayMode, LayerCommand, StageState } from '../../api/useEngine';
 import { ScreenSwitch } from './screens/ScreenSwitch';
 import { useScreens } from './screens/useScreens';
@@ -7,7 +9,7 @@ import ConfidencePanel from './ConfidencePanel';
 import DisplayOverrides from './DisplayOverrides';
 import FreezeKey from './FreezeKey';
 import LayerControls from './LayerControls';
-import MotionControl from './MotionControl';
+import GraphicRow from './GraphicRow';
 import './motion.css';
 import PreviewFrame from './PreviewFrame';
 import StatusChip from './StatusChip';
@@ -15,11 +17,11 @@ import StagePanel from './stage/StagePanel';
 
 type Props = {
   display: DisplayMode; cleared?: Cleared; frozen?: boolean; canRestore?: boolean; stage?: StageState; loading: Record<string, boolean>;
-  activeItemId?: string | null; activeThemeId?: string | null; onPickTheme?: (itemId: string) => void;
+  motion?: MotionState; items?: SessionItem[];
   onDisplay: (display: DisplayMode) => void; onLayer: (command: LayerCommand) => void; onError: (message: string) => void;
 };
 
-export default memo(function OutputsColumn({ display, cleared, frozen = false, canRestore, stage, loading, activeItemId, activeThemeId, onPickTheme, onDisplay, onLayer, onError }: Props) {
+export default memo(function OutputsColumn({ display, cleared, frozen = false, canRestore, stage, loading, motion, items, onDisplay, onLayer, onError }: Props) {
   const outputSizes = useOutputSizes(true);
   const screens = useScreens(onError);
   return <aside className="operator-controls" aria-label="Output controls and previews">
@@ -39,7 +41,7 @@ export default memo(function OutputsColumn({ display, cleared, frozen = false, c
         <LayerControls cleared={cleared} canRestore={canRestore} display={display} onDisplay={onDisplay} onCommand={onLayer}/>
         <FreezeKey frozen={frozen} onFreeze={value => onLayer({ type: 'set_frozen', payload: { frozen: value } })}/>
       </div>
-      <MotionControl itemId={activeItemId} itemThemeId={activeThemeId} onPickTheme={onPickTheme} onError={onError}/>
+      <GraphicRow motion={motion} items={items} cleared={cleared?.graphics} onError={onError}/>
     </section>
     <ConfidencePanel aspect={outputSizes.confidence} loading={loading.confidence} screens={screens}/>
     <StagePanel stage={stage} onError={onError}/>

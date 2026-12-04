@@ -76,7 +76,7 @@ fn paints_the_live_motion_theme_into_the_monitor_frame() {
     let template = motion::presets::all().into_iter().next().expect("a preset");
     let fields = [("line".to_string(), "Amazing grace how sweet".to_string())].into_iter().collect();
     let started = SystemTime::now().duration_since(UNIX_EPOCH).expect("clock").as_millis() as i64 - 10_000;
-    let input = MotionSceneInput { template, region: motion::Region::In, region_started_ms: started, preview_time: None, fields };
+    let input = MotionSceneInput { template, region: motion::Region::In, region_started_ms: started, preview_time: None, fields, out_at_ms: None };
     let mut renderer = Renderer::for_role(OutputRole::Projection);
     let now = Instant::now();
     renderer.set_scene(Scene::Main(MainScene { motion: Some(input), ..Default::default() }), &media, now);

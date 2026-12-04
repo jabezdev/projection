@@ -1,7 +1,7 @@
 import { ConvexError, type Infer } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
-import type { itemContent, section } from "../schema";
+import type { emphasisCue, itemContent, section } from "../schema";
 import { edits, newId } from "@magi/shared";
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
@@ -9,7 +9,7 @@ import { currentUser } from "./auth";
 import { nextSeq } from "./clock";
 
 export type Content = Infer<typeof itemContent>;
-export type SongContent = { sections: Infer<typeof section>[]; arrangement: string[]; background?: string };
+export type SongContent = { sections: Infer<typeof section>[]; arrangement: string[]; background?: string; cues?: Infer<typeof emphasisCue>[] };
 
 export async function songByUid(ctx: QueryCtx, uid: string): Promise<Doc<"songs"> | null> {
   return ctx.db.query("songs").withIndex("by_uid", (q) => q.eq("uid", uid)).unique();
@@ -60,12 +60,14 @@ export async function setSongContent(ctx: MutationCtx, song: Doc<"songs">, conte
   if (!current) throw new ConvexError("Song has no current version");
   const pinned = await ctx.db.query("serviceItems").withIndex("by_version", (q) => q.eq("versionUid", current.uid)).first();
   let versionUid = current.uid;
+  const cues = content.cues ?? current.cues;
+  const body = { sections: content.sections, arrangement: content.arrangement, background: content.background, cues: cues?.length ? cues : undefined };
   if (pinned) {
     versionUid = newId();
-    await ctx.db.insert("songVersions", { uid: versionUid, songUid: song.uid, number: current.number + 1, ...content });
+    await ctx.db.insert("songVersions", { uid: versionUid, songUid: song.uid, number: current.number + 1, ...body });
     await ctx.db.patch(song._id, { currentVersion: versionUid });
   } else {
-    await ctx.db.patch(current._id, { sections: content.sections, arrangement: content.arrangement, background: content.background });
+    await ctx.db.patch(current._id, body);
   }
   await touch(ctx, song._id, userId);
   return versionUid;

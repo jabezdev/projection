@@ -1,4 +1,5 @@
 mod credits;
+mod cue;
 mod edit;
 mod id;
 mod media;
@@ -9,6 +10,7 @@ mod template;
 mod theme;
 
 pub use credits::{Author, AuthorRole, Credits};
+pub use cue::EmphasisCue;
 pub use edit::{diff_service, diff_song, section_label, Change, EditStep, ItemField, ServiceField, ServiceOp, SongField, SongOp};
 pub use id::new_id;
 pub use media::{MediaFile, MediaKind};

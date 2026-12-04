@@ -130,3 +130,25 @@ test("Bible passages from a computer keep their reference and translations", asy
   const pulled = await pull();
   expect(pulled.services[0].service.items[0].content).toEqual(verse.content);
 });
+
+test("song graphics sync from a computer, survive a web lyric edit, and can be removed again", async () => {
+  const { admin, pull, push } = await paired();
+  const cue = { id: "c1", themeId: "preset.fade", fields: { line: "HOLY" }, autoOutMs: 4000, sectionId: "v", slide: 0 };
+  const song = { id: "holy", title: "Holy", archived: false, credits: {}, tags: [], current: { id: "v1", number: 1, sections: [{ id: "v", kind: "verse", lyrics: "Holy holy" }], arrangement: ["v"], cues: [cue] } };
+  await push([{ type: "create", kind: "song", record: { song, versions: [] } }]);
+  expect((await pull()).songs.find((s) => s.song.id === "holy")!.song.current.cues).toEqual([cue]);
+  await admin.mutation(api.songs.setContent, { songId: "holy", sections: [{ id: "v", kind: "verse", lyrics: "Holy, holy, holy" }], arrangement: ["v"] });
+  const edited = (await admin.query(api.songs.get, { songId: "holy" }))!;
+  expect([edited.current.sections[0].lyrics, edited.current.cues]).toEqual(["Holy, holy, holy", [cue]]);
+  const ops = [{ op: "set", field: "cues", before: [cue], after: null }];
+  await push([{ type: "change", change: { kind: "song", id: "holy", ops }, versions: [], current: "v1" }]);
+  expect((await admin.query(api.songs.get, { songId: "holy" }))!.current.cues).toBeUndefined();
+});
+
+test("a service can carry its own graphics for a song", async () => {
+  const { pull, push } = await paired();
+  const cues = [{ id: "c2", themeId: "preset.fade", fields: { line: "AMEN" }, slide: 0 }];
+  const item = { id: "i1", content: { kind: "song", songId: "holy", cues } };
+  await push([{ type: "create", kind: "service", record: record("svc", "Sunday", [item]) }]);
+  expect((await pull()).services[0].service.items[0].content).toEqual({ kind: "song", songId: "holy", cues });
+});

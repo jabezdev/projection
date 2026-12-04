@@ -28,6 +28,7 @@ const sectionFields = {
 
 export const section = v.object({ id: v.string(), kind: sectionKind, ...sectionFields, lyrics: v.string() });
 export const sectionPatch = v.object({ kind: v.optional(sectionKind), ...sectionFields, lyrics: v.optional(v.string()) });
+export const emphasisCue = v.object({ id: v.string(), themeId: v.string(), fields: v.record(v.string(), v.string()), autoOutMs: v.optional(v.number()), sectionId: v.optional(v.string()), slide: v.number() });
 export const entry = v.object({ id: v.string(), sectionId: v.optional(v.string()), variation: v.optional(sectionPatch) });
 
 export const credits = v.object({
@@ -58,6 +59,7 @@ export const songContent = v.object({
   versionId: v.optional(v.string()),
   key: v.optional(v.string()),
   arrangement: v.optional(v.array(entry)),
+  cues: v.optional(v.array(emphasisCue)),
 });
 
 export const itemContent = v.union(
@@ -116,6 +118,7 @@ export default defineSchema({
     sections: v.array(section),
     arrangement: v.array(v.string()),
     background: v.optional(v.string()),
+    cues: v.optional(v.array(emphasisCue)),
   })
     .index("by_uid", ["uid"])
     .index("by_song", ["songUid", "number"]),

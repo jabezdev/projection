@@ -2,7 +2,8 @@ export type SectionKind = "verse" | "pre_chorus" | "chorus" | "bridge" | "intro"
 export type Section = { id: string; kind: SectionKind; number?: number; name?: string; color?: string; lyrics: string };
 export type SectionPatch = Partial<Omit<Section, "id">>;
 export type Entry = { id: string; sectionId?: string; variation?: SectionPatch };
-export type SongContent = { sections: Section[]; arrangement: string[]; background?: string };
+export type EmphasisCue = { id: string; themeId: string; fields: Record<string, string>; autoOutMs?: number; sectionId?: string; slide: number };
+export type SongContent = { sections: Section[]; arrangement: string[]; background?: string; cues?: EmphasisCue[] };
 
 export const SECTION_KINDS: { kind: SectionKind; label: string; code: string; color: string }[] = [
   { kind: "verse", label: "Verse", code: "V", color: "#4f91e8" },

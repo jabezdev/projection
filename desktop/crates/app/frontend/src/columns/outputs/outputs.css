@@ -27,8 +27,8 @@
 .frozen-banner strong { font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; }
 .frozen-banner span { font-size: 13px; font-weight: 600; }
 .projection-keys { display: flex; gap: 1px; flex-shrink: 0; background: var(--seam); border-top: 1px solid var(--seam); }
-.layer-strip { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) 50px 62px; gap: 1px; }
-.layer-tile { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; min-width: 0; min-height: 44px; padding: 4px 8px; background: var(--bg-3); color: var(--fg-1); font-size: 12px; font-weight: 600; text-align: left; }
+.layer-strip { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.3fr) minmax(0, .9fr) minmax(0, 1.1fr) minmax(0, 1.1fr) 46px 56px; gap: 1px; }
+.layer-tile { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; min-width: 0; min-height: 44px; padding: 4px 6px; background: var(--bg-3); color: var(--fg-1); font-size: 11px; font-weight: 600; text-align: left; }
 .layer-tile-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .layer-tile-state { display: flex; gap: 6px; align-items: baseline; color: var(--fg-3); font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
 .layer-tile kbd { color: var(--fg-3); font-family: var(--font-label); font-size: 10px; font-weight: 500; opacity: .7; }

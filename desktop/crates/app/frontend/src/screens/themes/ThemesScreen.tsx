@@ -2,14 +2,13 @@ import { useState } from 'react';
 import { Icon } from '../../ui/Icons';
 import Modal from '../../ui/modal/Modal';
 import type { Theme } from '../../api/motion';
-import { deleteTheme, newTheme, saveTheme, setItemTheme } from '../../api/themes';
+import { deleteTheme, newTheme, saveTheme } from '../../api/themes';
 import ThemeTile from './ThemeTile';
 import { themesChanged, useThemeList } from './useThemeList';
 
-type LiveItem = { id: string; title: string };
-type Props = { confirm: (message: string, action: string) => Promise<boolean>; onEdit: (theme: Theme) => void; onClose: () => void; liveItem?: LiveItem | null };
+type Props = { confirm: (message: string, action: string) => Promise<boolean>; onEdit: (theme: Theme) => void; onClose: () => void };
 
-export default function ThemesScreen({ confirm, onEdit, onClose, liveItem }: Props) {
+export default function ThemesScreen({ confirm, onEdit, onClose }: Props) {
   const [error, setError] = useState('');
   const themes = useThemeList(setError);
   const [selected, setSelected] = useState<string | null>(null);
@@ -27,13 +26,13 @@ export default function ThemesScreen({ confirm, onEdit, onClose, liveItem }: Pro
     if (title && title !== theme.name) await saveTheme({ ...theme, name: title, motion: theme.motion && { ...theme.motion, name: title } });
   });
   const remove = (theme: Theme) => act(async () => {
-    if (!(await confirm(`Delete the theme “${theme.name}”? Items using it go back to plain slides.`, 'Delete theme'))) return;
+    if (!(await confirm(`Delete the theme “${theme.name}”? Graphics that use it stop showing until you pick another look.`, 'Delete theme'))) return;
     await deleteTheme(theme.id); setSelected(null);
   });
 
-  return <Modal onDismiss={onClose}><section className="themes-modal" role="dialog" aria-modal="true" aria-label="Text animation themes">
+  return <Modal onDismiss={onClose}><section className="themes-modal" role="dialog" aria-modal="true" aria-label="Graphic themes">
     <header className="themes-head">
-      <div className="themes-title"><h2>Text animation themes</h2><p>A theme animates an item's words on the projection. Apply one from an item's theme chip or its “…” menu.</p></div>
+      <div className="themes-title"><h2>Graphic themes</h2><p>A theme is the look and animation of an emphasis graphic: big stylized text in the middle of the screen, under the lyrics. Add graphics to a song in its editor.</p></div>
       <button className="icon-button" aria-label="Close themes" onClick={onClose}><Icon name="close"/></button>
     </header>
     <div className="themes-bar">
@@ -42,8 +41,6 @@ export default function ThemesScreen({ confirm, onEdit, onClose, liveItem }: Pro
       <button disabled={!current} onClick={() => current && void create(current)}><Icon name="copy"/><span>Duplicate</span></button>
       <button disabled={!current} onClick={() => { if (current) { setName(current.name); setRenaming(current.id); } }}><Icon name="text"/><span>Rename</span></button>
       <button className="danger" disabled={!current} onClick={() => current && void remove(current)}><Icon name="trash"/><span>Delete</span></button>
-      <span className="grow"/>
-      {liveItem && <button disabled={!current} title={`Use on “${liveItem.title}”`} onClick={() => current && void act(() => setItemTheme(liveItem.id, current.id))}><Icon name="theme"/><span>Use on live item</span></button>}
     </div>
     {error && <p role="alert" className="ui-error">{error}</p>}
     <div className="themes-grid" role="listbox" aria-label="Themes">

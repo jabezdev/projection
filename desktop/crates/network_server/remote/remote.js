@@ -273,11 +273,37 @@ function position() {
 
 const clock = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 
+function graphicUp(motion) {
+  if (!motion?.theme_id || !motion.cue_id || motion.region === 'out' || state.program?.cleared?.graphics) return false;
+  return motion.out_at_ms === undefined || Date.now() < motion.out_at_ms;
+}
+
+let graphicTimer;
+
 function renderMotion() {
   const motion = state.program?.motion;
-  $('motion-theme').textContent = motion?.theme_id ?? 'No theme';
-  $('motion-region').textContent = motion?.theme_id ? { in: 'In', hold: 'Hold', out: 'Out', update: 'Update' }[motion.region] ?? '' : '';
+  clearTimeout(graphicTimer);
+  if (motion?.out_at_ms !== undefined && motion.out_at_ms > Date.now()) graphicTimer = setTimeout(renderMotion, motion.out_at_ms - Date.now() + 50);
+  const item = items().find(i => i.id === state.program?.active_item_id);
+  const cues = item?.song?.cues ?? [];
+  const up = graphicUp(motion);
+  const onAir = up ? items().find(i => i.id === motion.item_id)?.song?.cues?.find(c => c.cue.id === motion.cue_id)?.cue : null;
+  $('graphics').hidden = !cues.length && !up;
+  $('graphic-name').textContent = onAir ? `On air · ${cueLabel(onAir)}` : 'Graphics';
+  $('graphic-out').disabled = !up;
+  const step = state.program?.active_step_index ?? 0;
+  const ordered = [...cues].sort((a, b) => Number(b.steps.includes(step)) - Number(a.steps.includes(step)));
+  $('graphic-cues').replaceChildren(...ordered.map(({ cue, steps }) => {
+    const button = document.createElement('button');
+    button.textContent = cueLabel(cue);
+    button.className = steps.includes(step) ? 'is-here' : '';
+    button.setAttribute('aria-pressed', String(!!up && motion.item_id === item.id && motion.cue_id === cue.id));
+    button.addEventListener('click', () => send('show_emphasis', { item_id: item.id, cue_id: cue.id }));
+    return button;
+  }));
 }
+
+const cueLabel = cue => Object.values(cue.fields ?? {}).find(v => v.trim())?.split('\n')[0].trim() || 'Graphic';
 
 function renderMedia() {
   const playback = state.playback;
@@ -313,9 +339,7 @@ document.querySelectorAll('button[data-layer]').forEach(button => button.addEven
 $('clear-all').addEventListener('click', () => send('clear_all'));
 $('restore-clears').addEventListener('click', () => send('restore_clears'));
 $('freeze').addEventListener('click', () => send('set_frozen', { frozen: !state.program?.frozen }));
-$('motion-play').addEventListener('click', () => send('motion_play'));
-$('motion-next').addEventListener('click', () => send('motion_next'));
-$('motion-out').addEventListener('click', () => send('motion_out'));
+$('graphic-out').addEventListener('click', () => send('hide_emphasis'));
 $('prev').addEventListener('click', () => send('prev'));
 $('next-button').addEventListener('click', () => send('next'));
 $('media-toggle').addEventListener('click', () => send(state.playback && !state.playback.paused ? 'pause' : 'play'));

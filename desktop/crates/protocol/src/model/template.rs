@@ -43,7 +43,7 @@ impl ServiceTemplate {
 
     pub fn instantiate(&self, parts: &[String], title: Option<&str>, scheduled_at_ms: i64) -> Service {
         let items = self.parts.iter().filter(|part| parts.contains(&part.id)).flat_map(|part| {
-            let header = ServiceItem { id: new_id(), title: Some(part.title.clone()), notes: part.notes.clone(), background: None, theme_id: None, content: ItemContent::Header };
+            let header = ServiceItem { id: new_id(), title: Some(part.title.clone()), notes: part.notes.clone(), background: None, content: ItemContent::Header };
             std::iter::once(header).chain(part.items.iter().map(fresh_item))
         });
         let title = title.map(str::trim).filter(|t| !t.is_empty()).map(str::to_string).or_else(|| self.title.clone()).unwrap_or_else(|| self.name.clone());

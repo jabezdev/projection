@@ -106,7 +106,7 @@ pub fn parse(xml: &str) -> anyhow::Result<Song> {
     anyhow::ensure!(!verses.is_empty(), "the song has no lyrics");
     let title = title.filter(|t| !t.is_empty()).unwrap_or_else(|| "Untitled".into());
     let (sections, arrangement) = sections(&verses, &verse_order);
-    let current = SongVersion { id: new_id(), number: 1, sections, arrangement, background: None };
+    let current = SongVersion { id: new_id(), number: 1, sections, arrangement, background: None, cues: Vec::new() };
     Ok(Song { id: new_id(), title, archived: false, credits, key: None, tags: Vec::new(), current })
 }
 

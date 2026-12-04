@@ -29,15 +29,7 @@ export function runThemeCommand(store: UiOnlyStore, command: string, payload: Re
     case 'delete_theme': {
       const id = String(payload.theme_id);
       delete all[id];
-      for (const service of Object.values(store.services)) for (const item of service.items) if (item.themeId === id) delete item.themeId;
-      return { done: true };
-    }
-    case 'set_item_theme': {
-      const itemId = String(payload.item_id);
-      const themeId = payload.theme_id ? String(payload.theme_id) : undefined;
-      const service = store.active_service_id ? store.services[store.active_service_id] : undefined;
-      const item = service?.items.find(i => i.id === itemId);
-      if (item) { if (themeId) item.themeId = themeId; else delete item.themeId; }
+      if (store.program_state.motion?.theme_id === id) store.program_state.motion = undefined;
       return { done: true };
     }
     default: return { done: false };

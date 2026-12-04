@@ -10,20 +10,31 @@ function length(template: MotionTemplate | undefined, region: MotionState['regio
   return 0;
 }
 
+function effective(motion: MotionState, now: number): [MotionState['region'], number] {
+  if (motion.out_at_ms !== undefined && motion.region !== 'out' && now >= motion.out_at_ms) return ['out', motion.out_at_ms];
+  return [motion.region, motion.region_started_ms];
+}
+
 function phaseAt(motion: MotionState, template: MotionTemplate | undefined, now: number): Phase {
-  if (motion.region === 'hold') return 'hold';
-  const ended = now - motion.region_started_ms >= length(template, motion.region) * 1000;
-  if (motion.region === 'out') return ended ? 'done' : 'out';
-  if (motion.region === 'update') return 'hold';
+  const [region, started] = effective(motion, now);
+  if (region === 'hold' || region === 'update') return 'hold';
+  const ended = now - started >= length(template, region) * 1000;
+  if (region === 'out') return ended ? 'done' : 'out';
   return ended ? 'hold' : 'in';
 }
 
-export function useMotionPhase(motion: MotionState | null, template: MotionTemplate | undefined): Phase | null {
+function nextChange(motion: MotionState, template: MotionTemplate | undefined, now: number) {
+  const [region, started] = effective(motion, now);
+  const marks = [started + length(template, region) * 1000, motion.out_at_ms ?? 0, (motion.out_at_ms ?? 0) + length(template, 'out') * 1000];
+  return marks.filter(t => t > now).sort((a, b) => a - b)[0];
+}
+
+export function useMotionPhase(motion: MotionState | null | undefined, template: MotionTemplate | undefined): Phase | null {
   const [now, setNow] = useState(() => Date.now());
-  const ends = motion ? motion.region_started_ms + length(template, motion.region) * 1000 : 0;
+  const next = motion?.theme_id ? nextChange(motion, template, now) : undefined;
   useEffect(() => {
-    const timer = setTimeout(() => setNow(Date.now()), Math.max(0, ends - Date.now()) + 20);
+    const timer = setTimeout(() => setNow(Date.now()), next === undefined ? 0 : Math.max(0, next - Date.now()) + 20);
     return () => clearTimeout(timer);
-  }, [ends]);
+  }, [next, motion]);
   return motion?.theme_id ? phaseAt(motion, template, now) : null;
 }

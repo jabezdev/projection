@@ -162,7 +162,7 @@ mod usage_tests {
     use protocol::model::{ItemContent, Service, ServiceItem, Song, SongItem, SongVersion};
 
     fn item(content: ItemContent) -> ServiceItem {
-        ServiceItem { id: new_id(), title: None, notes: None, background: None, theme_id: None, content }
+        ServiceItem { id: new_id(), title: None, notes: None, background: None, content }
     }
 
     fn service(items: Vec<ServiceItem>) -> Service {
@@ -186,13 +186,13 @@ mod usage_tests {
     #[test]
     fn pinned_song_backgrounds_are_protected_even_after_the_library_background_changes() {
         let db = persistence::Repository::new(":memory:").unwrap();
-        let song = Song { id: "song".into(), title: "Song".into(), archived: false, credits: Default::default(), key: None, tags: vec![], current: SongVersion { id: "v1".into(), number: 1, sections: vec![], arrangement: vec![], background: Some("m".into()) } };
+        let song = Song { id: "song".into(), title: "Song".into(), archived: false, credits: Default::default(), key: None, tags: vec![], current: SongVersion { id: "v1".into(), number: 1, sections: vec![], arrangement: vec![], background: Some("m".into()), cues: Vec::new() } };
         db.insert_song(&song, 1).unwrap();
         assert!(media_in_use(&db, "m").unwrap());
-        let service = service(vec![item(ItemContent::Song(SongItem { song_id: song.id.clone(), version_id: None, key: None, arrangement: None }))]);
+        let service = service(vec![item(ItemContent::Song(SongItem { song_id: song.id.clone(), version_id: None, key: None, arrangement: None, cues: None }))]);
         db.save_service(&service, 1).unwrap();
         db.end_service(&service.id, 2).unwrap();
-        db.edit_song_content(&song.id, vec![], vec![], None, 3).unwrap();
+        db.edit_song_content(&song.id, vec![], vec![], None, Vec::new(), 3).unwrap();
         assert!(media_in_use(&db, "m").unwrap(), "past services still need the earlier song background");
         db.delete_service(&service.id).unwrap();
         assert!(!media_in_use(&db, "m").unwrap());

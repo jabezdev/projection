@@ -16,17 +16,17 @@ pub(super) fn grace() -> Song {
         number: 1,
         sections: vec![section("v", SectionKind::Verse, "line a\n\nline b"), section("c", SectionKind::Chorus, "how sweet")],
         arrangement: vec!["v".into(), "c".into(), "c".into()],
-        background: None,
+        background: None, cues: Vec::new(),
     };
     Song { id: new_id(), title: "Amazing Grace".into(), archived: false, credits: Default::default(), key: None, tags: vec![], current }
 }
 
 pub(super) fn item(content: ItemContent) -> ServiceItem {
-    ServiceItem { id: new_id(), title: None, notes: None, background: None, theme_id: None, content }
+    ServiceItem { id: new_id(), title: None, notes: None, background: None, content }
 }
 
 pub(super) fn song_item(song: &Song) -> ServiceItem {
-    item(ItemContent::Song(SongItem { song_id: song.id.clone(), version_id: None, key: None, arrangement: None }))
+    item(ItemContent::Song(SongItem { song_id: song.id.clone(), version_id: None, key: None, arrangement: None, cues: None }))
 }
 
 pub(super) fn service(title: &str, scheduled_at_ms: i64, items: Vec<ServiceItem>) -> Service {
@@ -71,13 +71,13 @@ fn library_fixes_reach_upcoming_services_but_not_past_ones() {
 
     let mut sections = song.current.sections.clone();
     sections[1].lyrics = "fixed typo".into();
-    let fixed = repo.edit_song_content(&song.id, sections.clone(), song.current.arrangement.clone(), None, 2).unwrap();
+    let fixed = repo.edit_song_content(&song.id, sections.clone(), song.current.arrangement.clone(), None, Vec::new(), 2).unwrap();
     assert_eq!(fixed.number, 2, "version 1 is pinned by last week");
     assert_eq!(chorus_in(&repo, &past), "how sweet");
     assert_eq!(chorus_in(&repo, &upcoming), "fixed typo");
 
     sections[1].lyrics = "fixed twice".into();
-    let again = repo.edit_song_content(&song.id, sections, song.current.arrangement.clone(), None, 3).unwrap();
+    let again = repo.edit_song_content(&song.id, sections, song.current.arrangement.clone(), None, Vec::new(), 3).unwrap();
     assert_eq!((again.id.as_str(), again.number), (fixed.id.as_str(), 2), "unpinned versions change in place");
     assert_eq!(repo.freeze_past_services(NOV_1 + 7 * DAY).unwrap(), 0, "frozen once");
 }
@@ -119,7 +119,7 @@ fn services_resolve_variations_media_and_device_bindings() {
         arrangement: Some(vec![
             Entry { id: "e1".into(), section_id: Some("c".into()), variation: SectionPatch { lyrics: Some("softly\n\nagain".into()), ..Default::default() } },
             Entry { id: "e2".into(), section_id: None, variation: SectionPatch { kind: Some(SectionKind::Tag), lyrics: Some("amen".into()), ..Default::default() } },
-        ]),
+        ]), cues: None,
     }));
     let capture = CaptureSource { kind: CaptureKind::Screen, id: "1".into(), name: "Main".into() };
     let mut video = item(ItemContent::Media { media_id: clip.id.clone(), options: Default::default() });
@@ -167,7 +167,7 @@ fn an_old_database_starts_over_with_the_new_tables() {
 fn scripture_items_resolve_to_verse_slides_with_references() {
     use protocol::model::{ItemContent, Service, ServiceItem};
     let repo = Repository::new(":memory:").unwrap();
-    let item = |id: &str, reference: &str, translation: &str, parallel: Option<&str>| ServiceItem { id: id.into(), title: None, notes: None, background: None, theme_id: None, content: ItemContent::Scripture { reference: reference.into(), translation: translation.into(), parallel: parallel.map(Into::into) } };
+    let item = |id: &str, reference: &str, translation: &str, parallel: Option<&str>| ServiceItem { id: id.into(), title: None, notes: None, background: None, content: ItemContent::Scripture { reference: reference.into(), translation: translation.into(), parallel: parallel.map(Into::into) } };
     let service = Service { id: "s".into(), scheduled_at_ms: 0, title: "Sunday".into(), leader: None, notes: None, ended_at_ms: None, items: vec![item("a", "Ps 23:1-2", "kjv", Some("adb1905")), item("b", "Nowhere 1:1", "kjv", None)] };
     let live = repo.resolve_service(&service).unwrap();
     let SessionItemKind::Text { steps, parallel, captions } = &live.items[0].kind else { panic!("text slides") };

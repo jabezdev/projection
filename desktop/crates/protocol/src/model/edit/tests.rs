@@ -4,11 +4,11 @@ use super::*;
 use crate::model::{Entry, ItemContent, SectionKind, SectionPatch, SongItem, SongVersion};
 
 fn text(id: &str) -> ServiceItem {
-    ServiceItem { id: id.into(), title: Some(id.to_uppercase()), notes: None, background: None, theme_id: None, content: ItemContent::Text { steps: vec![id.into()] } }
+    ServiceItem { id: id.into(), title: Some(id.to_uppercase()), notes: None, background: None, content: ItemContent::Text { steps: vec![id.into()] } }
 }
 
 fn song_item(id: &str) -> ServiceItem {
-    ServiceItem { id: id.into(), title: None, notes: None, background: None, theme_id: None, content: ItemContent::Song(SongItem { song_id: "grace".into(), version_id: None, key: None, arrangement: None }) }
+    ServiceItem { id: id.into(), title: None, notes: None, background: None, content: ItemContent::Song(SongItem { song_id: "grace".into(), version_id: None, key: None, arrangement: None, cues: None }) }
 }
 
 fn service(items: Vec<ServiceItem>) -> Service {
@@ -29,7 +29,7 @@ fn song() -> Song {
         number: 1,
         sections: vec![section("a", SectionKind::Verse, "one"), section("b", SectionKind::Chorus, "two")],
         arrangement: vec!["a".into(), "b".into()],
-        background: None,
+        background: None, cues: Vec::new(),
     };
     Song { id: "grace".into(), title: "Amazing Grace".into(), archived: false, credits: Default::default(), key: None, tags: vec![], current }
 }

@@ -15,7 +15,7 @@ fn a_preview_time_renders_a_preset_at_that_moment() {
     let fields = [("line".to_string(), "Amazing grace how sweet".to_string())].into_iter().collect();
     let scene = MainScene {
         display: Display::Live,
-        motion: Some(MotionSceneInput { template, region: motion::Region::Hold, region_started_ms: 0, preview_time: Some(0.0), fields }),
+        motion: Some(MotionSceneInput { template, region: motion::Region::Hold, region_started_ms: 0, preview_time: Some(0.0), fields, out_at_ms: None }),
         ..MainScene::default()
     };
     let now = Instant::now();
@@ -27,7 +27,7 @@ fn a_preview_time_renders_a_preset_at_that_moment() {
 fn preset(time: f32) -> MotionSceneInput {
     let template = motion::presets::all().into_iter().next().expect("a preset");
     let fields = [("line".to_string(), "Amazing grace how sweet".to_string())].into_iter().collect();
-    MotionSceneInput { template, region: motion::Region::Hold, region_started_ms: 0, preview_time: Some(time), fields }
+    MotionSceneInput { template, region: motion::Region::Hold, region_started_ms: 0, preview_time: Some(time), fields, out_at_ms: None }
 }
 
 fn lit_in(frame: &[u8], width: u32, x0: u32, y0: u32, x1: u32, y1: u32) -> usize {
@@ -66,20 +66,22 @@ fn a_letterboxed_output_shows_motion_only_inside_its_area() {
 }
 
 #[test]
-fn an_active_theme_hides_the_plain_lyric_box() {
+fn the_lyric_box_stays_on_top_of_an_emphasis_graphic() {
     let Ok(mut capture) = Capture::new(OutputRole::Projection) else { return };
     let style = LyricStyle { size: 8.0, box_color: [1.0, 0.0, 0.0, 1.0], ..Default::default() };
     let plain = MainScene { display: Display::Live, text: "Amazing grace".into(), style, ..MainScene::default() };
     let red = |frame: &[u8]| frame.chunks_exact(4).filter(|p| p[0] > 200 && p[1] < 40 && p[2] < 40).count();
+    let white = |frame: &[u8]| frame.chunks_exact(4).filter(|p| p[0] > 200 && p[1] > 200 && p[2] > 200).count();
     let now = Instant::now();
     capture.set_scene(Scene::Main(plain.clone()), now);
-    let (frame, _) = capture.settle(SIZE, now, Duration::from_secs(2));
-    assert!(red(&frame) > 0);
+    let (bare, _) = capture.settle(SIZE, now, Duration::from_secs(2));
     let mut themed = Capture::new(OutputRole::Projection).expect("gpu");
     themed.set_scene(Scene::Main(MainScene { motion: Some(preset(1.0)), ..plain }), now);
     let (frame, _) = themed.settle(SIZE, now, Duration::from_secs(2));
     save("themed", &frame, SIZE);
-    assert_eq!(red(&frame), 0);
+    assert!(red(&bare) > 0);
+    assert_eq!(red(&frame), red(&bare));
+    assert!(white(&frame) > white(&bare));
 }
 
 #[test]
@@ -90,7 +92,7 @@ fn a_live_theme_on_a_bgra_surface_shows_lit_text() {
             let Ok(mut capture) = Capture::with_format(OutputRole::Projection, wgpu::TextureFormat::Bgra8Unorm) else { return };
             let fields = [("line".to_string(), "Amazing grace how sweet".to_string())].into_iter().collect();
             let id = template.id.clone();
-            let motion = MotionSceneInput { template: template.clone(), region, region_started_ms: started, preview_time: None, fields };
+            let motion = MotionSceneInput { template: template.clone(), region, region_started_ms: started, preview_time: None, fields, out_at_ms: None };
             let scene = MainScene { display: Display::Live, motion: Some(motion), ..MainScene::default() };
             let size = (640, 480);
             let area = [0, 60, 640, 360];

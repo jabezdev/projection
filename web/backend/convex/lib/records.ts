@@ -7,7 +7,7 @@ import { nextSeq, revive } from "./clock";
 import { indexFields, itemsOf, logged, serviceByUid, setSongContent, songByUid, touch, versionByUid, type Content } from "./sequence";
 
 type Section = Infer<typeof section>;
-export type WireVersion = { id: string; number: number; sections: Section[]; arrangement: string[]; background?: string };
+export type WireVersion = { id: string; number: number; sections: Section[]; arrangement: string[]; background?: string; cues?: Doc<"songVersions">["cues"] };
 export type WireSong = Omit<edits.SongRecord, "current"> & { current: WireVersion };
 export type WireMedia = { id: string; title: string; kind: Doc<"media">["kind"]; hash?: string };
 
@@ -15,7 +15,7 @@ const VIDEO_DEFAULTS = { confidence: false, looping: false, start_ms: 0, end_ms:
 const CAPTURE_DEFAULTS = { projection: true, confidence: false, projection_fit: "fit", confidence_fit: "fit" };
 
 export function versionWire(doc: Doc<"songVersions">): WireVersion {
-  return { id: doc.uid, number: doc.number, sections: doc.sections, arrangement: doc.arrangement, ...(doc.background ? { background: doc.background } : {}) };
+  return { id: doc.uid, number: doc.number, sections: doc.sections, arrangement: doc.arrangement, ...(doc.background ? { background: doc.background } : {}), ...(doc.cues?.length ? { cues: doc.cues } : {}) };
 }
 
 export async function songWire(ctx: QueryCtx, doc: Doc<"songs">): Promise<WireSong | null> {
@@ -37,7 +37,7 @@ export async function mediaWire(ctx: QueryCtx, doc: Doc<"media">) {
 
 export function cleanContent(raw: Record<string, unknown>): Content {
   const kind = raw.kind;
-  if (kind === "song") return strip({ kind, songId: String(raw.songId), versionId: raw.versionId, key: raw.key, arrangement: raw.arrangement }) as Content;
+  if (kind === "song") return strip({ kind, songId: String(raw.songId), versionId: raw.versionId, key: raw.key, arrangement: raw.arrangement, cues: raw.cues }) as Content;
   if (kind === "text") return { kind, steps: (raw.steps as string[]) ?? [] };
   if (kind === "media") return { kind, mediaId: String(raw.mediaId), options: { ...VIDEO_DEFAULTS, ...(raw.options as object) } } as Content;
   if (kind === "presentation") return strip({ kind, mediaId: raw.mediaId }) as Content;
@@ -85,7 +85,7 @@ export async function keepVersions(ctx: MutationCtx, songUid: string, versions: 
 export async function putSong(ctx: MutationCtx, record: WireSong, actor: Doc<"users">, adoptVersion?: string) {
   const existing = await songByUid(ctx, record.id);
   const details = { title: record.title, archived: record.archived ?? false, credits: (record.credits ?? {}) as Doc<"songs">["credits"], key: record.key, tags: record.tags ?? [] };
-  const content = { sections: record.current.sections, arrangement: record.current.arrangement, background: record.current.background };
+  const content = { sections: record.current.sections, arrangement: record.current.arrangement, background: record.current.background, cues: record.current.cues ?? [] };
   if (!existing) {
     await keepVersions(ctx, record.id, [record.current]);
     const id = await ctx.db.insert("songs", { uid: record.id, ...details, currentVersion: record.current.id, searchText: "", updatedAt: Date.now(), updatedBy: actor._id, seq: await nextSeq(ctx) });

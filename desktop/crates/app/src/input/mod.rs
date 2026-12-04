@@ -73,6 +73,7 @@ pub fn commands(action: InputAction, display: DisplayMode, frozen: bool, playing
         InputAction::ClearBackground => vec![EngineCommand::ClearLayer { layer: Layer::Background }],
         InputAction::ClearAudio => vec![EngineCommand::ClearLayer { layer: Layer::Audio }],
         InputAction::ClearMessages => vec![EngineCommand::ClearLayer { layer: Layer::Messages }],
+        InputAction::ClearGraphics => vec![EngineCommand::ClearLayer { layer: Layer::Graphics }],
         InputAction::RestoreClears => vec![EngineCommand::RestoreClears],
         InputAction::Freeze => vec![EngineCommand::SetFrozen { frozen: !frozen }],
     }

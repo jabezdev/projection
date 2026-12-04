@@ -3,9 +3,9 @@ import { diffList, insert, moveTo, predecessor, remove } from "./list";
 import type { ItemField, ItemRecord, Json, ServiceField, ServiceOp, ServiceRecord } from "./types";
 
 const FIELDS: ServiceField[] = ["scheduledAtMs", "title", "leader", "notes", "endedAtMs"];
-const SONG_ITEM_FIELDS: ItemField[] = ["title", "notes", "background", "key", "arrangement", "versionId"];
+const SONG_ITEM_FIELDS: ItemField[] = ["title", "notes", "background", "cues", "key", "arrangement", "versionId"];
 const ITEM_FIELDS: ItemField[] = ["title", "notes", "background", "content"];
-const SONG_FIELDS = new Set<ItemField>(["key", "arrangement", "versionId"]);
+const SONG_FIELDS = new Set<ItemField>(["key", "arrangement", "cues", "versionId"]);
 
 export function diffService(before: ServiceRecord, after: ServiceRecord): ServiceOp[] {
   const ops: ServiceOp[] = [];

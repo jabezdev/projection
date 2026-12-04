@@ -22,7 +22,7 @@ export type ProgramState = {
   can_restore?: boolean;
   motion?: MotionState;
 };
-export type Layer = 'background' | 'slide' | 'audio' | 'messages';
+export type Layer = 'background' | 'slide' | 'audio' | 'messages' | 'graphics';
 export type Cleared = Record<Layer, boolean>;
 export type LayerCommand = { type: 'clear_layer'; payload: { layer: Layer } } | { type: 'clear_all' } | { type: 'restore_clears' } | { type: 'set_frozen'; payload: { frozen: boolean } };
 export type StageTimer = { duration_ms: number; remaining_ms: number; running_since_ms: number | null };

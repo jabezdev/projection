@@ -43,6 +43,7 @@ pub enum Layer {
     Slide,
     Audio,
     Messages,
+    Graphics,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Default)]
@@ -52,10 +53,11 @@ pub struct Cleared {
     pub slide: bool,
     pub audio: bool,
     pub messages: bool,
+    pub graphics: bool,
 }
 
 impl Cleared {
-    pub const ALL: Cleared = Cleared { background: true, slide: true, audio: true, messages: false };
+    pub const ALL: Cleared = Cleared { background: true, slide: true, audio: true, messages: false, graphics: true };
 
     pub fn get(&self, layer: Layer) -> bool {
         match layer {
@@ -63,6 +65,7 @@ impl Cleared {
             Layer::Slide => self.slide,
             Layer::Audio => self.audio,
             Layer::Messages => self.messages,
+            Layer::Graphics => self.graphics,
         }
     }
 
@@ -72,6 +75,7 @@ impl Cleared {
             Layer::Slide => self.slide = cleared,
             Layer::Audio => self.audio = cleared,
             Layer::Messages => self.messages = cleared,
+            Layer::Graphics => self.graphics = cleared,
         }
     }
 

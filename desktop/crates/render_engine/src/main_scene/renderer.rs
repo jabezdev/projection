@@ -4,7 +4,7 @@ use std::time::Instant;
 
 use crate::media::MediaTextures;
 use crate::paint::{with_alpha, DrawList, Rect};
-use crate::scene::{Activity, Display, MainScene, MediaLayer, TransitionKind};
+use crate::scene::{Activity, Display, LyricStyle, MainScene, MediaLayer, TransitionKind};
 use crate::text::{layout, Fonts, TextAlign, TextLayout, TextStyle};
 
 use super::fit::{fit, Fitted, SlideText};
@@ -92,10 +92,24 @@ impl MainRenderer {
             self.layouts.clear();
             self.layout_key = Some(key);
         }
+        let mut top = DrawList::new();
+        let motion = self.motion.active();
+        self.draw_lyrics(fonts, if motion { &mut top } else { &mut list }, &geometry, &style, now);
+        if motion {
+            self.draw_logo(fonts, &mut top, &geometry, size, now);
+            self.overlay = Some(top);
+        } else {
+            self.overlay = None;
+            self.draw_logo(fonts, &mut list, &geometry, size, now);
+        }
+        list
+    }
+
+    fn draw_lyrics(&mut self, fonts: &Arc<Fonts>, list: &mut DrawList, geometry: &LyricGeometry, style: &LyricStyle, now: Instant) {
         let visible: Vec<(SlideText, f32, bool)> = self.lyrics.visible().map(|(l, incoming)| (l.slide.clone(), l.opacity.value(now), incoming)).collect();
-        if !visible.is_empty() && !self.motion.active() {
+        if !visible.is_empty() {
             let layouts: Vec<(Arc<Fitted>, f32, bool)> =
-                visible.iter().map(|(slide, progress, incoming)| (self.layout(fonts, slide, &geometry, style.caps), *progress, *incoming)).collect();
+                visible.iter().map(|(slide, progress, incoming)| (self.layout(fonts, slide, geometry, style.caps), *progress, *incoming)).collect();
             let text_height = layouts.iter().map(|(l, ..)| l.height).fold(0.0, f32::max);
             let rect = geometry.text_box(style.vertical, text_height);
             list.fill(rect, style.box_color);
@@ -125,16 +139,6 @@ impl MainRenderer {
             }
         }
         self.layouts.retain(|slide, _| visible.iter().any(|(s, ..)| s == slide));
-
-        if self.motion.active() {
-            let mut top = DrawList::new();
-            self.draw_logo(fonts, &mut top, &geometry, size, now);
-            self.overlay = Some(top);
-        } else {
-            self.overlay = None;
-            self.draw_logo(fonts, &mut list, &geometry, size, now);
-        }
-        list
     }
 
     fn draw_logo(&mut self, fonts: &Arc<Fonts>, list: &mut DrawList, geometry: &LyricGeometry, size: (u32, u32), now: Instant) {

@@ -58,7 +58,8 @@ pub enum ItemField {
     Title,
     Notes,
     Background,
-    ThemeId,
+    #[serde(alias = "themeId")]
+    Cues,
     Content,
     Key,
     Arrangement,
@@ -84,6 +85,7 @@ pub enum SongField {
     Key,
     Tags,
     Background,
+    Cues,
     Arrangement,
 }
 

@@ -152,7 +152,7 @@ mod tests {
 
     #[test]
     fn restoring_media_pauses_it() {
-        let video = SessionItem { id: "30".into(), title: None, kind: SessionItemKind::Video { path: "a.mp4".into(), options: VideoOptions::default() }, song: None, background: None, theme_id: None };
+        let video = SessionItem { id: "30".into(), title: None, kind: SessionItemKind::Video { path: "a.mp4".into(), options: VideoOptions::default() }, song: None, background: None };
         let service = live("3", vec![video]);
         let state = SessionState { running: true, service_id: Some("3".into()), item_id: Some("30".into()), step: None, recovered: false };
         let commands = restore_commands(&state, &service);
