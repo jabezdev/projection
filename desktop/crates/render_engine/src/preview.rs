@@ -180,7 +180,7 @@ fn run(resources: &Resources, pending: &Mutex<Pending>, woken: &Receiver<()>, ru
             }
             slot.since = None;
             slot.clock = clock.clone();
-            let pixels = paint_to_rgba(&resources.gpu, &mut painter, &resources.fonts, &list, size, FORMAT);
+            let pixels = paint_to_rgba(&resources.gpu, &mut painter, &resources.fonts, &list, size, FORMAT, &mut |_, _, _| {});
             match encode(pixels, size) {
                 Ok(snapshot) => sink(*target, snapshot),
                 Err(e) => log::error!("Encoding the {} preview: {e:#}", target.label()),

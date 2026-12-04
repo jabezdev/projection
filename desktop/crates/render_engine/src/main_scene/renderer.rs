@@ -8,6 +8,9 @@ use crate::scene::{Activity, Display, MainScene, MediaLayer, TransitionKind};
 use crate::text::{layout, Fonts, TextAlign, TextLayout, TextStyle};
 
 use super::fit::{fit, Fitted, SlideText};
+use super::motion::{flush, now_ms, MotionContext, MotionStage};
+use crate::paint::Painter;
+use crate::Gpu;
 
 use super::*;
 
@@ -19,6 +22,8 @@ pub struct MainRenderer {
     pub(super) layouts: HashMap<SlideText, Arc<Fitted>>,
     pub(super) layout_key: Option<(LyricGeometry, bool)>,
     pub(super) logo_text: Option<(u32, Arc<TextLayout>)>,
+    pub(super) motion: MotionStage,
+    pub(super) overlay: Option<DrawList>,
 }
 
 impl Default for MainRenderer {
@@ -31,6 +36,8 @@ impl Default for MainRenderer {
             layouts: HashMap::new(),
             layout_key: None,
             logo_text: None,
+            motion: MotionStage::default(),
+            overlay: None,
         }
     }
 }
@@ -52,6 +59,7 @@ impl MainRenderer {
             SlideText::default()
         };
         self.lyrics.set(&slide, now, fade, scene.transition);
+        self.motion.set(scene.motion.clone());
         self.scene = scene;
     }
 
@@ -61,6 +69,7 @@ impl MainRenderer {
             .activity(now)
             .and(self.logo.activity(now))
             .and(Activity { redraw: lyrics, settled: !lyrics, generation: 0, loading: false })
+            .and(self.motion.activity(now_ms()))
     }
 
     pub fn frame(&mut self, fonts: &Arc<Fonts>, size: (u32, u32), now: Instant) -> DrawList {
@@ -117,9 +126,22 @@ impl MainRenderer {
         }
         self.layouts.retain(|slide, _| visible.iter().any(|(s, ..)| s == slide));
 
+        if self.motion.active() {
+            let mut top = DrawList::new();
+            self.draw_logo(fonts, &mut top, &geometry, size, now);
+            self.overlay = Some(top);
+        } else {
+            self.overlay = None;
+            self.draw_logo(fonts, &mut list, &geometry, size, now);
+        }
+        list
+    }
+
+    fn draw_logo(&mut self, fonts: &Arc<Fonts>, list: &mut DrawList, geometry: &LyricGeometry, size: (u32, u32), now: Instant) {
+        let w = size.0 as f32;
         if self.scene.display == Display::Logo {
             if self.scene.logo.is_some() {
-                self.logo.draw(&mut list, geometry.area, now);
+                self.logo.draw(list, geometry.area, now);
             } else {
                 let cq = w / 100.0;
                 let laid = match &self.logo_text {
@@ -135,7 +157,16 @@ impl MainRenderer {
                 list.text(&laid, geometry.area.x, y, [1.0, 1.0, 1.0, 1.0]);
             }
         }
-        list
+    }
+
+    pub fn paint_motion(&mut self, gpu: &Gpu, painter: &mut Painter, fonts: &Arc<Fonts>, encoder: &mut wgpu::CommandEncoder, view: &wgpu::TextureView, format: wgpu::TextureFormat, size: (u32, u32), full: bool) {
+        painter.clear = None;
+        self.motion.paint(MotionContext { gpu, painter: &mut *painter, fonts, encoder: &mut *encoder, view, format, size, full, now_ms: now_ms() });
+        if let Some(top) = self.overlay.take() {
+            flush(gpu, encoder);
+            painter.paint_in(&gpu.device, &gpu.queue, fonts, &top, view, [0, 0, size.0, size.1], encoder);
+        }
+        painter.clear = Some(wgpu::Color::BLACK);
     }
 
     pub(super) fn layout(&mut self, fonts: &Fonts, slide: &SlideText, geometry: &LyricGeometry, caps: bool) -> Arc<Fitted> {

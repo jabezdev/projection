@@ -33,6 +33,7 @@ impl Engine {
 
         self.unclear_for_navigation(item_changed, step_changed, ports);
         self.sync_session(active_item.as_ref(), ports);
+        self.sync_motion(ports.now_ms);
 
         let presentation_step = step_changed
             && matches!(active_item.as_ref().map(|it| &it.kind), Some(SessionItemKind::Presentation { .. }));

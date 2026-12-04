@@ -17,6 +17,7 @@ mod services;
 mod songs;
 mod sync;
 mod templates;
+mod themes;
 
 #[cfg(test)]
 mod tests;

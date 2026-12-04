@@ -1,6 +1,7 @@
 use std::path::PathBuf;
 
-use protocol::model::{Author, AuthorRole, Change, Credits, Entry, ItemContent, MediaFile, MediaKind, Section, SectionKind, SectionPatch, Service, ServiceItem, ServiceTemplate, Song, SongItem, SongVersion};
+use motion::{Ease, Effect, FieldDef, Keyframe, Layer as MotionLayer, LayerKind, MotionTemplate, Prop, TextAlign};
+use protocol::model::{Theme, Author, AuthorRole, Change, Credits, Entry, ItemContent, MediaFile, MediaKind, Section, SectionKind, SectionPatch, Service, ServiceItem, ServiceTemplate, Song, SongItem, SongVersion};
 use protocol::sync::{Conflict, Push, RecordKind, SyncState, SyncStatus};
 use protocol::{
     CaptureFit, Cleared, Layer, LiveService, LiveSong, CaptureKind, CaptureOptions, CaptureSource, EngineCommand, EngineEvent, InputBinding, InputBindings, InputTrigger, MediaAction, MediaDirective, MidiMessage, OutputConfig, PlaybackKind,
@@ -34,7 +35,7 @@ fn playback(kind: PlaybackKind) -> PlaybackState {
 }
 
 fn item(id: i64, kind: SessionItemKind) -> SessionItem {
-    SessionItem { id: id.to_string(), title: Some("Item".into()), kind, song: None, background: None }
+    SessionItem { id: id.to_string(), title: Some("Item".into()), kind, song: None, background: None, theme_id: None }
 }
 
 fn section(id: &str, kind: SectionKind, lyrics: &str) -> Section {
@@ -62,8 +63,16 @@ fn service(options: VideoOptions) -> Service {
         ItemContent::Scripture { reference: "John 3:16-17".into(), translation: "kjv".into(), parallel: Some("adb1905".into()) },
         ItemContent::Header,
     ];
-    let items = content.into_iter().enumerate().map(|(i, content)| ServiceItem { id: format!("item{i}"), title: Some("Item".into()), notes: Some("Note".into()), background: Some("shader:aurora".into()), content }).collect();
+    let items = content.into_iter().enumerate().map(|(i, content)| ServiceItem { id: format!("item{i}"), title: Some("Item".into()), notes: Some("Note".into()), background: Some("shader:aurora".into()), theme_id: Some("theme1".into()), content }).collect();
     Service { id: "svc1".into(), scheduled_at_ms: 1_795_000_000_000, title: "Sunday".into(), leader: Some("Ana".into()), notes: None, ended_at_ms: Some(1_795_000_100_000), items }
+}
+
+fn theme() -> Theme {
+    let mut layer = MotionLayer::new("line", "Line", LayerKind::Text { field: "line".into(), font: "Geist".into(), size: 72.0, weight: 700, italic: false, color: Prop::Static([1.0, 1.0, 1.0, 1.0]), align: TextAlign::Center, line_height: 1.2, tracking: Prop::Static(0.0), box_width: Some(1600.0) });
+    layer.transform.opacity = Prop::Animated(vec![Keyframe { t: 0.0, value: 0.0, ease: Ease::Linear }, Keyframe { t: 0.4, value: 1.0, ease: Ease::Bezier { out_x: 0.2, out_y: 0.0, in_x: 0.0, in_y: 1.0 } }]);
+    layer.effects.push(Effect::Glow { radius: Prop::Static(12.0), intensity: Prop::Static(0.6), color: Prop::Static([1.0, 0.9, 0.5, 1.0]) });
+    let motion = MotionTemplate { id: "m1".into(), name: "Fade up".into(), duration_in: 0.4, duration_out: 0.3, fields: vec![FieldDef { key: "line".into(), label: "Line".into(), default: "Lyric".into() }], layers: vec![layer], ..Default::default() };
+    Theme { id: "theme1".into(), name: "Worship".into(), motion: Some(motion) }
 }
 
 fn sample(name: &str, ts_type: &str, value: impl Serialize) -> String {
@@ -176,6 +185,20 @@ fn generated() -> String {
                 ..ProgramState::default()
             },
         ),
+        sample("theme", "Theme", theme()),
+        sample(
+            "motionCommands",
+            "({ type: 'save_theme'; payload: { theme: Theme } } | { type: 'delete_theme'; payload: { theme_id: string } } | { type: 'set_item_theme'; payload: { item_id: string; theme_id: string | null } } | { type: 'motion_play' | 'motion_next' | 'motion_out' } | { type: 'motion_update'; payload: { fields: Record<string, string> } })[]",
+            [
+                EngineCommand::SaveTheme { theme: theme() },
+                EngineCommand::DeleteTheme { theme_id: "theme1".into() },
+                EngineCommand::SetItemTheme { item_id: "item1".into(), theme_id: Some("theme1".into()) },
+                EngineCommand::MotionPlay,
+                EngineCommand::MotionNext,
+                EngineCommand::MotionOut,
+                EngineCommand::MotionUpdate { fields: [("line".to_string(), "Amazing grace".to_string())].into() },
+            ],
+        ),
         sample("song", "Song", song()),
         sample("media", "MediaFile[]", [
             MediaFile { id: "med1".into(), title: "Loop".into(), kind: MediaKind::Video, hash: None, path: Some("/media/loop.mp4".into()) },
@@ -215,6 +238,7 @@ fn generated() -> String {
          import type { Conflict, LiveService, MediaFile, Service, ServiceTemplate, SessionItem, Song, SyncStatus } from './models';\n\
          import type { OutputConfig } from '../output/outputState';\n\
          import type { InputBindings } from './input';\n\
+         import type { Theme } from './motion';\n\
          import type { LayerCommand, ProgramState, TimerAction } from './useEngine';\n\n",
     );
     for sample in samples {

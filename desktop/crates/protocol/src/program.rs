@@ -106,6 +106,8 @@ pub struct ProgramState {
     pub frozen: bool,
     #[serde(default)]
     pub can_restore: bool,
+    #[serde(default)]
+    pub motion: MotionState,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Default)]
@@ -148,12 +150,15 @@ impl Default for ProgramState {
             cleared: Cleared::default(),
             frozen: false,
             can_restore: false,
+            motion: MotionState::default(),
         }
     }
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Default)]
 pub struct EngineSnapshot {
+    #[serde(default)]
+    pub themes: Vec<crate::model::Theme>,
     pub program_state: ProgramState,
     pub version: u64,
 

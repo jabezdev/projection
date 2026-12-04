@@ -197,12 +197,14 @@ impl Presenter {
             if let Some(capture) = &mut debug_capture {
                 let format = self.view_format;
                 capture.after_frame(self.role, activity.settled, || {
-                    (crate::capture::paint_to_rgba(gpu, &mut painter, &resources.fonts, &list, size, format), size)
+                    (crate::capture::paint_to_rgba(gpu, &mut painter, &resources.fonts, &list, size, format, &mut |_, _, _| {}), size)
                 });
             }
             let view = texture.texture.create_view(&wgpu::TextureViewDescriptor { format: Some(self.view_format), ..Default::default() });
             let mut encoder = gpu.device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: Some(label) });
             painter.paint_in(&gpu.device, &gpu.queue, &resources.fonts, &list, &view, area, &mut encoder);
+            let full = area[0] == 0 && area[1] == 0 && area[2] == texture.texture.width() && area[3] == texture.texture.height();
+            renderer.paint_motion(gpu, &mut painter, &resources.fonts, &mut encoder, &view, self.view_format, size, full);
             gpu.queue.submit(Some(encoder.finish()));
             let submitted = Instant::now();
             crate::profile::draw(role).record(submitted - drawing);

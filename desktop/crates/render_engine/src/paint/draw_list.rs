@@ -1,6 +1,7 @@
 use std::sync::Arc;
 
 use crate::text::{TextLayout, MAX_SPREAD};
+use super::MotionText;
 
 pub type Rgba = [f32; 4];
 
@@ -80,6 +81,7 @@ pub enum Item {
     Fill { rect: Rect, color: Rgba },
     Image { rect: Rect, uv: [f32; 4], texture: Arc<GpuTexture>, opacity: f32 },
     Text { layout: Arc<TextLayout>, x: f32, y: f32, color: Rgba, angle: f32, effects: TextEffects },
+    Motion(Box<MotionText>),
 }
 
 pub(super) struct Entry {

@@ -12,6 +12,7 @@ struct Instance {
     @location(2) color: vec4<f32>,
     @location(3) transform: vec4<f32>,
     @location(4) kind: vec4<f32>,
+    @location(5) scale: vec2<f32>,
 }
 
 struct VsOut {
@@ -24,7 +25,7 @@ struct VsOut {
 @vertex
 fn vs_main(@builtin(vertex_index) index: u32, instance: Instance) -> VsOut {
     let corner = vec2<f32>(f32(index & 1u), f32((index >> 1u) & 1u));
-    let local = instance.rect.xy + corner * instance.rect.zw;
+    let local = (instance.rect.xy + corner * instance.rect.zw) * instance.scale;
     let c = instance.transform.z;
     let s = instance.transform.w;
     let world = instance.transform.xy + vec2<f32>(local.x * c - local.y * s, local.x * s + local.y * c);

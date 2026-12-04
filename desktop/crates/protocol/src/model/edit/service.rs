@@ -5,8 +5,8 @@ use super::{ItemField, ServiceField, ServiceOp};
 use crate::model::{ItemContent, Service, ServiceItem};
 
 const FIELDS: [ServiceField; 5] = [ServiceField::ScheduledAtMs, ServiceField::Title, ServiceField::Leader, ServiceField::Notes, ServiceField::EndedAtMs];
-const SONG_ITEM_FIELDS: [ItemField; 6] = [ItemField::Title, ItemField::Notes, ItemField::Background, ItemField::Key, ItemField::Arrangement, ItemField::VersionId];
-const ITEM_FIELDS: [ItemField; 4] = [ItemField::Title, ItemField::Notes, ItemField::Background, ItemField::Content];
+const SONG_ITEM_FIELDS: [ItemField; 7] = [ItemField::Title, ItemField::Notes, ItemField::Background, ItemField::ThemeId, ItemField::Key, ItemField::Arrangement, ItemField::VersionId];
+const ITEM_FIELDS: [ItemField; 5] = [ItemField::Title, ItemField::Notes, ItemField::Background, ItemField::ThemeId, ItemField::Content];
 
 pub(super) fn diff(before: &Service, after: &Service) -> Vec<ServiceOp> {
     let mut ops: Vec<ServiceOp> = FIELDS
@@ -136,6 +136,7 @@ fn get_item(item: &ServiceItem, field: ItemField) -> Option<Value> {
         ItemField::Title => json!(item.title),
         ItemField::Notes => json!(item.notes),
         ItemField::Background => json!(item.background),
+        ItemField::ThemeId => json!(item.theme_id),
         ItemField::Content => json!(item.content),
         ItemField::Key => json!(song?.key),
         ItemField::Arrangement => json!(song?.arrangement),
@@ -148,6 +149,7 @@ fn set_item(item: &mut ServiceItem, field: ItemField, value: &Value) -> bool {
         ItemField::Title => read(value).map(|v| item.title = v).is_some(),
         ItemField::Notes => read(value).map(|v| item.notes = v).is_some(),
         ItemField::Background => read(value).map(|v| item.background = v).is_some(),
+        ItemField::ThemeId => read(value).map(|v| item.theme_id = v).is_some(),
         ItemField::Content => read(value).map(|v| item.content = v).is_some(),
         ItemField::Key | ItemField::Arrangement | ItemField::VersionId => {
             let ItemContent::Song(song) = &mut item.content else { return false };

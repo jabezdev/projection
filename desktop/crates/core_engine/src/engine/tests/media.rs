@@ -1,7 +1,7 @@
 use super::*;
 
 fn video_item(id: i64, path: &str, options: VideoOptions) -> SessionItem {
-    SessionItem { song: None, background: None, id: id.to_string(), title: None, kind: SessionItemKind::Video { path: path.into(), options } }
+    SessionItem { song: None, background: None, theme_id: None, id: id.to_string(), title: None, kind: SessionItemKind::Video { path: path.into(), options } }
 }
 
 pub(super) fn video_setup() -> Harness {
@@ -219,6 +219,7 @@ pub(super) fn audio_setup() -> Harness {
         items[1] = SessionItem {
             song: None,
             background: None,
+            theme_id: None,
             id: "20".into(),
             title: None,
             kind: SessionItemKind::Audio { path: "song.mp3".into(), options: VideoOptions { looping: true, volume: 40, ..VideoOptions::default() } },

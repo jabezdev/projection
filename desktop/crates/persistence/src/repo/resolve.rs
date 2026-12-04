@@ -78,6 +78,6 @@ impl Repository {
             None => None,
         };
         let title = item.title.clone().filter(|t| !t.trim().is_empty()).or(fallback_title).or_else(|| song.as_ref().and_then(|s: &LiveSong| self.song(&s.song_id).ok().flatten().map(|s| s.title)));
-        Ok(SessionItem { id: item.id.clone(), title, kind, song, background })
+        Ok(SessionItem { id: item.id.clone(), title, kind, song, background, theme_id: item.theme_id.clone() })
     }
 }

@@ -4,6 +4,7 @@ mod commands;
 mod events;
 mod feed;
 mod library;
+mod motion_state;
 pub mod model;
 mod playback;
 mod program;
@@ -15,6 +16,7 @@ pub use commands::*;
 pub use events::*;
 pub use feed::*;
 pub use library::*;
+pub use motion_state::*;
 pub use playback::*;
 pub use program::*;
 

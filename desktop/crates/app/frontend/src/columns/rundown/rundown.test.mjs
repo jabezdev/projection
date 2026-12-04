@@ -199,6 +199,8 @@ test('menus support arrow keys, Escape, and outside dismissal without cueing', a
   await click(trigger);
   expect(document.activeElement.textContent).toBe('Edit for this service');
   await act(() => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true })));
+  expect(document.activeElement.textContent).toBe('Theme…');
+  await act(() => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true })));
   expect(document.activeElement.textContent).toBe('Insert after…');
   await act(() => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })));
   expect(document.querySelector('[role=menu]')).toBeNull();

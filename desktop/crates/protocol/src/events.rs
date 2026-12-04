@@ -20,6 +20,11 @@ pub enum EngineEvent {
         revision: u64,
     },
 
+    ThemesChanged {
+        themes: Vec<crate::model::Theme>,
+        version: u64,
+    },
+
     Error {
         source: String,
         message: String,
@@ -28,7 +33,7 @@ pub enum EngineEvent {
 }
 
 impl EngineSnapshot {
-    pub fn sync_events(&self) -> [EngineEvent; 3] {
+    pub fn sync_events(&self) -> [EngineEvent; 4] {
         [
             EngineEvent::ServiceChanged {
                 service: self.service.clone(),
@@ -41,6 +46,10 @@ impl EngineSnapshot {
             EngineEvent::PlaybackChanged {
                 playback: self.playback.clone(),
                 revision: self.playback_revision,
+            },
+            EngineEvent::ThemesChanged {
+                themes: self.themes.clone(),
+                version: self.version,
             },
         ]
     }

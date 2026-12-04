@@ -29,7 +29,7 @@ async fn two_computers_share_songs_services_and_templates_through_the_team_libra
     let grace = song();
     let template = ServiceTemplate::sunday();
     let mut service = template.instantiate(&template.default_parts(), Some("Sunday Test"), 1_795_000_000_000);
-    service.items.insert(3, ServiceItem { id: new_id(), title: None, notes: None, background: None, content: ItemContent::Song(SongItem { song_id: grace.id.clone(), version_id: None, key: None, arrangement: None }) });
+    service.items.insert(3, ServiceItem { id: new_id(), title: None, notes: None, background: None, theme_id: None, content: ItemContent::Song(SongItem { song_id: grace.id.clone(), version_id: None, key: None, arrangement: None }) });
     {
         let a = a.lock().unwrap();
         a.seed_default_template(0).unwrap();

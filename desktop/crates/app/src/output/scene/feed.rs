@@ -48,7 +48,7 @@ pub(super) fn run(
         let (main, confidence, plan) = {
             let state = snapshot.read().expect("snapshot poisoned");
             let (program, project, playback) = (&state.program_state, state.service.as_ref(), state.playback.as_ref());
-            let main = main_scene(&config, program, project, playback);
+            let main = main_scene(&config, program, project, playback, &state.themes);
             let confidence = confidence_scene(&config, program, project, playback);
             let (main, confidence) = hold(&mut held, program, main, confidence);
             let plan = media_plan(&config, &main, program, project, playback);

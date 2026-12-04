@@ -1,13 +1,14 @@
+use protocol::model::Theme;
 use protocol::{
     BackgroundFit, BackgroundKind, DisplayMode, OutputConfig, PlaybackState, ProgramState, LiveService, SessionItemKind,
 };
 use render_engine::{
-    Display, MainScene, MediaLayer, MediaSource, VideoKey,
+    Display, MainScene, MediaLayer, MediaSource, MotionSceneInput, VideoKey,
 };
 
 use super::*;
 
-pub fn main_scene(config: &OutputConfig, program: &ProgramState, service: Option<&LiveService>, playback: Option<&PlaybackState>) -> MainScene {
+pub fn main_scene(config: &OutputConfig, program: &ProgramState, service: Option<&LiveService>, playback: Option<&PlaybackState>, themes: &[Theme]) -> MainScene {
     let item = active_item(program, service);
     let item_is_video = matches!(item.map(|i| &i.kind), Some(SessionItemKind::Video { .. }));
     let is_presentation = matches!(item.map(|i| &i.kind), Some(SessionItemKind::Presentation { .. }));
@@ -46,10 +47,20 @@ pub fn main_scene(config: &OutputConfig, program: &ProgramState, service: Option
         style: lyric_style(config),
         transition_ms: config.transition as f32,
         transition: transition(config),
+        motion: motion_input(program, themes),
     }
 }
 
 pub fn style_sample_scene(config: &OutputConfig) -> MainScene {
     let program = ProgramState { active_text: "Your love never fails\nYour mercy remains".into(), ..ProgramState::default() };
-    MainScene { logo: None, ..main_scene(config, &program, None, None) }
+    MainScene { logo: None, ..main_scene(config, &program, None, None, &[]) }
+}
+
+fn motion_input(program: &ProgramState, themes: &[Theme]) -> Option<MotionSceneInput> {
+    let state = &program.motion;
+    let id = state.theme_id.as_deref()?;
+    let template = themes.iter().find(|t| t.id == id)?.motion.clone()?;
+    let mut fields: std::collections::HashMap<String, String> = template.fields.iter().map(|f| (f.key.clone(), f.default.clone())).collect();
+    fields.extend(state.fields.iter().map(|(k, v)| (k.clone(), v.clone())));
+    Some(MotionSceneInput { template, region: state.region, region_started_ms: state.region_started_ms, preview_time: None, fields })
 }

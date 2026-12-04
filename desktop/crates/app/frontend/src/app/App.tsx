@@ -61,7 +61,7 @@ export default function App() {
     <div ref={panesRef} className="operator-panes" style={panesStyle}>
       <RundownColumn live={live} pending={outputsLoading.projection} projectionShown={projectionShown} serviceRef={serviceRef} services={services} program={program} run={run} persist={persist} actions={actions}
         onInsert={(after, anchor) => void run(() => dialogs.openInsert(after, anchor))} onAddSection={dialogs.addSection}
-        onOpenSettings={() => dialogs.setSettings({})} onOpenBible={() => dialogs.setBible(true)}
+        onOpenSettings={() => dialogs.setSettings({})} onOpenBible={() => dialogs.setBible(true)} onOpenThemes={() => dialogs.setThemes(true)} onPickTheme={dialogs.setThemePick}
         onLoadService={loadService} onEditService={itemId => void run(() => dialogs.openService(itemId))} onOpenLibrary={() => void run(dialogs.openLibrary)}
         onServicesChanged={catalog.refreshServices} confirm={confirm} onError={setError} onEditPart={dialogs.editPart} onCue={cueFromRundown}/>
       <ColumnDivider index={0} columns={divider}/>

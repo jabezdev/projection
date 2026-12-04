@@ -67,7 +67,10 @@ impl Capture {
 
     pub fn render(&mut self, size: (u32, u32), now: Instant) -> Vec<u8> {
         let list = self.renderer.frame(&self.resources.fonts, size, now);
-        paint_to_rgba(&self.resources.gpu, &mut self.painter, &self.resources.fonts, &list, size, FORMAT)
+        let (gpu, fonts, renderer) = (&self.resources.gpu, &self.resources.fonts, &mut self.renderer);
+        paint_to_rgba(gpu, &mut self.painter, fonts, &list, size, FORMAT, &mut |painter, encoder, view| {
+            renderer.paint_motion(gpu, painter, fonts, encoder, view, FORMAT, size, true)
+        })
     }
 }
 
@@ -78,6 +81,7 @@ pub(crate) fn paint_to_rgba(
     list: &DrawList,
     size: (u32, u32),
     format: wgpu::TextureFormat,
+    after: &mut dyn FnMut(&mut Painter, &mut wgpu::CommandEncoder, &wgpu::TextureView),
 ) -> Vec<u8> {
     {
         let (width, height) = size;
@@ -94,6 +98,7 @@ pub(crate) fn paint_to_rgba(
         let view = texture.create_view(&wgpu::TextureViewDescriptor::default());
         let mut encoder = gpu.device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: Some("Capture") });
         painter.paint(&gpu.device, &gpu.queue, fonts, list, &view, size, &mut encoder);
+        after(painter, &mut encoder, &view);
         let row = (width * 4).div_ceil(wgpu::COPY_BYTES_PER_ROW_ALIGNMENT) * wgpu::COPY_BYTES_PER_ROW_ALIGNMENT;
         let buffer = gpu.device.create_buffer(&wgpu::BufferDescriptor {
             label: Some("Capture readback"),

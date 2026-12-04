@@ -113,7 +113,7 @@ fn a_remote_delete_removes_clean_records_and_spares_edited_ones() {
 #[test]
 fn template_items_keep_this_computers_slides_while_the_shared_copy_leaves_them_out() {
     let repo = repo();
-    let slides = ServiceItem { id: new_id(), title: Some("Offering".into()), notes: None, background: None, content: ItemContent::Presentation { media_id: None, slides: vec!["/media/offering.png".into()] } };
+    let slides = ServiceItem { id: new_id(), title: Some("Offering".into()), notes: None, background: None, theme_id: None, content: ItemContent::Presentation { media_id: None, slides: vec!["/media/offering.png".into()] } };
     let mut template = ServiceTemplate::sunday();
     template.parts[3].items.push(slides.clone());
     repo.save_template(&template, 0).unwrap();

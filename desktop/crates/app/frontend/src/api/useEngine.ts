@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { invoke, listen } from './tauri';
 import { startOfToday, type LiveService, type MediaFile, type Service } from './models';
+import type { MotionState } from './motion';
 import { sameValue, ServiceSaves } from './serviceSave';
 
 export type DisplayMode = 'logo' | 'black' | 'clear' | 'live';
@@ -19,6 +20,7 @@ export type ProgramState = {
   cleared?: Cleared;
   frozen?: boolean;
   can_restore?: boolean;
+  motion?: MotionState;
 };
 export type Layer = 'background' | 'slide' | 'audio' | 'messages';
 export type Cleared = Record<Layer, boolean>;

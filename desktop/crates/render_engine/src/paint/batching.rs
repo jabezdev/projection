@@ -17,6 +17,7 @@ impl Painter {
                         uv: [0.0; 4],
                         color: *color,
                         transform: [0.0, 0.0, 1.0, 0.0],
+                        scale: [1.0, 1.0],
                         kind: [SOLID, 0.0, 0.0, 0.0],
                     });
                     None
@@ -27,9 +28,15 @@ impl Painter {
                         uv: *uv,
                         color: [1.0, 1.0, 1.0, *opacity],
                         transform: [0.0, 0.0, 1.0, 0.0],
+                        scale: [1.0, 1.0],
                         kind: [TEXTURE, 0.0, 0.0, 0.0],
                     });
                     Some(Binding::Texture(texture.id))
+                }
+                Item::Motion(item) => {
+                    self.motion_instances(queue, fonts, item, &mut instances)?;
+                    push_batch(&mut batches, Binding::Sdf, scissor, start..instances.len() as u32);
+                    continue;
                 }
                 Item::Text { layout, x, y, color, angle, effects } => {
                     let (sin, cos) = angle.sin_cos();
@@ -55,6 +62,7 @@ impl Painter {
                             ],
                             color: *color,
                             transform,
+                            scale: [1.0, 1.0],
                             kind: [MASK, 0.0, 0.0, 0.0],
                         });
                     }
@@ -105,6 +113,7 @@ impl Painter {
                     uv: [g.x as f32 / atlas_size, g.y as f32 / atlas_size, (g.x + g.width) as f32 / atlas_size, (g.y + g.height) as f32 / atlas_size],
                     color,
                     transform,
+                    scale: [1.0, 1.0],
                     kind: [SDF, spread as f32, band[0], band[1]],
                 });
             }
