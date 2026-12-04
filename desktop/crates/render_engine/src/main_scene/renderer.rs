@@ -93,7 +93,7 @@ impl MainRenderer {
             self.layout_key = Some(key);
         }
         let visible: Vec<(SlideText, f32, bool)> = self.lyrics.visible().map(|(l, incoming)| (l.slide.clone(), l.opacity.value(now), incoming)).collect();
-        if !visible.is_empty() {
+        if !visible.is_empty() && !self.motion.active() {
             let layouts: Vec<(Arc<Fitted>, f32, bool)> =
                 visible.iter().map(|(slide, progress, incoming)| (self.layout(fonts, slide, &geometry, style.caps), *progress, *incoming)).collect();
             let text_height = layouts.iter().map(|(l, ..)| l.height).fold(0.0, f32::max);
@@ -159,12 +159,12 @@ impl MainRenderer {
         }
     }
 
-    pub fn paint_motion(&mut self, gpu: &Gpu, painter: &mut Painter, fonts: &Arc<Fonts>, encoder: &mut wgpu::CommandEncoder, view: &wgpu::TextureView, format: wgpu::TextureFormat, size: (u32, u32), full: bool) {
+    pub fn paint_motion(&mut self, gpu: &Gpu, painter: &mut Painter, fonts: &Arc<Fonts>, encoder: &mut wgpu::CommandEncoder, view: &wgpu::TextureView, format: wgpu::TextureFormat, area: [u32; 4]) {
         painter.clear = None;
-        self.motion.paint(MotionContext { gpu, painter: &mut *painter, fonts, encoder: &mut *encoder, view, format, size, full, now_ms: now_ms() });
+        self.motion.paint(MotionContext { gpu, painter: &mut *painter, fonts, encoder: &mut *encoder, view, format, area, now_ms: now_ms() });
         if let Some(top) = self.overlay.take() {
             flush(gpu, encoder);
-            painter.paint_in(&gpu.device, &gpu.queue, fonts, &top, view, [0, 0, size.0, size.1], encoder);
+            painter.paint_in(&gpu.device, &gpu.queue, fonts, &top, view, area, encoder);
         }
         painter.clear = Some(wgpu::Color::BLACK);
     }

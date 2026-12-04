@@ -180,7 +180,10 @@ fn run(resources: &Resources, pending: &Mutex<Pending>, woken: &Receiver<()>, ru
             }
             slot.since = None;
             slot.clock = clock.clone();
-            let pixels = paint_to_rgba(&resources.gpu, &mut painter, &resources.fonts, &list, size, FORMAT, &mut |_, _, _| {});
+            let renderer = &mut slot.renderer;
+            let pixels = paint_to_rgba(&resources.gpu, &mut painter, &resources.fonts, &list, size, FORMAT, &mut |painter, encoder, view| {
+                renderer.paint_motion(&resources.gpu, painter, &resources.fonts, encoder, view, FORMAT, [0, 0, size.0, size.1])
+            });
             match encode(pixels, size) {
                 Ok(snapshot) => sink(*target, snapshot),
                 Err(e) => log::error!("Encoding the {} preview: {e:#}", target.label()),
@@ -268,6 +271,27 @@ mod tests {
 
         previews.set_monitor_live(OutputRole::Projection, false);
         assert_eq!(received.recv_timeout(Duration::from_secs(5)).expect("a preview once hidden").0, PreviewTarget::Projection);
+        previews.stop();
+    }
+
+    #[test]
+    fn projection_previews_include_the_live_motion_theme() {
+        let gpu = Arc::new(Gpu::headless().expect("headless GPU"));
+        let resources = Resources { gpu: gpu.clone(), fonts: Fonts::load(), media: MediaTextures::new(gpu), status: Arc::default() };
+        let (sent, received) = crossbeam::channel::unbounded();
+        let sink: SnapshotSink = Box::new(move |target, snapshot| {
+            let _ = sent.send((target, snapshot));
+        });
+        let sizes = HashMap::from([(OutputRole::Projection, (1280, 720))]);
+        let previews = Previews::start(resources, sizes, sink).expect("start previews");
+        let template = motion::presets::all().into_iter().next().expect("a preset");
+        let fields = [("line".to_string(), "Amazing grace how sweet".to_string())].into_iter().collect();
+        let started = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).expect("clock").as_millis() as i64 - 10_000;
+        let input = crate::scene::MotionSceneInput { template, region: motion::Region::In, region_started_ms: started, preview_time: None, fields };
+        previews.set_scene(PreviewTarget::Projection, Scene::Main(MainScene { motion: Some(input), ..Default::default() }));
+        let (_, snapshot) = received.recv_timeout(Duration::from_secs(5)).expect("a preview");
+        let image = image::load_from_memory(&snapshot.jpeg).expect("decodes").to_rgb8();
+        assert!(image.pixels().filter(|p| p.0.iter().any(|c| *c > 80)).count() > 100, "motion text in the preview");
         previews.stop();
     }
 

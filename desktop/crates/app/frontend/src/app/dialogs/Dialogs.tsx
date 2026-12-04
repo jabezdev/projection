@@ -17,6 +17,7 @@ import QuickSearch from '../../modals/quick-search/QuickSearch';
 import BibleDialog from '../../modals/bible/BibleDialog';
 import ThemesScreen from '../../screens/themes/ThemesScreen';
 import ThemePicker from '../../screens/themes/ThemePicker';
+import { themesChanged } from '../../screens/themes/useThemeList';
 import { MotionEditor } from '../../screens/motion-editor';
 import { saveTheme } from '../../api/themes';
 import MiniLibrary, { type LibraryPick } from '../../columns/rundown/insert/MiniLibrary';
@@ -28,6 +29,8 @@ type Props = { operator: Operator; dialogs: DialogState; config: OutputConfig; o
 export default function Dialogs({ operator, dialogs, config, onConfig, bindings }: Props) {
   const { live, program, serviceRef, media, outputsShown, run, actions, confirm, catalog } = operator;
   const { settings, songEditor, partEditor, itemEditor, details, insertion, slides } = dialogs;
+  const liveSource = outputsShown ? live?.items.find(i => i.id === program?.active_item_id) : undefined;
+  const liveItem = liveSource && liveSource.kind.kind === 'text' ? { id: liveSource.id, title: liveSource.title || 'item' } : null;
 
   async function appendToService(item: ServiceItem, missing: string) {
     const current = serviceRef.current;
@@ -82,11 +85,11 @@ export default function Dialogs({ operator, dialogs, config, onConfig, bindings 
     {dialogs.quickSearch && <QuickSearch songs={catalog.songs} media={media} canAdd={!!live} onClose={() => dialogs.setQuickSearch(false)} onAdd={addResult}/>}
     {dialogs.library && <div hidden={!!songEditor}><LibraryScreen songs={catalog.songs} media={media} confirm={confirm} onClose={() => dialogs.setLibrary(false)} onCatalogChanged={catalog.refresh}
       onNewSong={() => dialogs.setSongEditor({})} onEditSong={id => void run(() => dialogs.editLibrarySong(id))} onAdd={live ? addResult : undefined}/></div>}
-    {dialogs.themes && <div hidden={!!dialogs.themeEditor}><ThemesScreen confirm={confirm} reload={dialogs.themesReload} onEdit={dialogs.setThemeEditor} onClose={() => dialogs.setThemes(false)}/></div>}
+    {dialogs.themes && <div hidden={!!dialogs.themeEditor}><ThemesScreen confirm={confirm} liveItem={liveItem} onEdit={dialogs.setThemeEditor} onClose={() => dialogs.setThemes(false)}/></div>}
     {dialogs.themeEditor && <MotionEditor key={dialogs.themeEditor.id} theme={dialogs.themeEditor} onClose={() => dialogs.setThemeEditor(null)}
-      onSave={theme => void run(async () => { await saveTheme(theme); dialogs.setThemeEditor(theme); dialogs.setThemesReload(n => n + 1); })}/>}
+      onSave={theme => void run(async () => { await saveTheme(theme); dialogs.setThemeEditor(theme); themesChanged(); })}/>}
     {dialogs.themePick && <ThemePicker itemId={dialogs.themePick} title={live?.items.find(i => i.id === dialogs.themePick)?.title || 'item'} current={live?.items.find(i => i.id === dialogs.themePick)?.theme_id}
-      onClose={() => dialogs.setThemePick(null)} onError={message => void run(async () => { throw new Error(message); })}/>}
+      onEditThemes={() => { dialogs.setThemePick(null); dialogs.setThemes(true); }} onClose={() => dialogs.setThemePick(null)} onError={message => void run(async () => { throw new Error(message); })}/>}
     {dialogs.bible && <BibleDialog service={live?.service ?? null} onClose={() => dialogs.setBible(false)} onAdd={async (item, show) => {
       const current = serviceRef.current;
       if (!current) throw new Error('Load a service first.');

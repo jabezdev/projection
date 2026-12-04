@@ -2,6 +2,8 @@ import type { Layer } from '../../api/motion';
 import { isKeyed, layerProps, propLabel, propValue } from './model';
 import { keyId, moveKeys, parseKey, sortKeys, toggleAnimated, type KeyRef } from './keyframes';
 import type { Editor } from './useEditor';
+import { Glyph } from './glyphs';
+import { KIND_GLYPH } from './kinds';
 
 type Props = { ed: Editor; pps: number; width: number; open: Set<string>; setOpen: (s: Set<string>) => void };
 
@@ -71,8 +73,9 @@ export default function TimelineRows({ ed, pps, width, open, setOpen }: Props) {
           <div key={l.id}>
             <div className={`me-row${selected && !ed.selection.propPath ? ' selected' : ''}`}>
               <div className="me-label" onClick={() => select(l, null)}>
-                <button className="me-icon" onClick={e => { e.stopPropagation(); toggleOpen(l.id); }}>{expanded ? '▾' : '▸'}</button>
-                <span>{l.name}</span>
+                <button className="me-icon" title={expanded ? 'Hide properties' : 'Show properties'} onClick={e => { e.stopPropagation(); toggleOpen(l.id); }}><Glyph name={expanded ? 'down' : 'right'}/></button>
+                <span className="me-tl-kind"><Glyph name={KIND_GLYPH[l.kind.kind]} size={12}/></span>
+                <span className="me-tl-name">{l.name}</span>
               </div>
               <div className="me-track" style={{ width }}>
                 <div className="me-bar" style={{ left: l.inPoint * pps, width: Math.max(2, (Math.min(l.outPoint, ed.length) - l.inPoint) * pps) }} onPointerDown={e => barDrag(e, l, 'both')}>
@@ -87,10 +90,10 @@ export default function TimelineRows({ ed, pps, width, open, setOpen }: Props) {
               return (
                 <div key={path} className={`me-row me-prop${selected && ed.selection.propPath === path ? ' selected' : ''}`}>
                   <div className="me-label" onClick={() => select(l, path)}>
-                    <button className={`me-icon${keyed ? ' on' : ''}`} title="Toggle animation" onClick={e => { e.stopPropagation(); ed.set(toggleAnimated(template, l.id, path, ed.time)); }}>◷</button>
-                    <span>{propLabel(path)}</span>
+                    <span className="me-tl-name">{propLabel(path)}</span>
+                    <button className={`me-icon me-tl-key${keyed ? ' on' : ''}`} title={keyed ? 'Stop animating (keeps the current value)' : `Animate: add keyframe at ${ed.time.toFixed(2)}s`} onClick={e => { e.stopPropagation(); ed.set(toggleAnimated(template, l.id, path, ed.time)); }}><Glyph name="key" size={12} filled={keyed}/></button>
                   </div>
-                  <div className="me-track" style={{ width }}>
+                  <div className="me-track me-prop-track" style={{ width }}>
                     {keyed && (v as { t: number }[]).map((k, i) => {
                       const ref = { layerId: l.id, path, index: i };
                       return <button key={i} className={`me-key${ed.multi.includes(keyId(ref)) ? ' selected' : ''}`} style={{ left: k.t * pps }} onPointerDown={e => keyDown(e, ref)}/>;

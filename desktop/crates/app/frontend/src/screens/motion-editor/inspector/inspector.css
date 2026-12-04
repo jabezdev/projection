@@ -1,37 +1,46 @@
-.inspector { overflow: auto; background: var(--bg-2); font-size: 12px; color: var(--fg-1); }
-.inspector button, .inspector select, .inspector input { font: inherit; }
+.inspector { background: var(--bg-2); font-size: 12px; color: var(--fg-1); }
+.inspector button, .inspector select, .inspector input { font: inherit; color: inherit; border: 0; border-radius: 0; }
+.inspector button { cursor: pointer; }
 .insp-section { border-bottom: 1px solid var(--seam); }
-.insp-section > header { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; background: var(--bg-3); }
+.insp-section > header { display: flex; align-items: center; height: 30px; background: var(--bg-3); }
+.insp-toggle { flex: 1; display: flex; align-items: center; gap: 6px; height: 100%; padding: 0 10px; background: none; color: var(--fg-3); text-align: left; }
+.insp-toggle:hover { color: var(--fg-1); }
 .insp-section h3 { margin: 0; font-family: var(--font-label); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .09em; color: var(--fg-2); }
-.insp-section > header button { padding: 2px 8px; background: var(--bg-4); }
-.insp-section > header button:hover { background: var(--bg-5); }
+.insp-add, .me-menu-btn { height: 30px; padding: 0 10px; display: inline-flex; align-items: center; gap: 4px; background: var(--bg-4); color: var(--fg-1); white-space: nowrap; }
+.insp-add:hover, .me-menu-btn:hover:not(:disabled) { background: var(--bg-5); }
+.me-menu-btn:disabled { color: var(--fg-3); cursor: default; }
 .insp-section > button { margin: 8px 10px; padding: 6px 10px; background: var(--bg-4); }
-.insp-row { display: flex; align-items: center; gap: 8px; padding: 4px 10px; min-height: 28px; }
-.insp-label { flex: 0 0 74px; color: var(--fg-2); }
+.insp-row { display: flex; align-items: center; gap: 8px; padding: 2px 6px 2px 10px; min-height: 30px; }
+.insp-label { flex: 0 0 80px; color: var(--fg-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; user-select: none; }
+.insp-label.scrub { cursor: ew-resize; touch-action: none; }
+.insp-label.scrub:hover { color: var(--fg-1); }
 .insp-ctl { flex: 1; display: flex; gap: 1px; min-width: 0; align-items: center; }
-.insp-text, .insp-pick { width: 100%; min-width: 0; padding: 4px 6px; background: var(--bg-0); color: inherit; border-radius: var(--radius); }
-.insp-add { width: auto; }
-.insp-num { flex: 1; min-width: 0; display: flex; background: var(--bg-0); }
-.insp-grip { flex: none; min-width: 18px; padding: 0 4px; display: grid; place-items: center; color: var(--fg-3); background: var(--bg-3); cursor: ew-resize; user-select: none; touch-action: none; }
-.insp-num input { width: 100%; min-width: 0; padding: 4px 6px; background: transparent; color: inherit; border: 0; font-variant-numeric: tabular-nums; }
+.insp-text, .insp-pick { width: 100%; min-width: 0; height: 26px; padding: 0 6px; background: var(--bg-0); }
+.insp-num { flex: 1; min-width: 0; display: flex; height: 26px; background: var(--bg-0); }
+.insp-grip { flex: none; width: 18px; display: grid; place-items: center; color: var(--fg-3); cursor: ew-resize; user-select: none; touch-action: none; font-size: 11px; }
+.insp-grip:hover { color: var(--fg-1); background: var(--bg-3); }
+.insp-num input { width: 100%; min-width: 0; padding: 0 6px; background: transparent; font-variant-numeric: tabular-nums; outline: none; }
+.insp-num input::-webkit-inner-spin-button { display: none; }
 .insp-check { display: flex; align-items: center; gap: 6px; }
 .insp-check input { accent-color: var(--select); }
-.insp-color { display: flex; flex: 1; gap: 1px; }
-.insp-color input[type=color] { width: 32px; height: 26px; padding: 0; border: 0; background: none; }
-.insp-card { margin: 0; border-top: 1px solid var(--seam); background: var(--bg-1); padding-bottom: 4px; }
-.insp-card-head { display: flex; gap: 1px; align-items: center; padding: 6px 10px; }
-.insp-card-head button, .insp-remove { padding: 3px 8px; background: var(--bg-4); }
-.insp-card-head button:hover, .insp-remove:hover { background: var(--bg-5); }
-.insp-remove { margin: 4px 10px; }
-.insp-card > .insp-pick { margin: 4px 10px; width: calc(100% - 20px); }
-.insp-prop-remove { display: flex; align-items: flex-start; }
+.insp-color { display: flex; flex: 1; gap: 1px; min-width: 0; }
+.insp-color input[type=color] { width: 32px; height: 26px; padding: 0; background: var(--bg-0); }
+.insp-card { border-top: 1px solid var(--seam); background: var(--bg-1); padding-bottom: 4px; }
+.insp-card-head { display: flex; gap: 1px; align-items: center; height: 30px; padding-left: 10px; }
+.insp-card-title { flex: 1; min-width: 0; font-weight: 600; display: flex; }
+.insp-card-head button, .insp-remove, .insp-x { width: 26px; height: 26px; display: grid; place-items: center; background: none; color: var(--fg-3); }
+.insp-card-head button:hover, .insp-remove:hover, .insp-x:hover { background: var(--bg-4); color: var(--fg-1); }
+.insp-remove { width: auto; margin: 4px 10px; padding: 0 10px; background: var(--bg-4); color: var(--fg-1); }
+.insp-card-add { margin: 4px 10px 0; }
+.insp-prop-remove { display: flex; align-items: center; }
 .insp-prop-remove .prop-row { flex: 1; min-width: 0; }
-.insp-prop-remove > button { margin: 4px 6px; padding: 3px 7px; background: var(--bg-4); }
 .prop-row.selected { background: var(--bg-3); box-shadow: inset 2px 0 var(--select); }
-.prop-keys { display: flex; gap: 1px; }
-.prop-keys button { width: 22px; height: 22px; padding: 0; background: var(--bg-4); color: var(--fg-2); }
-.prop-keys button:hover { background: var(--bg-5); }
-.prop-keys button[aria-pressed=true] { background: var(--select); color: var(--select-ink); }
+.prop-keys { display: flex; flex: none; margin-left: 4px; }
+.prop-keys button { width: 20px; height: 26px; padding: 0; display: grid; place-items: center; background: none; color: var(--fg-3); }
+.prop-keys button:hover:not(:disabled) { color: var(--fg-1); background: var(--bg-4); }
+.prop-keys .prop-nav:disabled { visibility: hidden; }
+.prop-keys.on .prop-key { color: var(--fg-1); }
+.prop-keys .prop-key.at { color: var(--select); }
 .prop-frames { padding: 4px 10px 10px; display: grid; gap: 8px; }
 .prop-chips { display: flex; flex-wrap: wrap; gap: 1px; }
 .prop-chips button { padding: 3px 7px; background: var(--bg-4); font-variant-numeric: tabular-nums; }
@@ -45,3 +54,7 @@
 .ease-presets { display: flex; flex-wrap: wrap; gap: 1px; }
 .ease-presets button { padding: 3px 7px; background: var(--bg-4); }
 .ease-presets button:hover { background: var(--bg-5); }
+.me-menu { position: relative; }
+.me-menu-list { position: fixed; z-index: 20; min-width: 160px; display: grid; gap: 1px; background: var(--seam); border: 1px solid var(--seam); }
+.me-menu-list button { height: 30px; padding: 0 12px; text-align: left; background: var(--bg-3); color: var(--fg-1); }
+.me-menu-list button:hover { background: var(--bg-5); }

@@ -14,6 +14,7 @@
   --fg-3: #74736e;
   --live: #ff5a36;
   --live-wash: #ff5a3624;
+  --live-tint: #ff5a3614;
   --warn: #f2a93b;
   --warn-wash: #f2a93b22;
   --select: var(--warn);

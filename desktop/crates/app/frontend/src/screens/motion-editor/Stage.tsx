@@ -4,6 +4,8 @@ import { getAt, localTime, isKeyed, layerBox, sample, withTransform } from './mo
 import { setKeyAt } from './keyframes';
 import { usePreview } from './usePreview';
 import type { Editor } from './useEditor';
+import { isTauri } from '../../api/tauri';
+import PreviewText from './PreviewText';
 
 export default function Stage({ ed }: { ed: Editor }) {
   const { template, region, time } = ed;
@@ -33,19 +35,23 @@ export default function Stage({ ed }: { ed: Editor }) {
 
   const layers = template.layers ?? [];
   return (
-    <div className="me-stage" onPointerDown={() => ed.setSelection({ layerId: null, propPath: null, keyframeIndex: null })}>
-      <div className="me-canvas" ref={box} style={{ aspectRatio: `${template.width} / ${template.height}` }}>
-        {url && <img src={url} alt="" draggable={false}/>}
-        {layers.filter(l => !l.hidden && time >= l.inPoint && time <= l.outPoint).map(l => {
-          const b = layerBox(template, l, time);
-          const p = (n: number) => `${(n / template.width) * 100}%`;
-          return (
-            <div key={l.id} className={`me-box${ed.selection.layerId === l.id ? ' selected' : ''}`}
-              style={{ left: p(b.x), top: `${(b.y / template.height) * 100}%`, width: p(b.w), height: `${(b.h / template.height) * 100}%` }}
-              onPointerDown={e => down(e, l)} onPointerMove={move} onPointerUp={() => { drag.current = null; }}/>
-          );
-        })}
+    <div className="me-stage">
+      <div className="me-stage-view" onPointerDown={() => ed.setSelection({ layerId: null, propPath: null, keyframeIndex: null })}>
+        <div className="me-canvas" ref={box} style={{ aspectRatio: `${template.width} / ${template.height}`, ['--ar' as string]: template.width / template.height }}>
+          {url && <img src={url} alt="" draggable={false}/>}
+          {!url && <div className="me-canvas-empty">{isTauri() ? 'Rendering preview…' : 'Preview renders in the desktop app'}<small>{template.width} × {template.height} · {template.fps} fps</small></div>}
+          {layers.filter(l => !l.hidden && time >= l.inPoint && time <= l.outPoint).map(l => {
+            const b = layerBox(template, l, time);
+            const p = (n: number) => `${(n / template.width) * 100}%`;
+            return (
+              <div key={l.id} className={`me-box${ed.selection.layerId === l.id ? ' selected' : ''}`}
+                style={{ left: p(b.x), top: `${(b.y / template.height) * 100}%`, width: p(b.w), height: `${(b.h / template.height) * 100}%` }}
+                onPointerDown={e => down(e, l)} onPointerMove={move} onPointerUp={() => { drag.current = null; }}/>
+            );
+          })}
+        </div>
       </div>
+      <PreviewText ed={ed}/>
     </div>
   );
 }

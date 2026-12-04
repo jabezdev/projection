@@ -108,13 +108,28 @@ impl Monitor {
             let area = crate::fit_aspect(target, Some(layout));
             let source = self.scaler.source(&gpu.device, layout);
             let mut encoder = gpu.device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: Some(&self.label) });
-            painter.paint(&gpu.device, &gpu.queue, &resources.fonts, &list, &source, layout, &mut encoder);
+            paint_content(gpu, &resources.fonts, &mut renderer, &mut painter, &list, &source, layout, &mut encoder);
             let view = texture.texture.create_view(&wgpu::TextureViewDescriptor { format: Some(self.view_format), ..Default::default() });
             self.scaler.draw(gpu, &mut encoder, &view, area);
             gpu.queue.submit(Some(encoder.finish()));
             gpu.queue.present(texture);
         }
     }
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(super) fn paint_content(
+    gpu: &Gpu,
+    fonts: &std::sync::Arc<crate::text::Fonts>,
+    renderer: &mut Renderer,
+    painter: &mut Painter,
+    list: &crate::paint::DrawList,
+    target: &wgpu::TextureView,
+    layout: (u32, u32),
+    encoder: &mut wgpu::CommandEncoder,
+) {
+    painter.paint(&gpu.device, &gpu.queue, fonts, list, target, layout, encoder);
+    renderer.paint_motion(gpu, painter, fonts, encoder, target, FORMAT, [0, 0, layout.0, layout.1]);
 }
 
 pub(super) fn layout_size((width, height): (u32, u32)) -> (u32, u32) {

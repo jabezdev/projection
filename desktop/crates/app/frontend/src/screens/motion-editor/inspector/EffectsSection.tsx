@@ -1,5 +1,7 @@
 import type { Effect } from '../../../api/motion';
 import { Section } from './Fields';
+import { MenuButton } from './Menu';
+import { CardHead } from './CardHead';
 import { PropRow, type PropKind } from './PropRow';
 import { move } from './list';
 import type { LayerCtx } from './props';
@@ -22,21 +24,11 @@ export function EffectsSection({ ctx }: { ctx: LayerCtx }) {
   return (
     <Section
       title="Effects"
-      actions={
-        <select className="insp-pick insp-add" value="" onChange={(e) => e.target.value && save([...list, DEFS[e.target.value as Effect['type']].make()])}>
-          <option value="">+ Add</option>
-          {(Object.keys(DEFS) as Effect['type'][]).map((k) => <option key={k} value={k}>{DEFS[k].label}</option>)}
-        </select>
-      }
+      actions={<MenuButton label="Add effect" items={(Object.keys(DEFS) as Effect['type'][]).map((k) => ({ key: k, label: DEFS[k].label }))} onPick={(k) => save([...list, DEFS[k as Effect['type']].make()])} />}
     >
       {list.map((fx, i) => (
         <div className="insp-card" key={i}>
-          <div className="insp-card-head">
-            <strong>{DEFS[fx.type].label}</strong>
-            <button onClick={() => save(move(list, i, -1))}>↑</button>
-            <button onClick={() => save(move(list, i, 1))}>↓</button>
-            <button onClick={() => save(list.filter((_, n) => n !== i))}>×</button>
-          </div>
+          <CardHead title={DEFS[fx.type].label} onUp={() => save(move(list, i, -1))} onDown={() => save(move(list, i, 1))} onRemove={() => save(list.filter((_, n) => n !== i))} />
           {DEFS[fx.type].params.map((p) => (
             <PropRow key={p.key} ctx={ctx} path={`effects.${i}.${p.key}`} label={p.label} kind={p.kind} step={p.step} />
           ))}

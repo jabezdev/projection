@@ -94,3 +94,13 @@ fn geist_is_built_in_and_bold_is_wider_than_light() {
     let width = |weight| layout(&fonts(), "Great is Thy faithfulness", &TextStyle { weight, ..TextStyle::new("Geist", 48.0) }, None).width;
     assert!(width(800) > width(300), "{} {}", width(800), width(300));
 }
+
+#[test]
+fn sdf_gutter_reads_as_far_outside() {
+    let field = [10u8, 20, 30, 40];
+    let padded = with_gutter(&field, 2, 2);
+    assert_eq!(padded.len(), 16);
+    let inner: Vec<u8> = [5, 6, 9, 10].iter().map(|&i| padded[i]).collect();
+    assert_eq!(inner, field);
+    assert!([0, 1, 2, 3, 4, 7, 8, 11, 12, 13, 14, 15].iter().all(|&i| padded[i] == u8::MAX));
+}

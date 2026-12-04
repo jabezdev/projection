@@ -57,12 +57,13 @@ impl SdfAtlas {
             .allocator
             .allocate(etagere::size2(width as i32 + 2, height as i32 + 2))
             .ok_or(AtlasFull)?;
-        let (x, y) = (allocation.rectangle.min.x as u32 + 1, allocation.rectangle.min.y as u32 + 1);
+        let (ox, oy) = (allocation.rectangle.min.x as u32, allocation.rectangle.min.y as u32);
+        let (x, y) = (ox + 1, oy + 1);
         queue.write_texture(
-            wgpu::TexelCopyTextureInfo { texture: &self.texture, mip_level: 0, origin: wgpu::Origin3d { x, y, z: 0 }, aspect: wgpu::TextureAspect::All },
-            &field,
-            wgpu::TexelCopyBufferLayout { offset: 0, bytes_per_row: Some(width), rows_per_image: Some(height) },
-            wgpu::Extent3d { width, height, depth_or_array_layers: 1 },
+            wgpu::TexelCopyTextureInfo { texture: &self.texture, mip_level: 0, origin: wgpu::Origin3d { x: ox, y: oy, z: 0 }, aspect: wgpu::TextureAspect::All },
+            &with_gutter(&field, width, height),
+            wgpu::TexelCopyBufferLayout { offset: 0, bytes_per_row: Some(width + 2), rows_per_image: Some(height + 2) },
+            wgpu::Extent3d { width: width + 2, height: height + 2, depth_or_array_layers: 1 },
         );
         let entry = AtlasGlyph { x, y, width, height, left: image.placement.left - spread as i32, top: image.placement.top + spread as i32 };
         self.glyphs.insert((key, spread), Some(entry));
@@ -77,6 +78,16 @@ impl SdfAtlas {
     pub fn size(&self) -> f32 {
         ATLAS_SIZE as f32
     }
+}
+
+pub fn with_gutter(field: &[u8], width: u32, height: u32) -> Vec<u8> {
+    let (w, h) = (width as usize, height as usize);
+    let mut out = vec![u8::MAX; (w + 2) * (h + 2)];
+    for row in 0..h {
+        let start = (row + 1) * (w + 2) + 1;
+        out[start..start + w].copy_from_slice(&field[row * w..(row + 1) * w]);
+    }
+    out
 }
 
 pub fn signed_distance(coverage: &[u8], width: u32, height: u32, spread: u32) -> (Vec<u8>, u32, u32) {

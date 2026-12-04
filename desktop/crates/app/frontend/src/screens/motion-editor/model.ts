@@ -118,11 +118,15 @@ export function layerBox(t: MotionTemplate, layer: Layer, time: number) {
   const tr = withTransform(layer, t).transform!;
   const pos = sample(tr.position, time) as [number, number];
   const scale = sample(tr.scale, time) as [number, number];
+  const anchor = sample(tr.anchor, time) as [number, number];
   const k = layer.kind;
-  let w = 200, h = 200;
-  if (k.kind === 'text') { w = k.boxWidth ?? 600; h = k.size * (k.lineHeight ?? 1.3); }
+  let w = 200, h = 200, ox = 0, oy = 0;
+  if (k.kind === 'text') {
+    w = k.boxWidth || 600; h = k.size * (k.lineHeight ?? 1.3);
+    ox = k.align === 'left' ? 0 : k.align === 'right' ? w : w / 2; oy = h / 2;
+  }
   if (k.kind === 'solid') { w = k.w; h = k.h; }
   if (k.kind === 'shape' && k.path.type !== 'path') { w = k.path.w; h = k.path.h; }
-  w *= scale[0] / 100; h *= scale[1] / 100;
-  return { x: pos[0] - w / 2, y: pos[1] - h / 2, w, h };
+  const [sx, sy] = scale;
+  return { x: pos[0] - (anchor[0] + ox) * sx, y: pos[1] - (anchor[1] + oy) * sy, w: w * sx, h: h * sy };
 }

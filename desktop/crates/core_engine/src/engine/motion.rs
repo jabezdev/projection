@@ -32,6 +32,12 @@ impl Engine {
         fields
     }
 
+    fn change_region(&self) -> Region {
+        let id = self.state.program_state.motion.theme_id.as_deref();
+        let template = self.state.themes.iter().find(|t| Some(t.id.as_str()) == id).and_then(|t| t.motion.as_ref());
+        if template.is_some_and(|t| t.duration_update > 0.0) { Region::Update } else { Region::In }
+    }
+
     fn set_region(&mut self, region: Region, now_ms: i64) {
         let motion = &mut self.state.program_state.motion;
         motion.region = region;
@@ -56,7 +62,7 @@ impl Engine {
             self.set_region(Region::In, now_ms);
         } else if current.fields != fields {
             self.state.program_state.motion.fields = fields;
-            self.set_region(Region::Update, now_ms);
+            self.set_region(self.change_region(), now_ms);
         }
     }
 
@@ -75,7 +81,7 @@ impl Engine {
         }
         let fields = self.derive_fields();
         self.state.program_state.motion.fields.extend(fields);
-        self.set_region(Region::Update, now_ms);
+        self.set_region(self.change_region(), now_ms);
     }
 
     pub(super) fn motion_out(&mut self, now_ms: i64) {
@@ -89,6 +95,6 @@ impl Engine {
             return;
         }
         self.state.program_state.motion.fields.extend(fields);
-        self.set_region(Region::Update, now_ms);
+        self.set_region(self.change_region(), now_ms);
     }
 }

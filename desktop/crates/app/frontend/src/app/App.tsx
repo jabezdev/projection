@@ -68,7 +68,8 @@ export default function App() {
       <LyricsColumn streamRef={streamRef} items={live?.items} program={program} onSelect={cueItem}/>
       <ColumnDivider index={1} columns={divider}/>
       <OutputsColumn display={program?.display || 'live'} cleared={program?.cleared} frozen={program?.frozen} canRestore={program?.can_restore}
-        stage={program?.stage} loading={outputsLoading} onDisplay={setDisplay} onLayer={sendLayer} onError={setError}/>
+        stage={program?.stage} loading={outputsLoading} activeItemId={program?.active_item_id} activeThemeId={live?.items.find(i => i.id === program?.active_item_id)?.theme_id}
+        onPickTheme={dialogs.setThemePick} onDisplay={setDisplay} onLayer={sendLayer} onError={setError}/>
     </div>
     <Dialogs operator={operator} dialogs={dialogs} config={outputConfig} onConfig={setOutputConfig} bindings={bindings}/>
     {confirmDialog}

@@ -10,6 +10,7 @@ mod coalescing;
 mod cues;
 mod media;
 mod layers;
+mod motion;
 mod stage;
 
 #[derive(Default)]

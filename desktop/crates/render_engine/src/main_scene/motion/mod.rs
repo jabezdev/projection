@@ -45,8 +45,7 @@ pub struct MotionContext<'a> {
     pub encoder: &'a mut wgpu::CommandEncoder,
     pub view: &'a wgpu::TextureView,
     pub format: wgpu::TextureFormat,
-    pub size: (u32, u32),
-    pub full: bool,
+    pub area: [u32; 4],
     pub now_ms: i64,
 }
 
@@ -72,10 +71,11 @@ impl MotionStage {
 
     pub fn paint(&mut self, ctx: MotionContext) {
         let Some(input) = &self.input else { return };
-        if !ctx.full || ctx.size.0 == 0 || ctx.size.1 == 0 {
+        let MotionContext { gpu, painter, fonts, encoder, view, format, area, now_ms } = ctx;
+        let size = (area[2], area[3]);
+        if size.0 == 0 || size.1 == 0 {
             return;
         }
-        let MotionContext { gpu, painter, fonts, encoder, view, format, size, now_ms, .. } = ctx;
         if self.gears.as_ref().is_some_and(|g| g.format != format) {
             self.gears = None;
         }
@@ -103,7 +103,7 @@ impl MotionStage {
             }
         }
         draw.paint(encoder, &stage, &mut pending);
-        gears.compositor.composite(encoder, &stage, view, &CompositeParams::new());
+        gears.compositor.composite_in(encoder, &stage, view, Some(area), &CompositeParams::new());
         gears.compositor.release(&stage);
         gears.compositor.end_frame();
         flush(gpu, encoder);

@@ -2,6 +2,8 @@ import type { BlendMode, Mask, MatteMode } from '../../../api/motion';
 import { Check, Pick, Row, Section } from './Fields';
 import { ShapeEditor } from './LayerKindSettings';
 import { PropRow } from './PropRow';
+import { CardHead } from './CardHead';
+import { Glyph } from '../glyphs';
 import type { LayerCtx } from './props';
 
 const BLENDS: BlendMode[] = ['normal', 'add', 'screen', 'multiply', 'overlay'];
@@ -13,13 +15,10 @@ export function MasksSection({ ctx }: { ctx: LayerCtx }) {
   const save = (m: Mask[]) => onLayer({ ...layer, masks: m });
   const patch = (i: number, p: Partial<Mask>) => save(list.map((m, n) => (n === i ? { ...m, ...p } : m)));
   return (
-    <Section title="Masks" actions={<button onClick={() => save([...list, { path: { type: 'rect', w: 200, h: 100 }, feather: 0, opacity: 1 }])}>+</button>}>
+    <Section title="Masks" actions={<button className="insp-add" onClick={() => save([...list, { path: { type: 'rect', w: 200, h: 100 }, feather: 0, opacity: 1 }])}><Glyph name="plus" size={13}/>Add mask</button>}>
       {list.map((m, i) => (
         <div className="insp-card" key={i}>
-          <div className="insp-card-head">
-            <strong>Mask {i + 1}</strong>
-            <button onClick={() => save(list.filter((_, n) => n !== i))}>×</button>
-          </div>
+          <CardHead title={`Mask ${i + 1}`} onRemove={() => save(list.filter((_, n) => n !== i))} />
           <ShapeEditor path={m.path} onChange={(path) => patch(i, { path })} />
           <PropRow ctx={ctx} path={`masks.${i}.feather`} label="Feather" kind="number" />
           <PropRow ctx={ctx} path={`masks.${i}.opacity`} label="Opacity" kind="number" step={0.01} min={0} max={1} />

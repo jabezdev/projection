@@ -1,27 +1,28 @@
 import { useState } from 'react';
-import type { BlendMode, Layer, LayerKind, MatteMode } from '../../api/motion';
-import { Icon } from '../../ui/Icons';
+import type { Layer, LayerKind } from '../../api/motion';
+import { Glyph } from './glyphs';
+import { KIND_GLYPH } from './kinds';
+import { MenuButton } from './inspector/Menu';
+import LayerMenu from './LayerMenu';
 import { mapLayer, newLayer } from './model';
 import type { Editor } from './useEditor';
 
-const BLENDS: BlendMode[] = ['normal', 'add', 'screen', 'multiply', 'overlay'];
-const MATTES: MatteMode[] = ['alpha', 'alphaInverted', 'luma', 'lumaInverted'];
-const KINDS: LayerKind['kind'][] = ['text', 'shape', 'solid', 'image'];
+const KINDS: { key: LayerKind['kind']; label: string }[] = [
+  { key: 'text', label: 'Text' }, { key: 'shape', label: 'Shape' }, { key: 'solid', label: 'Solid' }, { key: 'image', label: 'Image' },
+];
 
 export default function LayersPanel({ ed }: { ed: Editor }) {
   const { template } = ed;
   const layers = template.layers ?? [];
-  const [adding, setAdding] = useState(false);
   const [menu, setMenu] = useState<string | null>(null);
   const [renaming, setRenaming] = useState<string | null>(null);
 
   const patch = (id: string, fn: (l: Layer) => Layer) => ed.set(mapLayer(template, id, fn));
   const put = (next: Layer[]) => ed.set({ ...template, layers: next });
-  function add(kind: LayerKind['kind']) {
-    const layer = newLayer(kind, template);
+  function add(kind: string) {
+    const layer = newLayer(kind as LayerKind['kind'], template);
     put([layer, ...layers]);
     ed.setSelection({ layerId: layer.id, propPath: null, keyframeIndex: null });
-    setAdding(false);
   }
   function shift(i: number, d: number) {
     const j = i + d;
@@ -34,42 +35,31 @@ export default function LayersPanel({ ed }: { ed: Editor }) {
     put(layers.filter(l => l.id !== id).map(l => (l.parent === id ? { ...l, parent: undefined } : l)));
     ed.setSelection({ layerId: null, propPath: null, keyframeIndex: null });
   }
+  const stop = (fn: () => void) => (e: React.MouseEvent) => { e.stopPropagation(); fn(); };
 
   return (
     <aside className="me-layers">
       <div className="me-panel-head">
         <span>Layers</span>
-        <button className="me-btn" onClick={() => setAdding(a => !a)} title="Add layer"><Icon name="plus"/></button>
+        <MenuButton label="Add" items={KINDS} onPick={add}/>
       </div>
-      {adding && <div className="me-add">{KINDS.map(k => <button key={k} className="me-btn" onClick={() => add(k)}>{k}</button>)}</div>}
+      {!layers.length && <p className="me-empty-note">No layers yet. Add a text layer to start.</p>}
       <ul>
         {layers.map((l, i) => (
-          <li key={l.id} className={ed.selection.layerId === l.id ? 'selected' : ''} onClick={() => ed.setSelection({ layerId: l.id, propPath: null, keyframeIndex: null })}>
+          <li key={l.id} className={`${ed.selection.layerId === l.id ? 'selected' : ''}${l.hidden ? ' hidden' : ''}`} onClick={() => ed.setSelection({ layerId: l.id, propPath: null, keyframeIndex: null })}>
             <div className="me-layer-row">
-              <button className="me-icon" onClick={e => { e.stopPropagation(); patch(l.id, x => ({ ...x, hidden: !x.hidden })); }} title="Visibility">{l.hidden ? '○' : '●'}</button>
+              <span className="me-layer-kind" title={`${l.kind.kind} layer`}><Glyph name={KIND_GLYPH[l.kind.kind]}/></span>
               {renaming === l.id
                 ? <input autoFocus defaultValue={l.name} onClick={e => e.stopPropagation()} onBlur={e => { patch(l.id, x => ({ ...x, name: e.target.value || x.name })); setRenaming(null); }} onKeyDown={e => e.key === 'Enter' && e.currentTarget.blur()}/>
-                : <span className="me-layer-name" onDoubleClick={() => setRenaming(l.id)}>{l.name}</span>}
-              <button className="me-icon" onClick={e => { e.stopPropagation(); shift(i, -1); }}><Icon name="up"/></button>
-              <button className="me-icon" onClick={e => { e.stopPropagation(); shift(i, 1); }}><Icon name="down"/></button>
-              <button className="me-icon" onClick={e => { e.stopPropagation(); setMenu(menu === l.id ? null : l.id); }}><Icon name="more"/></button>
+                : <span className="me-layer-name" title="Double-click to rename" onDoubleClick={() => setRenaming(l.id)}>{l.name}</span>}
+              <span className="me-layer-tools">
+                <button className="me-icon" title="Move up" onClick={stop(() => shift(i, -1))}><Glyph name="up"/></button>
+                <button className="me-icon" title="Move down" onClick={stop(() => shift(i, 1))}><Glyph name="down"/></button>
+                <button className="me-icon" title="Layer options" onClick={stop(() => setMenu(menu === l.id ? null : l.id))}><Glyph name="more"/></button>
+              </span>
+              <button className="me-icon me-eye" title={l.hidden ? 'Show layer' : 'Hide layer'} onClick={stop(() => patch(l.id, x => ({ ...x, hidden: !x.hidden })))}><Glyph name={l.hidden ? 'eyeOff' : 'eye'}/></button>
             </div>
-            {menu === l.id && (
-              <div className="me-layer-menu" onClick={e => e.stopPropagation()}>
-                <label>Parent<select value={l.parent ?? ''} onChange={e => patch(l.id, x => ({ ...x, parent: e.target.value || undefined }))}>
-                  <option value="">None</option>
-                  {layers.filter(o => o.id !== l.id).map(o => <option key={o.id} value={o.id}>{o.name}</option>)}
-                </select></label>
-                <label>Blend<select value={l.blend ?? 'normal'} onChange={e => patch(l.id, x => ({ ...x, blend: e.target.value as BlendMode }))}>
-                  {BLENDS.map(b => <option key={b}>{b}</option>)}
-                </select></label>
-                <label>Matte<select value={l.matte ? `${l.matte.mode}` : ''} onChange={e => patch(l.id, x => ({ ...x, matte: e.target.value ? { layer: layers[i + 1]?.id ?? '', mode: e.target.value as MatteMode } : undefined }))}>
-                  <option value="">None</option>
-                  {MATTES.map(m => <option key={m}>{m}</option>)}
-                </select></label>
-                <button className="me-btn" onClick={() => remove(l.id)}><Icon name="trash"/> Delete</button>
-              </div>
-            )}
+            {menu === l.id && <LayerMenu layer={l} layers={layers} below={layers[i + 1]?.id} patch={fn => patch(l.id, fn)} onRemove={() => remove(l.id)}/>}
           </li>
         ))}
       </ul>

@@ -1,28 +1,17 @@
-import { useRef } from 'react';
+import { useState } from 'react';
 import { colorFromHex, hexOf } from './props';
+import { useScrub, type ScrubSpec } from './scrub';
+import { Glyph } from '../glyphs';
 import type { Color } from '../../../api/motion';
 
-export function Num({ value, onChange, step = 1, min, max, label }: { value: number; onChange(v: number): void; step?: number; min?: number; max?: number; label?: string }) {
-  const drag = useRef<{ x: number; v: number } | null>(null);
-  const clamp = (v: number) => Math.min(max ?? Infinity, Math.max(min ?? -Infinity, v));
-  const round = (v: number) => Math.round(v / (step / 10)) * (step / 10);
+type NumProps = { value: number; onChange(v: number): void; step?: number; min?: number; max?: number; label?: string };
+
+export function Num({ value, onChange, step = 1, min, max, label }: NumProps) {
+  const s = useScrub({ value, onChange, step, min, max });
   return (
     <span className="insp-num">
-      <span
-        className="insp-grip"
-        title={label}
-        onPointerDown={(e) => {
-          e.currentTarget.setPointerCapture(e.pointerId);
-          drag.current = { x: e.clientX, v: value };
-        }}
-        onPointerMove={(e) => {
-          if (drag.current) onChange(clamp(round(drag.current.v + (e.clientX - drag.current.x) * step * (e.shiftKey ? 0.1 : 1))));
-        }}
-        onPointerUp={() => (drag.current = null)}
-      >
-        {label ?? '↔'}
-      </span>
-      <input type="number" value={Number.isFinite(value) ? +value.toFixed(4) : 0} step={step} min={min} max={max} onChange={(e) => e.target.value !== '' && onChange(clamp(+e.target.value))} />
+      {label && <span className="insp-grip" title={`Drag to change ${label}`} onPointerDown={s.onPointerDown} onPointerMove={s.onPointerMove} onPointerUp={s.onPointerUp}>{label}</span>}
+      <input type="number" value={Number.isFinite(value) ? +value.toFixed(4) : 0} step={step} min={min} max={max} onChange={(e) => e.target.value !== '' && onChange(s.clamp(+e.target.value))} />
     </span>
   );
 }
@@ -57,20 +46,33 @@ export function ColorInput({ value, onChange }: { value: Color; onChange(c: Colo
   );
 }
 
-export function Row({ label, children }: { label: string; children: React.ReactNode }) {
+function ScrubLabel({ label, spec }: { label: string; spec: ScrubSpec }) {
+  const s = useScrub(spec);
+  return <span className="insp-label scrub" title={`Drag to change ${label}`} onPointerDown={s.onPointerDown} onPointerMove={s.onPointerMove} onPointerUp={s.onPointerUp}>{label}</span>;
+}
+
+export function Row({ label, children, scrub }: { label: string; children: React.ReactNode; scrub?: ScrubSpec }) {
   return (
     <div className="insp-row">
-      <span className="insp-label">{label}</span>
+      {scrub ? <ScrubLabel label={label} spec={scrub}/> : <span className="insp-label">{label}</span>}
       <div className="insp-ctl">{children}</div>
     </div>
   );
 }
 
+export function NumRow({ label, ...spec }: NumProps & { label: string }) {
+  return <Row label={label} scrub={spec}><Num {...spec}/></Row>;
+}
+
 export function Section({ title, actions, children }: { title: string; actions?: React.ReactNode; children: React.ReactNode }) {
+  const [open, setOpen] = useState(true);
   return (
-    <section className="insp-section">
-      <header><h3>{title}</h3>{actions}</header>
-      {children}
+    <section className={`insp-section${open ? '' : ' closed'}`}>
+      <header>
+        <button className="insp-toggle" aria-expanded={open} onClick={() => setOpen(!open)}><Glyph name={open ? 'down' : 'right'} size={13}/><h3>{title}</h3></button>
+        {open && actions}
+      </header>
+      {open && children}
     </section>
   );
 }

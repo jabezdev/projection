@@ -2,6 +2,9 @@ import type { AnimatorProps, RangeBasis, SelectorShape, TextAnimator } from '../
 import { Check, Num, Pick, Row, Section, Text } from './Fields';
 import { PropRow, type PropKind } from './PropRow';
 import { move } from './list';
+import { Glyph } from '../glyphs';
+import { MenuButton } from './Menu';
+import { CardHead } from './CardHead';
 import type { LayerCtx } from './props';
 
 const BASES: RangeBasis[] = ['chars', 'charsNoSpaces', 'words', 'lines'];
@@ -30,19 +33,14 @@ export function AnimatorsSection({ ctx }: { ctx: LayerCtx }) {
   const save = (a: TextAnimator[]) => onLayer({ ...layer, animators: a });
   const patch = (i: number, p: Partial<TextAnimator>) => save(list.map((a, n) => (n === i ? { ...a, ...p } : a)));
   return (
-    <Section title="Text animators" actions={<button onClick={() => save([...list, blank(list.length + 1)])}>+</button>}>
+    <Section title="Text animators" actions={<button className="insp-add" onClick={() => save([...list, blank(list.length + 1)])}><Glyph name="plus" size={13}/>Add animator</button>}>
       {list.map((a, i) => {
         const base = `animators.${i}`;
         const sel = a.selector;
         const setSel = (p: Partial<typeof sel>) => patch(i, { selector: { ...sel, ...p } });
         return (
           <div className="insp-card" key={i}>
-            <div className="insp-card-head">
-              <Text value={a.name} onChange={(name) => patch(i, { name })} />
-              <button onClick={() => save(move(list, i, -1))}>↑</button>
-              <button onClick={() => save(move(list, i, 1))}>↓</button>
-              <button onClick={() => save(list.filter((_, n) => n !== i))}>×</button>
-            </div>
+            <CardHead title={<Text value={a.name} onChange={(name) => patch(i, { name })} />} onUp={() => save(move(list, i, -1))} onDown={() => save(move(list, i, 1))} onRemove={() => save(list.filter((_, n) => n !== i))} />
             <Row label="Basis"><Pick value={sel.basis} options={BASES} onChange={(basis) => setSel({ basis })} /></Row>
             <PropRow ctx={ctx} path={`${base}.selector.start`} label="Start" kind="number" />
             <PropRow ctx={ctx} path={`${base}.selector.end`} label="End" kind="number" />
@@ -61,14 +59,11 @@ export function AnimatorsSection({ ctx }: { ctx: LayerCtx }) {
               a.props[p.key] === undefined ? null : (
                 <div className="insp-prop-remove" key={p.key}>
                   <PropRow ctx={ctx} path={`${base}.props.${p.key}`} label={p.label} kind={p.kind} step={p.step} />
-                  <button title="Remove property" onClick={() => { const rest = Object.fromEntries(Object.entries(a.props).filter(([k]) => k !== p.key)); patch(i, { props: rest }); }}>×</button>
+                  <button className="insp-x" title="Remove property" onClick={() => { const rest = Object.fromEntries(Object.entries(a.props).filter(([k]) => k !== p.key)); patch(i, { props: rest }); }}><Glyph name="close" size={12}/></button>
                 </div>
               ),
             )}
-            <select className="insp-pick" value="" onChange={(e) => { const p = PROPS.find((x) => x.key === e.target.value); if (p) patch(i, { props: { ...a.props, [p.key]: p.init } }); }}>
-              <option value="">Add property</option>
-              {PROPS.filter((p) => a.props[p.key] === undefined).map((p) => <option key={p.key} value={p.key}>{p.label}</option>)}
-            </select>
+            <MenuButton className="insp-card-add" label="Add property" items={PROPS.filter((p) => a.props[p.key] === undefined).map((p) => ({ key: p.key, label: p.label }))} onPick={(k) => { const p = PROPS.find((x) => x.key === k); if (p) patch(i, { props: { ...a.props, [p.key]: p.init } }); }} />
           </div>
         );
       })}

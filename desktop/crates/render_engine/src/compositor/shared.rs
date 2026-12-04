@@ -112,6 +112,11 @@ impl Shared {
     }
 
     pub fn run(&self, encoder: &mut wgpu::CommandEncoder, pipeline: &wgpu::RenderPipeline, dst: &wgpu::TextureView, clear: bool, offset: u32, tex: [Option<&wgpu::TextureView>; 4], vertices: u32) {
+        self.run_in(encoder, pipeline, dst, None, clear, offset, tex, vertices);
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub fn run_in(&self, encoder: &mut wgpu::CommandEncoder, pipeline: &wgpu::RenderPipeline, dst: &wgpu::TextureView, area: Option<[u32; 4]>, clear: bool, offset: u32, tex: [Option<&wgpu::TextureView>; 4], vertices: u32) {
         let view = |i: usize| tex[i].unwrap_or(&self.dummy);
         let group = self.device.create_bind_group(&wgpu::BindGroupDescriptor {
             label: Some("Compositor"),
@@ -126,6 +131,10 @@ impl Shared {
             ],
         });
         let mut pass = Self::begin(encoder, dst, clear);
+        if let Some([x, y, w, h]) = area {
+            pass.set_viewport(x as f32, y as f32, w as f32, h as f32, 0.0, 1.0);
+            pass.set_scissor_rect(x, y, w, h);
+        }
         pass.set_pipeline(pipeline);
         pass.set_bind_group(0, &group, &[offset]);
         pass.draw(0..vertices, 0..1);

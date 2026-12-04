@@ -68,7 +68,7 @@ impl Blend {
         }
     }
 
-    pub fn draw(&self, shared: &mut Shared, encoder: &mut wgpu::CommandEncoder, src: &Target, dst: &wgpu::TextureView, dst_size: (u32, u32), dst_copy: Option<&wgpu::TextureView>, params: &CompositeParams) {
+    pub fn draw(&self, shared: &mut Shared, encoder: &mut wgpu::CommandEncoder, src: &Target, dst: &wgpu::TextureView, dst_size: (u32, u32), area: Option<[u32; 4]>, dst_copy: Option<&wgpu::TextureView>, params: &CompositeParams) {
         let mode = params.blend as u32;
         let t = params.transform;
         let (matte_mode, has_matte) = match params.matte {
@@ -82,6 +82,6 @@ impl Blend {
             [matte_mode, has_matte, if params.mask.is_some() { 1.0 } else { 0.0 }, 0.0],
         ]);
         let tex = [Some(&src.view), dst_copy, params.matte.map(|m| m.0), params.mask];
-        shared.run(encoder, &self.pipelines[mode as usize], dst, false, at, tex, 6);
+        shared.run_in(encoder, &self.pipelines[mode as usize], dst, area, false, at, tex, 6);
     }
 }

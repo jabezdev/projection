@@ -45,9 +45,9 @@ impl Renderer {
         }
     }
 
-    pub fn paint_motion(&mut self, gpu: &crate::Gpu, painter: &mut crate::paint::Painter, fonts: &Arc<Fonts>, encoder: &mut wgpu::CommandEncoder, view: &wgpu::TextureView, format: wgpu::TextureFormat, size: (u32, u32), full: bool) {
+    pub fn paint_motion(&mut self, gpu: &crate::Gpu, painter: &mut crate::paint::Painter, fonts: &Arc<Fonts>, encoder: &mut wgpu::CommandEncoder, view: &wgpu::TextureView, format: wgpu::TextureFormat, area: [u32; 4]) {
         if let Renderer::Main(r) = self {
-            r.paint_motion(gpu, painter, fonts, encoder, view, format, size, full);
+            r.paint_motion(gpu, painter, fonts, encoder, view, format, area);
         }
     }
 }

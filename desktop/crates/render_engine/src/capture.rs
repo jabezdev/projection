@@ -14,14 +14,19 @@ pub struct Capture {
     resources: Resources,
     renderer: Renderer,
     painter: Painter,
+    format: wgpu::TextureFormat,
 }
 
 impl Capture {
     pub fn new(role: OutputRole) -> anyhow::Result<Self> {
+        Self::with_format(role, FORMAT)
+    }
+
+    pub fn with_format(role: OutputRole, format: wgpu::TextureFormat) -> anyhow::Result<Self> {
         let gpu = Arc::new(Gpu::headless()?);
         let resources = Resources { gpu: gpu.clone(), fonts: Fonts::load(), media: MediaTextures::new(gpu.clone()), status: Arc::default() };
-        let painter = Painter::new(&gpu.device, FORMAT);
-        Ok(Self { resources, renderer: Renderer::for_role(role), painter })
+        let painter = Painter::new(&gpu.device, format);
+        Ok(Self { resources, renderer: Renderer::for_role(role), painter, format })
     }
 
     pub fn gpu(&self) -> &Arc<Gpu> {
@@ -66,10 +71,14 @@ impl Capture {
     }
 
     pub fn render(&mut self, size: (u32, u32), now: Instant) -> Vec<u8> {
-        let list = self.renderer.frame(&self.resources.fonts, size, now);
-        let (gpu, fonts, renderer) = (&self.resources.gpu, &self.resources.fonts, &mut self.renderer);
-        paint_to_rgba(gpu, &mut self.painter, fonts, &list, size, FORMAT, &mut |painter, encoder, view| {
-            renderer.paint_motion(gpu, painter, fonts, encoder, view, FORMAT, size, true)
+        self.render_in(size, [0, 0, size.0, size.1], now)
+    }
+
+    pub fn render_in(&mut self, size: (u32, u32), area: [u32; 4], now: Instant) -> Vec<u8> {
+        let list = self.renderer.frame(&self.resources.fonts, (area[2], area[3]), now);
+        let (gpu, fonts, renderer, format) = (&self.resources.gpu, &self.resources.fonts, &mut self.renderer, self.format);
+        paint_area_to_rgba(gpu, &mut self.painter, fonts, &list, size, area, format, &mut |painter, encoder, view| {
+            renderer.paint_motion(gpu, painter, fonts, encoder, view, format, area)
         })
     }
 }
@@ -80,6 +89,20 @@ pub(crate) fn paint_to_rgba(
     fonts: &Fonts,
     list: &DrawList,
     size: (u32, u32),
+    format: wgpu::TextureFormat,
+    after: &mut dyn FnMut(&mut Painter, &mut wgpu::CommandEncoder, &wgpu::TextureView),
+) -> Vec<u8> {
+    paint_area_to_rgba(gpu, painter, fonts, list, size, [0, 0, size.0, size.1], format, after)
+}
+
+#[allow(clippy::too_many_arguments)]
+fn paint_area_to_rgba(
+    gpu: &Gpu,
+    painter: &mut Painter,
+    fonts: &Fonts,
+    list: &DrawList,
+    size: (u32, u32),
+    area: [u32; 4],
     format: wgpu::TextureFormat,
     after: &mut dyn FnMut(&mut Painter, &mut wgpu::CommandEncoder, &wgpu::TextureView),
 ) -> Vec<u8> {
@@ -97,7 +120,7 @@ pub(crate) fn paint_to_rgba(
         });
         let view = texture.create_view(&wgpu::TextureViewDescriptor::default());
         let mut encoder = gpu.device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: Some("Capture") });
-        painter.paint(&gpu.device, &gpu.queue, fonts, list, &view, size, &mut encoder);
+        painter.paint_in(&gpu.device, &gpu.queue, fonts, list, &view, area, &mut encoder);
         after(painter, &mut encoder, &view);
         let row = (width * 4).div_ceil(wgpu::COPY_BYTES_PER_ROW_ALIGNMENT) * wgpu::COPY_BYTES_PER_ROW_ALIGNMENT;
         let buffer = gpu.device.create_buffer(&wgpu::BufferDescriptor {

@@ -72,16 +72,20 @@ impl Compositor {
     }
 
     pub fn composite(&mut self, encoder: &mut wgpu::CommandEncoder, src: &Target, dst_view: &wgpu::TextureView, params: &CompositeParams) {
+        self.composite_in(encoder, src, dst_view, None, params);
+    }
+
+    pub fn composite_in(&mut self, encoder: &mut wgpu::CommandEncoder, src: &Target, dst_view: &wgpu::TextureView, area: Option<[u32; 4]>, params: &CompositeParams) {
         let mut params = CompositeParams { transform: params.transform, opacity: params.opacity, blend: params.blend, matte: params.matte, mask: params.mask };
         if params.blend == CompositeBlend::Overlay {
             params.blend = CompositeBlend::Normal;
         }
-        self.blend.draw(&mut self.shared, encoder, src, dst_view, self.frame_size, None, &params);
+        self.blend.draw(&mut self.shared, encoder, src, dst_view, self.frame_size, area, None, &params);
     }
 
     pub fn composite_to(&mut self, encoder: &mut wgpu::CommandEncoder, src: &Target, dst: &Target, params: &CompositeParams) {
         if params.blend != CompositeBlend::Overlay {
-            self.blend.draw(&mut self.shared, encoder, src, &dst.view, dst.size, None, params);
+            self.blend.draw(&mut self.shared, encoder, src, &dst.view, dst.size, None, None, params);
             return;
         }
         let copy = self.pool.acquire(dst.size);
@@ -90,7 +94,7 @@ impl Compositor {
             wgpu::TexelCopyTextureInfo { texture: &copy.texture, mip_level: 0, origin: wgpu::Origin3d::ZERO, aspect: wgpu::TextureAspect::All },
             wgpu::Extent3d { width: dst.size.0, height: dst.size.1, depth_or_array_layers: 1 },
         );
-        self.blend.draw(&mut self.shared, encoder, src, &dst.view, dst.size, Some(&copy.view), params);
+        self.blend.draw(&mut self.shared, encoder, src, &dst.view, dst.size, None, Some(&copy.view), params);
         self.pool.release(&copy);
     }
 

@@ -1,5 +1,6 @@
 import type { FieldDef, MotionTemplate } from '../../../api/motion';
-import { Num, Row, Section, Text } from './Fields';
+import { Glyph } from '../glyphs';
+import { Num, NumRow, Row, Section, Text } from './Fields';
 
 export function TemplateSettings({ template: t, onChange }: { template: MotionTemplate; onChange(t: MotionTemplate): void }) {
   const set = (p: Partial<MotionTemplate>) => onChange({ ...t, ...p });
@@ -13,12 +14,12 @@ export function TemplateSettings({ template: t, onChange }: { template: MotionTe
           <Num value={t.width} label="W" min={1} onChange={(width) => set({ width })} />
           <Num value={t.height} label="H" min={1} onChange={(height) => set({ height })} />
         </Row>
-        <Row label="FPS"><Num value={t.fps} min={1} max={240} onChange={(fps) => set({ fps })} /></Row>
-        <Row label="In"><Num value={t.durationIn} step={0.05} min={0} onChange={(durationIn) => set({ durationIn })} /></Row>
-        <Row label="Out"><Num value={t.durationOut} step={0.05} min={0} onChange={(durationOut) => set({ durationOut })} /></Row>
-        <Row label="Update"><Num value={t.durationUpdate ?? 0} step={0.05} min={0} onChange={(durationUpdate) => set({ durationUpdate })} /></Row>
+        <NumRow label="FPS" value={t.fps} min={1} max={240} onChange={(fps) => set({ fps })} />
+        <NumRow label="In length" value={t.durationIn} step={0.05} min={0} onChange={(durationIn) => set({ durationIn })} />
+        <NumRow label="Out length" value={t.durationOut} step={0.05} min={0} onChange={(durationOut) => set({ durationOut })} />
+        <NumRow label="Update length" value={t.durationUpdate ?? 0} step={0.05} min={0} onChange={(durationUpdate) => set({ durationUpdate })} />
       </Section>
-      <Section title="Fields" actions={<button onClick={() => set({ fields: [...fields, { key: `field${fields.length + 1}`, label: 'Field' }] })}>+</button>}>
+      <Section title="Fields" actions={<button className="insp-add" onClick={() => set({ fields: [...fields, { key: `field${fields.length + 1}`, label: 'Field' }] })}><Glyph name="plus" size={13}/>Add field</button>}>
         {fields.map((f, i) => (
           <div className="insp-card" key={i}>
             <Row label="Key"><Text value={f.key} onChange={(key) => setField(i, { key })} /></Row>

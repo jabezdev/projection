@@ -6,6 +6,7 @@ import { Background } from '../../song/SlidePreview';
 import { occurrences, sectionCode, sectionColor, sectionLabel } from '../../song/song';
 import type { cueStatus } from './rundown';
 import RunTools from './RunTools';
+import ThemeChip from './ThemeChip';
 import { dragPropsFor, type RunHandlers } from './runHandlers';
 
 type Props = {
@@ -35,6 +36,7 @@ export default memo(function RundownItem({ item, source, active, busy, status, s
       </button>
       <div className="run-item-controls">
         {active && status.tone !== 'cued' && <span className={`run-state is-${status.tone}`} title={status.description} role="status">{status.label}</span>}
+        {item.theme_id && <ThemeChip themeId={item.theme_id} onPick={() => handlers.theme(item.id)}/>}
         <span className="run-row-actions">
           {canExpand && <button className="icon-button run-expand" aria-label={`${expanded ? 'Hide' : 'Show'} ${item.song ? 'parts' : 'slides'} for ${title}`} aria-expanded={expanded} aria-controls={expanded ? detailId : undefined}
             title={expanded ? 'Collapse item' : 'Expand item without cueing'} onClick={() => setExpanded(!expanded)}><Icon name="chevron"/></button>}
