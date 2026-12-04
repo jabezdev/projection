@@ -66,7 +66,8 @@ impl Draw<'_> {
             LayerFrameKind::Text { text, style, glyphs } => {
                 let laid = self.texts.borrow_mut().get(self.fonts, text, style);
                 let scaled = stroke.map(|(w, c)| (w * self.scale.mean(), c));
-                pending.push_motion_text(&laid.layout, glyphs, *xf, opacity, style.color, scaled);
+                let origin = text_origin(&laid.layout, style);
+                pending.push_motion_text(&laid.layout, glyphs, origin_shift(xf, origin), opacity, style.color, scaled);
             }
             LayerFrameKind::Shape { path, fill } => {
                 self.paint(encoder, target, pending);
@@ -81,4 +82,18 @@ impl Draw<'_> {
             LayerFrameKind::Image { .. } => {}
         }
     }
+}
+
+fn text_origin(layout: &crate::text::TextLayout, style: &motion::TextStyle) -> [f32; 2] {
+    let width = style.box_width.unwrap_or(layout.width);
+    let x = match style.align {
+        motion::TextAlign::Left => 0.0,
+        motion::TextAlign::Center => width * 0.5,
+        motion::TextAlign::Right => width,
+    };
+    [x, layout.height * 0.5]
+}
+
+fn origin_shift(xf: &Affine2, [dx, dy]: [f32; 2]) -> Affine2 {
+    Affine2 { tx: xf.tx - xf.a * dx - xf.c * dy, ty: xf.ty - xf.b * dx - xf.d * dy, ..*xf }
 }
