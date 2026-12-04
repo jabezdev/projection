@@ -8,6 +8,7 @@ mod services;
 mod songs;
 mod templates;
 mod themes;
+mod motion_preview;
 mod system;
 mod transport;
 
@@ -19,6 +20,7 @@ pub use services::*;
 pub use songs::*;
 pub use templates::*;
 pub use themes::*;
+pub use motion_preview::*;
 pub use system::*;
 pub use transport::*;
 
@@ -64,6 +66,7 @@ pub fn handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static 
         save_theme,
         delete_theme,
         preview_motion,
+        preview_motion_frames,
         relink_media,
         import_openlyrics,
         crate::input::get_input_bindings,

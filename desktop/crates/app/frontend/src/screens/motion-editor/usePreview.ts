@@ -17,11 +17,9 @@ export function usePreview(template: MotionTemplate, region: Region, localTime: 
       dirty.current = false;
       const { template: t, region: r, localTime: lt, fields: f } = latest.current;
       try {
-        const data = await invoke<ArrayBuffer | Uint8Array | number[]>('preview_motion', { template: t, region: r, localTime: lt, fields: f });
+        const next = await invoke<string>('preview_motion', { template: t, region: r, localTime: lt, fields: f });
         if (!alive.current) return;
-        const bytes = data instanceof ArrayBuffer ? new Uint8Array(data) : Uint8Array.from(data as ArrayLike<number>);
-        const next = URL.createObjectURL(new Blob([bytes.buffer as ArrayBuffer], { type: 'image/png' }));
-        setUrl(old => { if (old) URL.revokeObjectURL(old); return next; });
+        setUrl(next);
       } catch {}
     } while (dirty.current);
     busy.current = false;

@@ -12,6 +12,7 @@ type Props = { cue: EmphasisCue; isNew: boolean; options: AnchorOption[]; onSave
 export default function CueDialog({ cue, isNew, options, onSave, onDelete, onClose, onError }: Props) {
   const [draft, setDraft] = useState(cue);
   const [picking, setPicking] = useState(false);
+  const [hover, setHover] = useState(false);
   const themes = useThemeList(onError);
   const theme = themes.find(t => t.id === draft.themeId) ?? null;
   const fields = theme?.motion?.fields ?? [];
@@ -25,8 +26,8 @@ export default function CueDialog({ cue, isNew, options, onSave, onDelete, onClo
       <button className="icon-button" aria-label="Close" onClick={onClose}><Icon name="close"/></button>
     </header>
     <div className="cue-dialog-body">
-      <button className="cue-look" onClick={() => setPicking(true)} title="Choose the look">
-        <ThemeThumb theme={theme} fields={draft.fields}/>
+      <button className="cue-look" onClick={() => setPicking(true)} title="Choose the look" onPointerEnter={() => setHover(true)} onPointerLeave={() => setHover(false)}>
+        <ThemeThumb theme={theme} fields={draft.fields} playing={hover}/>
         <span><small>Look</small><strong>{theme?.name ?? 'Choose a look…'}</strong></span>
       </button>
       <div className="cue-form">
