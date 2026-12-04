@@ -56,6 +56,8 @@ pub struct ProgramState {
     pub background: Option<Background>,
     #[serde(default)]
     pub stage: StageState,
+    #[serde(default)]
+    pub motion: MotionState,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Default)]
@@ -95,12 +97,15 @@ impl Default for ProgramState {
             active_caption: String::new(),
             background: None,
             stage: StageState::default(),
+            motion: MotionState::default(),
         }
     }
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Default)]
 pub struct EngineSnapshot {
+    #[serde(default)]
+    pub themes: Vec<crate::model::Theme>,
     pub program_state: ProgramState,
     pub version: u64,
 

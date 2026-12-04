@@ -158,7 +158,7 @@ mod tests {
         let clip = MediaFile { id: new_id(), title: "Clip".into(), kind: MediaKind::Video, hash: None, path: Some("/gone/clip.mp4".into()) };
         db.save_media_file(&still).unwrap();
         db.save_media_file(&clip).unwrap();
-        let item = ServiceItem { id: new_id(), title: None, notes: None, background: Some(still.id.clone()), content: ItemContent::Media { media_id: clip.id.clone(), options: Default::default() } };
+        let item = ServiceItem { id: new_id(), title: None, notes: None, background: Some(still.id.clone()), theme_id: None, content: ItemContent::Media { media_id: clip.id.clone(), options: Default::default() } };
         db.save_service(&Service { id: new_id(), scheduled_at_ms: 1, title: "Sunday".into(), leader: None, notes: None, ended_at_ms: None, items: vec![item] }, 2).unwrap();
 
         let dest = dir.join("out.zip");

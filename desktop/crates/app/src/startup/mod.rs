@@ -6,6 +6,7 @@ mod operator_window;
 mod outputs;
 mod remote_server;
 mod settings_files;
+mod theme_store;
 
 use std::error::Error;
 use std::sync::atomic::AtomicBool;
@@ -73,6 +74,8 @@ pub(crate) fn run(app: &mut tauri::App, channels: Channels) -> Result<(), Box<dy
         }
     };
     repo.seed_default_template(crate::now_ms())?;
+    let presets = motion::presets::all().into_iter().map(|m| protocol::model::Theme { id: m.id.clone(), name: m.name.clone(), motion: Some(m) }).collect();
+    repo.seed_themes(presets, crate::now_ms())?;
     let bibles = Arc::new(bible::Bibles::new(Some(dir.join(crate::library::bibles::BIBLE_FOLDER))));
     repo.set_bibles(bibles.clone());
     app.manage(crate::library::bibles::BibleStore(bibles));
@@ -80,6 +83,8 @@ pub(crate) fn run(app: &mut tauri::App, channels: Channels) -> Result<(), Box<dy
     if let Some(service_id) = bundled_demo {
         channels.engine.command(core_engine::EngineCommand::LoadService { service_id })?;
     }
+    theme_store::load(&db, &channels)?;
+    theme_store::persist(db.clone(), &channels);
     warnings.extend(crash_recovery::restore_last_service(app, &dir, &db, &channels)?);
 
     app.manage(StartupWarnings(warnings));

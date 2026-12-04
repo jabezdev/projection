@@ -4,11 +4,11 @@ use super::*;
 use crate::model::{Entry, ItemContent, SectionKind, SectionPatch, SongItem, SongVersion};
 
 fn text(id: &str) -> ServiceItem {
-    ServiceItem { id: id.into(), title: Some(id.to_uppercase()), notes: None, background: None, content: ItemContent::Text { steps: vec![id.into()] } }
+    ServiceItem { id: id.into(), title: Some(id.to_uppercase()), notes: None, background: None, theme_id: None, content: ItemContent::Text { steps: vec![id.into()] } }
 }
 
 fn song_item(id: &str) -> ServiceItem {
-    ServiceItem { id: id.into(), title: None, notes: None, background: None, content: ItemContent::Song(SongItem { song_id: "grace".into(), version_id: None, key: None, arrangement: None }) }
+    ServiceItem { id: id.into(), title: None, notes: None, background: None, theme_id: None, content: ItemContent::Song(SongItem { song_id: "grace".into(), version_id: None, key: None, arrangement: None }) }
 }
 
 fn service(items: Vec<ServiceItem>) -> Service {

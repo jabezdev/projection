@@ -1,4 +1,4 @@
-import { BookOpen, MessageSquare, Timer, Type, ChevronRight, Cloud, CloudOff, LayoutList, Ellipsis, Undo2, Redo2, Copy, Search, Upload, Trash2, ScreenShare, ChevronDown, Monitor, MonitorOff, RemoveFormatting, ChevronUp, Film, GripVertical, Image, Library, MonitorPlay, Music, Pause, Pencil, Play, Plus, Settings, Square, Volume2, VolumeX, X, type LucideIcon } from 'lucide-react';
+import { Palette, BookOpen, MessageSquare, Timer, Type, ChevronRight, Cloud, CloudOff, LayoutList, Ellipsis, Undo2, Redo2, Copy, Search, Upload, Trash2, ScreenShare, ChevronDown, Monitor, MonitorOff, RemoveFormatting, ChevronUp, Film, GripVertical, Image, Library, MonitorPlay, Music, Pause, Pencil, Play, Plus, Settings, Square, Volume2, VolumeX, X, type LucideIcon } from 'lucide-react';
 
 const icons = {
   settings: Settings,
@@ -39,6 +39,7 @@ const icons = {
   stop: Square,
   message: MessageSquare,
   text: Type,
+  theme: Palette,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;

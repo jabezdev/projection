@@ -33,6 +33,8 @@ type Props = {
   onAddSection: (after: string | null) => void;
   onOpenSettings: () => void;
   onOpenBible: () => void;
+  onOpenThemes: () => void;
+  onPickTheme: (id: string) => void;
   onLoadService: (serviceId: string) => Promise<boolean>;
   onEditService: (itemId?: string) => void;
   onOpenLibrary: () => void;
@@ -45,7 +47,7 @@ type Props = {
 
 const anchorFor = (root: HTMLElement | null, id: string | null | undefined) => [...(root?.querySelectorAll<HTMLElement>('[data-rundown-item]') ?? [])].find(element => element.dataset.rundownItem === id);
 
-export default function RundownColumn({ live, pending, projectionShown, serviceRef, services, program, run, persist, actions, onInsert, onAddSection, onOpenSettings, onOpenBible, onLoadService, onEditService, onOpenLibrary, onServicesChanged, confirm, onError, onEditPart, onCue }: Props) {
+export default function RundownColumn({ live, pending, projectionShown, serviceRef, services, program, run, persist, actions, onInsert, onAddSection, onOpenSettings, onOpenBible, onOpenThemes, onPickTheme, onLoadService, onEditService, onOpenLibrary, onServicesChanged, confirm, onError, onEditPart, onCue }: Props) {
   const [collapsed, setCollapsed] = useCollapsed();
   const [removing, setRemoving] = useState<Removal | null>(null);
   const [templates, setTemplates] = useState<ServiceTemplate[]>([]);
@@ -87,6 +89,7 @@ export default function RundownColumn({ live, pending, projectionShown, serviceR
   const handlers = useHandlers({
     cue: (item: SessionItem, index?: number) => void run(() => onCue(item, index)),
     edit: (id: string) => onEditService(id),
+    theme: (id: string) => onPickTheme(id),
     editPart: (part: PartEdit) => onEditPart(part),
     insertAfter: (id: string) => {
       const anchor = anchorFor(list.current, id);
@@ -129,7 +132,7 @@ export default function RundownColumn({ live, pending, projectionShown, serviceR
     </div>
     {dragged && <div className="rundown-drag-notice" role="status">{draggedSection ? `Moving section and ${draggedSection.end - draggedSection.start - 1} items together` : 'Drop between items to reorder'}</div>}
     {actions.notice && <div className="schedule-notice" role="status"><span>{actions.notice}</span>{actions.history.undo && <button disabled={actions.busy} onClick={() => void run(() => actions.step(false))}>Undo</button>}</div>}
-    <SessionFooter onOpenLibrary={onOpenLibrary} onOpenBible={onOpenBible} onOpenSettings={onOpenSettings}/>
+    <SessionFooter onOpenLibrary={onOpenLibrary} onOpenBible={onOpenBible} onOpenThemes={onOpenThemes} onOpenSettings={onOpenSettings}/>
     {removing && <RemoveSectionDialog removal={removing} onClose={() => setRemoving(null)} onRemove={withItems => void run(() => withItems ? actions.remove(removing.id, true) : actions.remove(removing.id))}/>}
   </section>;
 }

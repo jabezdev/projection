@@ -1,0 +1,48 @@
+import type { BlendMode, Mask, MatteMode } from '../../../api/motion';
+import { Check, Pick, Row, Section } from './Fields';
+import { ShapeEditor } from './LayerKindSettings';
+import { PropRow } from './PropRow';
+import type { LayerCtx } from './props';
+
+const BLENDS: BlendMode[] = ['normal', 'add', 'screen', 'multiply', 'overlay'];
+const MATTES: MatteMode[] = ['alpha', 'alphaInverted', 'luma', 'lumaInverted'];
+
+export function MasksSection({ ctx }: { ctx: LayerCtx }) {
+  const { layer, onLayer } = ctx;
+  const list = layer.masks ?? [];
+  const save = (m: Mask[]) => onLayer({ ...layer, masks: m });
+  const patch = (i: number, p: Partial<Mask>) => save(list.map((m, n) => (n === i ? { ...m, ...p } : m)));
+  return (
+    <Section title="Masks" actions={<button onClick={() => save([...list, { path: { type: 'rect', w: 200, h: 100 }, feather: 0, opacity: 1 }])}>+</button>}>
+      {list.map((m, i) => (
+        <div className="insp-card" key={i}>
+          <div className="insp-card-head">
+            <strong>Mask {i + 1}</strong>
+            <button onClick={() => save(list.filter((_, n) => n !== i))}>×</button>
+          </div>
+          <ShapeEditor path={m.path} onChange={(path) => patch(i, { path })} />
+          <PropRow ctx={ctx} path={`masks.${i}.feather`} label="Feather" kind="number" />
+          <PropRow ctx={ctx} path={`masks.${i}.opacity`} label="Opacity" kind="number" step={0.01} min={0} max={1} />
+          <Row label="Invert"><Check label="Inverted" value={!!m.inverted} onChange={(inverted) => patch(i, { inverted })} /></Row>
+        </div>
+      ))}
+    </Section>
+  );
+}
+
+export function CompositingSection({ ctx, others }: { ctx: LayerCtx; others: { id: string; name: string }[] }) {
+  const { layer, onLayer } = ctx;
+  return (
+    <Section title="Compositing">
+      <Row label="Blend"><Pick value={layer.blend ?? 'normal'} options={BLENDS} onChange={(blend) => onLayer({ ...layer, blend })} /></Row>
+      <Row label="Matte">
+        <select className="insp-pick" value={layer.matte?.layer ?? ''} onChange={(e) => onLayer({ ...layer, matte: e.target.value ? { layer: e.target.value, mode: layer.matte?.mode ?? 'alpha' } : undefined })}>
+          <option value="">None</option>
+          {others.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+        </select>
+      </Row>
+      {layer.matte && <Row label="Mode"><Pick value={layer.matte.mode} options={MATTES} onChange={(mode) => onLayer({ ...layer, matte: { ...layer.matte!, mode } })} /></Row>}
+      <Row label="Motion blur"><Check label="Enabled" value={!!layer.motionBlur} onChange={(motionBlur) => onLayer({ ...layer, motionBlur })} /></Row>
+    </Section>
+  );
+}

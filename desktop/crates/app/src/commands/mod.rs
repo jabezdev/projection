@@ -7,6 +7,7 @@ mod pdf;
 mod services;
 mod songs;
 mod templates;
+mod themes;
 mod system;
 mod transport;
 
@@ -17,6 +18,7 @@ pub use pdf::*;
 pub use services::*;
 pub use songs::*;
 pub use templates::*;
+pub use themes::*;
 pub use system::*;
 pub use transport::*;
 
@@ -58,6 +60,10 @@ pub fn handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static 
         export_backup,
         open_backups_folder,
         list_missing_media,
+        list_themes,
+        save_theme,
+        delete_theme,
+        preview_motion,
         relink_media,
         import_openlyrics,
         crate::input::get_input_bindings,

@@ -1,15 +1,15 @@
 use super::*;
 
 fn song_item(id: &str) -> ServiceItem {
-    ServiceItem { id: id.into(), title: None, notes: None, background: None, content: ItemContent::Song(SongItem { song_id: "s1".into(), version_id: Some("v1".into()), key: None, arrangement: None }) }
+    ServiceItem { id: id.into(), title: None, notes: None, background: None, theme_id: None, content: ItemContent::Song(SongItem { song_id: "s1".into(), version_id: Some("v1".into()), key: None, arrangement: None }) }
 }
 
 fn header(id: &str, title: &str) -> ServiceItem {
-    ServiceItem { id: id.into(), title: Some(title.into()), notes: None, background: None, content: ItemContent::Header }
+    ServiceItem { id: id.into(), title: Some(title.into()), notes: None, background: None, theme_id: None, content: ItemContent::Header }
 }
 
 fn text(id: &str) -> ServiceItem {
-    ServiceItem { id: id.into(), title: Some("Offering".into()), notes: None, background: None, content: ItemContent::Text { steps: vec!["Give".into()] } }
+    ServiceItem { id: id.into(), title: Some("Offering".into()), notes: None, background: None, theme_id: None, content: ItemContent::Text { steps: vec!["Give".into()] } }
 }
 
 #[test]

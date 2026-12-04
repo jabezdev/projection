@@ -22,7 +22,7 @@ pub(super) fn grace() -> Song {
 }
 
 pub(super) fn item(content: ItemContent) -> ServiceItem {
-    ServiceItem { id: new_id(), title: None, notes: None, background: None, content }
+    ServiceItem { id: new_id(), title: None, notes: None, background: None, theme_id: None, content }
 }
 
 pub(super) fn song_item(song: &Song) -> ServiceItem {
@@ -167,7 +167,7 @@ fn an_old_database_starts_over_with_the_new_tables() {
 fn scripture_items_resolve_to_verse_slides_with_references() {
     use protocol::model::{ItemContent, Service, ServiceItem};
     let repo = Repository::new(":memory:").unwrap();
-    let item = |id: &str, reference: &str, translation: &str, parallel: Option<&str>| ServiceItem { id: id.into(), title: None, notes: None, background: None, content: ItemContent::Scripture { reference: reference.into(), translation: translation.into(), parallel: parallel.map(Into::into) } };
+    let item = |id: &str, reference: &str, translation: &str, parallel: Option<&str>| ServiceItem { id: id.into(), title: None, notes: None, background: None, theme_id: None, content: ItemContent::Scripture { reference: reference.into(), translation: translation.into(), parallel: parallel.map(Into::into) } };
     let service = Service { id: "s".into(), scheduled_at_ms: 0, title: "Sunday".into(), leader: None, notes: None, ended_at_ms: None, items: vec![item("a", "Ps 23:1-2", "kjv", Some("adb1905")), item("b", "Nowhere 1:1", "kjv", None)] };
     let live = repo.resolve_service(&service).unwrap();
     let SessionItemKind::Text { steps, parallel, captions } = &live.items[0].kind else { panic!("text slides") };

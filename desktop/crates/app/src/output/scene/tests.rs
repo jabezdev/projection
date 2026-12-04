@@ -28,6 +28,7 @@ fn song_item(id: i64) -> SessionItem {
         kind: SessionItemKind::text(vec!["one".into(), "two".into(), "chorus".into(), "one".into(), "two".into()]),
         song: Some(song),
         background: None,
+        theme_id: None,
     }
 }
 
@@ -38,6 +39,7 @@ fn video_item(id: i64, confidence: bool) -> SessionItem {
         kind: SessionItemKind::Video { path: "/v/clip.mp4".into(), options: VideoOptions { confidence, ..Default::default() } },
         song: None,
         background: None,
+        theme_id: None,
     }
 }
 
@@ -85,6 +87,7 @@ fn plain_text_items_are_one_group_of_their_steps() {
         kind: SessionItemKind::text(vec!["first".into(), "second".into()]),
         song: None,
         background: None,
+        theme_id: None,
     };
     let project = project(vec![legacy]);
     let program = ProgramState { active_item_id: Some("5".into()), active_step_index: Some(1), ..Default::default() };
@@ -104,7 +107,7 @@ fn song_video_backgrounds_loop_ambient_and_cover() {
         ..Default::default()
     };
     let config = OutputConfig { background_fit: BackgroundFit::Contain, ..Default::default() };
-    let scene = main_scene(&config, &program, Some(&project), None);
+    let scene = main_scene(&config, &program, Some(&project), None, &[]);
     let background = scene.background.clone().unwrap();
     assert_eq!(background.source, MediaSource::Video(VideoKey::Ambient("/bg/loop.mp4".into())));
     assert!(background.cover);
@@ -120,7 +123,7 @@ fn a_video_item_uses_its_foreground_session_on_both_outputs_when_enabled() {
         ..Default::default()
     };
     let playback = playback(7, 2);
-    let main = main_scene(&OutputConfig::default(), &program, Some(&project), Some(&playback));
+    let main = main_scene(&OutputConfig::default(), &program, Some(&project), Some(&playback), &[]);
     assert_eq!(main.background.unwrap().source, MediaSource::Video(VideoKey::Session(7)));
     let confidence = confidence_scene(&OutputConfig::default(), &program, Some(&project), Some(&playback));
     assert_eq!(confidence.video, Some(VideoKey::Session(7)));
@@ -132,9 +135,9 @@ fn a_video_item_uses_its_foreground_session_on_both_outputs_when_enabled() {
 fn logo_videos_play_only_while_the_logo_is_up() {
     let config = OutputConfig { logo_path: "/logo/spin.mov".into(), ..Default::default() };
     let mut program = ProgramState::default();
-    assert!(ambient_videos(&main_scene(&config, &program, None, None)).is_empty());
+    assert!(ambient_videos(&main_scene(&config, &program, None, None, &[])).is_empty());
     program.display = DisplayMode::Logo;
-    assert_eq!(ambient_videos(&main_scene(&config, &program, None, None)), ["/logo/spin.mov"]);
+    assert_eq!(ambient_videos(&main_scene(&config, &program, None, None, &[])), ["/logo/spin.mov"]);
 }
 
 #[test]
@@ -146,7 +149,7 @@ fn shader_backgrounds_use_the_configured_colors() {
         ..Default::default()
     };
     let config = OutputConfig { shader_color_b: "#ff0000".into(), ..Default::default() };
-    let scene = main_scene(&config, &program, Some(&project), None);
+    let scene = main_scene(&config, &program, Some(&project), None, &[]);
     let MediaSource::Video(VideoKey::Shader(spec)) = scene.background.clone().unwrap().source else { panic!("a shader background") };
     let spec = ShaderSpec::parse(&spec).unwrap();
     assert_eq!((spec.preset.as_str(), spec.color_b), ("aurora", [1.0, 0.0, 0.0, 1.0]));
@@ -165,30 +168,30 @@ fn effects_and_transitions_follow_the_settings() {
 }
 
 fn image_item(id: i64, path: &str) -> SessionItem {
-    SessionItem { id: id.to_string(), title: None, kind: SessionItemKind::Image { path: path.into() }, song: None, background: None }
+    SessionItem { id: id.to_string(), title: None, kind: SessionItemKind::Image { path: path.into() }, song: None, background: None, theme_id: None }
 }
 
 #[test]
 fn the_cues_either_side_are_prepared() {
     let mut song = song_item(2);
     song.background = Some("/bg/next-loop.mp4".into());
-    let slides = SessionItem { id: "4".into(), title: None, kind: SessionItemKind::Presentation { path: "/s/1.png".into(), slides: vec!["/s/1.png".into(), "/s/2.png".into(), "/s/3.png".into()] }, song: None, background: None };
+    let slides = SessionItem { id: "4".into(), title: None, kind: SessionItemKind::Presentation { path: "/s/1.png".into(), slides: vec!["/s/1.png".into(), "/s/2.png".into(), "/s/3.png".into()] }, song: None, background: None, theme_id: None };
     let project = project(vec![image_item(1, "/i/before.png"), video_item(3, false), song, slides]);
     let config = OutputConfig { logo_path: "/logo/spin.mov".into(), ..Default::default() };
 
     let program = ProgramState { active_item_id: Some("3".into()), ..Default::default() };
-    let main = main_scene(&config, &program, Some(&project), None);
+    let main = main_scene(&config, &program, Some(&project), None, &[]);
     let plan = media_plan(&config, &main, &program, Some(&project), None);
     assert_eq!(plan.images, ["/i/before.png"]);
     assert_eq!(plan.prepared_ambient, ["/logo/spin.mov", "/bg/next-loop.mp4"]);
     assert_eq!(plan.foreground, None);
 
     let program = ProgramState { active_item_id: Some("1".into()), ..Default::default() };
-    let plan = media_plan(&config, &main_scene(&config, &program, Some(&project), None), &program, Some(&project), None);
+    let plan = media_plan(&config, &main_scene(&config, &program, Some(&project), None, &[]), &program, Some(&project), None);
     assert_eq!(plan.foreground.as_deref(), Some("/v/clip.mp4"));
 
     let program = ProgramState { active_item_id: Some("4".into()), active_step_index: Some(1), ..Default::default() };
-    let plan = media_plan(&config, &main_scene(&config, &program, Some(&project), None), &program, Some(&project), None);
+    let plan = media_plan(&config, &main_scene(&config, &program, Some(&project), None, &[]), &program, Some(&project), None);
     assert!(plan.images.contains(&"/s/1.png".to_string()) && plan.images.contains(&"/s/3.png".to_string()), "{:?}", plan.images);
 }
 
@@ -196,7 +199,7 @@ fn the_cues_either_side_are_prepared() {
 fn a_playing_logo_loop_is_not_also_prepared() {
     let config = OutputConfig { logo_path: "/logo/spin.mov".into(), ..Default::default() };
     let program = ProgramState { display: DisplayMode::Logo, ..Default::default() };
-    let main = main_scene(&config, &program, None, None);
+    let main = main_scene(&config, &program, None, None, &[]);
     let plan = media_plan(&config, &main, &program, None, None);
     assert_eq!(plan.ambient, ["/logo/spin.mov"]);
     assert!(plan.prepared_ambient.is_empty());
@@ -214,14 +217,14 @@ fn box_opacity_applies_to_the_box_color() {
 fn a_capture_shows_on_the_screens_it_is_routed_to() {
     use protocol::{CaptureFit, CaptureKind, CaptureOptions, CaptureSource};
     let source = CaptureSource { kind: CaptureKind::Window, id: "window:app|Slides".into(), name: "Slides".into() };
-    let capture = |options: CaptureOptions| SessionItem { id: "9".into(), title: None, kind: SessionItemKind::Capture { source: source.clone(), options }, song: None, background: None };
+    let capture = |options: CaptureOptions| SessionItem { id: "9".into(), title: None, kind: SessionItemKind::Capture { source: source.clone(), options }, song: None, background: None, theme_id: None };
     let config = OutputConfig::default();
     let song_bg = Background { kind: BackgroundKind::Image, path: "/bg.png".into() };
     let program = ProgramState { active_item_id: Some("9".into()), background: Some(song_bg), ..ProgramState::default() };
     let key = VideoKey::Capture(source.id.clone());
 
     let both = project(vec![capture(CaptureOptions { projection: true, confidence: true, projection_fit: CaptureFit::Fit, confidence_fit: CaptureFit::Fill })]);
-    let main = main_scene(&config, &program, Some(&both), None);
+    let main = main_scene(&config, &program, Some(&both), None, &[]);
     assert_eq!(main.background, Some(MediaLayer { source: MediaSource::Video(key.clone()), cover: false }));
     let confidence = confidence_scene(&config, &program, Some(&both), None);
     assert_eq!((confidence.video.clone(), confidence.video_cover), (Some(key.clone()), true));
@@ -229,7 +232,7 @@ fn a_capture_shows_on_the_screens_it_is_routed_to() {
     assert_eq!(plan.captures, vec![source.clone()]);
 
     let confidence_only = project(vec![capture(CaptureOptions { projection: false, confidence: true, ..CaptureOptions::default() })]);
-    let main = main_scene(&config, &program, Some(&confidence_only), None);
+    let main = main_scene(&config, &program, Some(&confidence_only), None, &[]);
     assert_eq!(main.background.unwrap().source, MediaSource::Image("/bg.png".into()), "the projection keeps the song background");
     let black = ProgramState { display: DisplayMode::Black, ..program.clone() };
     assert_eq!(confidence_scene(&config, &black, Some(&confidence_only), None).video, None, "the teleprompter returns when not live");

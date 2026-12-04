@@ -3,6 +3,7 @@ import type { MediaAction, MediaDirective, PlaybackReport, PlaybackState } from 
 import type { Conflict, LiveService, MediaFile, Service, ServiceTemplate, SessionItem, Song, SyncStatus } from './models';
 import type { OutputConfig } from '../output/outputState';
 import type { InputBindings } from './input';
+import type { Theme } from './motion';
 import type { ProgramState, TimerAction } from './useEngine';
 
 export const videoPlayback = {
@@ -411,8 +412,249 @@ export const program = {
       "remaining_ms": 900000,
       "running_since_ms": 1795000000000
     }
+  },
+  "motion": {
+    "theme_id": null,
+    "region": "in",
+    "region_started_ms": 0,
+    "fields": {}
   }
 } satisfies ProgramState;
+export const theme = {
+  "id": "theme1",
+  "name": "Worship",
+  "motion": {
+    "id": "m1",
+    "name": "Fade up",
+    "width": 1920,
+    "height": 1080,
+    "fps": 60.0,
+    "durationIn": 0.4,
+    "durationOut": 0.3,
+    "durationUpdate": 0.0,
+    "fields": [
+      {
+        "key": "line",
+        "label": "Line",
+        "default": "Lyric"
+      }
+    ],
+    "layers": [
+      {
+        "id": "line",
+        "name": "Line",
+        "kind": {
+          "kind": "text",
+          "field": "line",
+          "font": "Geist",
+          "size": 72.0,
+          "weight": 700,
+          "italic": false,
+          "color": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "align": "center",
+          "lineHeight": 1.2,
+          "tracking": 0.0,
+          "boxWidth": 1600.0
+        },
+        "inPoint": 0.0,
+        "outPoint": 3.4028235e+38,
+        "transform": {
+          "anchor": [
+            0.0,
+            0.0
+          ],
+          "position": [
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0
+          ],
+          "rotation": 0.0,
+          "opacity": [
+            {
+              "t": 0.0,
+              "value": 0.0,
+              "ease": {
+                "type": "linear"
+              }
+            },
+            {
+              "t": 0.4,
+              "value": 1.0,
+              "ease": {
+                "type": "bezier",
+                "outX": 0.2,
+                "outY": 0.0,
+                "inX": 0.0,
+                "inY": 1.0
+              }
+            }
+          ],
+          "skew": 0.0
+        },
+        "effects": [
+          {
+            "type": "glow",
+            "radius": 12.0,
+            "intensity": 0.6,
+            "color": [
+              1.0,
+              0.9,
+              0.5,
+              1.0
+            ]
+          }
+        ],
+        "blend": "normal",
+        "motionBlur": false,
+        "hidden": false
+      }
+    ]
+  }
+} satisfies Theme;
+export const motionCommands = [
+  {
+    "type": "save_theme",
+    "payload": {
+      "theme": {
+        "id": "theme1",
+        "name": "Worship",
+        "motion": {
+          "id": "m1",
+          "name": "Fade up",
+          "width": 1920,
+          "height": 1080,
+          "fps": 60.0,
+          "durationIn": 0.4,
+          "durationOut": 0.3,
+          "durationUpdate": 0.0,
+          "fields": [
+            {
+              "key": "line",
+              "label": "Line",
+              "default": "Lyric"
+            }
+          ],
+          "layers": [
+            {
+              "id": "line",
+              "name": "Line",
+              "kind": {
+                "kind": "text",
+                "field": "line",
+                "font": "Geist",
+                "size": 72.0,
+                "weight": 700,
+                "italic": false,
+                "color": [
+                  1.0,
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "align": "center",
+                "lineHeight": 1.2,
+                "tracking": 0.0,
+                "boxWidth": 1600.0
+              },
+              "inPoint": 0.0,
+              "outPoint": 3.4028235e+38,
+              "transform": {
+                "anchor": [
+                  0.0,
+                  0.0
+                ],
+                "position": [
+                  0.0,
+                  0.0
+                ],
+                "scale": [
+                  1.0,
+                  1.0
+                ],
+                "rotation": 0.0,
+                "opacity": [
+                  {
+                    "t": 0.0,
+                    "value": 0.0,
+                    "ease": {
+                      "type": "linear"
+                    }
+                  },
+                  {
+                    "t": 0.4,
+                    "value": 1.0,
+                    "ease": {
+                      "type": "bezier",
+                      "outX": 0.2,
+                      "outY": 0.0,
+                      "inX": 0.0,
+                      "inY": 1.0
+                    }
+                  }
+                ],
+                "skew": 0.0
+              },
+              "effects": [
+                {
+                  "type": "glow",
+                  "radius": 12.0,
+                  "intensity": 0.6,
+                  "color": [
+                    1.0,
+                    0.9,
+                    0.5,
+                    1.0
+                  ]
+                }
+              ],
+              "blend": "normal",
+              "motionBlur": false,
+              "hidden": false
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "type": "delete_theme",
+    "payload": {
+      "theme_id": "theme1"
+    }
+  },
+  {
+    "type": "set_item_theme",
+    "payload": {
+      "item_id": "item1",
+      "theme_id": "theme1"
+    }
+  },
+  {
+    "type": "motion_play"
+  },
+  {
+    "type": "motion_next"
+  },
+  {
+    "type": "motion_out"
+  },
+  {
+    "type": "motion_update",
+    "payload": {
+      "fields": {
+        "line": "Amazing grace"
+      }
+    }
+  }
+] satisfies ({ type: 'save_theme'; payload: { theme: Theme } } | { type: 'delete_theme'; payload: { theme_id: string } } | { type: 'set_item_theme'; payload: { item_id: string; theme_id: string | null } } | { type: 'motion_play' | 'motion_next' | 'motion_out' } | { type: 'motion_update'; payload: { fields: Record<string, string> } })[];
 export const song = {
   "id": "song1",
   "title": "Amazing Grace",
@@ -486,6 +728,7 @@ export const service = {
       "title": "Item",
       "notes": "Note",
       "background": "shader:aurora",
+      "themeId": "theme1",
       "content": {
         "kind": "song",
         "songId": "song1",
@@ -521,6 +764,7 @@ export const service = {
       "title": "Item",
       "notes": "Note",
       "background": "shader:aurora",
+      "themeId": "theme1",
       "content": {
         "kind": "text",
         "steps": [
@@ -533,6 +777,7 @@ export const service = {
       "title": "Item",
       "notes": "Note",
       "background": "shader:aurora",
+      "themeId": "theme1",
       "content": {
         "kind": "media",
         "mediaId": "med1",
@@ -551,6 +796,7 @@ export const service = {
       "title": "Item",
       "notes": "Note",
       "background": "shader:aurora",
+      "themeId": "theme1",
       "content": {
         "kind": "presentation",
         "mediaId": "med2",
@@ -564,6 +810,7 @@ export const service = {
       "title": "Item",
       "notes": "Note",
       "background": "shader:aurora",
+      "themeId": "theme1",
       "content": {
         "kind": "capture",
         "options": {
@@ -584,6 +831,7 @@ export const service = {
       "title": "Item",
       "notes": "Note",
       "background": "shader:aurora",
+      "themeId": "theme1",
       "content": {
         "kind": "scripture",
         "reference": "John 3:16-17",
@@ -596,6 +844,7 @@ export const service = {
       "title": "Item",
       "notes": "Note",
       "background": "shader:aurora",
+      "themeId": "theme1",
       "content": {
         "kind": "header"
       }
@@ -618,6 +867,7 @@ export const serviceEvent = {
             "title": "Item",
             "notes": "Note",
             "background": "shader:aurora",
+            "themeId": "theme1",
             "content": {
               "kind": "song",
               "songId": "song1",
@@ -653,6 +903,7 @@ export const serviceEvent = {
             "title": "Item",
             "notes": "Note",
             "background": "shader:aurora",
+            "themeId": "theme1",
             "content": {
               "kind": "text",
               "steps": [
@@ -665,6 +916,7 @@ export const serviceEvent = {
             "title": "Item",
             "notes": "Note",
             "background": "shader:aurora",
+            "themeId": "theme1",
             "content": {
               "kind": "media",
               "mediaId": "med1",
@@ -683,6 +935,7 @@ export const serviceEvent = {
             "title": "Item",
             "notes": "Note",
             "background": "shader:aurora",
+            "themeId": "theme1",
             "content": {
               "kind": "presentation",
               "mediaId": "med2",
@@ -696,6 +949,7 @@ export const serviceEvent = {
             "title": "Item",
             "notes": "Note",
             "background": "shader:aurora",
+            "themeId": "theme1",
             "content": {
               "kind": "capture",
               "options": {
@@ -716,6 +970,7 @@ export const serviceEvent = {
             "title": "Item",
             "notes": "Note",
             "background": "shader:aurora",
+            "themeId": "theme1",
             "content": {
               "kind": "scripture",
               "reference": "John 3:16-17",
@@ -728,6 +983,7 @@ export const serviceEvent = {
             "title": "Item",
             "notes": "Note",
             "background": "shader:aurora",
+            "themeId": "theme1",
             "content": {
               "kind": "header"
             }
@@ -980,6 +1236,7 @@ export const templates = [
             "title": "Item",
             "notes": "Note",
             "background": "shader:aurora",
+            "themeId": "theme1",
             "content": {
               "kind": "media",
               "mediaId": "med1",

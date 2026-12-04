@@ -10,6 +10,7 @@ tauri-build = { workspace = true }
 core_engine = { path = "../core_engine" }
 network_server = { path = "../network_server" }
 persistence = { path = "../persistence" }
+motion = { path = "../motion" }
 protocol = { path = "../protocol" }
 bible = { path = "../bible" }
 render_engine = { path = "../render_engine" }
@@ -28,6 +29,7 @@ uuid = { version = "1", features = ["v4"] }
 raw-window-handle = "0.6"
 dirs = "7"
 image = { workspace = true }
+base64 = "0.22"
 zip = { version = "9.0.5", default-features = false, features = ["deflate-flate2"] }
 chrono = { version = "0.4.45", default-features = false, features = ["clock"] }
 midir = "0.11"

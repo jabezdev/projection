@@ -9,11 +9,13 @@ mod icons;
 mod kerning;
 mod layout;
 mod sdf;
+mod units;
 
 pub use atlas::*;
 pub use icons::expand_icons;
 pub use layout::*;
 pub use sdf::*;
+pub use units::glyph_units;
 use fonts::*;
 use icons::*;
 use kerning::*;

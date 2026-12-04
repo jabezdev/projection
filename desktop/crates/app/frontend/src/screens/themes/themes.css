@@ -1,0 +1,21 @@
+.themes-modal, .theme-picker { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; width: min(760px, 100%); max-height: 86dvh; background: var(--bg-2); border-radius: var(--radius); overflow: hidden; }
+.theme-picker { width: min(420px, 100%); grid-template-rows: auto minmax(0, 1fr); }
+.themes-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px 10px 16px; background: var(--bg-3); box-shadow: 0 1px 0 var(--seam); }
+.themes-head h2 { margin: 0; font-size: 18px; font-weight: 600; }
+.themes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 1px; align-content: start; overflow-y: auto; min-height: 240px; background: var(--seam); }
+.themes-empty { grid-column: 1 / -1; margin: 0; padding: 24px; background: var(--bg-2); color: var(--fg-3); text-align: center; }
+.theme-tile { background: var(--bg-3); }
+.theme-tile-main { display: grid; gap: 4px; width: 100%; padding: 12px; text-align: left; color: var(--fg-1); }
+.theme-tile-main:hover { background: var(--bg-4); }
+.theme-tile.is-selected .theme-tile-main { background: var(--select); color: var(--select-ink); }
+.theme-tile-art { display: grid; place-items: center; aspect-ratio: 16 / 9; background: var(--bg-0); color: var(--fg-3); }
+.theme-tile strong { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.theme-tile small { opacity: .7; font-size: 11px; }
+.theme-tile input { min-width: 0; font-size: 13px; }
+.themes-foot { display: flex; gap: 1px; background: var(--seam); box-shadow: 0 -1px 0 var(--seam); }
+.themes-foot button { flex: 1; min-height: var(--control-h); background: var(--bg-3); color: var(--fg-2); }
+.themes-foot button:hover:not(:disabled) { background: var(--bg-4); color: var(--fg-1); }
+.theme-picker-list { display: grid; gap: 1px; align-content: start; overflow-y: auto; background: var(--seam); }
+.theme-picker-list button { display: flex; align-items: center; gap: 8px; min-height: var(--control-h); padding: 0 14px; background: var(--bg-3); color: var(--fg-1); text-align: left; }
+.theme-picker-list button:hover { background: var(--bg-4); }
+.theme-picker-list button[aria-selected=true] { background: var(--select); color: var(--select-ink); }

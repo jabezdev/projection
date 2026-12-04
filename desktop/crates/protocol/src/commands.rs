@@ -1,6 +1,8 @@
+use std::collections::BTreeMap;
+
 use serde::{Deserialize, Serialize};
 
-use crate::model::Service;
+use crate::model::{Service, Theme};
 use crate::*;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -62,6 +64,22 @@ pub enum EngineCommand {
         request: u64,
     },
     RefreshService,
+
+    SaveTheme { theme: Theme },
+    DeleteTheme { theme_id: String },
+    SetItemTheme {
+        item_id: String,
+        #[serde(default)]
+        theme_id: Option<String>,
+    },
+
+    MotionPlay,
+    MotionNext,
+    MotionOut,
+    MotionUpdate {
+        #[serde(default)]
+        fields: BTreeMap<String, String>,
+    },
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
@@ -95,7 +113,7 @@ impl EngineCommand {
 
     pub fn domain(&self) -> CommandDomain {
         match self {
-            EngineCommand::LoadService { .. } | EngineCommand::SaveService { .. } | EngineCommand::StepServiceHistory { .. } | EngineCommand::RefreshService => {
+            EngineCommand::LoadService { .. } | EngineCommand::SaveService { .. } | EngineCommand::SaveTheme { .. } | EngineCommand::DeleteTheme { .. } | EngineCommand::SetItemTheme { .. } | EngineCommand::StepServiceHistory { .. } | EngineCommand::RefreshService => {
                 CommandDomain::Editor
             }
 

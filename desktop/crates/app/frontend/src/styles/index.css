@@ -15,6 +15,7 @@
 @import "../columns/outputs/screens/screens.css";
 @import "../columns/outputs/stage/stage.css";
 @import "../screens/library/library.css";
+@import "../screens/themes/themes.css";
 @import "../screens/song-editor/song-editor.css";
 @import "../screens/item-editor/item-editor.css";
 @import "../screens/presentation/presentation.css";

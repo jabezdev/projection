@@ -178,6 +178,16 @@ pub struct MainScene {
     pub style: LyricStyle,
     pub transition_ms: f32,
     pub transition: Transition,
+    pub motion: Option<MotionSceneInput>,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct MotionSceneInput {
+    pub template: motion::MotionTemplate,
+    pub region: motion::Region,
+    pub region_started_ms: i64,
+    pub preview_time: Option<f32>,
+    pub fields: std::collections::HashMap<String, String>,
 }
 
 #[derive(Debug, Clone, PartialEq)]

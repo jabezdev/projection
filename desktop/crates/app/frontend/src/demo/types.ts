@@ -1,4 +1,5 @@
 import type { TauriEvent } from '../api/tauri';
+import type { Theme } from '../api/motion';
 import type { LiveService, MediaFile, Service, ServiceTemplate, Song, SongVersion } from '../api/models';
 import type { ProgramState } from '../api/useEngine';
 
@@ -39,4 +40,5 @@ export type UiOnlyStore = {
   services: Record<string, Service>;
   frozen: string[];
   templates?: Record<string, ServiceTemplate>;
+  themes?: Record<string, Theme>;
 };

@@ -110,3 +110,9 @@ form button { background: var(--live); border-color: var(--live); color: #1b0a05
 .stage-showing { margin: 0; padding: 10px 12px; border-radius: 8px; background: #ffd23f; color: #121314; font-weight: 650; }
 .stage-form { flex-direction: row; gap: 6px; }
 .stage-form input { flex: 1; min-width: 0; font-size: 1rem; padding: 10px; }
+
+.motion { display: flex; flex-direction: column; gap: 6px; background: var(--bg-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
+.motion-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.motion-head span { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.motion-head small { color: var(--warn); font: 600 .78rem/1 var(--label); letter-spacing: .1em; text-transform: uppercase; }
+.motion-buttons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }

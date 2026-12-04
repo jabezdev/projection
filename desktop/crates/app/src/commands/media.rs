@@ -162,7 +162,7 @@ mod usage_tests {
     use protocol::model::{ItemContent, Service, ServiceItem, Song, SongItem, SongVersion};
 
     fn item(content: ItemContent) -> ServiceItem {
-        ServiceItem { id: new_id(), title: None, notes: None, background: None, content }
+        ServiceItem { id: new_id(), title: None, notes: None, background: None, theme_id: None, content }
     }
 
     fn service(items: Vec<ServiceItem>) -> Service {

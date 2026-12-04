@@ -32,6 +32,7 @@ impl Engine {
         program.active_caption = sel.caption;
 
         self.sync_session(active_item.as_ref(), ports);
+        self.sync_motion(ports.now_ms);
 
         let presentation_step = step_changed
             && matches!(active_item.as_ref().map(|it| &it.kind), Some(SessionItemKind::Presentation { .. }));

@@ -12,6 +12,7 @@ pub(super) struct Instance {
     pub(super) color: [f32; 4],
     pub(super) transform: [f32; 4],
     pub(super) kind: [f32; 4],
+    pub(super) scale: [f32; 2],
 }
 
 pub(super) const SOLID: f32 = 0.0;
@@ -44,6 +45,7 @@ pub struct Painter {
     pub(super) sdf: SdfAtlas,
     pub(super) sdf_group: wgpu::BindGroup,
     pub(super) textures: HashMap<u64, wgpu::BindGroup>,
+    pub clear: Option<wgpu::Color>,
 }
 
 impl Painter {
@@ -106,7 +108,7 @@ impl Painter {
             bind_group_layouts: &[Some(&globals_layout), Some(&texture_layout)],
             immediate_size: 0,
         });
-        let attributes = wgpu::vertex_attr_array![0 => Float32x4, 1 => Float32x4, 2 => Float32x4, 3 => Float32x4, 4 => Float32x4];
+        let attributes = wgpu::vertex_attr_array![0 => Float32x4, 1 => Float32x4, 2 => Float32x4, 3 => Float32x4, 4 => Float32x4, 5 => Float32x2];
         let pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
             label: Some("Paint"),
             layout: Some(&layout),
@@ -160,6 +162,7 @@ impl Painter {
             sdf,
             sdf_group,
             textures: HashMap::new(),
+            clear: Some(wgpu::Color::BLACK),
         }
     }
 
@@ -219,7 +222,7 @@ impl Painter {
                 view: target,
                 depth_slice: None,
                 resolve_target: None,
-                ops: wgpu::Operations { load: wgpu::LoadOp::Clear(wgpu::Color::BLACK), store: wgpu::StoreOp::Store },
+                ops: wgpu::Operations { load: self.clear.map_or(wgpu::LoadOp::Load, wgpu::LoadOp::Clear), store: wgpu::StoreOp::Store },
             })],
             depth_stencil_attachment: None,
             occlusion_query_set: None,

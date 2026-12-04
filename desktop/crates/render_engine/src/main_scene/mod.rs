@@ -2,6 +2,7 @@ mod fit;
 mod geometry;
 mod lyrics;
 mod media_stage;
+mod motion;
 mod renderer;
 
 pub use fit::{split_to_fit, SlideText};

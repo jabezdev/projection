@@ -4,6 +4,7 @@ mod gpu;
 
 pub mod benchmark;
 mod capture;
+pub mod compositor;
 mod confidence;
 mod frame;
 mod main_scene;
@@ -14,6 +15,7 @@ mod paint;
 mod preview;
 pub mod profile;
 pub mod scene;
+pub mod shapes;
 mod shader_bg;
 mod test_source;
 pub mod text;
@@ -28,7 +30,7 @@ pub use output::{OutputRole, OutputStats, StatusSink};
 pub use paint::{css_color, Rgba, TextEffects};
 pub use preview::{PreviewTarget, Snapshot, SnapshotSink};
 pub use scene::{
-    ConfidenceGroup, ConfidenceScene, ConfidenceStyle, Direction, Display, Easing, LyricStyle, MainScene, MediaLayer, MediaSource, Scene, Shadow, StageClock, StageOverlay, Stroke,
+    ConfidenceGroup, ConfidenceScene, ConfidenceStyle, Direction, Display, Easing, LyricStyle, MainScene, MediaLayer, MediaSource, MotionSceneInput, Scene, Shadow, StageClock, StageOverlay, Stroke,
     Transition, TransitionKind, Vertical,
 };
 pub use shader_bg::{ShaderSpec, SHADER_SIZE};

@@ -43,6 +43,8 @@ pub struct PlacedGlyph {
     pub key: CacheKey,
     pub x: i32,
     pub y: i32,
+    pub char_index: usize,
+    pub line: usize,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -119,7 +121,9 @@ pub(super) fn layout_with(fonts: &Fonts, system: &mut FontSystem, family: &Famil
     let spacing_em = style.letter_spacing / size;
     let mut out = TextLayout::default();
     let mut top = 0.0f32;
+    let mut char_base = 0usize;
     for paragraph in text.replace("\r\n", "\n").split('\n') {
+        let original_chars = paragraph.chars().count();
         let (expanded, icons) = expand_icons(paragraph);
         let paragraph = expanded.as_str();
         let mut attrs_list = AttrsList::new(&attrs);
@@ -136,6 +140,7 @@ pub(super) fn layout_with(fonts: &Fonts, system: &mut FontSystem, family: &Famil
         if lines.is_empty() {
             top += if style.line_height > 0.0 { style.line_height } else { size * 1.2 };
             out.lines += 1;
+            char_base += original_chars + 1;
             continue;
         }
         for mut line in lines {
@@ -149,12 +154,19 @@ pub(super) fn layout_with(fonts: &Fonts, system: &mut FontSystem, family: &Famil
             let baseline = top + (line_height - content) / 2.0 + ascent;
             for glyph in &line.glyphs {
                 let physical = glyph.physical((0.0, baseline), 1.0);
-                out.glyphs.push(PlacedGlyph { key: physical.cache_key, x: physical.x, y: physical.y });
+                out.glyphs.push(PlacedGlyph {
+                    key: physical.cache_key,
+                    x: physical.x,
+                    y: physical.y,
+                    char_index: char_base + paragraph[..glyph.start.min(paragraph.len())].chars().count(),
+                    line: out.lines,
+                });
             }
             out.width = out.width.max(line.w);
             top += line_height;
             out.lines += 1;
         }
+        char_base += original_chars + 1;
     }
     out.height = top;
     out

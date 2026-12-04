@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { invoke, listen } from './tauri';
 import { startOfToday, type LiveService, type MediaFile, type Service } from './models';
+import type { MotionState } from './motion';
 import { sameValue, ServiceSaves } from './serviceSave';
 
 export type DisplayMode = 'logo' | 'black' | 'clear' | 'live';
@@ -16,6 +17,7 @@ export type ProgramState = {
   active_caption?: string;
   background: Background | null;
   stage?: StageState;
+  motion?: MotionState;
 };
 export type StageTimer = { duration_ms: number; remaining_ms: number; running_since_ms: number | null };
 export type StageState = { message: string; timer: StageTimer | null };

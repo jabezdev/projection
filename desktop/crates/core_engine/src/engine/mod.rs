@@ -5,9 +5,11 @@ use protocol::{
 mod background;
 mod coalesce;
 mod commands;
+mod motion;
 mod navigation;
 mod selection;
 mod session;
+mod themes;
 
 pub use coalesce::coalesce;
 use background::background_kind;
@@ -105,6 +107,7 @@ impl Engine {
     ) -> Vec<EngineEvent> {
         let program_before = self.state.program_state.clone();
         let playback_before = self.state.playback.clone();
+        let themes_before = self.state.themes.clone();
         let mut errors = Vec::new();
         let service_changed = change(self, ports, &mut errors);
         let program_changed = self.state.program_state != program_before;
@@ -125,6 +128,12 @@ impl Engine {
                     version,
                 });
             }
+        }
+        if self.state.themes != themes_before {
+            if !(service_changed || program_changed) {
+                self.state.version += 1;
+            }
+            events.push(EngineEvent::ThemesChanged { themes: self.state.themes.clone(), version: self.state.version });
         }
         if self.state.playback != playback_before {
             self.state.playback_revision += 1;

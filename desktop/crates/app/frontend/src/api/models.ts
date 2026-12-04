@@ -28,7 +28,7 @@ export type ItemContent =
   | { kind: 'capture'; options: CaptureOptions; source?: CaptureSource }
   | { kind: 'scripture'; reference: string; translation: string; parallel?: string }
   | { kind: 'header' };
-export type ServiceItem = { id: string; title?: string; notes?: string; background?: string; content: ItemContent };
+export type ServiceItem = { id: string; title?: string; notes?: string; background?: string; themeId?: string; content: ItemContent };
 export type Service = { id: string; scheduledAtMs: number; title: string; leader?: string; notes?: string; endedAtMs?: number; items: ServiceItem[] };
 
 export type LiveSong = { song_id: string; version_id: string; sections: Section[]; title?: string; credits?: Credits };
@@ -39,7 +39,7 @@ export type SessionItemKind =
   | { kind: 'presentation'; data: { path: string; slides?: string[] } }
   | { kind: 'capture'; data: { source: CaptureSource; options?: CaptureOptions } }
   | { kind: 'section'; data: Record<string, never> };
-export type SessionItem = { id: string; title: string | null; kind: SessionItemKind; song?: LiveSong; background?: string };
+export type SessionItem = { id: string; title: string | null; kind: SessionItemKind; song?: LiveSong; background?: string; theme_id?: string };
 export type LiveService = { service: Service; items: SessionItem[] };
 
 const ALPHABET = '0123456789abcdefghjkmnpqrstvwxyz';

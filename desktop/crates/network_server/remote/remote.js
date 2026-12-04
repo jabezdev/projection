@@ -144,6 +144,7 @@ const titleOf = item => item?.title || item?.song?.title || KINDS[item?.kind?.ki
 const cueable = item => item && item.kind.kind !== 'section';
 
 function render() {
+  renderMotion();
   const service = state.live?.service;
   $('service').textContent = service?.title ?? 'No service loaded';
   $('service-date').textContent = service?.scheduledAtMs ? new Date(service.scheduledAtMs).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' }) : '';
@@ -265,6 +266,12 @@ function position() {
 
 const clock = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 
+function renderMotion() {
+  const motion = state.program?.motion;
+  $('motion-theme').textContent = motion?.theme_id ?? 'No theme';
+  $('motion-region').textContent = motion?.theme_id ? { in: 'In', hold: 'Hold', out: 'Out', update: 'Update' }[motion.region] ?? '' : '';
+}
+
 function renderMedia() {
   const playback = state.playback;
   $('media').hidden = !playback;
@@ -292,6 +299,9 @@ function setTab(tab) {
 
 document.querySelectorAll('[data-tab]').forEach(button => button.addEventListener('click', () => setTab(button.dataset.tab)));
 document.querySelectorAll('button[data-display]').forEach(button => button.addEventListener('click', () => send('set_display', { display: button.dataset.display })));
+$('motion-play').addEventListener('click', () => send('motion_play'));
+$('motion-next').addEventListener('click', () => send('motion_next'));
+$('motion-out').addEventListener('click', () => send('motion_out'));
 $('prev').addEventListener('click', () => send('prev'));
 $('next-button').addEventListener('click', () => send('next'));
 $('media-toggle').addEventListener('click', () => send(state.playback && !state.playback.paused ? 'pause' : 'play'));

@@ -1,0 +1,47 @@
+.inspector { overflow: auto; background: var(--bg-2); font-size: 12px; color: var(--fg-1); }
+.inspector button, .inspector select, .inspector input { font: inherit; }
+.insp-section { border-bottom: 1px solid var(--seam); }
+.insp-section > header { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; background: var(--bg-3); }
+.insp-section h3 { margin: 0; font-family: var(--font-label); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .09em; color: var(--fg-2); }
+.insp-section > header button { padding: 2px 8px; background: var(--bg-4); }
+.insp-section > header button:hover { background: var(--bg-5); }
+.insp-section > button { margin: 8px 10px; padding: 6px 10px; background: var(--bg-4); }
+.insp-row { display: flex; align-items: center; gap: 8px; padding: 4px 10px; min-height: 28px; }
+.insp-label { flex: 0 0 74px; color: var(--fg-2); }
+.insp-ctl { flex: 1; display: flex; gap: 1px; min-width: 0; align-items: center; }
+.insp-text, .insp-pick { width: 100%; min-width: 0; padding: 4px 6px; background: var(--bg-0); color: inherit; border-radius: var(--radius); }
+.insp-add { width: auto; }
+.insp-num { flex: 1; min-width: 0; display: flex; background: var(--bg-0); }
+.insp-grip { flex: none; min-width: 18px; padding: 0 4px; display: grid; place-items: center; color: var(--fg-3); background: var(--bg-3); cursor: ew-resize; user-select: none; touch-action: none; }
+.insp-num input { width: 100%; min-width: 0; padding: 4px 6px; background: transparent; color: inherit; border: 0; font-variant-numeric: tabular-nums; }
+.insp-check { display: flex; align-items: center; gap: 6px; }
+.insp-check input { accent-color: var(--select); }
+.insp-color { display: flex; flex: 1; gap: 1px; }
+.insp-color input[type=color] { width: 32px; height: 26px; padding: 0; border: 0; background: none; }
+.insp-card { margin: 0; border-top: 1px solid var(--seam); background: var(--bg-1); padding-bottom: 4px; }
+.insp-card-head { display: flex; gap: 1px; align-items: center; padding: 6px 10px; }
+.insp-card-head button, .insp-remove { padding: 3px 8px; background: var(--bg-4); }
+.insp-card-head button:hover, .insp-remove:hover { background: var(--bg-5); }
+.insp-remove { margin: 4px 10px; }
+.insp-card > .insp-pick { margin: 4px 10px; width: calc(100% - 20px); }
+.insp-prop-remove { display: flex; align-items: flex-start; }
+.insp-prop-remove .prop-row { flex: 1; min-width: 0; }
+.insp-prop-remove > button { margin: 4px 6px; padding: 3px 7px; background: var(--bg-4); }
+.prop-row.selected { background: var(--bg-3); box-shadow: inset 2px 0 var(--select); }
+.prop-keys { display: flex; gap: 1px; }
+.prop-keys button { width: 22px; height: 22px; padding: 0; background: var(--bg-4); color: var(--fg-2); }
+.prop-keys button:hover { background: var(--bg-5); }
+.prop-keys button[aria-pressed=true] { background: var(--select); color: var(--select-ink); }
+.prop-frames { padding: 4px 10px 10px; display: grid; gap: 8px; }
+.prop-chips { display: flex; flex-wrap: wrap; gap: 1px; }
+.prop-chips button { padding: 3px 7px; background: var(--bg-4); font-variant-numeric: tabular-nums; }
+.prop-chips button[aria-pressed=true], .ease-presets button[aria-pressed=true] { background: var(--select); color: var(--select-ink); }
+.ease-editor { display: grid; gap: 6px; }
+.ease-editor svg { width: 100%; max-width: 260px; background: var(--bg-0); touch-action: none; }
+.ease-box { fill: none; stroke: var(--bg-5); stroke-width: 1; }
+.ease-curve { fill: none; stroke: var(--fg-1); stroke-width: 2; }
+.ease-arm { stroke: var(--fg-3); stroke-width: 1; }
+.ease-handle { fill: var(--select); cursor: grab; touch-action: none; }
+.ease-presets { display: flex; flex-wrap: wrap; gap: 1px; }
+.ease-presets button { padding: 3px 7px; background: var(--bg-4); }
+.ease-presets button:hover { background: var(--bg-5); }

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Service, ServiceItem, Song } from '../../api/models';
 import type { PartEdit } from '../../modals/part-editor/PartEditor';
+import type { Theme } from '../../api/motion';
 import { invoke } from '../../api/tauri';
 import { headerItem } from '../../service/serviceItems';
 import { overlayOpen } from '../../ui/overlayOpen';
@@ -21,6 +22,10 @@ export function useDialogs({ live, serviceRef, catalog }: Operator) {
   const [slides, setSlides] = useState<Destination | null>(null);
   const [quickSearch, setQuickSearch] = useState(false);
   const [bible, setBible] = useState(false);
+  const [themes, setThemes] = useState(false);
+  const [themeEditor, setThemeEditor] = useState<Theme | null>(null);
+  const [themePick, setThemePick] = useState<string | null>(null);
+  const [themesReload, setThemesReload] = useState(0);
 
   async function openLibrary() { await catalog.refresh(); setLibrary(true); }
   async function openQuickSearch() { if (overlayOpen()) return; await catalog.refresh(); setQuickSearch(true); }
@@ -56,6 +61,7 @@ export function useDialogs({ live, serviceRef, catalog }: Operator) {
   return {
     settings, setSettings, library, setLibrary, songEditor, setSongEditor, partEditor, setPartEditor, itemEditor, setItemEditor,
     details, setDetails, insertion, setInsertion, slides, setSlides, quickSearch, setQuickSearch, bible, setBible,
+    themes, setThemes, themeEditor, setThemeEditor, themePick, setThemePick, themesReload, setThemesReload,
     openLibrary, openQuickSearch, openService, openInsert, addSection, editPart, editLibrarySong,
   };
 }

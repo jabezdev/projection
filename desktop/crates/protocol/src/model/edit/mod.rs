@@ -58,6 +58,7 @@ pub enum ItemField {
     Title,
     Notes,
     Background,
+    ThemeId,
     Content,
     Key,
     Arrangement,

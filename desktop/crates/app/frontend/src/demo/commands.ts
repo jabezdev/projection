@@ -5,6 +5,7 @@ import { UI_ONLY_MONITORS, UiOnlyEngine } from './engine';
 import { isPast, newId, type MediaFile, type Service, type ServiceItem, type Song } from '../api/models';
 import { dropHistory, historyOf, recordService, recordSong, stepService, stepSong } from './history';
 import { runTemplateCommand } from './templates';
+import { runThemeCommand } from './themes';
 import { runBibleCommand } from './bible';
 import type { TimerAction } from '../api/useEngine';
 
@@ -186,6 +187,11 @@ export async function runDemoCommand<T = unknown>(engine: UiOnlyEngine, command:
       }
 
       case 'engine_command': {
+        const raw = args?.command as { type: string; payload?: Record<string, unknown> } | undefined;
+        if (raw && ['save_theme', 'delete_theme', 'set_item_theme'].includes(raw.type)) {
+          runThemeCommand(engine.store, raw.type, raw.payload);
+          refresh(engine); return undefined as T;
+        }
         const cmd = args?.command as { type: string; payload?: { action?: { type: string; payload?: Record<string, number | boolean> } } } | undefined;
         if (cmd?.type === 'media' && cmd.payload?.action) engine.mediaAction(cmd.payload.action);
         if (cmd?.type === 'set_stage_message' || cmd?.type === 'stage_timer') {
@@ -273,6 +279,8 @@ export async function runDemoCommand<T = unknown>(engine: UiOnlyEngine, command:
       default: {
         const bible = runBibleCommand(command, args);
         if (bible.done) return bible.value as T;
+        const themes = runThemeCommand(engine.store, command, args);
+        if (themes.done) return themes.value as T;
         const handled = runTemplateCommand(engine.store, command, args);
         if (handled.done) { saveUiOnlyStore(engine.store); return handled.value as T; }
         console.debug('[ui-only] unhandled invoke', command, args);
