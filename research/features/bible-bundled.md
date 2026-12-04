@@ -1,0 +1,53 @@
+# Bundled Bibles
+
+Translations shipped free.
+
+## Products
+- **G-Presenter** ([gpresenter.md](../gpresenter.md)): KJV, ASV, Ang Dating Biblia 1905.
+- **FreeShow** ([freeshow.md](../freeshow.md)): KJV, ASV, WEB via API.Bible defaults; offline `.fsb` Bibles.
+- **ProPresenter** ([propresenter.md](../propresenter.md)): ~15 free English (KJV, WEB, BSB, ASV…) plus LSG, Elberfelder, Korean RV, RVA.
+- **EasyWorship** ([easyworship.md](../easyworship.md)): About 40 free translations incl. many non-English (LSG, LUTH1545, VUL, RST, KO, Maori, Yoruba).
+- **Proclaim** ([proclaim.md](../proclaim.md)): 50+ free incl. ESV, CSB, NIV 2011, NLT, NKJV, NASB95, NRSVUE, LSB, Greek NT, Vulgate and many languages.
+- **MediaShout** ([mediashout.md](../mediashout.md)): 5 built in, 70+ downloadable at no extra cost (royalties paid), incl. Swedish, Ukrainian, NIV-UK options.
+- **WorshipTools Presenter** ([worshiptools-presenter.md](../worshiptools-presenter.md)): 32 free Bibles in 17 languages (ASV, KJV, WEB…).
+- **SongShow Plus** ([songshow-plus.md](../songshow-plus.md)): ASV, KJV, WEB.
+- **SongBeamer** ([songbeamer.md](../songbeamer.md)): Elberfelder 1905.
+- **EasiSlides** ([easislides.md](../easislides.md)): v4 shipped KJV, Chinese Union (Trad/Simp), ASV, RSV.
+- **OpenSong** ([opensong.md](../opensong.md)): KJV only; others from downloads page.
+- **Quelea** ([quelea.md](../quelea.md)): ASV, KJV, NET, RSV.
+- **OpenWorship (openworship.app)** ([openworship.md](../openworship.md)): KJV.
+- **Worship.NET** ([worship-net.md](../worship-net.md)): KJV, NIV, NKJV XML files (UI locked to NIV). NIV, KJV, NKJV XML (only NIV used in UI).
+- **AnchorCast** ([anchorcast.md](../indie/anchorcast.md)): KJV; others downloaded or imported.
+- **Anthem (Euthus)** ([anthem.md](../indie/anthem.md)): KJV with prebuilt semantic index.
+- **Arabic Church Assistant** ([arabic-church-assistant.md](../indie/arabic-church-assistant.md)): Smith & Van Dyck Arabic plus KJV, BSB, WEB, ASV offline.
+- **Bible_Presenter (Tamil Nadu)** ([bible-presenter-tn.md](../indie/bible-presenter-tn.md)): Tamil Bible bundled.
+- **BibleTime presenter** ([bibletime-presenter.md](../indie/bibletime-presenter.md)): RVR1960 bundled.
+- **Big Screen** ([big-screen.md](../indie/big-screen.md)): Free ASV, BSB, KJV, LEB, WEB, Arabic Van Dyke, Japanese Kougo-yaku and others.
+- **Cecylia (cheruMedia)** ([cecylia.md](../indie/cecylia.md)): Kowalski translation (Standard+); Biblia Tysiąclecia licensed.
+- **CEFLYRICS** ([ceflyrics.md](../indie/ceflyrics.md)): RV1909, KJV, WEB, BSB in SQLite.
+- **ClearStage** ([clearstage.md](../indie/clearstage.md)): KJV, BSB, WEB without key.
+- **Crater** ([crater.md](../indie/crater.md)): Ten PD English translations in SQLite. Ten public-domain translations (older builds up to 14).
+- **EpicWorship** ([epicworship.md](../indie/epicworship.md)): KJV, AMP, ESV, MSG plus Portuguese ACF, NVI, RA, NTLH.
+- **FreeWorship** ([freeworship.md](../indie/freeworship.md)): KJV and ASV.
+- **Himnova Live** ([himnova-live.md](../indie/himnova-live.md)): Nine PD versions per language installed offline.
+- **Lumen Presenter (Orisabinone)** ([lumen-orisabinone.md](../indie/lumen-orisabinone.md)): 44 bundled Bibles incl. many African languages (Yoruba, Hausa, Igbo, Twi, Ewe, Lingala, Luganda, Shona, Ndebele).
+- **Cantica / Lumen Presenter (gowthamrajum)** ([lumen-presenter-gowtham.md](../indie/lumen-presenter-gowtham.md)): Offline Telugu Bible and WEB (British).
+- **Lumen Presenter (blue-tj01)** ([lumen-presenter.md](../indie/lumen-presenter.md)): KJV, WEB, BSB.
+- **LuxPresenter** ([luxpresenter.md](../indie/luxpresenter.md)): KJV; JSON import in Qt edition.
+- **MessageFlow Media** ([messageflow-media.md](../indie/messageflow-media.md)): KJV, Louis Segond 1910, SWHULB.
+- **RAMEDIA** ([ramedia.md](../indie/ramedia.md)): Indonesian Terjemahan Baru bundled.
+- **SalmosPro** ([salmospro.md](../indie/salmospro.md)): Four bundled translations.
+- **Scripture Pod** ([scripture-pod.md](../indie/scripture-pod.md)): NKJV, Kannada BSI, Tamil BSI imported on first run.
+- **Show Slid** ([show-slid.md](../indie/show-slid.md)): Three Bible versions.
+- **SoftPresenter** ([softpresenter.md](../indie/softpresenter.md)): Four Bibles bundled.
+- **SoftProjector** ([softprojector.md](../indie/softprojector.md)): KJV, Russian Synodal, Ukrainian Ogienko with verse correspondence.
+- **SongPro** ([songpro.md](../indie/songpro.md)): Up to 22 versions; ESV, KJV, NASB and many European languages free.
+- **U-Control** ([u-control.md](../indie/u-control.md)): Openly licensed PT, EN, RU, ZH, AR translations; credit lines for CC texts.
+- **Perez (VideoPsalm GPUI)** ([videopsalm-gpui.md](../indie/videopsalm-gpui.md)): KJV and ASV.
+- **VisioBible** ([visiobible.md](../indie/visiobible.md)): Many translations (RU, UK, EN, BE, HE, EL, DE, PL…).
+- **WorshipDeck** ([worship-deck.md](../indie/worship-deck.md)): KJV.
+- **Worship Him** ([worship-him.md](../indie/worship-him.md)): 13 versions including NIV, NKJV, NAS, The Message.
+- **WorshipPresenter (KR)** ([worship-presenter-kr.md](../indie/worship-presenter-kr.md)): 개역한글.
+- **WorshipFlow Presenter** ([worshipflow-presenter.md](../indie/worshipflow-presenter.md)): World English Bible.
+- **ZionCast** ([zioncast.md](../indie/zioncast.md)): KJV, RSV, GNT offline.
+- **圣言投屏 bible-projector (CN)** ([bible-projector-cn.md](../indie/bible-projector-cn.md)): CUV simplified 1919.

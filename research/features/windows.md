@@ -1,0 +1,102 @@
+# Windows app
+
+Runs as a Windows desktop app.
+
+## Products
+- **G-Presenter** ([gpresenter.md](../gpresenter.md)): Windows 10+ 64-bit only; Electron installer (~100 MB); 4 GB RAM min, 8 GB + dedicated GPU recommended.
+- **FreeShow** ([freeshow.md](../freeshow.md)): Windows 10/11 x64 NSIS installer signed via Azure Trusted Signing; WinGet package.
+- **ProPresenter** ([propresenter.md](../propresenter.md)): C#/WPF (moving to WinUI) app; needs .NET Desktop Runtime; Windows 10/11. Windows 10 1903+; C#/WPF UI with .NET Desktop Runtime; Helper processes.
+- **EasyWorship** ([easyworship.md](../easyworship.md)): Delphi app with own DirectX-based renderer; Windows 10/11 64-bit; GTX 1050+ GPU minimum; no VMs, Intel UHD or USB video adapters. Windows 10/11; Delphi with own rendering engine (DirectX inferred); NVIDIA GTX 1050+ minimum, Intel UHD unsupported.
+- **Proclaim** ([proclaim.md](../proclaim.md)): Native app (C++ installer stub, MSI); Windows 10 1903+. Signed C++ installer stub downloads x64 MSI via BITS; Windows 10 1903+, no ARM.
+- **MediaShout** ([mediashout.md](../mediashout.md)): MediaShout 7, .NET Framework 4.8.1 with Telerik controls; control screen min 1366×768. Windows 10/11 64-bit on .NET Framework 4.8.1 with Telerik components; Windows 7/8 dropped.
+- **WorshipTools Presenter** ([worshiptools-presenter.md](../worshiptools-presenter.md)): Windows 10+ (32/64-bit installers); probably Electron.
+- **SongShow Plus** ([songshow-plus.md](../songshow-plus.md)): 32-bit Windows app on DirectX 9 (new Intel/AMD iGPUs need D3D9On12); Windows 11 compatible since 9.2. 32-bit Windows app; mini PCs and all-in-ones unsupported.
+- **Holyrics** ([holyrics.md](../holyrics.md)): Java app with bundled JRE; 64-bit (recommended) and 32-bit builds; VLC for media. Java app, 32- and 64-bit, installs to C:\Holyrics.
+- **VideoPsalm** ([videopsalm.md](../videopsalm.md)): Windows only (.NET WinForms style, MSI installer), XP through 11. Windows XP–11 .NET app (MSI since 1.21); Mac users run it in VMs.
+- **SongBeamer** ([songbeamer.md](../songbeamer.md)): Delphi VCL app, Windows 10/11, 32 and 64-bit in one Inno Setup installer. Delphi VCL; 32- and 64-bit; Inno Setup with code-signed DLLs; Windows 10/11.
+- **ZionWorx** ([zionworx.md](../zionworx.md)): Windows only (Delphi VCL inferred, Direct2D output); no Mac/Linux planned. Windows-only Delphi VCL (inferred), Direct2D rendering, Inno Setup signed installer.
+- **EasiSlides** ([easislides.md](../easislides.md)): WinForms (.NET) app, single unsigned MSI; Windows 7 SP1–11; SSD recommended.
+- **OpenLP** ([openlp.md](../openlp.md)): Python + PySide6 app with Inno Setup installer; portable build via PortableApps.
+- **OpenSong** ([opensong.md](../opensong.md)): Xojo app, Windows 7+ installer and portable. 32-bit Xojo app; signed Inno Setup installer with portable install.
+- **Quelea** ([quelea.md](../quelea.md)): Java/JavaFX app with bundled JRE; free signing from SignPath Foundation. Launch4j + Inno Setup bundling Zulu JRE and GStreamer MSI, signed via SignPath.
+- **theopenpresenter** ([theopenpresenter.md](../theopenpresenter.md)): Studio desktop app (Electron) plus Tauri kiosk app (.msi). Electron Studio (Windows 10+) with Rust runtime manager sidecar running local PostgreSQL and Node server.
+- **OpenWorship (openworship.app)** ([openworship.md](../openworship.md)): Electron 45 + React app; NSIS installer and portable zip. Electron 45 NSIS and zip, x64 and ARM64; Microsoft Store appx.
+- **Open Worship (Inno8)** ([openworship-inno8.md](../openworship-inno8.md)): Electron 36 + React app; unsigned (SmartScreen warning). Electron 36 NSIS (custom directory) and zip, unsigned.
+- **Church Presenter** ([church-presenter.md](../church-presenter.md)): Kotlin/Compose Desktop (JVM, Skia) with bundled JRE; MSI/EXE/MSIX and Microsoft Store. Compose Desktop MSI and Microsoft Store MSIX; Windows 10 1809+.
+- **ProjectOn** ([projecton.md](../projecton.md)): Python/PyQt5 app packaged with PyInstaller and Inno Setup. PyInstaller and Inno Setup installer; Linux code paths undocumented.
+- **Worship.NET** ([worship-net.md](../worship-net.md)): VB.NET WinForms (.NET 4.7.2) Windows-only app. VB.NET WinForms on .NET 4.7.2, Inno Setup; no auto-update.
+- **AnchorCast** ([anchorcast.md](../indie/anchorcast.md)): Electron app; Full (speech model bundled) and Light editions. Electron, Full (speech model bundled) and Light editions; PowerPoint automation.
+- **Anthem (Euthus)** ([anthem.md](../indie/anthem.md)): Electron/TypeScript build for Windows 10/11 x64; unsigned. Windows 10/11 x64 NSIS.
+- **Arabic Church Assistant** ([arabic-church-assistant.md](../indie/arabic-church-assistant.md)): Portable Electron folder for Windows 10/11 with bundled Python; C# launcher instead of shortcuts. Portable Electron folder plus 7.3 GB air-gapped offline edition.
+- **BaryMusic** ([barymusic.md](../indie/barymusic.md)): Portable Windows zip with bundled Node; console launcher. Portable zip with bundled Node runtime.
+- **圣言投屏 bible-projector (CN)** ([bible-projector-cn.md](../indie/bible-projector-cn.md)): Electron 22 (last Win7 Chromium) for Windows 7 SP1–11 x64; NSIS, portable exe and zip. Electron pinned to 22.3.27 for Windows 7; NSIS, portable and zip artifacts.
+- **Bible Song Pro (Studio)** ([bible-song-pro.md](../indie/bible-song-pro.md)): Electron/React Studio app (x64). Studio Electron NSIS x64.
+- **BibleTime presenter** ([bibletime-presenter.md](../indie/bibletime-presenter.md)): Electron desktop x64.
+- **Cantara** ([cantara.md](../indie/cantara.md)): 2.x Lazarus app (Inno Setup); 3.x Dioxus with WebView2. 2.x Inno Setup and winget; 3.x NSIS with WebView2.
+- **Cecylia (cheruMedia)** ([cecylia.md](../indie/cecylia.md)): Windows 7–11, 32 and 64-bit (Java + VLC + OpenOffice helpers). Java app using VLC and OpenOffice.
+- **CEFLYRICS** ([ceflyrics.md](../indie/ceflyrics.md)): Electron/Svelte app for Windows 10/11 64-bit; unsigned NSIS installer adding firewall rules. Windows 10/11 x64 unsigned NSIS.
+- **Church-Projector (DE)** ([church-projector-de.md](../indie/church-projector-de.md)): C#/.NET 10 Avalonia app, AOT; Windows x64 (unsigned). Windows x64, unsigned.
+- **ClearStage** ([clearstage.md](../indie/clearstage.md)): Electron app (plain JS) for Windows 10/11 64-bit; unsigned per-user installer downloads runtime.
+- **Cloud of Worship** ([cloud-of-worship.md](../indie/cloud-of-worship.md)): Tauri 2 desktop (Windows x64; macOS targeted). Tauri x64 installer.
+- **Crater** ([crater.md](../indie/crater.md)): Qt 6/QML C++ app (rewritten from Electron for weak hardware); Inno Setup and portable zip; unsigned. Qt 6 rewrite of the Electron app; Win+arrow snapping.
+- **Datasoul** ([datasoul.md](../indie/datasoul.md)): Java Swing app with NSIS installer bundling VLC.
+- **Diatár** ([diatar.md](../indie/diatar.md)): Flutter app (sender Diatár and receiver DiaVetítő). Flutter line plus legacy Free Pascal.
+- **EmetPro** ([emetpro.md](../indie/emetpro.md)): Tauri 2 + SvelteKit app (unsigned). msi and NSIS exe (unsigned).
+- **EpicWorship** ([epicworship.md](../indie/epicworship.md)): Java/JavaFX 1.x (Launch4j exe); 2026 closed Electron-like test build (exe, msi). 1.x Java/JavaFX with Launch4j exe; 2026 closed build NSIS/MSI unsigned.
+- **Floodlight Presenter** ([floodlight-presenter.md](../indie/floodlight-presenter.md)): NSIS installer (mingw cross-build). NSIS installer.
+- **FreeWorship** ([freeworship.md](../indie/freeworship.md)): C#/.NET 9 WPF app; Squirrel installer with delta updates.
+- **Gospel Presenter** ([gospel-presenter.md](../indie/gospel-presenter.md)): Electron desktop. Electron build.
+- **GottesdienstRegie** ([gottesdienst-regie.md](../indie/gottesdienst-regie.md)): Electron/React app (primary target). Electron/React, primary target.
+- **Himnova Live** ([himnova-live.md](../indie/himnova-live.md)): Electron app Windows 10/11 x64; unsigned.
+- **iSingWorship** ([isingworship.md](../indie/isingworship.md)): Native app (MSI).
+- **Kinak** ([kinak.md](../indie/kinak.md)): Python/Tkinter one-file PyInstaller build.
+- **Lentera Worship** ([lentera-worship.md](../indie/lentera-worship.md)): Tauri 2 app, Windows only (NSIS, MSI); unsigned (SignPath pending).
+- **Live Church Captions (Church Cap)** ([live-church-captions.md](../indie/live-church-captions.md)): Tauri tray app supervising a Python engine; signed updates. Windows 10/11 x64, not Authenticode-signed.
+- **Lumen Presenter (Orisabinone)** ([lumen-orisabinone.md](../indie/lumen-orisabinone.md)): Qt 6 C++/QML app, Windows 10/11. Windows 10/11 WiX msi, unsigned.
+- **Cantica / Lumen Presenter (gowthamrajum)** ([lumen-presenter-gowtham.md](../indie/lumen-presenter-gowtham.md)): Electron NSIS installer. NSIS installer, unsigned.
+- **Lumen Presenter (blue-tj01)** ([lumen-presenter.md](../indie/lumen-presenter.md)): Electron 64-bit installer. 64-bit installer, unsigned.
+- **LuxPresenter** ([luxpresenter.md](../indie/luxpresenter.md)): WPF .NET 10 and C++/Qt 6 editions; installer, portable zip, patch zip; ~1 GB bundling LibreOffice, libmpv, WebView2.
+- **LyricDisplay** ([lyricdisplay.md](../indie/lyricdisplay.md)): Electron/React app; Windows x64 installer and Microsoft Store. x64 NSIS and Microsoft Store package for trusted installs.
+- **LyriX Cast** ([lyrix-cast.md](../indie/lyrix-cast.md)): Windows 10 x64 via Microsoft Store (full-trust Appx). Windows 10 x64 via Microsoft Store (Electron inferred).
+- **MessageFlow Media** ([messageflow-media.md](../indie/messageflow-media.md)): C#/.NET 10 WPF app; Windows 10/11 64-bit; no admin installer warning about OneDrive.
+- **Omni Presenter** ([omni-presenter.md](../indie/omni-presenter.md)): Rust egui/wgpu app. NSIS and zip, unsigned.
+- **OpenAdoration** ([open-adoration.md](../indie/open-adoration.md)): C#/.NET 10 WPF, self-contained MSI/exe. Windows 10+ self-contained MSI or exe.
+- **Open Sacred Music** ([open-sacred-music.md](../indie/open-sacred-music.md)): C#/.NET 10 WinUI 3 app; self-signed MSIX with universal setup EXE (x86, x64, ARM64). x64, ARM64, x86 via self-signed MSIX; unsigned setup exe.
+- **OpenPresenter (open-mission)** ([openpresenter-open-mission.md](../indie/openpresenter-open-mission.md)): Rust/Axum binary with Svelte panel; tray app. Desktop executable with tray icon.
+- **OpenWorship (Jay Cho)** ([openworship-jaycho.md](../indie/openworship-jaycho.md)): Electron/React exe.
+- **Pewbeam** ([pewbeam.md](../indie/pewbeam.md)): Desktop app for Windows x64 and ARM.
+- **LouvorJA PIANO** ([piano-louvor-ja.md](../indie/piano-louvor-ja.md)): Electron/Vue app. Electron via Microsoft Store.
+- **PraiseBase Presenter** ([praisebase-presenter.md](../indie/praisebase-presenter.md)): C# .NET 4.6 WinForms operator with WPF projection controls; MSI. Windows 7+, WiX MSI with .NET 4.6 bootstrapper.
+- **Praisenter** ([praisenter.md](../indie/praisenter.md)): Java 25/JavaFX 26 app; Microsoft Store, MSI, MSIX. Windows 10 22H2+ MSI (WiX 6) and Microsoft Store MSIX.
+- **Projecult** ([projecult.md](../indie/projecult.md)): Windows x64 (two-stage 2.8 MB installer downloads full app); probably Flutter.
+- **Prompt-Live** ([prompt-live.md](../indie/prompt-live.md)): Windows x64 build.
+- **ProyecThor** ([proyecthor.md](../indie/proyecthor.md)): Windows x64 and ARM64 NSIS installer.
+- **RAMEDIA** ([ramedia.md](../indie/ramedia.md)): x64 NSIS and portable .exe (Electron).
+- **Reuna Presenter** ([reuna-presenter.md](../indie/reuna-presenter.md)): Desktop "kiosk wrapper" pins outputs to monitors, blocks Esc, reopens on replug, inhibits sleep (Electron inferred). Microsoft Store wrapper (Windows 10 1809+) auto-updated by Store.
+- **SalmosPro** ([salmospro.md](../indie/salmospro.md)): Windows 10/11 installer (~195 MB, .NET/WPF inferred); runs on older PCs.
+- **Scripture Pod** ([scripture-pod.md](../indie/scripture-pod.md)): Tauri 2 installer.
+- **SDB2** ([sdb2.md](../indie/sdb2.md)): Java 25 Swing app with start script; Java2D OpenGL flag. jlink-bundled JRE zip with launch4j sdb2.exe.
+- **Sermon** ([sermon.md](../indie/sermon.md)): Windows 10/11, C++ Qt 6 Widgets.
+- **Show Slid** ([show-slid.md](../indie/show-slid.md)): Win32 Lazarus/Free Pascal app with SQLite.
+- **Slovo** ([slovo.md](../indie/slovo.md)): C# .NET 10 Avalonia/SkiaSharp single self-contained exe.
+- **SmartVerses** ([smartverses.md](../indie/smartverses.md)): 64-bit desktop app.
+- **SoftPresenter** ([softpresenter.md](../indie/softpresenter.md)): Windows 10/11 64-bit.
+- **SoftProjector** ([softprojector.md](../indie/softprojector.md)): Qt app with NSIS installer and portable zip.
+- **SolideoWorship** ([solideoworship.md](../indie/solideoworship.md)): Rust iced 0.14 app; NSIS and MSI, unsigned.
+- **SongPro** ([songpro.md](../indie/songpro.md)): 64-bit Windows 10/11 MSI (~225 MB), needs WMP 12 and IE 11.
+- **TajiCast** ([tajicast.md](../indie/tajicast.md)): Windows 10/11 x64 installer, unsigned (SmartScreen warns). Tauri 2 inferred from updater naming; ~2 GB with bundled model.
+- **U-Control** ([u-control.md](../indie/u-control.md)): Installer plus tray app opening full-screen windows on second monitor.
+- **VerseVIEW** ([verseview.md](../indie/verseview.md)): Electron app (Adobe AIR up to v8) with NSIS installer.
+- **VezyWorship** ([vezy-worship.md](../indie/vezy-worship.md)): Electron desktop build with electron-updater.
+- **Perez (VideoPsalm GPUI)** ([videopsalm-gpui.md](../indie/videopsalm-gpui.md)): Inno Setup installer.
+- **VisioBible** ([visiobible.md](../indie/visiobible.md)): Windows x86 app with own text renderer.
+- **Vista** ([vista-presenter.md](../indie/vista-presenter.md)): PySide6 app packaged by PyInstaller and Inno Setup.
+- **Voxxa** ([voxxa.md](../indie/voxxa.md)): Tauri 2 Rust app; NSIS/MSI, winget, SignPath.
+- **Worship Him** ([worship-him.md](../indie/worship-him.md)): Windows 7–11, proprietary; Classic for XP. .NET Framework 4 (inferred), embedded IE for web/YouTube.
+- **Worship Presentation Assistant** ([worship-presentation-assistant.md](../indie/worship-presentation-assistant.md)): Electron 43 app with electron-updater.
+- **WorshipPresenter (KR)** ([worship-presenter-kr.md](../indie/worship-presenter-kr.md)): Rust egui operator UI plus separate wry/WebView2 output exe; NSIS.
+- **Worship Q** ([worship-q.md](../indie/worship-q.md)): Tauri 2 desktop (Rust core, React UI). Windows 10+ x64, unsigned (SmartScreen).
+- **ZionCast** ([zioncast.md](../indie/zioncast.md)): Electron 33 app. NSIS and portable builds.
+- **WorshipDeck** ([worship-deck.md](../indie/worship-deck.md)): Experimental unsigned WebView2 desktop with Inno Setup; recommended install is self-hosted server.
+- **Bible_Presenter (Tamil Nadu)** ([bible-presenter-tn.md](../indie/bible-presenter-tn.md)): Plain HTML/JS with .bat launchers and local Python/Java helpers.
+- **WorshipScreen** ([worshipscreen.md](../indie/worshipscreen.md)): "WorshipScreen Studio" reported on Microsoft Store (unverified).

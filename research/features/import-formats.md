@@ -1,0 +1,76 @@
+# Import from other software
+
+Song/service importers.
+
+## Products
+- **FreeShow** ([freeshow.md](../freeshow.md)): ProPresenter 4–7 (protobuf), EasyWorship 6/7, VideoPsalm, OpenLP, OpenSong, MediaShout .mdb, Quelea, SoftProjector, SongBeamer, EasiSlides, VerseVIEW, ChordPro/OnSong, TXT, CSV, Word, PowerPoint, PDF, ICS, clipboard.
+- **ProPresenter** ([propresenter.md](../propresenter.md)): ProPresenter 5/6 migration, PowerPoint, SongSelect, MultiTracks, PCO .pro/.proBundle, text files.
+- **EasyWorship** ([easyworship.md](../easyworship.md)): EasyWorship 2007/2009 databases converted.
+- **Proclaim** ([proclaim.md](../proclaim.md)): SongSelect, ChordPro, OpenSong, OpenLP, ProPresenter, MediaShout, EasyWorship, SongShow Plus, Paperless Hymnal, PowerPoint/Keynote songs, lyrics images (OCR), MultiTracks; documented text header format.
+- **MediaShout** ([mediashout.md](../mediashout.md)): MediaShout 3–6 libraries, v6 scripts, ProPresenter 6 (v6), PowerPoint.
+- **WorshipTools Presenter** ([worshiptools-presenter.md](../worshiptools-presenter.md)): EasyWorship 6.1/7, OpenLP XML, ProPresenter 6/7, SongBeamer .sng, SongShow .sbsong; PowerPoint, Keynote, Google Slides, PDF.
+- **SongShow Plus** ([songshow-plus.md](../songshow-plus.md)): Song XML importer; SongSelect.
+- **Holyrics** ([holyrics.md](../holyrics.md)): PowerPoint (batch), doc/docx, txt, Super Songs `.scct`, `.mufl`, ChordPro tags.
+- **VideoPsalm** ([videopsalm.md](../videopsalm.md)): CCLI .usr, ChordPro, EasySlides, EasyWorship 2006/6/2009+, MediaShout, OpenLP, OpenLyrics, OpenSong, Psalmo, VerseView, WebAsaph, ZionWorx, SongPro, WorshipCenter Pro, Worship Him and more. OpenSong, EasyWorship, MediaShout, OpenLP, EasySlides, CCLI, .usr.
+- **SongBeamer** ([songbeamer.md](../songbeamer.md)): PowerPraise, PraiseMaster, PraiseBox, PowerPoint text, ChordPro.
+- **ZionWorx** ([zionworx.md](../zionworx.md)): 16 formats: EasyWorship (incl. 6+), SongPro, ProPresenter 5/6, MediaShout, OpenLP, OpenSong, Words of Worship, Presenter, PowerWorship, EasiSlides, SongShow Plus, Power Music Box, Songs of Fellowship, SongSelect, ZionWorx 2/3.
+- **EasiSlides** ([easislides.md](../easislides.md)): OpenLP SQLite, OpenSong zip, SongSelect text, plain text; v4 data auto-converted. OpenLP SQLite, OpenSong zip, SongSelect text.
+- **OpenLP** ([openlp.md](../openlp.md)): ~30 importers: OpenLyrics, documents via LibreOffice, SongSelect, DreamBeam, EasySlides, EasyWorship 2009 DB and service files, Foilpresenter, LiveWorship, LyriX, MediaShout, PowerPraise, PowerSong, PresentationManager, ProPresenter 4–6, SongBeamer, SongPro, SongShow Plus, SoF, SundayPlus, VideoPsalm, Words of Worship, WorshipCenter Pro, ZionWorx, OpenSong, Datasoul, ChordPro, OPS Pro.
+- **OpenSong** ([opensong.md](../opensong.md)): OnSong files, SongSelect via tool, Word/OpenOffice via third-party utilities.
+- **Quelea** ([quelea.md](../quelea.md)): 25 importers incl. EasySlides, EasyWorship (Paradox/SQLite), Elvanto, EpicWorship, FreeWorship, MediaShout, Mission Praise, OpenLP, OpenLyrics, OpenSong, PCO, ProPresenter 4–6, SongBeamer, SongPro, SoF, Sunday Plus, Survivor, VideoPsalm, Worship Him, ZionWorx; duplicate checks, charset detection. OpenLP, EasyWorship (SQLite and Paradox), Worship Him .mdb, OpenLyrics with charset detection.
+- **theopenpresenter** ([theopenpresenter.md](../theopenpresenter.md)): PowerPoint, PDF, images, Google Slides, Canva, PCO/ChurchSuite/MyWorshipList songbooks.
+- **Open Worship (Inno8)** ([openworship-inno8.md](../openworship-inno8.md)): `.txt/.text/.lyrics`, first line title, optional author line.
+- **Church Presenter** ([church-presenter.md](../church-presenter.md)): Converter for many competitors' songs and Bibles. SoftProjector .sps songs converted; .spb Bibles.
+- **ProjectOn** ([projecton.md](../projecton.md)): OpenLP songs.sqlite, SongSelect txt, ChordPro, OpenLyrics; folders; duplicate rename prompt.
+- **Lyricue** ([lyricue.md](../lyricue.md)): Lyricue xml/xmlz, text template, SongBeamer .sng, SongSelect .usr, OpenWorship .opw, HTML.
+- **AnchorCast** ([anchorcast.md](../indie/anchorcast.md)): EasyWorship and ProPresenter files.
+- **BaryMusic** ([barymusic.md](../indie/barymusic.md)): `.barymusic`, ZIP, OpenLyrics, ChordPro with field-by-field lossiness table and Analyze step. Repeats expanded into sections on import with a notice; imports assign new IDs and never overwrite.
+- **Bible Song Pro (Studio)** ([bible-song-pro.md](../indie/bible-song-pro.md)): OpenLyrics, ChordPro, text files.
+- **Big Screen** ([big-screen.md](../indie/big-screen.md)): OpenLyrics 0.9, OpenSong, Tithe.ly/Elvanto.
+- **Cecylia (cheruMedia)** ([cecylia.md](../indie/cecylia.md)): OpenSong song database import.
+- **CEFLYRICS** ([ceflyrics.md](../indie/ceflyrics.md)): TXT, OpenLyrics, Holyrics JSON with deduplication.
+- **Cloud of Worship** ([cloud-of-worship.md](../indie/cloud-of-worship.md)): EasyWorship backup zip decoded locally (Rust Paradox + RTF reader).
+- **Crater** ([crater.md](../indie/crater.md)): EasyWorship 6/7 and 2009 songs (all-or-nothing, duplicate skipping). EasyWorship 6/7 and 2009; Zefania, OpenSong, OSIS, USFM, USX; .craterschedule; profiles.
+- **Datasoul** ([datasoul.md](../indie/datasoul.md)): EasyWorship via separate Delphi tool.
+- **EmetPro** ([emetpro.md](../indie/emetpro.md)): `.emetpro` songs and Holyrics `.hpls` import.
+- **EpicWorship** ([epicworship.md](../indie/epicworship.md)): `.epc` JSON packs, PowerPoint text, SongBeamer-style SNG; duplicates skipped. Duplicate songs skipped with summary dialog.
+- **FreeWorship** ([freeworship.md](../indie/freeworship.md)): SongSelect, EasyWorship 2009/6, DreamBeam, Mission Praise, OpenLP, OpenLyrics, OpenSong, SongPro, SongShow Plus, Words of Worship.
+- **God's Assembly Songbook** ([gods-assembly-songbook.md](../indie/gods-assembly-songbook.md)): Reviewable staged zip import (JSON or plain text) with metadata.
+- **Gospel Presenter** ([gospel-presenter.md](../indie/gospel-presenter.md)): ProPresenter 7 `.pro` (text and metadata).
+- **GottesdienstRegie** ([gottesdienst-regie.md](../indie/gottesdienst-regie.md)): PowerPoint, OneNote, Keynote, song import.
+- **Himnova Live** ([himnova-live.md](../indie/himnova-live.md)): EasyWorship 6, OpenLP sqlite, OpenLyrics, SongSelect txt, ChordPro.
+- **Lentera Worship** ([lentera-worship.md](../indie/lentera-worship.md)): OpenLyrics, OpenSong, plain text; ProPresenter `.pro` and `.probundle` via hand-written protobuf schema. ProPresenter bundle import keeps arrangement, group names and colours, RTF to text, cues to positioned layers; warnings instead of failures; unsafe paths rejected.
+- **Lumen Presenter (Orisabinone)** ([lumen-orisabinone.md](../indie/lumen-orisabinone.md)): Text, DOCX/DOC/ODT/RTF, OpenLyrics, OpenLP, EasyWorship 6/7, ProPresenter 5/6.
+- **Lumen Presenter (blue-tj01)** ([lumen-presenter.md](../indie/lumen-presenter.md)): SongSelect, OpenLyrics/OpenLP, OpenSong, ProPresenter 7 (`.pro`, `.probundle`, `.proplaylist`), EasyWorship 2009/6/7 incl. RTF. EasyWorship 2009/6/7 with own RTF, SQLite and zip readers; sections kept as groups.
+- **LyricDisplay** ([lyricdisplay.md](../indie/lyricdisplay.md)): TXT, LRC, MD, RTF, DOCX; EasyWorship 2009/6/7; PowerPoint text; `.ldset`/`.ldsch`. EasyWorship 6/7 SQLite and 2009 Paradox searched in profile folders; .txt, .lrc, .md, .rtf, .docx with size caps.
+- **MessageFlow Media** ([messageflow-media.md](../indie/messageflow-media.md)): Local PDFs, Bible CSV.
+- **Omni Presenter** ([omni-presenter.md](../indie/omni-presenter.md)): TXT, MD, LRC, SRT, VTT, PPTX, DOCX, ODT, ODP (text only).
+- **OpenAdoration** ([open-adoration.md](../indie/open-adoration.md)): OpenLyrics, OpenSong, ChordPro, text, docx, VideoPsalm songbook and agendas (whole services with themes); refuses encrypted VideoPsalm Bibles. VideoPsalm services with songs deduplicated by GUID and media by hash; encrypted Bibles detected and refused with explanation.
+- **OpenPresenter (open-mission)** ([openpresenter-open-mission.md](../indie/openpresenter-open-mission.md)): JSON, TXT, MD.
+- **OpenWorship (Jay Cho)** ([openworship-jaycho.md](../indie/openworship-jaycho.md)): `.oworship` import with skip/overwrite/copy.
+- **Pewbeam** ([pewbeam.md](../indie/pewbeam.md)): SongBeamer, OpenSong, ProPresenter, EasyWorship.
+- **PraiseBase Presenter** ([praisebase-presenter.md](../indie/praisebase-presenter.md)): OpenLyrics, SongSelect, PowerPraise, PraiseBox and WorshipSystem Access DBs. PowerPraise .ppl native; OpenLyrics, CCLI, PraiseBox and WorshipSystem Access DBs via OLE DB; plugins found by reflection.
+- **Praisenter** ([praisenter.md](../indie/praisenter.md)): Praisenter, OpenLyrics, ChordPro, SongSelect files, ChurchView; Unbound, Zefania, OpenSong Bibles.
+- **Prompt-Live** ([prompt-live.md](../indie/prompt-live.md)): PDF and DOCX import.
+- **RAMEDIA** ([ramedia.md](../indie/ramedia.md)): EasyWorship 6/7 Songs.db and SongWords.db with RTF decoding, duplicate check and one-click rollback.
+- **Reuna Presenter** ([reuna-presenter.md](../indie/reuna-presenter.md)): ProPresenter, OpenLyrics, plain text.
+- **Royman Worship App** ([royman-worship-app.md](../indie/royman-worship-app.md)): .WORSHIP JSON import.
+- **SalmosPro** ([salmospro.md](../indie/salmospro.md)): Support migrates songs from other software.
+- **Scripture Pod** ([scripture-pod.md](../indie/scripture-pod.md)): OpenLyrics, OpenSong, ProPresenter 6, RTF, DOCX.
+- **Sermon** ([sermon.md](../indie/sermon.md)): .sps/.spb, ChordPro, txt, OpenLyrics, OpenSong, ProPresenter 4–6, SongSelect, SongBeamer; PowerPoint, PDF, ODP.
+- **Slovo** ([slovo.md](../indie/slovo.md)): .vbm, .songbook, .sps, .txt; VisioBible templates and settings. VisioBible folder imported in one step; existing OBS pages and foyer monitors connect unchanged (reimplemented from data files and docs).
+- **SoftPresenter** ([softpresenter.md](../indie/softpresenter.md)): Plain text in many encodings, .sppres, PPTX, Key, ODP; scans computer for songs. SoftProjector spData.sqlite and songbook zips; ProPresenter 7 .pro, libraries and .proBundle (4,372 songs in a third of a second); ChordPro; rich text; Word/ODF on macOS.
+- **SoftProjector** ([softprojector.md](../indie/softprojector.md)): .sps, .spb, Unbound Bible, .spt.
+- **SongPro** ([songpro.md](../indie/songpro.md)): Songs import; v3/v4 .sdb converted.
+- **TajiCast** ([tajicast.md](../indie/tajicast.md)): ProPresenter, EasyWorship and FreeShow libraries; PPTX/PDF.
+- **TopPresenter** ([top-presenter.md](../indie/top-presenter.md)): OpenSong, OpenLyrics, ChordPro, text, PowerPoint; explainable duplicate handling.
+- **U-Control** ([u-control.md](../indie/u-control.md)): Holyrics, OpenLP/OpenLyrics, OpenSong, ChordPro, text; Holyrics themes via its local API.
+- **VerseCAST** ([versecast.md](../indie/versecast.md)): OnSong, SongBook PRO, ChordPro, .vset sets via file open or email.
+- **Perez (VideoPsalm GPUI)** ([videopsalm-gpui.md](../indie/videopsalm-gpui.md)): VideoPsalm .json/.vpc (AES container) songbooks and .vpagd plans with write-back keeping unknown fields. Auto-finds VideoPsalm shared folder on Windows.
+- **VisioBible** ([visiobible.md](../indie/visiobible.md)): .txt and SoftProjector .sps; drag module/songbook onto window.
+- **Voxxa** ([voxxa.md](../indie/voxxa.md)): JSON, TXT, OpenLyrics, OpenSong, ChordPro, PPTX, PDF, .pro7, EasyWorship 6 DB.
+- **Worship Him** ([worship-him.md](../indie/worship-him.md)): CCLI SongSelect, Sunday Plus, Integrity Worship Software, text.
+- **Worship Presentation Assistant** ([worship-presentation-assistant.md](../indie/worship-presentation-assistant.md)): Hymn XML folders auto-split; PPTX/PPTM; Canva designs.
+- **WorshipPresenter (KR)** ([worship-presenter-kr.md](../indie/worship-presenter-kr.md)): Conti Studio .worship, ChordPro, OpenLyrics; bulletins (hwp, docx, pdf, photo) via AI or plain text.
+- **eucaly** ([eucaly.md](../indie/eucaly.md)): Script extracts lyrics from ProPresenter 6 files.
+- **Cantara** ([cantara.md](../indie/cantara.md)): .song, .ccli, SongBeamer .sng and .cssf; title from file name.

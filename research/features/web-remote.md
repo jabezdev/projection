@@ -1,0 +1,54 @@
+# Web remote
+
+Remote served as a web page.
+
+## Products
+- **G-Presenter** ([gpresenter.md](../gpresenter.md)): Phone/tablet browser remote (also Android companion app); big tiles; service order tiles; slide grid follows live; Bible search; arrangement picker; countdown and stage management; works on old iOS Safari.
+- **FreeShow** ([freeshow.md](../freeshow.md)): RemoteShow port 5510: phone tabbed UI and tablet/desktop layout mirroring the app (projects, shows, arrangements, inline edits, scripture, media, clears); ControlShow 5512 clicker; Service Worker.
+- **ProPresenter** ([propresenter.md](../propresenter.md)): ProPresenter Control browser remote (control.propresenter.com or offline copy) by IP/port.
+- **Proclaim** ([proclaim.md](../proclaim.md)): Remote also as a web app.
+- **SongShow Plus** ([songshow-plus.md](../songshow-plus.md)): Mobile Control PWA on HTTP port 55000. Mobile Control PWA served on port 55000.
+- **ZionWorx** ([zionworx.md](../zionworx.md)): v5 Web Remote by QR code. v5 QR-code web remote.
+- **OpenLP** ([openlp.md](../openlp.md)): Angular web remote (updated separately): service, slides, blank, alerts, search, themes, add items and go live, transpose, wake lock. Flask/waitress on 4316 with WebSocket on 4317; separate Angular web-remote repo with nosleep.js.
+- **Quelea** ([quelea.md](../quelea.md)): Mobile Remote server (port 1112) with password: navigation, clears, video, recording, schedule edit, search and add, previews, theme switching, transpose. HTTP remote on 1112 polling; mobile lyrics on 1111; auto-detect on 50015.
+- **theopenpresenter** ([theopenpresenter.md](../theopenpresenter.md)): Web remote on any phone/tablet with login or public link; real-time sync.
+- **Church Presenter** ([church-presenter.md](../church-presenter.md)): Web remote page without app; presentation remote with URL password and kiosk "hide slides" mode.
+- **ProjectOn** ([projecton.md](../projecton.md)): Flask server on 15171 with `/remote` and `/mremote` (96 px buttons): prev/next item and slide, black, logo, click lists to go live. Flask-SocketIO on port 15171 with /remote, /mremote, /stage; no authentication.
+- **Lyricue** ([lyricue.md](../lyricue.md)): Precue web/mobile front end (search, edit, playlists, reports). Precue web front-end.
+- **phyto (acts2-phyto)** ([acts2-phyto.md](../indie/acts2-phyto.md)): iPhone remote-controls a screen link.
+- **AnchorCast** ([anchorcast.md](../indie/anchorcast.md)): LAN web remote with QR links.
+- **Anthem (Euthus)** ([anthem.md](../indie/anthem.md)): Phone remote with live picture.
+- **Arabic Church Assistant** ([arabic-church-assistant.md](../indie/arabic-church-assistant.md)): PIN-protected HTTPS phone remote (self-signed LAN cert for mic access) with Prev/Next, live cards, Bible picker, YouTube search. LAN HTTPS mobile remote.
+- **BaryMusic** ([barymusic.md](../indie/barymusic.md)): Operator is itself a web page.
+- **Bible_Presenter (Tamil Nadu)** ([bible-presenter-tn.md](../indie/bible-presenter-tn.md)): Phone remote page (next, previous, go to, start, exit, Bible, effects); queue server with /cmd, /poll, /state.
+- **圣言投屏 bible-projector (CN)** ([bible-projector-cn.md](../indie/bible-projector-cn.md)): Phone/browser control over HTTP+SSE with tunnel-buffering watchdog falling back to polling. Remote over HTTP with SSE push.
+- **Bible Song Pro (Studio)** ([bible-song-pro.md](../indie/bible-song-pro.md)): Phone/tablet web remote. Phone remote.
+- **Cantara** ([cantara.md](../indie/cantara.md)): Remote presenter console at `/console` via Dioxus LiveView DOM patches over WebSocket; password and rate limiting. Remote console over LiveView WebSocket with separate password; helper process with loopback token.
+- **CEFLYRICS** ([ceflyrics.md](../indie/ceflyrics.md)): Multi-operator phone control (browser or APK) with landscape view. Mobile web remote for iOS/browsers.
+- **ClearStage** ([clearstage.md](../indie/clearstage.md)): Phone/iPad PWA over Wi-Fi: next/back, tap slide, long-press to fix text, clears, media, wheel, Bible, quick text; skips VPN/Hyper-V adapters.
+- **Cloud of Worship** ([cloud-of-worship.md](../indie/cloud-of-worship.md)): Phone operator page drives the projection computer.
+- **EmetPro** ([emetpro.md](../indie/emetpro.md)): QR-paired browser operator page with whiteboard, highlighting, messaging.
+- **Gospel Presenter** ([gospel-presenter.md](../indie/gospel-presenter.md)): Remote control.
+- **GottesdienstRegie** ([gottesdienst-regie.md](../indie/gottesdienst-regie.md)): LAN web remote (next/back).
+- **Lumen Presenter (Orisabinone)** ([lumen-orisabinone.md](../indie/lumen-orisabinone.md)): Phone remote single-page app.
+- **Lumen Presenter (blue-tj01)** ([lumen-presenter.md](../indie/lumen-presenter.md)): Phone remote.
+- **LyricDisplay** ([lyricdisplay.md](../indie/lyricdisplay.md)): Browser mobile controller: cue lines, toggle outputs, styles, setlists, clicker navigation, wake lock.
+- **LyriX Cast** ([lyrix-cast.md](../indie/lyrix-cast.md)): PC-served web remote on port 3001 joined by QR or address; connected-device counter.
+- **Omni Presenter** ([omni-presenter.md](../indie/omni-presenter.md)): Browser control `/control` with profile login; mDNS, IP, QR.
+- **OpenPresenter (open-mission)** ([openpresenter-open-mission.md](../indie/openpresenter-open-mission.md)): `/remote` PWA with volunteer login, PINs, granular permissions.
+- **LouvorJA PIANO** ([piano-louvor-ja.md](../indie/piano-louvor-ja.md)): Phone remote with tokens.
+- **RAMEDIA** ([ramedia.md](../indie/ramedia.md)): HTTP/SSE /remote for phones and tablets.
+- **Reuna Presenter** ([reuna-presenter.md](../indie/reuna-presenter.md)): Phone remote is a mini Presenter with plan, thumbnails, on-air view, search, two-tap mark-then-project.
+- **Scripture Pod** ([scripture-pod.md](../indie/scripture-pod.md)): Next, Previous, Go live, Clear, Preview.
+- **Slovo** ([slovo.md](../indie/slovo.md)): Browser remote at slovo.local.
+- **SoftPresenter** ([softpresenter.md](../indie/softpresenter.md)): HTTPS page on port 4316 behind 10+ char password. Phone page with playlist, slides, Service, Messages, props, timers, macros, audio; follows app language; Bible/Edit pages pending.
+- **TajiCast** ([tajicast.md](../indie/tajicast.md)): Phone remote steps songs, runs overlays, sees suggestions.
+- **U-Control** ([u-control.md](../indie/u-control.md)): Browser control from phone, tablet or PC; preview state per browser.
+- **VerseVIEW** ([verseview.md](../indie/verseview.md)): Browser remote for Bible, songs, schedule, next/previous, blank, logo.
+- **WorshipDeck** ([worship-deck.md](../indie/worship-deck.md)): Account-free phone remote with allow-listed intents and state replay.
+- **Worship Presentation Assistant** ([worship-presentation-assistant.md](../indie/worship-presentation-assistant.md)): Next, previous, jump, black, live preview.
+- **WorshipPresenter (KR)** ([worship-presenter-kr.md](../indie/worship-presenter-kr.md)): Phone remote with PIN; long press for all off.
+- **Worship Q** ([worship-q.md](../indie/worship-q.md)): Remote moves slides, edits run sheet, adds Bible, searches songs.
+- **WorshipScreen** ([worshipscreen.md](../indie/worshipscreen.md)): Control from computer or phone.
+- **ZionCast** ([zioncast.md](../indie/zioncast.md)): Slides, order of service, Bible, alerts; no auth found.
+- **SongBeamer** ([songbeamer.md](../songbeamer.md)): Intraweb web remote on port 8888; legacy XML-over-TCP remote.

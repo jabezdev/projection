@@ -1,0 +1,58 @@
+# Transitions
+
+Slide transition types and settings.
+
+## Products
+- **G-Presenter** ([gpresenter.md](../gpresenter.md)): Background transitions none/fade/dissolve 0–2 s, global or per slide.
+- **FreeShow** ([freeshow.md](../freeshow.md)): none, fade, blur, spin, scale, slide ×4 with 7 easings; global, per slide, per item; matching textboxes crossfade text in place.
+- **ProPresenter** ([propresenter.md](../propresenter.md)): Per layer and per theme; Look transitions; media transitions.
+- **EasyWorship** ([easyworship.md](../easyworship.md)): Transitions per content type on Alternate Output tab; easing slider names the easing (8.1).
+- **Proclaim** ([proclaim.md](../proclaim.md)): Per presentation, item or virtual screen; 0.5–1.5 s and custom; Fade default; Circle/Cloud Reveal; Lyric Scrolling transition shows upcoming lines.
+- **MediaShout** ([mediashout.md](../mediashout.md)): Cut and Dissolve; 0.1 s steps.
+- **WorshipTools Presenter** ([worshiptools-presenter.md](../worshiptools-presenter.md)): Per-item and default transition time, bulk editing, separate fg/bg times, crossfades.
+- **SongShow Plus** ([songshow-plus.md](../songshow-plus.md)): Transitions collection (Pro), random transitions, cinematic effects (Ultra), 3D animations, pan/zoom.
+- **Holyrics** ([holyrics.md](../holyrics.md)): Many effects; per item type or slide; disable between identical slides; FPS setting; smooth for video backgrounds.
+- **VideoPsalm** ([videopsalm.md](../videopsalm.md)): Lyrics and background transitions with ms duration, separate for songs and Bible; agenda item transitions for bilingual chaining.
+- **SongBeamer** ([songbeamer.md](../songbeamer.md)): Crossfade and other effects.
+- **ZionWorx** ([zionworx.md](../zionworx.md)): Crossfades between items incl. PowerPoint and video; fade to logo or curtain.
+- **EasiSlides** ([easislides.md](../easislides.md)): v4 had 57 transitions; v5 customisable slide-show transitions.
+- **OpenLP** ([openlp.md](../openlp.md)): Theme transitions Fade, Slide, Convex, Concave, Zoom (reveal.js) with speeds and directions; transition between items.
+- **OpenSong** ([opensong.md](../opensong.md)): Single fade with time and frame count; per-slide Default/Yes/No.
+- **Quelea** ([quelea.md](../quelea.md)): Crossfade between slides (750/400 ms); fades for logo/black/clear.
+- **theopenpresenter** ([theopenpresenter.md](../theopenpresenter.md)): Fade only for own content; imported decks keep theirs; old deck stays until new one loads.
+- **Church Presenter** ([church-presenter.md](../church-presenter.md)): Crossfade, fade, slide for songs/Bible with outgoing slide kept whole.
+- **Lyricue** ([lyricue.md](../lyricue.md)): Fade, Slide, Rotate, Random, None per item or playlist; background crossfade (Clutter OpenGL). Fade, slide text, rotate text, random in Clutter.
+- **phyto (acts2-phyto)** ([acts2-phyto.md](../indie/acts2-phyto.md)): Cross dissolve.
+- **BaryMusic** ([barymusic.md](../indie/barymusic.md)): Fade between sections.
+- **Bible_Presenter (Tamil Nadu)** ([bible-presenter-tn.md](../indie/bible-presenter-tn.md)): Random transitions.
+- **Bible Song Pro (Studio)** ([bible-song-pro.md](../indie/bible-song-pro.md)): Cut and 60 fps crossfade.
+- **Big Screen** ([big-screen.md](../indie/big-screen.md)): GPU crossfades for lyrics, videos, images, cameras, scriptures; logo transitions; audio fades.
+- **Cantara** ([cantara.md](../indie/cantara.md)): Cross-fade (2.x); 3.x None, Fade, Slide, Zoom, Morph moving shared text.
+- **Cecylia (cheruMedia)** ([cecylia.md](../indie/cecylia.md)): Animated transitions.
+- **Cloud of Worship** ([cloud-of-worship.md](../indie/cloud-of-worship.md)): Transitions.
+- **Crater** ([crater.md](../indie/crater.md)): Cut, Crossfade, Fade through black; 150 ms–1 s; per output and per content type.
+- **Datasoul** ([datasoul.md](../indie/datasoul.md)): Fade with configurable speed; keep background option.
+- **FreeWorship** ([freeworship.md](../indie/freeworship.md)): Fade, fly, zoom. WPF pixel-shader transitions (inferred).
+- **GottesdienstRegie** ([gottesdienst-regie.md](../indie/gottesdienst-regie.md)): Transitions.
+- **Lentera Worship** ([lentera-worship.md](../indie/lentera-worship.md)): Separate foreground and background transitions 150–800 ms.
+- **Lumen Presenter (blue-tj01)** ([lumen-presenter.md](../indie/lumen-presenter.md)): Cut, fade, dip, push, zoom.
+- **LyricDisplay** ([lyricdisplay.md](../indie/lyricdisplay.md)): None, Fade, Scale, Slide, Blur 100–2000 ms per output.
+- **Omni Presenter** ([omni-presenter.md](../indie/omni-presenter.md)): Cut, fade, slide, zoom, blur with easing.
+- **OpenAdoration** ([open-adoration.md](../indie/open-adoration.md)): Cut, Fade, Slide, Zoom.
+- **OpenWorship (Jay Cho)** ([openworship-jaycho.md](../indie/openworship-jaycho.md)): None, fade, slide up, slide left.
+- **PraiseBase Presenter** ([praisebase-presenter.md](../indie/praisebase-presenter.md)): Crossfade with separate text and background fade times.
+- **Praisenter** ([praisenter.md](../indie/praisenter.md)): Swap, Fade, Push, Split, Swipe, Zoom, Shape, Blinds with directions and 11 easings; wait/cancel setting. Transitions with duration and 11 easing families In/Out/Both.
+- **ProyecThor** ([proyecthor.md](../indie/proyecthor.md)): Cut, fades, slides.
+- **RAMEDIA** ([ramedia.md](../indie/ramedia.md)): Blend, cover, cube, drop, iris, page-flip, push, reveal.
+- **Reuna Presenter** ([reuna-presenter.md](../indie/reuna-presenter.md)): Fade, slide, zoom, blur.
+- **SDB2** ([sdb2.md](../indie/sdb2.md)): Cross-fade between songs, configurable ms.
+- **SoftPresenter** ([softpresenter.md](../indie/softpresenter.md)): 19 transitions, per slide or global, true cross-fades on transparent screens.
+- **SoftProjector** ([softprojector.md](../indie/softprojector.md)): Fade, fade out-in, move in four directions; 500 ms cross-fade in QML.
+- **SolideoWorship** ([solideoworship.md](../indie/solideoworship.md)): Cut or Fade set separately for slides, Black and Clear; interruptible fade with tests.
+- **SongPro** ([songpro.md](../indie/songpro.md)): Fade per verse or item.
+- **TopPresenter** ([top-presenter.md](../indie/top-presenter.md)): 14 effects with per-box in/between/out overrides and delays.
+- **U-Control** ([u-control.md](../indie/u-control.md)): Fade, slide, zoom.
+- **Perez (VideoPsalm GPUI)** ([videopsalm-gpui.md](../indie/videopsalm-gpui.md)): None, fade, slide, zoom entrances.
+- **WorshipDeck** ([worship-deck.md](../indie/worship-deck.md)): Slide transitions.
+- **Worship Presentation Assistant** ([worship-presentation-assistant.md](../indie/worship-presentation-assistant.md)): Per-slide transitions. Fade, slide, zoom, blur, flip at 150–800 ms.
+- **EpicWorship** ([epicworship.md](../indie/epicworship.md)): Foreground video fades 1000 ms with audio fade-out.

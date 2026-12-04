@@ -1,0 +1,95 @@
+# Free / open-source licence
+
+Licence and cost for free apps.
+
+## Products
+- **FreeShow** ([freeshow.md](../freeshow.md)): GPL-3.0, $0, no tiers or watermarks; funded by donations and GitHub Sponsors under nonprofit Live Church Solutions.
+- **Holyrics** ([holyrics.md](../holyrics.md)): Desktop free but proprietary; terms forbid use against Christian values. Free proprietary desktop; public repos for API docs, JSLib, JSCommunity scripts, translations, plugin CSS.
+- **VideoPsalm** ([videopsalm.md](../videopsalm.md)): Free "mission-ware" (closed): pray for or support missionaries; can't be sold or bundled. "Mission-ware" freeware: free for any number of PCs, not to be sold; closed source.
+- **EasiSlides** ([easislides.md](../easislides.md)): Free proprietary freeware; optional PayPal donations; ads on website. Proprietary freeware "free indefinitely" with PayPal donations and AdSense adverts on site.
+- **OpenLP** ([openlp.md](../openlp.md)): GPL-3.0-or-later on GitLab; donations for hosting.
+- **OpenSong** ([opensong.md](../opensong.md)): GPLv2; building needs a paid Xojo licence; NDI runtime proprietary. GPLv2, volunteers, donations.
+- **Quelea** ([quelea.md](../quelea.md)): GPL-3.0-or-later, $0; sponsored signing, JetBrains, BrowserStack. GPL-3.0-or-later; docs CC-BY-SA; donations not solicited.
+- **theopenpresenter** ([theopenpresenter.md](../theopenpresenter.md)): AGPL-3.0 self-host free; Studio open source; CLA; commercial licence available. AGPL-3.0 with CLA; dual licensing possible; self-host option.
+- **OpenWorship (openworship.app)** ([openworship.md](../openworship.md)): GPL-2.0, no analytics. GPL-2.0, "free forever".
+- **Open Worship (Inno8)** ([openworship-inno8.md](../openworship-inno8.md)): MIT (stated), free. MIT per README, no LICENSE file.
+- **Church Presenter** ([church-presenter.md](../church-presenter.md)): GPL-3.0, $0, no seat limits; mobile apps free. GPLv3, no paid tiers; EULA added June 2026.
+- **ProjectOn** ([projecton.md](../projecton.md)): GPL-3.0+. GPL-3.0-or-later, free.
+- **Worship.NET** ([worship-net.md](../worship-net.md)): CC BY 3.0, free. CC BY 3.0, free; final release 1.0.5 (2020).
+- **Lyricue** ([lyricue.md](../lyricue.md)): GPL, free. GPL (v2/v3 stated inconsistently); discontinued Dec 2024 with author recommending FreeShow.
+- **phyto (acts2-phyto)** ([acts2-phyto.md](../indie/acts2-phyto.md)): GPL-3.0, donation-funded; public transparency ledger of usage, donations, expenses. GPL-3.0, donation-funded.
+- **AnchorCast** ([anchorcast.md](../indie/anchorcast.md)): MIT, free.
+- **BaryMusic** ([barymusic.md](../indie/barymusic.md)): GPL-3.0. GPL-3.0 or later.
+- **Bible Song Pro (Studio)** ([bible-song-pro.md](../indie/bible-song-pro.md)): Free; licence unclear (NOASSERTION/UNLICENSED). Studio GPL-3.0-or-later; older repo unlicensed.
+- **BibleTime presenter** ([bibletime-presenter.md](../indie/bibletime-presenter.md)): MIT (RVR1960 text not MIT). MIT source; bundled RVR1960 and fonts not MIT.
+- **Cantara** ([cantara.md](../indie/cantara.md)): GPL-3.0 (2.x) / AGPL-3.0 (3.x); no donations accepted. 2.x GPL-3.0, 3.x AGPL-3.0; asks for no donations.
+- **CEFLYRICS** ([ceflyrics.md](../indie/ceflyrics.md)): GPL-3.0-only. GPL-3.0-only; church logos reserved.
+- **Chrome Bible Utilities** ([chrome-bible-utilities.md](../indie/chrome-bible-utilities.md)): Free (MIT in package.json, no licence file); donations. Free with donations; MIT in package.json but no LICENSE file.
+- **Church-Projector (DE)** ([church-projector-de.md](../indie/church-projector-de.md)): MIT.
+- **ClearStage** ([clearstage.md](../indie/clearstage.md)): GPL-3.0-only, "free and always will be".
+- **Cloud of Worship** ([cloud-of-worship.md](../indie/cloud-of-worship.md)): Client AGPL-3.0 (name/logo excluded). Client AGPL-3.0-only; API hosted separately.
+- **Crater** ([crater.md](../indie/crater.md)): GPL-3.0 with attribution term; CLA for contributors. GPL-3.0-or-later with attribution term; CLA for contributions; "free on as many computers as you like".
+- **Datasoul** ([datasoul.md](../indie/datasoul.md)): GPL-2.0+. GPL-2.0 then GPLv2-or-later; no paid tier.
+- **Dauf** ([dauf.md](../indie/dauf.md)): Open source. MIT (package.json says UNLICENSED).
+- **Diatár** ([diatar.md](../indie/diatar.md)): Free (legacy GPL-3.0). GPLv3.
+- **EmetPro** ([emetpro.md](../indie/emetpro.md)): GPL-3.0, no account. GPL-3.0, no account, no paid tier.
+- **EpicWorship** ([epicworship.md](../indie/epicworship.md)): Free (GPL-3.0+ headers; Neo MIT); donations. 1.x GPL headers without LICENSE; Neo MIT; 2026 test build closed source.
+- **eucaly** ([eucaly.md](../indie/eucaly.md)): Proprietary source-visible; free for non-commercial use. Source-visible, free for non-commercial use.
+- **Floodlight Presenter** ([floodlight-presenter.md](../indie/floodlight-presenter.md)): GPL-3.0+. GPL-3.0-or-later.
+- **God's Assembly Songbook** ([gods-assembly-songbook.md](../indie/gods-assembly-songbook.md)): AGPL-3.0. AGPL-3.0.
+- **Gospel Presenter** ([gospel-presenter.md](../indie/gospel-presenter.md)): AGPL-3.0.
+- **GospelSlides** ([gospelslides.md](../indie/gospelslides.md)): Free closed SaaS. Free closed-source SaaS (price 0).
+- **Himnova Live** ([himnova-live.md](../indie/himnova-live.md)): GPL-3.0+; GitHub Sponsors and Cafecito. GPL-3.0-or-later, no ads, accounts or telemetry.
+- **Kinak** ([kinak.md](../indie/kinak.md)): MIT. MIT.
+- **Lentera Worship** ([lentera-worship.md](../indie/lentera-worship.md)): MIT OR Apache-2.0; name/logo trademarked. MIT OR Apache-2.0; name and logo trademarked.
+- **Live Church Captions (Church Cap)** ([live-church-captions.md](../indie/live-church-captions.md)): Open source local-first. MIT with donations.
+- **Lumen Presenter (Orisabinone)** ([lumen-orisabinone.md](../indie/lumen-orisabinone.md)): GPL-3.0, no accounts or keys. GPL-3.0, no accounts, tiers or telemetry.
+- **Cantica / Lumen Presenter (gowthamrajum)** ([lumen-presenter-gowtham.md](../indie/lumen-presenter-gowtham.md)): MIT stated (no licence file). MIT per README, no LICENSE file.
+- **Lumen Presenter (blue-tj01)** ([lumen-presenter.md](../indie/lumen-presenter.md)): GPL-3.0+.
+- **Lyrical** ([lyrical.md](../indie/lyrical.md)): ISC.
+- **LyricDisplay** ([lyricdisplay.md](../indie/lyricdisplay.md)): GPL-3.0+; trademark policy; Paystack/GitHub donations. GPL-3.0-or-later with TRADEMARK notice; free, donations via Paystack (NGN) and GitHub Sponsors.
+- **LyriX Cast** ([lyrix-cast.md](../indie/lyrix-cast.md)): Free closed source.
+- **MessageFlow Media** ([messageflow-media.md](../indie/messageflow-media.md)): Free. Public C# source; NOTICE allows free church use, forbids sale, ads, subscriptions.
+- **Omni Presenter** ([omni-presenter.md](../indie/omni-presenter.md)): MIT; Ko-fi. MIT with Ko-fi.
+- **OpenAdoration** ([open-adoration.md](../indie/open-adoration.md)): MIT. MIT, no accounts.
+- **Open Sacred Music** ([open-sacred-music.md](../indie/open-sacred-music.md)): MIT, personal non-commercial.
+- **OpenPresenter (open-mission)** ([openpresenter-open-mission.md](../indie/openpresenter-open-mission.md)): Open source. GPL-3.0-only; trademark protected.
+- **OpenWorship (Jay Cho)** ([openworship-jaycho.md](../indie/openworship-jaycho.md)): MIT; Sponsors/Buy Me a Coffee. Donation-funded via GitHub Sponsors and Buy Me a Coffee.
+- **Orthodox Presenter** ([orthodox-presenter.md](../indie/orthodox-presenter.md)): MIT. Public open repo.
+- **LouvorJA PIANO** ([piano-louvor-ja.md](../indie/piano-louvor-ja.md)): Free. MIT, free.
+- **PraiseBase Presenter** ([praisebase-presenter.md](../indie/praisebase-presenter.md)): GPL-3.0. GPL-3.0, one donation appeal in 2018.
+- **Praisenter** ([praisenter.md](../indie/praisenter.md)): BSD-3-Clause, free on stores. BSD-3-Clause (GPL binaries 2013–2021 due to Xuggler).
+- **Prompt-Live** ([prompt-live.md](../indie/prompt-live.md)): Free, open source. MIT + Commons Clause.
+- **ProyecThor** ([proyecthor.md](../indie/proyecthor.md)): MIT, free, Ko-fi donations.
+- **RAMEDIA** ([ramedia.md](../indie/ramedia.md)): GPL-3.0, free.
+- **Scripture Pod** ([scripture-pod.md](../indie/scripture-pod.md)): MIT, free.
+- **SDB2** ([sdb2.md](../indie/sdb2.md)): GPL-3.0, donations.
+- **Show Slid** ([show-slid.md](../indie/show-slid.md)): GPL-3.0, free.
+- **Slovo** ([slovo.md](../indie/slovo.md)): Public GitHub source. Free; source viewable, all rights reserved.
+- **SoftPresenter** ([softpresenter.md](../indie/softpresenter.md)): GPL-3.0-or-later with §7 exception for NDI/DeckLink; GitHub Sponsors fund signing and servers.
+- **SoftProjector** ([softprojector.md](../indie/softprojector.md)): Free, open source, volunteer team. GPL-3.0; PayPal donate button in app.
+- **SolideoWorship** ([solideoworship.md](../indie/solideoworship.md)): Free, open source on GitHub. GPL-3.0-only.
+- **TopPresenter** ([top-presenter.md](../indie/top-presenter.md)): Apache-2.0 (was MIT).
+- **U-Control** ([u-control.md](../indie/u-control.md)): Free, open source, single author. MIT (Bibles have own licences).
+- **VerseVIEW** ([verseview.md](../indie/verseview.md)): Free. Free, no ads or accounts, but closed source.
+- **Perez (VideoPsalm GPUI)** ([videopsalm-gpui.md](../indie/videopsalm-gpui.md)): Open source clean-room reimplementation of VideoPsalm. MIT.
+- **VisioBible** ([visiobible.md](../indie/visiobible.md)): Free. Free closed source; site login required to download.
+- **Vista** ([vista-presenter.md](../indie/vista-presenter.md)): Apache-2.0.
+- **Voxxa** ([voxxa.md](../indie/voxxa.md)): Open source with DCO.
+- **Worship Presentation Assistant** ([worship-presentation-assistant.md](../indie/worship-presentation-assistant.md)): Free, open source.
+- **Worship Q** ([worship-q.md](../indie/worship-q.md)): MIT.
+- **Worship Studio** ([worship-studio.md](../indie/worship-studio.md)): Noncommercial licence; ships empty. Custom noncommercial source-available licence; church use with offerings counts as noncommercial.
+- **WorshipScreen** ([worshipscreen.md](../indie/worshipscreen.md)): Free, closed source, Patreon.
+- **ZionCast** ([zioncast.md](../indie/zioncast.md)): Free. Unclear: MIT in package.json, GPL v3 on site, no LICENSE.
+- **Royman Worship App** ([royman-worship-app.md](../indie/royman-worship-app.md)): No licence file (v1 package.json says MIT from a template).
+- **Sermon** ([sermon.md](../indie/sermon.md)): Advertised free with PayPal donations; closed source.
+- **Serif** ([serif.md](../indie/serif.md)): No licence file; archived repo.
+- **WorshipDeck** ([worship-deck.md](../indie/worship-deck.md)): MIT with optional tips.
+- **GottesdienstRegie** ([gottesdienst-regie.md](../indie/gottesdienst-regie.md)): Source public but all rights reserved; non-profit tool.
+- **Bible_Presenter (Tamil Nadu)** ([bible-presenter-tn.md](../indie/bible-presenter-tn.md)): README says free and open for churches; no LICENSE file.
+- **VezyWorship** ([vezy-worship.md](../indie/vezy-worship.md)): CC BY-NC 4.0; hosted functions need makers' API key or own hosting.
+- **圣言投屏 bible-projector (CN)** ([bible-projector-cn.md](../indie/bible-projector-cn.md)): Public source, no licence.
+- **WorshipPresenter (KR)** ([worship-presenter-kr.md](../indie/worship-presenter-kr.md)): GPL-3.0-or-later.
+- **Anthem (Euthus)** ([anthem.md](../indie/anthem.md)): Free under PolyForm Strict (noncommercial, no modification); no accounts or telemetry.
+- **Arabic Church Assistant** ([arabic-church-assistant.md](../indie/arabic-church-assistant.md)): Free; public source with no licence.
+- **WorshipTools Presenter** ([worshiptools-presenter.md](../worshiptools-presenter.md)): Free forever tier (15 items per service, 500 MB, 10 users); closed source.

@@ -1,0 +1,57 @@
+# Linux app
+
+Runs as a Linux desktop app.
+
+## Products
+- **FreeShow** ([freeshow.md](../freeshow.md)): AppImage, deb, rpm, Snap, AUR; x86_64 and arm64; preinstalled on Ubuntu Studio.
+- **WorshipTools Presenter** ([worshiptools-presenter.md](../worshiptools-presenter.md)): Linux AppImage (legacy downloads). Legacy AppImage; Linux x64 build in 2026 beta; Chromebook install via AppImage.
+- **Holyrics** ([holyrics.md](../holyrics.md)): Linux 64-bit build installed to /opt/Holyrics. 64-bit, /opt/Holyrics.
+- **SongBeamer** ([songbeamer.md](../songbeamer.md)): Unsupported; users run it under Wine.
+- **OpenLP** ([openlp.md](../openlp.md)): Linux distro packages and Flathub; 3.x recommends X11/XWayland; 4.0 targets Wayland. Volunteer Flatpak and distro packages; FreeBSD.
+- **OpenSong** ([opensong.md](../opensong.md)): Linux amd64 .deb and .tar.gz (needs libunwind8, GTK3). GTK3 deb and tar.gz for amd64.
+- **Quelea** ([quelea.md](../quelea.md)): Linux packages, Snap and Flatpak. Snap (strict), Flathub x86_64/aarch64, tarball, IzPack cross-platform jar.
+- **theopenpresenter** ([theopenpresenter.md](../theopenpresenter.md)): Studio and kiosk via curl install script (x86_64, aarch64). AppImage, deb, rpm, pacman, tar.gz.
+- **OpenWorship (openworship.app)** ([openworship.md](../openworship.md)): deb, rpm, AppImage. deb, rpm, AppImage, x64 and ARM64.
+- **Open Worship (Inno8)** ([openworship-inno8.md](../openworship-inno8.md)): x64 AppImage and deb. AppImage and deb.
+- **Church Presenter** ([church-presenter.md](../church-presenter.md)): amd64 .deb (X11/XWayland). amd64 deb (Ubuntu 22.04+); X11 or XWayland.
+- **Lyricue** ([lyricue.md](../lyricue.md)): Perl/GTK3 interface plus C/Clutter display program; Debian packages. Linux only via Ubuntu PPA; needs X11, MySQL/MariaDB, Perl, GTK3, Clutter.
+- **BaryMusic** ([barymusic.md](../indie/barymusic.md)): Docker image. Docker image.
+- **Bible Song Pro (Studio)** ([bible-song-pro.md](../indie/bible-song-pro.md)): x64 builds. AppImage and deb x64.
+- **BibleTime presenter** ([bibletime-presenter.md](../indie/bibletime-presenter.md)): AppImage x86_64.
+- **Cantara** ([cantara.md](../indie/cantara.md)): deb, rpm, Arch, Snap, Flatpak (~6.9k installs), AppImage; GTK2/Qt5/Qt6. deb, rpm, Arch, snap, Flathub (6,943 installs), AUR; 3.x Flatpak.
+- **Church-Projector (DE)** ([church-projector-de.md](../indie/church-projector-de.md)): Linux x64/arm64 with six package formats (needs system VLC). x64 and arm64 deb, rpm, pacman with system VLC.
+- **Crater** ([crater.md](../indie/crater.md)): AppImage (glibc 2.35+), X11/XWayland. AppImage, no self-update.
+- **Datasoul** ([datasoul.md](../indie/datasoul.md)): Debian package (Java 7, VLC).
+- **Diatár** ([diatar.md](../indie/diatar.md)): Flatpak. Flatpak; legacy Pascal line.
+- **EmetPro** ([emetpro.md](../indie/emetpro.md)): Linux primary dev platform; Wayland fullscreen via gtk. deb, rpm, AppImage.
+- **EpicWorship** ([epicworship.md](../indie/epicworship.md)): Java 1.x runs on Linux. 1.x Java launch script (encoding issues with accents).
+- **Floodlight Presenter** ([floodlight-presenter.md](../indie/floodlight-presenter.md)): Vala/GTK app on Flathub and AUR. Flatpak (Flathub) and unmaintained AUR.
+- **Gospel Presenter** ([gospel-presenter.md](../indie/gospel-presenter.md)): Electron desktop. Electron build.
+- **GottesdienstRegie** ([gottesdienst-regie.md](../indie/gottesdienst-regie.md)): AppImage and deb. AppImage and deb.
+- **Himnova Live** ([himnova-live.md](../indie/himnova-live.md)): deb and AppImage. deb and AppImage.
+- **Live Church Captions (Church Cap)** ([live-church-captions.md](../indie/live-church-captions.md)): Docker and Linux appliance profile. 64-bit, terminal-first; appliance profile.
+- **Lumen Presenter (Orisabinone)** ([lumen-orisabinone.md](../indie/lumen-orisabinone.md)): AppImage, Flatpak, deb, rpm; XWayland fallback. AppImage, Flatpak, deb, rpm; XWayland fallback.
+- **Lumen Presenter (blue-tj01)** ([lumen-presenter.md](../indie/lumen-presenter.md)): AppImage and deb. AppImage and deb.
+- **Lyrical** ([lyrical.md](../indie/lyrical.md)): Python 2/PySide (Qt4) desktop app.
+- **LyricDisplay** ([lyricdisplay.md](../indie/lyricdisplay.md)): AppImage x64. x64 AppImage.
+- **Omni Presenter** ([omni-presenter.md](../indie/omni-presenter.md)): x86-64 and ARM64. AppImage, Flatpak, tar.gz; x86-64 and ARM64.
+- **OpenPresenter (open-mission)** ([openpresenter-open-mission.md](../indie/openpresenter-open-mission.md)): Desktop build and headless Docker (amd64, arm64). x64 and Docker.
+- **OpenWorship (Jay Cho)** ([openworship-jaycho.md](../indie/openworship-jaycho.md)): AppImage.
+- **LouvorJA PIANO** ([piano-louvor-ja.md](../indie/piano-louvor-ja.md)): Electron build; Flatpak/Snap. Snap, Flatpak, AppImage.
+- **Praisenter** ([praisenter.md](../indie/praisenter.md)): Snap Store and deb. Ubuntu deb and strictly confined snap.
+- **ProyecThor** ([proyecthor.md](../indie/proyecthor.md)): AppImage plus Arch, Debian, RPM and Flatpak packaging files.
+- **Scripture Pod** ([scripture-pod.md](../indie/scripture-pod.md)): .deb and AppImage.
+- **SDB2** ([sdb2.md](../indie/sdb2.md)): Java cross-platform build. jlink-bundled JRE zip.
+- **SoftPresenter** ([softpresenter.md](../indie/softpresenter.md)): .deb for Ubuntu 22.04+, Mint 21+, Debian 12+.
+- **SoftProjector** ([softprojector.md](../indie/softprojector.md)): Built from source (Fedora tested); Qt 6 port on master.
+- **SolideoWorship** ([solideoworship.md](../indie/solideoworship.md)): AppImage. AppImage, deb, Arch pkg.
+- **U-Control** ([u-control.md](../indie/u-control.md)): Script install and Docker. Multi-arch Docker on GHCR; CasaOS compose.
+- **VerseVIEW** ([verseview.md](../indie/verseview.md)): AppImage.
+- **Perez (VideoPsalm GPUI)** ([videopsalm-gpui.md](../indie/videopsalm-gpui.md)): Rust gpui 0.2 app on X11/XWayland.
+- **Voxxa** ([voxxa.md](../indie/voxxa.md)): AppImage, deb, Flatpak.
+- **Worship Presentation Assistant** ([worship-presentation-assistant.md](../indie/worship-presentation-assistant.md)): Electron build. No Linux installer produced.
+- **ZionCast** ([zioncast.md](../indie/zioncast.md)): Electron build.
+- **WorshipDeck** ([worship-deck.md](../indie/worship-deck.md)): Self-hosted server.
+- **VisioBible** ([visiobible.md](../indie/visiobible.md)): Unofficially under Wine.
+- **Reuna Presenter** ([reuna-presenter.md](../indie/reuna-presenter.md)): PWA from Chrome/Edge on Linux/ChromeOS.
+- **RAMEDIA** ([ramedia.md](../indie/ramedia.md)): arm64 AppImage and deb in v0.1.0.

@@ -1,0 +1,70 @@
+# Clear and blank keys
+
+Black, clear text, clear background, clear all, logo.
+
+## Products
+- **G-Presenter** ([gpresenter.md](../gpresenter.md)): Blank (Shift+B), hide lyrics/Scripture keeping background (Shift+H).
+- **FreeShow** ([freeshow.md](../freeshow.md)): F1–F4 clear background/slide/overlays/audio; Esc Clear All; black-out while keeping preview.
+- **ProPresenter** ([propresenter.md](../propresenter.md)): F1 Clear All, F2 Slide, F3 Media, F4 Props, F5 Audio, F6 Message, F7 Announcements; custom Clear Groups.
+- **EasyWorship** ([easyworship.md](../easyworship.md)): Instant Screen Transitions: cut, clear, brand (logo); Logo/Black/Clear toggles on Stream Deck.
+- **Proclaim** ([proclaim.md](../proclaim.md)): Quick screens: Blank F10, Logo F11, OSB F9, Text toggle F8, Last Shown F12, custom quick screens and lighting scenes.
+- **MediaShout** ([mediashout.md](../mediashout.md)): F2/F3 enable/disable Main and Stage.
+- **WorshipTools Presenter** ([worshiptools-presenter.md](../worshiptools-presenter.md)): F10 slide content, F11 background media, F12 all.
+- **Holyrics** ([holyrics.md](../holyrics.md)): F8 background only, F9 blank/logo, F10 black.
+- **SongBeamer** ([songbeamer.md](../songbeamer.md)): Black screen, background only, logo, test image states; "permanent black" also blanks SRT/TXT output.
+- **ZionWorx** ([zionworx.md](../zionworx.md)): Logo and curtain screens.
+- **OpenLP** ([openlp.md](../openlp.md)): Blank to black, blank to theme, hide to desktop; unblank on go-live options; startup blank warning.
+- **OpenSong** ([opensong.md](../opensong.md)): Output modes Normal N, Black K, White W, Logo L, Hidden (background) H, Frozen F, NDI Z.
+- **Quelea** ([quelea.md](../quelea.md)): Logo F5, Black F6, Clear text F7, Hide window F8 with configurable fades.
+- **OpenWorship (openworship.app)** ([openworship.md](../openworship.md)): Per screen: Clear All F6, Background F7, Slide F8, Long Text F9, Foreground F10; F5 show/hide.
+- **Open Worship (Inno8)** ([openworship-inno8.md](../openworship-inno8.md)): Black button / B key; pressing again restores the previous slide.
+- **ProjectOn** ([projecton.md](../projecton.md)): Blank (Ctrl-B) and logo (Ctrl-L).
+- **Worship.NET** ([worship-net.md](../worship-net.md)): Normal F1, Hide Text F2, Black, White. F1 Normal, F2 Hide Text, Black, White, Clear Slide Rack.
+- **Lyricue** ([lyricue.md](../lyricue.md)): Blank toggles (0/b), clear text, background only.
+- **phyto (acts2-phyto)** ([acts2-phyto.md](../indie/acts2-phyto.md)): Blackout and clear.
+- **Anthem (Euthus)** ([anthem.md](../indie/anthem.md)): Clear Text ⌘C, Blank ⌘B, Quick Screens (Logo, Blank, custom).
+- **圣言投屏 bible-projector (CN)** ([bible-projector-cn.md](../indie/bible-projector-cn.md)): Blackout and lock removed on purpose; un-project destroys the window. Blackout and lock deliberately removed; just un-project.
+- **Bible Song Pro (Studio)** ([bible-song-pro.md](../indie/bible-song-pro.md)): Blackout and custom standby cover (image or video loop).
+- **BibleTime presenter** ([bibletime-presenter.md](../indie/bibletime-presenter.md)): Blank (B) and white (W) as a field so media doesn't restart.
+- **Cantara** ([cantara.md](../indie/cantara.md)): Black-screen toggle (B); black on empty slide.
+- **CEFLYRICS** ([ceflyrics.md](../indie/ceflyrics.md)): Four customisable override buttons (F8 logo, F9 background, F10 black, Esc clear) synced to phones.
+- **Church-Projector (DE)** ([church-projector-de.md](../indie/church-projector-de.md)): Clear instantly or fade out; B and F hide.
+- **ClearStage** ([clearstage.md](../indie/clearstage.md)): F1 all, F2 slides, F3 media, F4 audio; F5 logo; B fade to black.
+- **Crater** ([crater.md](../indie/crater.md)): Clear (text, keeps background) and Logo; Clear per output "Text only" or "Everything".
+- **EmetPro** ([emetpro.md](../indie/emetpro.md)): Black and clear; kept in top bar in compact mode.
+- **EpicWorship** ([epicworship.md](../indie/epicworship.md)): Fade to Black, Fade to Image (logo), Clear Screen; Esc, F11 logo, F12 black. F11 logo, F12 black.
+- **FreeWorship** ([freeworship.md](../indie/freeworship.md)): Black F9, logo F10, background only F11, content F12; show/hide F7; separate fade times.
+- **God's Assembly Songbook** ([gods-assembly-songbook.md](../indie/gods-assembly-songbook.md)): Pause shows the Pause slide while leader keeps queueing.
+- **GospelSlides** ([gospelslides.md](../indie/gospelslides.md)): One-click blank.
+- **GottesdienstRegie** ([gottesdienst-regie.md](../indie/gottesdienst-regie.md)): Quick screens.
+- **Himnova Live** ([himnova-live.md](../indie/himnova-live.md)): BLACK and LOGO toggles pause and resume media. BLACK and LOGO toggles pause media and resume in place.
+- **Kinak** ([kinak.md](../indie/kinak.md)): Enter shows/hides; Backspace blanks while typing next number.
+- **Lentera Worship** ([lentera-worship.md](../indie/lentera-worship.md)): Blank (B).
+- **Live Church Captions (Church Cap)** ([live-church-captions.md](../indie/live-church-captions.md)): Blank/private mode discards captions and buffers.
+- **Lumen Presenter (Orisabinone)** ([lumen-orisabinone.md](../indie/lumen-orisabinone.md)): Per-layer clear, Logo, Black on F1–F7 even while typing.
+- **Cantica / Lumen Presenter (gowthamrajum)** ([lumen-presenter-gowtham.md](../indie/lumen-presenter-gowtham.md)): Black, Clear, Logo.
+- **LuxPresenter** ([luxpresenter.md](../indie/luxpresenter.md)): Black, clear, logo toggles; changes under cover are instant cuts and video paused.
+- **OpenAdoration** ([open-adoration.md](../indie/open-adoration.md)): Blank key.
+- **Open Sacred Music** ([open-sacred-music.md](../indie/open-sacred-music.md)): B blanks.
+- **OpenPresenter (open-mission)** ([openpresenter-open-mission.md](../indie/openpresenter-open-mission.md)): `.` blackout, `,` clear text, `/` wallpaper.
+- **OpenWorship (Jay Cho)** ([openworship-jaycho.md](../indie/openworship-jaycho.md)): B / . / Esc blank.
+- **Pewbeam** ([pewbeam.md](../indie/pewbeam.md)): L live, C clear, B blackout.
+- **PraiseBase Presenter** ([praisebase-presenter.md](../indie/praisebase-presenter.md)): F8 on, F6 off, F7 blackout with fade.
+- **ProyecThor** ([proyecthor.md](../indie/proyecthor.md)): Clear and blackout.
+- **Royman Worship App** ([royman-worship-app.md](../indie/royman-worship-app.md)): Blank screen, hide text, clear item.
+- **SDB2** ([sdb2.md](../indie/sdb2.md)): Blank screen (Ctrl+B).
+- **Serif** ([serif.md](../indie/serif.md)): Ctrl+C toggles clear and restore same lyric.
+- **SoftPresenter** ([softpresenter.md](../indie/softpresenter.md)): Per-layer clear in stacking order, F2–F6, Escape clears all, rebindable.
+- **SoftProjector** ([softprojector.md](../indie/softprojector.md)): Show, Hide to passive background, Screen On/Off, Show no text.
+- **SolideoWorship** ([solideoworship.md](../indie/solideoworship.md)): Show, Black, Clear, Logo output modes.
+- **TopPresenter** ([top-presenter.md](../indie/top-presenter.md)): Black, freeze, clear.
+- **U-Control** ([u-control.md](../indie/u-control.md)): Black, white and logo screens.
+- **VezyWorship** ([vezy-worship.md](../indie/vezy-worship.md)): Clear everything or the livestream only.
+- **Perez (VideoPsalm GPUI)** ([videopsalm-gpui.md](../indie/videopsalm-gpui.md)): Blackout, hide text, shield.
+- **VisioBible** ([visiobible.md](../indie/visiobible.md)): Show, Hide, Black, empty slide, background-only (F9).
+- **WorshipDeck** ([worship-deck.md](../indie/worship-deck.md)): Blank with B and 300 ms fade.
+- **Worship Presentation Assistant** ([worship-presentation-assistant.md](../indie/worship-presentation-assistant.md)): B black, M mute, Esc close.
+- **Worship Studio** ([worship-studio.md](../indie/worship-studio.md)): Blackout and Clear lyrics keeping background.
+- **WorshipFlow Presenter** ([worshipflow-presenter.md](../indie/worshipflow-presenter.md)): Black screen.
+- **WorshipStorm Projector** ([worshipstorm-projector.md](../indie/worshipstorm-projector.md)): Logo and Black buttons.
+- **ZionCast** ([zioncast.md](../indie/zioncast.md)): Blackout, clear text, theme-only.

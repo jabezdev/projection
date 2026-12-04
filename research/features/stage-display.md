@@ -1,0 +1,65 @@
+# Stage / confidence display
+
+Screens for musicians and speakers.
+
+## Products
+- **G-Presenter** ([gpresenter.md](../gpresenter.md)): Wired up to 4 named monitors (Band, Vocals) each with layout; mirror or stage mode; next song name, "Verses 16–18 of 36", next verse; plain-text option; runs in a separate process.
+- **FreeShow** ([freeshow.md](../freeshow.md)): Stage layouts to browsers (StageShow) or physical/NDI/SDI outputs.
+- **ProPresenter** ([propresenter.md](../propresenter.md)): Stage screens with own layouts; live previews of audience output; show slide on stage only (Ctrl/Cmd+0).
+- **EasyWorship** ([easyworship.md](../easyworship.md)): Foldback: current item, next scheduled item preview, clock, private alerts; to monitor, custom position or NDI.
+- **Proclaim** ([proclaim.md](../proclaim.md)): Confidence templates: Default, Presenter View, Timer, Clock, Large Lyric Preview, Slide Content Only; Notes screen for pastor.
+- **MediaShout** ([mediashout.md](../mediashout.md)): Stage mirrors Main per cue or is customised with objects and templates; video in mirror mode.
+- **WorshipTools Presenter** ([worshiptools-presenter.md](../worshiptools-presenter.md)): Pro: current/next line, chords, notes, labels; monitor, app or stage.worshiptools.com browser (login); per-element stage templates. Browser stage display at stage.worshiptools.com with chords and notes.
+- **SongShow Plus** ([songshow-plus.md](../songshow-plus.md)): Stage output (Ultra) customised by slide properties incl. video, PowerPoint, web; multiple stage monitors; tablet stage monitor.
+- **Holyrics** ([holyrics.md](../holyrics.md)): Stage View with own theme, next-slide preview, counter, comments, chords, countdown, alerts.
+- **VideoPsalm** ([videopsalm.md](../videopsalm.md)): Stage view window: title, text, slide type, progress, next song/slide, time; whole song option; Ministry Manager Stage View.
+- **SongBeamer** ([songbeamer.md](../songbeamer.md)): Stage Monitor with layout files made in a separate configuration tool; default layouts per object type; hide button.
+- **ZionWorx** ([zionworx.md](../zionworx.md)): None in v4; v5 adds a dedicated stage display. v5 adds stage display.
+- **EasiSlides** ([easislides.md](../easislides.md)): Detailed output for pulpit, leader, musicians: chords, item text, schedule, next item, chat, whole verse.
+- **OpenLP** ([openlp.md](../openlp.md)): Stage View `/stage`: large text, clock, current verse highlighted, next item, service notes, thumbnails; unlimited devices.
+- **Quelea** ([quelea.md](../quelea.md)): Stage View: lyrics, toggleable chords, clock; omits notices and media; can stay visible when main is blacked.
+- **theopenpresenter** ([theopenpresenter.md](../theopenpresenter.md)): Confidence layouts (beta) with host element and derivations: next, previous, notes, slide number.
+- **OpenWorship (openworship.app)** ([openworship.md](../openworship.md)): Any screen set to Stage 0–5+: position `3/12`, next slides, previous/next layouts.
+- **Church Presenter** ([church-presenter.md](../church-presenter.md)): Stage monitor with 2–5 zones routing content types (current/next, clock, stopwatch, countdown, labels, notes, chord charts, both translations).
+- **ProjectOn** ([projecton.md](../projecton.md)): `/stage` page: current slide text shrinking to fit, 24-hour clock, slide number.
+- **Anthem (Euthus)** ([anthem.md](../indie/anthem.md)): Drag-and-resize stage layout with chords over lyrics, next slide, clock, countdown.
+- **BibleTime presenter** ([bibletime-presenter.md](../indie/bibletime-presenter.md)): Slideshow view with current, next, notes, elapsed timer, clock, filmstrip.
+- **Big Screen** ([big-screen.md](../indie/big-screen.md)): Monitor display: time, lyrics, scripture, media preview, next line, video time left; four layouts (M switches). Remote stage monitor displays with no device limit; Noto Sans Mono timer fonts.
+- **Cantara** ([cantara.md](../indie/cantara.md)): Monitor views: slide list or speaker layout with clock and chapter timer widgets. Monitor views with clock and chapter timer (warning after N seconds) in corners; cannot control.
+- **Cloud of Worship** ([cloud-of-worship.md](../indie/cloud-of-worship.md)): Stage display (Now, Next, Timer, Clock) locally or by code.
+- **Crater** ([crater.md](../indie/crater.md)): Built-in high-contrast stage output: words, notes, next label + two lines, title/section, counter, clock, cleared/logo tag.
+- **Datasoul** ([datasoul.md](../indie/datasoul.md)): Stage output with current, next, clock, timer and alerts via stage templates.
+- **Diatár** ([diatar.md](../indie/diatar.md)): Choir mode shows next slide's first line below a rule, per receiver.
+- **eucaly** ([eucaly.md](../indie/eucaly.md)): Confidence monitor: Current above Next with 24-hour clock.
+- **Floodlight Presenter** ([floodlight-presenter.md](../indie/floodlight-presenter.md)): Built-in Stage View with no configuration showing the most relevant info. Shows the most relevant info with no configuration; console notes routed automatically.
+- **FreeWorship** ([freeworship.md](../indie/freeworship.md)): Item title, clock, current and next slide.
+- **GottesdienstRegie** ([gottesdienst-regie.md](../indie/gottesdienst-regie.md)): Lighting-operator view with next four slides and suggested light colours from frame analysis.
+- **Himnova Live** ([himnova-live.md](../indie/himnova-live.md)): Musicians' view with chords, live, next, clock; large lyrics.
+- **iSingWorship** ([isingworship.md](../indie/isingworship.md)): Next-line preview.
+- **Lumen Presenter (Orisabinone)** ([lumen-orisabinone.md](../indie/lumen-orisabinone.md)): Four stage layouts including Chords.
+- **Lumen Presenter (blue-tj01)** ([lumen-presenter.md](../indie/lumen-presenter.md)): Stage display layout in the editor: clock, countdown, current/next, stage messages.
+- **LuxPresenter** ([luxpresenter.md](../indie/luxpresenter.md)): Third-screen stage window and opt-in browser stage page (clock, current, next, alerts).
+- **LyricDisplay** ([lyricdisplay.md](../indie/lyricdisplay.md)): Current (large), next, previous, translations, setlist titles, timer/clock, scrolling stage messages; Clear Empty Lyrics Screen.
+- **Omni Presenter** ([omni-presenter.md](../indie/omni-presenter.md)): Web stage view with dimmed next stanza.
+- **OpenAdoration** ([open-adoration.md](../indie/open-adoration.md)): Stage View page in operator window (current, next, all slides).
+- **OpenPresenter (open-mission)** ([openpresenter-open-mission.md](../indie/openpresenter-open-mission.md)): `/stage`: current/next, clock, timer, notices, idle mode, full-screen alert.
+- **Prompt-Live** ([prompt-live.md](../indie/prompt-live.md)): The whole product is a stage prompter for bands.
+- **ProyecThor** ([proyecthor.md](../indie/proyecthor.md)): Stage window with alerts, fed by scene pads.
+- **RAMEDIA** ([ramedia.md](../indie/ramedia.md)): Four output roles: audience, singer, worship-leader, confidence.
+- **Scripture Pod** ([scripture-pod.md](../indie/scripture-pod.md)): Current words, next slide, time.
+- **SDB2** ([sdb2.md](../indie/sdb2.md)): Screen B shows lyrics, chords and chord sequence for the band.
+- **SoftPresenter** ([softpresenter.md](../indie/softpresenter.md)): Any number of stage screens: Words and Next, Words Only, Notes, Clock and Timer. Stage screens can go out over NDI or DeckLink.
+- **TajiCast** ([tajicast.md](../indie/tajicast.md)): Now/next, clock, timer, message with user-designed layout (Pro).
+- **VerseCAST** ([versecast.md](../indie/versecast.md)): Scripture, lyrics, sermon notes, cues, private messages, timers.
+- **VerseVIEW** ([verseview.md](../indie/verseview.md)): Browser stage views (full, next slide, date/time footer, vertical).
+- **VezyWorship** ([vezy-worship.md](../indie/vezy-worship.md)): Stage display hides next preview during countdown.
+- **Perez (VideoPsalm GPUI)** ([videopsalm-gpui.md](../indie/videopsalm-gpui.md)): Current, next, whole song, clock.
+- **Voxxa** ([voxxa.md](../indie/voxxa.md)): Worship-leader stage window.
+- **Worship Him** ([worship-him.md](../indie/worship-him.md)): Laptop or third monitor as confidence or choir feed.
+- **Worship Presentation Assistant** ([worship-presentation-assistant.md](../indie/worship-presentation-assistant.md)): Stage/confidence output mode.
+- **WorshipPresenter (KR)** ([worship-presenter-kr.md](../indie/worship-presenter-kr.md)): Stage display with sermon timer and messages.
+- **WorshipFlow Presenter** ([worshipflow-presenter.md](../indie/worshipflow-presenter.md)): Optional stage notes.
+- **WorshipStorm Projector** ([worshipstorm-projector.md](../indie/worshipstorm-projector.md)): Confidence view with current lyrics and first line of next stanza. Confidence window shows still instead of playing video so audio is never doubled.
+- **ZionCast** ([zioncast.md](../indie/zioncast.md)): /stage confidence page.
+- **GospelSlides** ([gospelslides.md](../indie/gospelslides.md)): Any connected screen can be set to confidence/stage per output.
+- **Bible Song Pro (Studio)** ([bible-song-pro.md](../indie/bible-song-pro.md)): Stage monitor with next-slide preview, chord notes, message banners.

@@ -1,0 +1,52 @@
+# Song search
+
+Search engine, ranking, fuzzy matching.
+
+## Products
+- **G-Presenter** ([gpresenter.md](../gpresenter.md)): Ranked title first, then author/tag, then lyrics.
+- **MediaShout** ([mediashout.md](../mediashout.md)): Search by title, keyword, artist, chosen fields; recent searches.
+- **WorshipTools Presenter** ([worshiptools-presenter.md](../worshiptools-presenter.md)): Accent-insensitive; search by licence number; sort by key.
+- **Holyrics** ([holyrics.md](../holyrics.md)): Title or excerpt search, typo-tolerant filter.
+- **VideoPsalm** ([videopsalm.md](../videopsalm.md)): Instant search over title, lyrics, authors, CCLI, chords etc. with 10 methods; ignores punctuation, case and diacritics.
+- **SongBeamer** ([songbeamer.md](../songbeamer.md)): Full-text, quick-find, regex, extended search by many fields.
+- **EasiSlides** ([easislides.md](../easislides.md)): Search across databases, case-insensitive non-ASCII.
+- **OpenLP** ([openlp.md](../openlp.md)): Search by title, lyrics, author, topic, copyright, CCLI, song number, entire song; natural songbook sort.
+- **OpenSong** ([opensong.md](../opensong.md)): Live filter, Find across text ignoring punctuation, ICU locale search/sort.
+- **Quelea** ([quelea.md](../quelea.md)): Title, lyrics phrase, author, CCLI number; diacritic-insensitive; title priority. Lucene with ASCII folding for diacritic-insensitive search.
+- **Open Worship (Inno8)** ([openworship-inno8.md](../openworship-inno8.md)): Ranked title 3, author/tag 2, lyrics 1.
+- **Church Presenter** ([church-presenter.md](../church-presenter.md)): Title/number contains/starts/exact/phrase; multilingual text search reporting match location; digits search numbers.
+- **Worship.NET** ([worship-net.md](../worship-net.md)): Prefix search on titles.
+- **phyto (acts2-phyto)** ([acts2-phyto.md](../indie/acts2-phyto.md)): Offline search by title, artist or lyric line; catalogue search while presenting.
+- **Bible_Presenter (Tamil Nadu)** ([bible-presenter-tn.md](../indie/bible-presenter-tn.md)): Title, number or artist search; on-screen Tamil keyboard.
+- **Cantara** ([cantara.md](../indie/cantara.md)): Full-text lyrics search; fuzzy matching over songs, Markdown and PDF text.
+- **Cecylia (cheruMedia)** ([cecylia.md](../indie/cecylia.md)): Quick title search.
+- **Church-Projector (DE)** ([church-projector-de.md](../indie/church-projector-de.md)): Title and lyrics with highlighting; `#QuickFind` codes.
+- **Crater** ([crater.md](../indie/crater.md)): FTS5 trigram: phrases, -word, OR, typo fallback, snippets, recent searches; title ranked first. Words under three letters skipped; recent-searches list.
+- **Diatár** ([diatar.md](../indie/diatar.md)): Accent-, punctuation-, case-insensitive search across books.
+- **eucaly** ([eucaly.md](../indie/eucaly.md)): FTS5 search of filenames and contents in Cmd+F palette. Corrupt index quarantined and rebuilt; cached listings before scan.
+- **FreeWorship** ([freeworship.md](../indie/freeworship.md)): "Auto-verse": lyric search pre-selects the matching verse.
+- **GospelSlides** ([gospelslides.md](../indie/gospelslides.md)): Search by title or a lyric line.
+- **Himnova Live** ([himnova-live.md](../indie/himnova-live.md)): Title, number, author or lyric word.
+- **iSingWorship** ([isingworship.md](../indie/isingworship.md)): Title, author, key, lyrics, genre.
+- **LuxPresenter** ([luxpresenter.md](../indie/luxpresenter.md)): Prefix search that refuses typos and autocompletes titles and lyric lines; Indonesian spelling-variant synonyms. Prefix autocomplete fills the rest of the first match so a few keys find a title.
+- **Lyrical** ([lyrical.md](../indie/lyrical.md)): Title/lyrics search with slide preview.
+- **LyricDisplay** ([lyricdisplay.md](../indie/lyricdisplay.md)): File navigator with typo-tolerant search over names and lyric text; watched folders.
+- **MessageFlow Media** ([messageflow-media.md](../indie/messageflow-media.md)): Title or lyric search; favourites and projection history.
+- **Open Sacred Music** ([open-sacred-music.md](../indie/open-sacred-music.md)): Number, title, first line, any verse line, topic, author, composer, scripture; CJK/Thai/Lao substring matching.
+- **PraiseBase Presenter** ([praisebase-presenter.md](../indie/praisebase-presenter.md)): F2 incremental search loading single result; Enter shows slide containing text.
+- **Praisenter** ([praisenter.md](../indie/praisenter.md)): Lucene search with section column; fuzzy/exact.
+- **SDB2** ([sdb2.md](../indie/sdb2.md)): Lucene in-memory n-gram index; title hits weighted double.
+- **Serif** ([serif.md](../indie/serif.md)): Title search with / shortcut.
+- **Sermon** ([sermon.md](../indie/sermon.md)): Title, words or number.
+- **Slovo** ([slovo.md](../indie/slovo.md)): Number, title or words.
+- **SoftProjector** ([softprojector.md](../indie/softprojector.md)): Title/number with Contains/Begins/Exact; full-text since 2.0. Unicode-patched SQLite for case-insensitive Cyrillic search.
+- **SolideoWorship** ([solideoworship.md](../indie/solideoworship.md)): FTS5 full-text search.
+- **TopPresenter** ([top-presenter.md](../indie/top-presenter.md)): Typo-tolerant with operator-defined facet priority; popularity from history.
+- **Perez (VideoPsalm GPUI)** ([videopsalm-gpui.md](../indie/videopsalm-gpui.md)): Diacritics-insensitive find across title, lyrics, author, CCLI.
+- **Vista** ([vista-presenter.md](../indie/vista-presenter.md)): Live filter on title or lyrics.
+- **Worship Him** ([worship-him.md](../indie/worship-him.md)): Song browser searching lyrics.
+- **WorshipPresenter (KR)** ([worship-presenter-kr.md](../indie/worship-presenter-kr.md)): Korean initial-consonant (초성) search.
+- **Worship Q** ([worship-q.md](../indie/worship-q.md)): Both Chinese scripts, pinyin and pinyin initials.
+- **Worship Studio** ([worship-studio.md](../indie/worship-studio.md)): Titles and lyrics with NFC normalisation; result goes to matching line and live.
+- **SoftPresenter** ([softpresenter.md](../indie/softpresenter.md)): Search ignores ё/е and accents; A–Z follows each alphabet.
+- **SongShow Plus** ([songshow-plus.md](../songshow-plus.md)): Built-in indexer with optional Azure Computer Vision indexing.

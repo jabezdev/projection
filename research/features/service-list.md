@@ -1,0 +1,94 @@
+# Service / playlist
+
+The running order and its item types.
+
+## Products
+- **G-Presenter** ([gpresenter.md](../gpresenter.md)): Items: song, deck, Scripture, image, video, local media, CSS loop, colour, PowerPoint, PDF, browser page, camera, blank, countdown.
+- **FreeShow** ([freeshow.md](../freeshow.md)): "Projects": shows, images, videos, audio, YouTube/Vimeo, PDF, PowerPoint/Keynote, cameras, screens, NDI feeds, overlays, effects, media folders, placeholders, sections.
+- **ProPresenter** ([propresenter.md](../propresenter.md)): Playlists of presentations, media, audio and headers; playlist folders.
+- **EasyWorship** ([easyworship.md](../easyworship.md)): Schedule file with items dragged from Resources.
+- **Proclaim** ([proclaim.md](../proclaim.md)): Order of Service items: Song, Bible, OSB, Content, Announcement, Slide Canvas, Video, Image Slideshow, Web Page, Bible Trivia, Survey, Cues (recording, timers, stage direction, lighting/MIDI, audio stop).
+- **MediaShout** ([mediashout.md](../mediashout.md)): Script of cues (song, Bible, text, blank, media, Sermon Builder, comment); cues hold pages; pages hold objects.
+- **WorshipTools Presenter** ([worshiptools-presenter.md](../worshiptools-presenter.md)): Services (formerly Cue List) with items Blank, Song, Scripture, Slides, Media, Web Page; Free capped at 15 items.
+- **SongShow Plus** ([songshow-plus.md](../songshow-plus.md)): Programs of songs, scripture, media, slide shows, web pages, PowerPoint; items insertable mid-slide.
+- **Holyrics** ([holyrics.md](../holyrics.md)): Lyric playlist and media playlist per service/event (lyrics, verses, text, audio, video, images, announcements, countdowns, URLs).
+- **VideoPsalm** ([videopsalm.md](../videopsalm.md)): "Agenda" with songs, verses, announcements, images, videos, audio, PowerPoint, Word, Excel, PDF, web, YouTube, LibreOffice docs.
+- **SongBeamer** ([songbeamer.md](../songbeamer.md)): "Ablaufplan" `.col` playlist: songs, Bible, images, slide shows, videos, audio, PowerPoint/LibreOffice, PDF, XPS, web pages, timers, mix objects, free text.
+- **ZionWorx** ([zionworx.md](../zionworx.md)): Playlist of songs, Bible, QuickSlides, image shows, videos, audio, PowerPoint, live video, cloned apps; append another playlist.
+- **EasiSlides** ([easislides.md](../easislides.md)): Schedule with per-item backgrounds and individual settings; numbering option.
+- **OpenLP** ([openlp.md](../openlp.md)): Service Manager with songs, Bibles, custom slides, images, media, presentations; per-item notes and theme override.
+- **OpenSong** ([opensong.md](../opensong.md)): Sets (XML) of songs, scripture, custom, image, style and external items.
+- **Quelea** ([quelea.md](../quelea.md)): Schedule of songs, Bible, images, image groups, videos, audio, DVDs, presentations, PDFs, websites, timers.
+- **theopenpresenter** ([theopenpresenter.md](../theopenpresenter.md)): Projects hold ordered components from plugins (lyrics, Bible, slides, video, music, timer, embed).
+- **OpenWorship (openworship.app)** ([openworship.md](../openworship.md)): Presenting Flows of documents, slides, verses, backgrounds and foreground presets.
+- **Open Worship (Inno8)** ([openworship-inno8.md](../openworship-inno8.md)): Named dated schedules with three item types: song, custom text, blank.
+- **Church Presenter** ([church-presenter.md](../church-presenter.md)): Schedule of songs, verses, slides, pictures, media, lower thirds, announcements, websites, canvas scenes.
+- **ProjectOn** ([projecton.md](../projecton.md)): Order of Service with songs, Bible, custom slides, images, videos, web slides.
+- **Worship.NET** ([worship-net.md](../worship-net.md)): In-memory schedule (no save) of songs, scripture, images, videos, slides; loads into "Output Rack" with blank padding rows.
+- **Lyricue** ([lyricue.md](../lyricue.md)): Named playlists as trees with sub-lists; songs, verses, images, videos, audio, DVD, presentations, text, background/transition change items.
+- **phyto (acts2-phyto)** ([acts2-phyto.md](../indie/acts2-phyto.md)): Gatherings of sets: songs, scripture, images, PDFs, video, YouTube; coloured sections, section looping, auto advance.
+- **AnchorCast** ([anchorcast.md](../indie/anchorcast.md)): Drag-and-drop schedule with auto-advance; auto service builder.
+- **Anthem (Euthus)** ([anthem.md](../indie/anthem.md)): Per-date service plans with sections, thumbnails, countdowns, stage-timer cues; copy from previous week.
+- **BaryMusic** ([barymusic.md](../indie/barymusic.md)): Setlists with groups, songs and free text; queue panel.
+- **Bible_Presenter (Tamil Nadu)** ([bible-presenter-tn.md](../indie/bible-presenter-tn.md)): Deck of HTML, media, text and verse slides with drag reorder, bookmarks, song groups.
+- **Bible Song Pro (Studio)** ([bible-song-pro.md](../indie/bible-song-pro.md)): Setlist manager with animated queue of Bibles, songs, media, announcements, notes.
+- **BibleTime presenter** ([bibletime-presenter.md](../indie/bibletime-presenter.md)): Projects in nested folders; running order from any module; duplicate last week.
+- **Big Screen** ([big-screen.md](../indie/big-screen.md)): Playlists of songs, scriptures, images, videos, YouTube, timers, slides; live state shown.
+- **Cantara** ([cantara.md](../indie/cantara.md)): Song selection/running order of songs, pictures, PDFs, Markdown, videos; drag reorder.
+- **Cecylia (cheruMedia)** ([cecylia.md](../indie/cecylia.md)): Sets created, saved, loaded and merged.
+- **Chrome Bible Utilities** ([chrome-bible-utilities.md](../indie/chrome-bible-utilities.md)): Pin list of references (typed, multiple at once), drag reorder, edit as text, JSON save; re-localised on version change.
+- **Church-Projector (DE)** ([church-projector-de.md](../indie/church-projector-de.md)): Persistent schedule of file paths.
+- **ClearStage** ([clearstage.md](../indie/clearstage.md)): Playlists of PowerPoint, PDF, Word, photos, video, music, SongSelect files, lyrics, Bible, blank, countdown, website, live window, camera.
+- **Cloud of Worship** ([cloud-of-worship.md](../indie/cloud-of-worship.md)): Schedules of song, setlist, hymn, Bible, text, media, PDF, countdown, clock, camera, interlude, YouTube/Vimeo, alerts, overlays.
+- **Crater** ([crater.md](../indie/crater.md)): Schedule of songs, scriptures, media, presentations, Strong's entries.
+- **Datasoul** ([datasoul.md](../indie/datasoul.md)): Service plan of songs, text, image lists, video, attachments, contentless items.
+- **Diatár** ([diatar.md](../indie/diatar.md)): Up to 20 song orders loaded in parallel with hotkeys and eviction of least-recent.
+- **EmetPro** ([emetpro.md](../indie/emetpro.md)): Plans with sections, songs, verses (paste a list), media, text, pauses; media copied into app storage.
+- **EpicWorship** ([epicworship.md](../indie/epicworship.md)): Presentations of songs/text, media, scripture, HTML, web URLs; Live tab table, click row to project.
+- **Floodlight Presenter** ([floodlight-presenter.md](../indie/floodlight-presenter.md)): Playlists from the Library via Playlist Manager.
+- **FreeWorship** ([freeworship.md](../indie/freeworship.md)): Service list with headers, notes, saved files.
+- **God's Assembly Songbook** ([gods-assembly-songbook.md](../indie/gods-assembly-songbook.md)): Playlists with Start, Pause and End slides.
+- **Gospel Presenter** ([gospel-presenter.md](../indie/gospel-presenter.md)): Running order with silent programme points, comments, templates; printing.
+- **GospelSlides** ([gospelslides.md](../indie/gospelslides.md)): Playlists, favourites, church branding.
+- **iSingWorship** ([isingworship.md](../indie/isingworship.md)): Playlists with songs, arrangements, pauses, picture slides.
+- **Lentera Worship** ([lentera-worship.md](../indie/lentera-worship.md)): Groups holding songs, media, blank slides, live inputs, Bible slides.
+- **Lumen Presenter (Orisabinone)** ([lumen-orisabinone.md](../indie/lumen-orisabinone.md)): Plans with drag and drop.
+- **Cantica / Lumen Presenter (gowthamrajum)** ([lumen-presenter-gowtham.md](../indie/lumen-presenter-gowtham.md)): Ordered items saved as JSON; quoted verses nest inside sermon item and return to outline.
+- **Lumen Presenter (blue-tj01)** ([lumen-presenter.md](../indie/lumen-presenter.md)): Dated services with playlists; copy forward a week.
+- **LuxPresenter** ([luxpresenter.md](../indie/luxpresenter.md)): Schedule `.lps`.
+- **Lyrical** ([lyrical.md](../indie/lyrical.md)): Session list of songs.
+- **LyricDisplay** ([lyricdisplay.md](../indie/lyricdisplay.md)): Setlists `.ldset` (10–100 items, reprises allowed, `.bak` backup).
+- **LyriX Cast** ([lyrix-cast.md](../indie/lyrix-cast.md)): Sunday Service schedule with archive; Bible ranges added directly.
+- **Omni Presenter** ([omni-presenter.md](../indie/omni-presenter.md)): Playlists with colour separators, played marks, multi-select.
+- **OpenAdoration** ([open-adoration.md](../indie/open-adoration.md)): Songs, scripture, media, notes; per-item theme, auto-advance, verse-order override.
+- **Open Sacred Music** ([open-sacred-music.md](../indie/open-sacred-music.md)): Setlists with meeting roles (opening, sacrament, closing), verses and notes.
+- **OpenPresenter (open-mission)** ([openpresenter-open-mission.md](../indie/openpresenter-open-mission.md)): Setlists with sections; song, Bible, image, image folder, video, audio, text, announcement, schedule, timer items; per-setlist wallpaper.
+- **OpenWorship (Jay Cho)** ([openworship-jaycho.md](../indie/openworship-jaycho.md)): Sessions auto-save a setlist of unified items (song, Bible, announcement).
+- **LouvorJA PIANO** ([piano-louvor-ja.md](../indie/piano-louvor-ja.md)): Liturgy items (hymns, Bible, announcements, notes, media) auto-projected as they play.
+- **PraiseBase Presenter** ([praisebase-presenter.md](../indie/praisebase-presenter.md)): Setlist of song names (`.pbpl`); History tab.
+- **Praisenter** ([praisenter.md](../indie/praisenter.md)): Per-display queues saving previewed slides; queued Bible/song items remember position. Queues per display controller saved with app state; no service file or auto-advance.
+- **Projecult** ([projecult.md](../indie/projecult.md)): "Roteiro do culto" of songs, videos, texts and moments advanced item by item.
+- **Reuna Presenter** ([reuna-presenter.md](../indie/reuna-presenter.md)): Drag-and-drop plan of songs, scripture, text, video, PDF, countdown, clock.
+- **Royman Worship App** ([royman-worship-app.md](../indie/royman-worship-app.md)): Named reorderable playlist saved in browser.
+- **SalmosPro** ([salmospro.md](../indie/salmospro.md)): Separate setlists picked from the library.
+- **Scripture Pod** ([scripture-pod.md](../indie/scripture-pod.md)): Songs filed under services, drag to reorder.
+- **SDB2** ([sdb2.md](../indie/sdb2.md)): Presentation list with up/down reorder, images mixed in; not saved between sessions.
+- **Serif** ([serif.md](../indie/serif.md)): Schedule in component state, lost on reload.
+- **Sermon** ([sermon.md](../indie/sermon.md)): Service playlists.
+- **Slovo** ([slovo.md](../indie/slovo.md)): Plan saved as slovo.plan.
+- **SmartVerses** ([smartverses.md](../indie/smartverses.md)): Playlists and programs.
+- **SoftPresenter** ([softpresenter.md](../indie/softpresenter.md)): Playlist of songs, Bible, pictures, videos, media playlists, headers, placeholders shown as one scroll.
+- **SoftProjector** ([softprojector.md](../indie/softprojector.md)): Service Schedule of Bible, songs, slideshows, media, announcements saved as .spsc.
+- **SolideoWorship** ([solideoworship.md](../indie/solideoworship.md)): Schedule of songs, verses, media.
+- **SongPro** ([songpro.md](../indie/songpro.md)): Multiple plans, merge, drag reorder, favourites.
+- **TajiCast** ([tajicast.md](../indie/tajicast.md)): "Today's set" of songs, readings, slides, videos.
+- **TopPresenter** ([top-presenter.md](../indie/top-presenter.md)): Sessions (.tpschedule) with slide-by-slide runner.
+- **U-Control** ([u-control.md](../indie/u-control.md)): Service orders.
+- **VerseVIEW** ([verseview.md](../indie/verseview.md)): Scheduling.
+- **Perez (VideoPsalm GPUI)** ([videopsalm-gpui.md](../indie/videopsalm-gpui.md)): Mixed agenda of songs, Bible, image, video, audio, PDF, PPTX, web, clock, alert as portable JSON.
+- **Worship Him** ([worship-him.md](../indie/worship-him.md)): Cue lists saved as files with date names.
+- **WorshipPresenter (KR)** ([worship-presenter-kr.md](../indie/worship-presenter-kr.md)): Cue sheet of Bible, lyrics, hymn PPT, notices, images, video, camera.
+- **Worship Q** ([worship-q.md](../indie/worship-q.md)): Dated run sheets on a calendar with pinned items.
+- **Worship Studio** ([worship-studio.md](../indie/worship-studio.md)): Playlist folders referencing songs.
+- **WorshipFlow Presenter** ([worshipflow-presenter.md](../indie/worshipflow-presenter.md)): Drag-and-drop service builder.
+- **WorshipScreen** ([worshipscreen.md](../indie/worshipscreen.md)): Playlist of songs, Bible, images, videos.

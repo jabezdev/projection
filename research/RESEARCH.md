@@ -61,9 +61,13 @@ Unverified names to check before adding rows: SongPro, Lumen, Visual Worship, Wo
 
 ## Phase 2: indie apps in depth (started 2026-12-03)
 
-- Step 1: a discovery agent follows [_discovery.txt](_discovery.txt) and writes `indie/_candidates.md` (new apps plus the 31 already surveyed in indie-presenters.md, with slugs).
+- Step 1: a discovery agent wrote `indie/_candidates.md` (new apps plus the 31 already surveyed in indie-presenters.md, with slugs).
 - Step 2: one agent per app, one at a time, with the normal brief but writing to `research/indie/{SLUG}.md`:
   > Read /home/jabez/Projects/magi/projection-rust/research/_brief.txt and follow it exactly, substituting: {NAME} = …; {SLUG} = …; {HINT} = …. Write the file to research/indie/{SLUG}.md instead of research/{SLUG}.md.
 - Progress is tracked in the Status column of `indie/_candidates.md`.
-- 2026-12-03: 13 of 92 done. The Claude weekly limit hit (resets Dec 4, 7pm Manila); the hourly watchdog continues on Antigravity Gemini Carbon when its quota resets. Run `research/_next.sh` to see the next app.
 - 2026-12-03: Phase 2 complete. All 92 indie apps have files in `indie/` (first 14 full brief, the rest the lite brief with an "Innovative ideas" section).
+
+## Phase 3: comparisons (2026-12-03)
+
+- [decisions/](decisions/README.md): design decisions by area, from tech stack to remotes, with the options each product takes and how it builds them.
+- [features/](features/README.md): one file per feature (257) listing every product that has it and how, built from all 115 product files. Progress was tracked in `features/_tracker.md`.

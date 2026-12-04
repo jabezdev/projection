@@ -1,0 +1,241 @@
+# Feature research tracker
+
+Each product file is read (minus history and sources) and its features appended to `features/<slug>.md`. Slugs are in `_taxonomy.txt`.
+
+- [x] gpresenter.md
+- [x] freeshow.md
+- [x] propresenter.md
+- [x] easyworship.md
+- [x] proclaim.md
+- [x] mediashout.md
+- [x] worshiptools-presenter.md
+- [x] songshow-plus.md
+- [x] holyrics.md
+- [x] videopsalm.md
+- [x] songbeamer.md
+- [x] zionworx.md
+- [x] easislides.md
+- [x] openlp.md
+- [x] opensong.md
+- [x] quelea.md
+- [x] theopenpresenter.md
+- [x] openworship.md
+- [x] openworship-inno8.md
+- [x] church-presenter.md
+- [x] projecton.md
+- [x] worship-net.md
+- [x] lyricue.md
+- [x] indie/acts2-phyto.md
+- [x] indie/anchorcast.md
+- [x] indie/anthem.md
+- [x] indie/arabic-church-assistant.md
+- [x] indie/barymusic.md
+- [x] indie/bible-presenter-tn.md
+- [x] indie/bible-projector-cn.md
+- [x] indie/bible-song-pro.md
+- [x] indie/bibletime-presenter.md
+- [x] indie/big-screen.md
+- [x] indie/cantara.md
+- [x] indie/cecylia.md
+- [x] indie/ceflyrics.md
+- [x] indie/chrome-bible-utilities.md
+- [x] indie/church-projector-de.md
+- [x] indie/clearstage.md
+- [x] indie/cloud-of-worship.md
+- [x] indie/crater.md
+- [x] indie/cueworship-slides.md
+- [x] indie/datasoul.md
+- [x] indie/dauf.md
+- [x] indie/diatar.md
+- [x] indie/emetpro.md
+- [x] indie/epicworship.md
+- [x] indie/eucaly.md
+- [x] indie/floodlight-presenter.md
+- [x] indie/freeworship.md
+- [x] indie/gods-assembly-songbook.md
+- [x] indie/gospel-presenter.md
+- [x] indie/gospelslides.md
+- [x] indie/gottesdienst-regie.md
+- [x] indie/himnova-live.md
+- [x] indie/isingworship.md
+- [x] indie/kinak.md
+- [x] indie/lentera-worship.md
+- [x] indie/live-church-captions.md
+- [x] indie/lumen-orisabinone.md
+- [x] indie/lumen-presenter-gowtham.md
+- [x] indie/lumen-presenter.md
+- [x] indie/luxpresenter.md
+- [x] indie/lyrical.md
+- [x] indie/lyricdisplay.md
+- [x] indie/lyrix-cast.md
+- [x] indie/messageflow-media.md
+- [x] indie/omni-presenter.md
+- [x] indie/open-adoration.md
+- [x] indie/openpresenter-open-mission.md
+- [x] indie/open-sacred-music.md
+- [x] indie/openworship-jaycho.md
+- [x] indie/orthodox-presenter.md
+- [x] indie/pewbeam.md
+- [x] indie/piano-louvor-ja.md
+- [x] indie/praisebase-presenter.md
+- [x] indie/praisenter.md
+- [x] indie/projecult.md
+- [x] indie/prompt-live.md
+- [x] indie/proyecthor.md
+- [x] indie/ramedia.md
+- [x] indie/reuna-presenter.md
+- [x] indie/royman-worship-app.md
+- [x] indie/salmospro.md
+- [x] indie/scripture-pod.md
+- [x] indie/sdb2.md
+- [x] indie/serif.md
+- [x] indie/sermon.md
+- [x] indie/show-slid.md
+- [x] indie/slovo.md
+- [x] indie/smartverses.md
+- [x] indie/softpresenter.md
+- [x] indie/softprojector.md
+- [x] indie/solideoworship.md
+- [x] indie/songpro.md
+- [x] indie/tajicast.md
+- [x] indie/top-presenter.md
+- [x] indie/u-control.md
+- [x] indie/versecast.md
+- [x] indie/verseview.md
+- [x] indie/vezy-worship.md
+- [x] indie/videopsalm-gpui.md
+- [x] indie/visiobible.md
+- [x] indie/vista-presenter.md
+- [x] indie/voxxa.md
+- [x] indie/worship-deck.md
+- [x] indie/worshipflow-presenter.md
+- [x] indie/worship-him.md
+- [x] indie/worship-presentation-assistant.md
+- [x] indie/worship-presenter-kr.md
+- [x] indie/worship-q.md
+- [x] indie/worshipscreen.md
+- [x] indie/worshipstorm-projector.md
+- [x] indie/worship-studio.md
+- [x] indie/zioncast.md
+- [x] indie-presenters.md (all 31 apps have their own indie/ file)
+
+## Gap pass (text cut off in the first read: tails of long lines, lines past 100, tech stack past 8 lines)
+
+- [x] gap indie/isingworship.md
+- [x] gap indie/worshipflow-presenter.md
+- [x] gap indie/royman-worship-app.md
+- [x] gap indie/projecult.md
+- [x] gap indie/top-presenter.md
+- [x] gap indie/lyrical.md
+- [x] gap indie/lyrix-cast.md
+- [x] gap indie/freeworship.md
+- [x] gap indie/emetpro.md
+- [x] gap indie/cecylia.md
+- [x] gap indie/salmospro.md
+- [x] gap indie/luxpresenter.md
+- [x] gap indie/gospelslides.md
+- [x] gap indie/chrome-bible-utilities.md
+- [x] gap indie/sermon.md
+- [x] gap indie/voxxa.md
+- [x] gap indie/show-slid.md
+- [x] gap indie/serif.md
+- [x] gap indie/verseview.md
+- [x] gap indie/lentera-worship.md
+- [x] gap indie/pewbeam.md
+- [x] gap indie/church-projector-de.md
+- [x] gap indie/worship-deck.md
+- [x] gap indie/acts2-phyto.md
+- [x] gap indie/cueworship-slides.md
+- [x] gap indie/barymusic.md
+- [x] gap indie/gottesdienst-regie.md
+- [x] gap indie/prompt-live.md
+- [x] gap indie/lumen-presenter-gowtham.md
+- [x] gap indie/worship-studio.md
+- [x] gap indie/messageflow-media.md
+- [x] gap indie/worship-him.md
+- [x] gap indie/gospel-presenter.md
+- [x] gap indie/zioncast.md
+- [x] gap indie/anchorcast.md
+- [x] gap indie/kinak.md
+- [x] gap indie/bibletime-presenter.md
+- [x] gap indie/bible-presenter-tn.md
+- [x] gap indie/proyecthor.md
+- [x] gap indie/open-sacred-music.md
+- [x] gap indie/gods-assembly-songbook.md
+- [x] gap indie/tajicast.md
+- [x] gap indie/u-control.md
+- [x] gap indie/videopsalm-gpui.md
+- [x] gap indie/lumen-orisabinone.md
+- [x] gap indie/vista-presenter.md
+- [x] gap indie/open-adoration.md
+- [x] gap indie/visiobible.md
+- [x] gap indie/worshipscreen.md
+- [x] gap indie/versecast.md
+- [x] gap indie/bible-song-pro.md
+- [x] gap indie/himnova-live.md
+- [x] gap indie/cloud-of-worship.md
+- [x] gap indie/dauf.md
+- [x] gap indie/diatar.md
+- [x] gap indie/eucaly.md
+- [x] gap indie/vezy-worship.md
+- [x] gap indie/bible-projector-cn.md
+- [x] gap indie/omni-presenter.md
+- [x] gap indie/live-church-captions.md
+- [x] gap indie/worshipstorm-projector.md
+- [x] gap indie/lumen-presenter.md
+- [x] gap indie/worship-q.md
+- [x] gap indie/scripture-pod.md
+- [x] gap indie/openworship-jaycho.md
+- [x] gap indie/worship-presentation-assistant.md
+- [x] gap indie/worship-presenter-kr.md
+- [x] gap indie/solideoworship.md
+- [x] gap indie/slovo.md
+- [x] gap indie/piano-louvor-ja.md
+- [x] gap indie/openpresenter-open-mission.md
+- [x] gap indie/reuna-presenter.md
+- [x] gap indie/clearstage.md
+- [x] gap indie/floodlight-presenter.md
+- [x] gap indie/smartverses.md
+- [x] gap indie/songpro.md
+- [x] gap indie/big-screen.md
+- [x] gap indie/anthem.md
+- [x] gap indie/ceflyrics.md
+- [x] gap indie/ramedia.md
+- [x] gap indie/orthodox-presenter.md
+- [x] gap indie/softprojector.md
+- [x] gap indie/arabic-church-assistant.md
+- [x] gap indie/sdb2.md
+- [x] gap indie/datasoul.md
+- [x] gap indie/epicworship.md
+- [x] gap indie/praisebase-presenter.md
+- [x] gap indie/praisenter.md
+- [x] gap indie/cantara.md
+- [x] gap indie/softpresenter.md
+- [x] gap indie/crater.md
+- [x] gap indie/lyricdisplay.md
+
+## Gap pass, majors (intro and tech stack skipped in first read; long feature lines cut in 8 files)
+
+- [x] gap projecton.md
+- [x] gap easyworship.md
+- [x] gap easislides.md
+- [x] gap songshow-plus.md
+- [x] gap mediashout.md
+- [x] gap worshiptools-presenter.md
+- [x] gap openworship-inno8.md
+- [x] gap videopsalm.md
+- [x] gap openlp.md
+- [x] gap zionworx.md
+- [x] gap openworship.md
+- [x] gap propresenter.md
+- [x] gap holyrics.md
+- [x] gap opensong.md
+- [x] gap theopenpresenter.md
+- [x] gap lyricue.md
+- [x] gap songbeamer.md
+- [x] gap quelea.md
+- [x] gap proclaim.md
+- [x] gap church-presenter.md
+- [x] gap worship-net.md
+- [x] gap freeshow.md (read in full except intro)
+- [x] gap gpresenter.md (read in full)

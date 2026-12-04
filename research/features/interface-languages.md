@@ -1,0 +1,76 @@
+# Interface languages
+
+Translated operator interface.
+
+## Products
+- **G-Presenter** ([gpresenter.md](../gpresenter.md)): 14 UI languages (EN, ES, IT, PT, Tagalog, KO, FR, ZH, HI, AR, ID, TA, RU, UK), most machine-translated.
+- **FreeShow** ([freeshow.md](../freeshow.md)): 31 locales, community-translated on Transifex.
+- **ProPresenter** ([propresenter.md](../propresenter.md)): About 10 languages following the OS (EN, ES, PT, FR, DE, KO, RU, NO, ZH-Hans, CS); Windows has a Preferred Language menu.
+- **Proclaim** ([proclaim.md](../proclaim.md)): English, Spanish, Brazilian Portuguese (restart needed).
+- **MediaShout** ([mediashout.md](../mediashout.md)): English, Spanish, Portuguese, French (v6), Swedish, Ukrainian. Localisation since 7.5.
+- **WorshipTools Presenter** ([worshiptools-presenter.md](../worshiptools-presenter.md)): 9 languages (EN, DE, ES, UK, IT, KO, PT, FR, RU added 2026).
+- **Holyrics** ([holyrics.md](../holyrics.md)): 27 UI languages, some AI-translated since 2.28.0; non-Latin alphabet option. AI-translated interface strings; i18n repo.
+- **VideoPsalm** ([videopsalm.md](../videopsalm.md)): 28+ languages, many machine-translated; volunteer translators from ~30 countries.
+- **SongBeamer** ([songbeamer.md](../songbeamer.md)): German and English. Site and docs almost entirely German; English site older.
+- **EasiSlides** ([easislides.md](../easislides.md)): Downloadable language files; users make translations in Excel (tab-delimited, CJK) and email them back.
+- **OpenLP** ([openlp.md](../openlp.md)): 35 translation files of varying completeness.
+- **OpenSong** ([opensong.md](../opensong.md)): 20 language XML files; translators' mailing list.
+- **Quelea** ([quelea.md](../quelea.md)): 25 language files incl. Punjabi and Swahili.
+- **OpenWorship (openworship.app)** ([openworship.md](../openworship.md)): English built in; 87 language plugins (dictionary, assistant, Bible names) installed from settings. 87-folder language pack system; Khmer pack with Battambang fonts first.
+- **Church Presenter** ([church-presenter.md](../church-presenter.md)): 35 UI languages incl. Kazakh, Uzbek, Nepali, Lao, Tagalog, Swahili, Tahitian; RTL layout for Arabic and Persian.
+- **Lyricue** ([lyricue.md](../lyricue.md)): ~15 languages via Launchpad.
+- **BaryMusic** ([barymusic.md](../indie/barymusic.md)): Polish and English.
+- **Bible Song Pro (Studio)** ([bible-song-pro.md](../indie/bible-song-pro.md)): English, Spanish, French, Portuguese.
+- **BibleTime presenter** ([bibletime-presenter.md](../indie/bibletime-presenter.md)): English, Spanish, Portuguese.
+- **Big Screen** ([big-screen.md](../indie/big-screen.md)): Language selector per organisation/location.
+- **Cantara** ([cantara.md](../indie/cantara.md)): 2.x 5+ languages (.po files); 3.x English and German with key tests. English, German, Chinese, Spanish.
+- **CEFLYRICS** ([ceflyrics.md](../indie/ceflyrics.md)): Spanish.
+- **Church-Projector (DE)** ([church-projector-de.md](../indie/church-projector-de.md)): German and English. German and English.
+- **Crater** ([crater.md](../indie/crater.md)): 21 languages switched live; `.qm` drop-ins; Arabic RTL text without mirrored layout. 21 languages switchable live; Arabic RTL text without mirrored layout; drop-in .qm files.
+- **Datasoul** ([datasoul.md](../indie/datasoul.md)): English, Brazilian Portuguese, German, French Canadian. Brazilian Portuguese and German plus translations.
+- **Diatár** ([diatar.md](../indie/diatar.md)): Hungarian-first ARB localisation.
+- **EmetPro** ([emetpro.md](../indie/emetpro.md)): English, Spanish, Italian. English, Spanish, Italian.
+- **EpicWorship** ([epicworship.md](../indie/epicworship.md)): English, Portuguese-Brazil, Czech by system locale.
+- **Floodlight Presenter** ([floodlight-presenter.md](../indie/floodlight-presenter.md)): Translations via po directory.
+- **FreeWorship** ([freeworship.md](../indie/freeworship.md)): UI languages selectable.
+- **Gospel Presenter** ([gospel-presenter.md](../indie/gospel-presenter.md)): Swedish and English.
+- **GottesdienstRegie** ([gottesdienst-regie.md](../indie/gottesdienst-regie.md)): 17 UI languages plus 31 German regional dialect variants.
+- **Himnova Live** ([himnova-live.md](../indie/himnova-live.md)): EN, ES, IT, PT with compile-time key checks. English, Spanish, Italian, Portuguese; text format shared by four language header sets.
+- **Kinak** ([kinak.md](../indie/kinak.md)): Slovak.
+- **Lumen Presenter (Orisabinone)** ([lumen-orisabinone.md](../indie/lumen-orisabinone.md)): English, French, Spanish, Portuguese.
+- **Cantica / Lumen Presenter (gowthamrajum)** ([lumen-presenter-gowtham.md](../indie/lumen-presenter-gowtham.md)): Bilingual Telugu/English.
+- **LyricDisplay** ([lyricdisplay.md](../indie/lyricdisplay.md)): English only. English only; Unicode lyrics with Intl.Segmenter.
+- **MessageFlow Media** ([messageflow-media.md](../indie/messageflow-media.md)): English, French, Kiswahili; language switches the whole content set.
+- **Omni Presenter** ([omni-presenter.md](../indie/omni-presenter.md)): English, Brazilian Portuguese, Spanish. English, Brazilian Portuguese, Spanish via Fluent.
+- **OpenAdoration** ([open-adoration.md](../indie/open-adoration.md)): English and Spanish. English and Spanish.
+- **Open Sacred Music** ([open-sacred-music.md](../indie/open-sacred-music.md)): 135-language UI (machine-translated, rough ones labelled) with RTL mirroring. Many languages incl. right-to-left mirroring; weak drafts labelled.
+- **OpenPresenter (open-mission)** ([openpresenter-open-mission.md](../indie/openpresenter-open-mission.md)): Portuguese (pt-BR).
+- **OpenWorship (Jay Cho)** ([openworship-jaycho.md](../indie/openworship-jaycho.md)): react-i18next, Korean-first. English and Korean.
+- **LouvorJA PIANO** ([piano-louvor-ja.md](../indie/piano-louvor-ja.md)): 15 languages. 15 languages.
+- **PraiseBase Presenter** ([praisebase-presenter.md](../indie/praisebase-presenter.md)): German and English. Default de-CH; editable German lists for languages, tags, parts.
+- **Praisenter** ([praisenter.md](../indie/praisenter.md)): English shipped; user-added properties locales. Locale files in .praisenter3/locales.
+- **Prompt-Live** ([prompt-live.md](../indie/prompt-live.md)): French and English.
+- **RAMEDIA** ([ramedia.md](../indie/ramedia.md)): Indonesian default, English.
+- **SalmosPro** ([salmospro.md](../indie/salmospro.md)): Brazilian Portuguese.
+- **Scripture Pod** ([scripture-pod.md](../indie/scripture-pod.md)): Selectable UI language.
+- **Sermon** ([sermon.md](../indie/sermon.md)): Ten languages.
+- **Show Slid** ([show-slid.md](../indie/show-slid.md)): Brazilian Portuguese only.
+- **Slovo** ([slovo.md](../indie/slovo.md)): Ukrainian, English, Russian, German via VisioBible-style .lng files.
+- **SoftPresenter** ([softpresenter.md](../indie/softpresenter.md)): English, Spanish, Russian, Ukrainian, German.
+- **SoftProjector** ([softprojector.md](../indie/softprojector.md)): English, Russian, German, Czech, Ukrainian, Armenian, switch without restart. Qt Linguist translations cs, de, hy, ru, ua.
+- **SolideoWorship** ([solideoworship.md](../indie/solideoworship.md)): English and Indonesian chosen once via installer or env; build fails on bad keys.
+- **TopPresenter** ([top-presenter.md](../indie/top-presenter.md)): Six UI languages.
+- **U-Control** ([u-control.md](../indie/u-control.md)): Portuguese. Portuguese and English.
+- **VezyWorship** ([vezy-worship.md](../indie/vezy-worship.md)): Dutch.
+- **Perez (VideoPsalm GPUI)** ([videopsalm-gpui.md](../indie/videopsalm-gpui.md)): English and French.
+- **VisioBible** ([visiobible.md](../indie/visiobible.md)): Multilingual UI with built-in translation editor.
+- **WorshipDeck** ([worship-deck.md](../indie/worship-deck.md)): English and Indonesian.
+- **Worship Him** ([worship-him.md](../indie/worship-him.md)): English.
+- **Worship Presentation Assistant** ([worship-presentation-assistant.md](../indie/worship-presentation-assistant.md)): Turkish, English, Spanish, German, Korean (Arabic in source).
+- **WorshipPresenter (KR)** ([worship-presenter-kr.md](../indie/worship-presenter-kr.md)): Korean and English.
+- **Worship Q** ([worship-q.md](../indie/worship-q.md)): English, Simplified and Traditional Chinese.
+- **Worship Studio** ([worship-studio.md](../indie/worship-studio.md)): Korean and English via DOM translation layer.
+- **WorshipScreen** ([worshipscreen.md](../indie/worshipscreen.md)): English and Ukrainian.
+- **ProyecThor** ([proyecthor.md](../indie/proyecthor.md)): Mainly Spanish with translations.
+- **Reuna Presenter** ([reuna-presenter.md](../indie/reuna-presenter.md)): Spanish, English, Portuguese (BR).
+- **Worship.NET** ([worship-net.md](../worship-net.md)): English only.

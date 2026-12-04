@@ -1,0 +1,68 @@
+# macOS app
+
+Runs as a macOS desktop app.
+
+## Products
+- **FreeShow** ([freeshow.md](../freeshow.md)): DMG/ZIP for x64 and arm64, notarised; macOS 13+ on current beta (drops old macOS when Chromium does).
+- **ProPresenter** ([propresenter.md](../propresenter.md)): Swift/AppKit/SwiftUI with Metal; Apple Silicon recommended; HDR not on Intel Macs. macOS 14+ (26 recommended); Metal; Apple Silicon recommended; HDR not on Intel Macs.
+- **EasyWorship** ([easyworship.md](../easyworship.md)): Mac port (2019) of the Delphi code base (FMX inferred); macOS 14+; Helper process needs permissions. Native macOS 14+ since 8.0.44 (Delphi FMX inferred).
+- **Proclaim** ([proclaim.md](../proclaim.md)): Native Mac app sharing features and release numbers with Windows. Intel and Apple Silicon DMGs; updates install on shutdown.
+- **MediaShout** ([mediashout.md](../mediashout.md)): MediaShout 6 for Mac still sold (Intel and Apple Silicon). Separate MediaShout 6 line for Mac (Intel and Apple Silicon).
+- **WorshipTools Presenter** ([worshiptools-presenter.md](../worshiptools-presenter.md)): macOS 13+, Intel and Apple Silicon.
+- **Holyrics** ([holyrics.md](../holyrics.md)): Mac build needing Java 8 or with Java bundled. Needs Java 8 or bundled-Java build.
+- **SongBeamer** ([songbeamer.md](../songbeamer.md)): macOS 10.15–Tahoe build; no stage monitor (2020) and limited PowerPoint on Mac. Separate smaller port (no stage monitor, congregation messages or PowerPoint embedding), not notarized.
+- **OpenLP** ([openlp.md](../openlp.md)): macOS build (VLC bundled since 3.0). Unsigned builds (no Apple certificate for lack of funds); Apple Silicon since 3.1.
+- **OpenSong** ([opensong.md](../opensong.md)): macOS 10.13+ signed, notarised; native fullscreen. Signed notarised pkg, 10.13+, universal; not macOS 26.
+- **Quelea** ([quelea.md](../quelea.md)): macOS build (Keynote not supported). Packr x64 app with Zulu JRE (Rosetta on Apple Silicon); needs GStreamer framework.
+- **theopenpresenter** ([theopenpresenter.md](../theopenpresenter.md)): Studio and kiosk for Apple Silicon and Intel. Apple Silicon Studio, signed.
+- **OpenWorship (openworship.app)** ([openworship.md](../openworship.md)): DMG build. dmg/zip arm64 and x64 with notarization instructions.
+- **Open Worship (Inno8)** ([openworship-inno8.md](../openworship-inno8.md)): arm64 build only; Gatekeeper right-click open. arm64 dmg, unsigned.
+- **Church Presenter** ([church-presenter.md](../church-presenter.md)): Signed and notarised DMG (arm64, x86_64); macOS 11+. Signed and notarised DMGs (arm64 and x86_64) on JetBrains Runtime.
+- **AnchorCast** ([anchorcast.md](../indie/anchorcast.md)): Apple Silicon and Intel builds; no Linux build published. Apple Silicon and Intel.
+- **Anthem (Euthus)** ([anthem.md](../indie/anthem.md)): Native Swift/SwiftUI, macOS 14+, Sparkle updates; unsigned. macOS 14+ Apple Silicon and Intel; Sparkle with EdDSA signatures.
+- **Arabic Church Assistant** ([arabic-church-assistant.md](../indie/arabic-church-assistant.md)): Shell bundle build script (codesign/notarize). Signed and notarized for Apple Silicon 14+ and Intel 13.4+.
+- **Bible Song Pro (Studio)** ([bible-song-pro.md](../indie/bible-song-pro.md)): Studio for Mac incl. MLX Whisper on Apple Silicon. arm64 and x64.
+- **BibleTime presenter** ([bibletime-presenter.md](../indie/bibletime-presenter.md)): Electron arm64/x64.
+- **Cantara** ([cantara.md](../indie/cantara.md)): Unsigned/ad-hoc builds. 2.x unsigned zip; 3.x DMGs signed ad hoc.
+- **Church-Projector (DE)** ([church-projector-de.md](../indie/church-projector-de.md)): macOS x64/arm64 app zips. x64 and arm64.
+- **Crater** ([crater.md](../indie/crater.md)): DMG/zip, ad-hoc signed ("damaged" warnings). macOS 14+ (Gatekeeper "damaged" warning open issue).
+- **CueWorship Slides** ([cueworship-slides.md](../indie/cueworship-slides.md)): Mac app (Apple Silicon, macOS 12+) drives projector and TVs. Mac app (Apple silicon, macOS 12+) or run from a phone.
+- **Datasoul** ([datasoul.md](../indie/datasoul.md)): Mac .app bundle.
+- **EmetPro** ([emetpro.md](../indie/emetpro.md)): macOS 10.15+. Universal dmg, 10.15+.
+- **EpicWorship** ([epicworship.md](../indie/epicworship.md)): Java app bundle; 2026 DMGs. 1.x javapackager app; 2026 DMGs ad-hoc signed.
+- **eucaly** ([eucaly.md](../indie/eucaly.md)): Native Swift/SwiftUI + AppKit; Apple Silicon, macOS 26+; notarised; Sparkle updates. Apple Silicon, macOS 26+, notarized and self-updating.
+- **Floodlight Presenter** ([floodlight-presenter.md](../indie/floodlight-presenter.md)): Zip bundle. Zip bundle with platform shims.
+- **Gospel Presenter** ([gospel-presenter.md](../indie/gospel-presenter.md)): Electron desktop. Electron build.
+- **GottesdienstRegie** ([gottesdienst-regie.md](../indie/gottesdienst-regie.md)): DMG/ZIP x64 and arm64. x64/arm64 DMG and ZIP.
+- **Himnova Live** ([himnova-live.md](../indie/himnova-live.md)): macOS 13+ Apple Silicon.
+- **iSingWorship** ([isingworship.md](../indie/isingworship.md)): PKG (Apple Silicon).
+- **Live Church Captions (Church Cap)** ([live-church-captions.md](../indie/live-church-captions.md)): Menu-bar app (no Intel build). Apple Silicon, signed and notarized.
+- **Lumen Presenter (Orisabinone)** ([lumen-orisabinone.md](../indie/lumen-orisabinone.md)): macOS 12+ Apple Silicon and Intel. macOS 12+ Apple Silicon and Intel dmg.
+- **Cantica / Lumen Presenter (gowthamrajum)** ([lumen-presenter-gowtham.md](../indie/lumen-presenter-gowtham.md)): DMG; Homebrew cask. Intel and Apple Silicon DMGs, unsigned; Homebrew tap.
+- **LyricDisplay** ([lyricdisplay.md](../indie/lyricdisplay.md)): DMG (Apple Silicon and Intel); unsigned, no in-app update on Mac. macOS 13+ arm64 and x64 DMG/ZIP.
+- **Omni Presenter** ([omni-presenter.md](../indie/omni-presenter.md)): Rust build. tar.gz, unsigned.
+- **OpenPresenter (open-mission)** ([openpresenter-open-mission.md](../indie/openpresenter-open-mission.md)): Desktop build. arm64 and x64.
+- **OpenWorship (Jay Cho)** ([openworship-jaycho.md](../indie/openworship-jaycho.md)): Notarised DMG.
+- **Pewbeam** ([pewbeam.md](../indie/pewbeam.md)): Apple Silicon and Intel.
+- **LouvorJA PIANO** ([piano-louvor-ja.md](../indie/piano-louvor-ja.md)): Electron build.
+- **Praisenter** ([praisenter.md](../indie/praisenter.md)): Mac App Store (macOS 13+), DMG. Mac App Store pkg plus adhoc DMG; Intel, Apple Silicon, universal.
+- **Prompt-Live** ([prompt-live.md](../indie/prompt-live.md)): PyQt6 app for Intel/ARM.
+- **ProyecThor** ([proyecthor.md](../indie/proyecthor.md)): Apple Silicon .dmg.
+- **RAMEDIA** ([ramedia.md](../indie/ramedia.md)): Apple Silicon and Intel builds.
+- **Reuna Presenter** ([reuna-presenter.md](../indie/reuna-presenter.md)): Same kiosk wrapper. Direct download for macOS 13+, background update installs on quit.
+- **Scripture Pod** ([scripture-pod.md](../indie/scripture-pod.md)): Tauri .dmg.
+- **SDB2** ([sdb2.md](../indie/sdb2.md)): Java cross-platform build. JRE-less zip with Java 25+.
+- **Sermon** ([sermon.md](../indie/sermon.md)): macOS 11+ universal arm64/x86_64.
+- **Slovo** ([slovo.md](../indie/slovo.md)): Swift/AppKit macOS 11+ app with Metal compositor inferred.
+- **SmartVerses** ([smartverses.md](../indie/smartverses.md)): arm64 and x64 desktop app, 134–278 MB.
+- **SoftPresenter** ([softpresenter.md](../indie/softpresenter.md)): Rust app for macOS 11+ Apple silicon and Intel; AVFoundation video.
+- **SoftProjector** ([softprojector.md](../indie/softprojector.md)): DMG/zip.
+- **SolideoWorship** ([solideoworship.md](../indie/solideoworship.md)): Ad hoc signed, un-notarised bundle.
+- **TopPresenter** ([top-presenter.md](../indie/top-presenter.md)): Native SwiftUI/SwiftData for macOS 15.7+, App Sandbox.
+- **VerseVIEW** ([verseview.md](../indie/verseview.md)): Mac builds (AIR era needed Rosetta).
+- **Perez (VideoPsalm GPUI)** ([videopsalm-gpui.md](../indie/videopsalm-gpui.md)): Unsigned DMG.
+- **Voxxa** ([voxxa.md](../indie/voxxa.md)): DMG.
+- **Worship Presentation Assistant** ([worship-presentation-assistant.md](../indie/worship-presentation-assistant.md)): Electron build.
+- **WorshipPresenter (KR)** ([worship-presenter-kr.md](../indie/worship-presenter-kr.md)): Unsigned DMG (unverified paths).
+- **Worship Q** ([worship-q.md](../indie/worship-q.md)): Signed and notarized with Developer ID.
+- **WorshipStorm Projector** ([worshipstorm-projector.md](../indie/worshipstorm-projector.md)): Classic runs on Mac; visionOS listed.

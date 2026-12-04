@@ -1,0 +1,58 @@
+# Countdown and timers
+
+Countdown, count up, count to time.
+
+## Products
+- **G-Presenter** ([gpresenter.md](../gpresenter.md)): Countdown modes duration, target time, current clock; designs saved as templates; show on output, stage or both; add/remove time from phone.
+- **FreeShow** ([freeshow.md](../freeshow.md)): counter, clock (to time of day), event (to calendar event), PCO Live; digital, line or circle.
+- **ProPresenter** ([propresenter.md](../propresenter.md)): Time of Day, Countdown to time, Timer, Elapsed, video countdowns, PCO Live timers.
+- **EasyWorship** ([easyworship.md](../easyworship.md)): Countdown clocks; countdown media in store.
+- **Proclaim** ([proclaim.md](../proclaim.md)): Countdown clocks (default 5 min) with custom look; count-up/down confidence timers; timer cues relative to service start; countdown videos.
+- **MediaShout** ([mediashout.md](../mediashout.md)): Timer/clock object count down/up, disappear or hold at zero, 12-hour option, per cue.
+- **WorshipTools Presenter** ([worshiptools-presenter.md](../worshiptools-presenter.md)): Count down, count up, countdown to time (F6); per-countdown template; continue past zero.
+- **SongShow Plus** ([songshow-plus.md](../songshow-plus.md)): Timers (Pro) as video formats; count to next quarter/half/hour.
+- **Holyrics** ([holyrics.md](../holyrics.md)): Countdown with multi-text by remaining time and end action; stopwatch; media remaining time.
+- **VideoPsalm** ([videopsalm.md](../videopsalm.md)): Countdown and stopwatch behind lyrics.
+- **SongBeamer** ([songbeamer.md](../songbeamer.md)): Countdown/stopwatch objects with background video; optional run past expiry; red on stage when expired.
+- **ZionWorx** ([zionworx.md](../zionworx.md)): Video countdown showing time left.
+- **EasiSlides** ([easislides.md](../easislides.md)): Countdown via time tags and clock.
+- **Quelea** ([quelea.md](../quelea.md)): Countdown items (duration or time of day) with `#` template text, themes, saved `.cdt` timers.
+- **theopenpresenter** ([theopenpresenter.md](../theopenpresenter.md)): Timer plugin (to time or duration); timer in speaker view.
+- **OpenWorship (openworship.app)** ([openworship.md](../openworship.md)): Countdown, clock, stopwatch foreground widgets.
+- **Church Presenter** ([church-presenter.md](../church-presenter.md)): Countdown to duration or clock time with colours and end message; stopwatch.
+- **ProjectOn** ([projecton.md](../projecton.md)): Service countdown bar "Service is starting in…" with start and display times.
+- **AnchorCast** ([anchorcast.md](../indie/anchorcast.md)): Countdown/count-up with negative time blinking red; hide from projector without stopping; standalone Timer app.
+- **Big Screen** ([big-screen.md](../indie/big-screen.md)): Countdown and count-up timers with labels, editable while running.
+- **CEFLYRICS** ([ceflyrics.md](../indie/ceflyrics.md)): Multiple concurrent timers (duration or clock time), fullscreen or corner, completion message.
+- **Church-Projector (DE)** ([church-projector-de.md](../indie/church-projector-de.md)): Countdown turning amber under 1 min then negative red.
+- **ClearStage** ([clearstage.md](../indie/clearstage.md)): `> timer` and `> countdown 9:00am` commands.
+- **Crater** ([crater.md](../indie/crater.md)): Stage timer count-up or 5–60 min countdown; Messages countdown/count-up/clock. Countdown overlay (dim or solid) on projector, mirrors and NDI, stays through Clear and Logo; not on stage.
+- **Datasoul** ([datasoul.md](../indie/datasoul.md)): Timer modes forward, backward, backward with overdue; progress-bar item.
+- **EmetPro** ([emetpro.md](../indie/emetpro.md)): Countdown and clock.
+- **FreeWorship** ([freeworship.md](../indie/freeworship.md)): Timers as service items.
+- **GottesdienstRegie** ([gottesdienst-regie.md](../indie/gottesdienst-regie.md)): 60 countdown presets. Countdown holds until new time; planned vs effective times kept.
+- **Himnova Live** ([himnova-live.md](../indie/himnova-live.md)): Countdown, clock, stopwatch.
+- **Lumen Presenter (Orisabinone)** ([lumen-orisabinone.md](../indie/lumen-orisabinone.md)): Timers described as end time, counted by renderer.
+- **Cantica / Lumen Presenter (gowthamrajum)** ([lumen-presenter-gowtham.md](../indie/lumen-presenter-gowtham.md)): Countdowns run only while on air.
+- **LyricDisplay** ([lyricdisplay.md](../indie/lyricdisplay.md)): Countdown and count-to-time with schedule automation and between-item countdowns. Countdown and Count to Time with .ldsch schedules, between-item countdowns, on track/behind tracking.
+- **OpenPresenter (open-mission)** ([openpresenter-open-mission.md](../indie/openpresenter-open-mission.md)): Global countdown with presets and +1m/+5m.
+- **Pewbeam** ([pewbeam.md](../indie/pewbeam.md)): Named stage timers on a run order importable from photo/PDF/text; timer yields to content.
+- **LouvorJA PIANO** ([piano-louvor-ja.md](../indie/piano-louvor-ja.md)): Countdown, clock, absolute-deadline timers.
+- **Praisenter** ([praisenter.md](../indie/praisenter.md)): Countdown component (to date, recurring time, duration). Countdown to date/time, recurring time-only, or duration that restarts; Stop at zero or negative.
+- **ProyecThor** ([proyecthor.md](../indie/proyecthor.md)): Clock and countdowns.
+- **Reuna Presenter** ([reuna-presenter.md](../indie/reuna-presenter.md)): Countdown items.
+- **Sermon** ([sermon.md](../indie/sermon.md)): Countdown, stopwatch, days-to-event, scheduled start.
+- **SmartVerses** ([smartverses.md](../indie/smartverses.md)): Stage Assist countdown or countdown-to-time with automations per session.
+- **SoftPresenter** ([softpresenter.md](../indie/softpresenter.md)): Count down, to time of day, count up.
+- **SongPro** ([songpro.md](../indie/songpro.md)): Countdown with auto-start.
+- **VerseCAST** ([versecast.md](../indie/versecast.md)): Multiple countdown timers.
+- **VerseVIEW** ([verseview.md](../indie/verseview.md)): Timers.
+- **VezyWorship** ([vezy-worship.md](../indie/vezy-worship.md)): Countdown or clock placeable in a corner.
+- **Perez (VideoPsalm GPUI)** ([videopsalm-gpui.md](../indie/videopsalm-gpui.md)): Clock, countdown, stopwatch.
+- **Worship Him** ([worship-him.md](../indie/worship-him.md)): Alarm and timer events autostart countdown video.
+- **Worship Presentation Assistant** ([worship-presentation-assistant.md](../indie/worship-presentation-assistant.md)): Countdown slides.
+- **WorshipFlow Presenter** ([worshipflow-presenter.md](../indie/worshipflow-presenter.md)): Countdown.
+- **WorshipScreen** ([worshipscreen.md](../indie/worshipscreen.md)): Countdown or count-to-time with background.
+- **WorshipStorm Projector** ([worshipstorm-projector.md](../indie/worshipstorm-projector.md)): Service countdown.
+- **ZionCast** ([zioncast.md](../indie/zioncast.md)): Countdown with corner placement.
+- **EpicWorship** ([epicworship.md](../indie/epicworship.md)): Weekly repeating alarm to launch items (e.g. MP3) cancelled by clicking a row.

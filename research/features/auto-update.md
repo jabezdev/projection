@@ -1,0 +1,58 @@
+# Auto-update
+
+Checks for and installs updates from inside the app.
+
+## Products
+- **G-Presenter** ([gpresenter.md](../gpresenter.md)): electron-updater against GitHub releases (`latest.yml`).
+- **FreeShow** ([freeshow.md](../freeshow.md)): electron-updater with differential (.blockmap) updates from GitHub Releases.
+- **Proclaim** ([proclaim.md](../proclaim.md)): Background updates with "Relaunch to Update" button (4.20).
+- **MediaShout** ([mediashout.md](../mediashout.md)): Update notifications with skip/defer/install; multiple builds can coexist.
+- **WorshipTools Presenter** ([worshiptools-presenter.md](../worshiptools-presenter.md)): Update check at start.
+- **Holyrics** ([holyrics.md](../holyrics.md)): Offers an automatic update at start when online. Updates itself on start when online.
+- **ZionWorx** ([zionworx.md](../zionworx.md)): Startup update check against vendor server. Check for updates at startup with timeout.
+- **theopenpresenter** ([theopenpresenter.md](../theopenpresenter.md)): electron-updater for Studio; server runtime updates only changed parts. electron-updater; runtime downloads verified with ed25519 and sha256.
+- **Open Worship (Inno8)** ([openworship-inno8.md](../openworship-inno8.md)): electron-updater notifies; user chooses download; installs on quit. electron-updater from GitHub with blockmaps.
+- **Church Presenter** ([church-presenter.md](../church-presenter.md)): In-app download/install with interval; Store installs via Store; launch at login. Reads GitHub releases for installer matching OS and CPU.
+- **ProjectOn** ([projecton.md](../projecton.md)): GitHub release check with skip option; downloads and runs installer. Fetches GitHub releases, downloads first asset to temp, launches it and exits.
+- **AnchorCast** ([anchorcast.md](../indie/anchorcast.md)): electron-updater.
+- **Anthem (Euthus)** ([anthem.md](../indie/anthem.md)): Sparkle appcast with EdDSA signatures (Mac).
+- **Arabic Church Assistant** ([arabic-church-assistant.md](../indie/arabic-church-assistant.md)): ~19 MB delta updates with SHA-256 check, backups, automatic rollback if startup fails. ~19 MB delta zips verified by SHA-256, staged backups, rollback if startup fails.
+- **BibleTime presenter** ([bibletime-presenter.md](../indie/bibletime-presenter.md)): Notice-only: downloads installer to Downloads, nothing installs mid-service.
+- **CEFLYRICS** ([ceflyrics.md](../indie/ceflyrics.md)): electron-updater.
+- **Church-Projector (DE)** ([church-projector-de.md](../indie/church-projector-de.md)): In-app update notice and changelog. Website API for newest release, error reports, feature requests.
+- **ClearStage** ([clearstage.md](../indie/clearstage.md)): GitHub updates verified by SHA-256, installed on close.
+- **Crater** ([crater.md](../indie/crater.md)): GitHub check on launch, SHA-256 verified, installs on click; no Linux self-update. Checks GitHub each launch, downloads on request, verifies SHA-256, installs on click.
+- **eucaly** ([eucaly.md](../indie/eucaly.md)): Signed Sparkle self-updates.
+- **Floodlight Presenter** ([floodlight-presenter.md](../indie/floodlight-presenter.md)): Update notifications parsed from NEWS. Update check via libsoup.
+- **FreeWorship** ([freeworship.md](../indie/freeworship.md)): Squirrel full and delta updates.
+- **GottesdienstRegie** ([gottesdienst-regie.md](../indie/gottesdienst-regie.md)): GitHub auto-update with rollback to previous version.
+- **Himnova Live** ([himnova-live.md](../indie/himnova-live.md)): In-app updates with sha512 check.
+- **Cantica / Lumen Presenter (gowthamrajum)** ([lumen-presenter-gowtham.md](../indie/lumen-presenter-gowtham.md)): electron-updater.
+- **Lumen Presenter (blue-tj01)** ([lumen-presenter.md](../indie/lumen-presenter.md)): electron-updater installs on next close only.
+- **LuxPresenter** ([luxpresenter.md](../indie/luxpresenter.md)): GitHub release update checker; tiny patch zips.
+- **LyricDisplay** ([lyricdisplay.md](../indie/lyricdisplay.md)): electron-updater (not on Mac). electron-updater with blockmap verification; manual confirmation gated by Live Safety.
+- **OpenPresenter (open-mission)** ([openpresenter-open-mission.md](../indie/openpresenter-open-mission.md)): GitHub Releases updater.
+- **Pewbeam** ([pewbeam.md](../indie/pewbeam.md)): Own installer and auto-update.
+- **PraiseBase Presenter** ([praisebase-presenter.md](../indie/praisebase-presenter.md)): Update check announces new MSI. Update-check XML shows the new version; user downloads MSI.
+- **Projecult** ([projecult.md](../indie/projecult.md)): Self-hosted version.json manifest with mandatory flags; applies files and reopens.
+- **ProyecThor** ([proyecthor.md](../indie/proyecthor.md)): Update check against GitHub Releases.
+- **Scripture Pod** ([scripture-pod.md](../indie/scripture-pod.md)): Once-a-day check linking to download page.
+- **SDB2** ([sdb2.md](../indie/sdb2.md)): "Check for updates" compares build timestamp with Codeberg release; no installer.
+- **Slovo** ([slovo.md](../indie/slovo.md)): Self-update keeping a stable self-signed certificate so macOS permissions survive.
+- **SmartVerses** ([smartverses.md](../indie/smartverses.md)): Auto-updater.
+- **SoftPresenter** ([softpresenter.md](../indie/softpresenter.md)): Check for updates with offline What's new. Only checks GitHub releases with a 10 s timeout; doesn't install.
+- **SolideoWorship** ([solideoworship.md](../indie/solideoworship.md)): Ed25519-signed SHA256SUMS, preflight probe, rollback for AppImage/macOS, save-and-reopen schedule.
+- **TajiCast** ([tajicast.md](../indie/tajicast.md)): Signed .sig in-app updates.
+- **TopPresenter** ([top-presenter.md](../indie/top-presenter.md)): Sparkle with versions screen to roll back to any release.
+- **VezyWorship** ([vezy-worship.md](../indie/vezy-worship.md)): electron-updater from GitHub releases.
+- **Perez (VideoPsalm GPUI)** ([videopsalm-gpui.md](../indie/videopsalm-gpui.md)): Manual update check (F9).
+- **Worship Presentation Assistant** ([worship-presentation-assistant.md](../indie/worship-presentation-assistant.md)): In-app updater from GitHub Releases.
+- **WorshipPresenter (KR)** ([worship-presenter-kr.md](../indie/worship-presenter-kr.md)): Downloads and verifies SHA-256.
+- **Worship Q** ([worship-q.md](../indie/worship-q.md)): Built-in updater, never while slideshow is open.
+- **Sermon** ([sermon.md](../indie/sermon.md)): Updates read from GitHub Releases API.
+- **LouvorJA PIANO** ([piano-louvor-ja.md](../indie/piano-louvor-ja.md)): electron-updater.
+- **Datasoul** ([datasoul.md](../indie/datasoul.md)): "Newer version available" notice from App Engine service.
+- **Praisenter** ([praisenter.md](../indie/praisenter.md)): Store builds update via store; MSI/DEB must reinstall; Check for Update reads a version file.
+- **OpenWorship (openworship.app)** ([openworship.md](../openworship.md)): Download-page updater comparing website info.json with SHA-512; Store installs serviced by Store.
+- **OpenSong** ([opensong.md](../opensong.md)): Version check at startup with proxy support; no installer.
+- **Quelea** ([quelea.md](../quelea.md)): Passive version check with 5 s timeout opening the download page.

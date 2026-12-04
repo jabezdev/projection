@@ -1,0 +1,76 @@
+# Song library
+
+How songs are stored and organised.
+
+## Products
+- **G-Presenter** ([gpresenter.md](../gpresenter.md)): SQLite (sql.js WASM) library; select mode with checkboxes; duplicate presentations share songs rather than copying.
+- **FreeShow** ([freeshow.md](../freeshow.md)): Each song is a `.show` JSON file of slides grouped into reusable groups; categories incl. archivable ones hidden from search.
+- **ProPresenter** ([propresenter.md](../propresenter.md)): Library of presentations (files) inside a workspace; library search across libraries.
+- **EasyWorship** ([easyworship.md](../easyworship.md)): Database song library (shareable on a network drive with per-record locking).
+- **Proclaim** ([proclaim.md](../proclaim.md)): Per-team Song Library (4.10) in the cloud; songs from Hymnbase, SongSelect, My Songs or typed.
+- **MediaShout** ([mediashout.md](../mediashout.md)): Lyric Library database (since 7.4.0) with remote/local failover and connection indicator.
+- **WorshipTools Presenter** ([worshiptools-presenter.md](../worshiptools-presenter.md)): Cloud song library; add from library, SongSelect, Loop Community or new.
+- **SongShow Plus** ([songshow-plus.md](../songshow-plus.md)): Song database with search index.
+- **Holyrics** ([holyrics.md](../holyrics.md)): Library with grouping (singer, group, hymnal), archive instead of delete.
+- **VideoPsalm** ([videopsalm.md](../videopsalm.md)): Songbooks (personal and standard), hide/exclude from search, read-only, coloured; song icons from 120.
+- **SongBeamer** ([songbeamer.md](../songbeamer.md)): One `.sng` file per song (UTF-8), easy to copy between PCs; playlists can carry a `Songs` subfolder.
+- **ZionWorx** ([zionworx.md](../zionworx.md)): Song database with keyword, phrase and punctuation-insensitive search.
+- **EasiSlides** ([easislides.md](../easislides.md)): Lyric "databases" (folders) of items; data folder relocatable to NAS.
+- **OpenLP** ([openlp.md](../openlp.md)): Songs database (SQLite or external MySQL/PostgreSQL/ODBC) with typed authors, topics, songbooks, verse order, linked audio, theme per song.
+- **OpenSong** ([opensong.md](../opensong.md)): One XML file per song in folders; (All)/(Main) virtual folders.
+- **Quelea** ([quelea.md](../quelea.md)): Local HSQLDB song database with bulk actions.
+- **theopenpresenter** ([theopenpresenter.md](../theopenpresenter.md)): Organisation songbook with search; online song library search.
+- **OpenWorship (openworship.app)** ([openworship.md](../openworship.md)): `.owl` lyric documents; Open Lyric `.ol.md` import/export.
+- **Open Worship (Inno8)** ([openworship-inno8.md](../openworship-inno8.md)): SQLite songs with title, author, lyrics, tags, default background.
+- **Church Presenter** ([church-presenter.md](../church-presenter.md)): Folder-indexed `.song` files in any number of songbooks.
+- **ProjectOn** ([projecton.md](../projecton.md)): SQLite songs in folders with per-song style overrides.
+- **Worship.NET** ([worship-net.md](../worship-net.md)): Plain `.txt` per song in Documents\worshipNET\Songs.
+- **Lyricue** ([lyricue.md](../lyricue.md)): MySQL rows: song + pages (each page one screen).
+- **AnchorCast** ([anchorcast.md](../indie/anchorcast.md)): Song library with editor.
+- **BaryMusic** ([barymusic.md](../indie/barymusic.md)): SQLite library with filters (tags, key, time signature, year, BPM, uploader).
+- **BibleTime presenter** ([bibletime-presenter.md](../indie/bibletime-presenter.md)): One OpenLyrics-aligned JSON file per song.
+- **Cantara** ([cantara.md](../indie/cantara.md)): Repositories: local folders, remote ZIP URL or GitHub repo (read-only); plain `.song`, `.song.yml`, CCLI files.
+- **CEFLYRICS** ([ceflyrics.md](../indie/ceflyrics.md)): SQLite FTS5 song library.
+- **Church-Projector (DE)** ([church-projector-de.md](../indie/church-projector-de.md)): SongBeamer `.sng` files read/written in place; folder watched recursively; no database.
+- **Crater** ([crater.md](../indie/crater.md)): SQLite with collections (many-to-many), favourites.
+- **Datasoul** ([datasoul.md](../indie/datasoul.md)): `.song` files with simplified and complete chords.
+- **EmetPro** ([emetpro.md](../indie/emetpro.md)): Lyrics library with `**` slide breaks; rich-text slides.
+- **eucaly** ([eucaly.md](../indie/eucaly.md)): Plain `.txt` songs in a library folder; playlist JSON with relative paths; FTS5 index derived and rebuilt if corrupt.
+- **Floodlight Presenter** ([floodlight-presenter.md](../indie/floodlight-presenter.md)): Library of songs and slideshows (same data type).
+- **FreeWorship** ([freeworship.md](../indie/freeworship.md)): SQLite songs with multiple titles/authors, typed sections, copyright, CCLI.
+- **God's Assembly Songbook** ([gods-assembly-songbook.md](../indie/gods-assembly-songbook.md)): SQLite songs of typed slides (Intro, Verse, Pre-Chorus, Chorus, Post-Chorus, Bridge, Outro, Hook).
+- **Gospel Presenter** ([gospel-presenter.md](../indie/gospel-presenter.md)): Songs with parts, labels, arrangements, version history, ranked search, trash; sheet music PDFs, recordings, links.
+- **GottesdienstRegie** ([gottesdienst-regie.md](../indie/gottesdienst-regie.md)): Song editor with arrangement, key, chords, CCLI fields, bilingual slides.
+- **Kinak** ([kinak.md](../indie/kinak.md)): Plain `.txt` hymns in a folder split into verses.
+- **Cantica / Lumen Presenter (gowthamrajum)** ([lumen-presenter-gowtham.md](../indie/lumen-presenter-gowtham.md)): Songs with section editor; online Telugu song source.
+- **LuxPresenter** ([luxpresenter.md](../indie/luxpresenter.md)): JSON song library with favourites.
+- **Lyrical** ([lyrical.md](../indie/lyrical.md)): SQLite single table (title, lyrics, copyright).
+- **LyriX Cast** ([lyrix-cast.md](../indie/lyrix-cast.md)): Local library with category tabs (Choruses, Hindi, Marathi, Hymns) and default category.
+- **Omni Presenter** ([omni-presenter.md](../indie/omni-presenter.md)): Songs with folders, tags, linked versions (arrangements, translations, recordings).
+- **OpenAdoration** ([open-adoration.md](../indie/open-adoration.md)): SQLite FTS5 songs with typed sections, verse order, CCLI fields.
+- **OpenPresenter (open-mission)** ([openpresenter-open-mission.md](../indie/openpresenter-open-mission.md)): SQLite FTS5 accent-insensitive catalogue; tags; linked audio.
+- **OpenWorship (Jay Cho)** ([openworship-jaycho.md](../indie/openworship-jaycho.md)): SQLite library with sidebar.
+- **PraiseBase Presenter** ([praisebase-presenter.md](../indie/praisebase-presenter.md)): PowerPraise `.ppl` XML files with GUID, authors, rights, song books, key, tempo.
+- **Praisenter** ([praisenter.md](../indie/praisenter.md)): Song holds several lyrics (languages) with authors, songbooks, ordered sections; comments for cues.
+- **Prompt-Live** ([prompt-live.md](../indie/prompt-live.md)): Folder of numbered `.prompt` text files defines the setlist.
+- **ProyecThor** ([proyecthor.md](../indie/proyecthor.md)): Text-file songs with playlists and favourites.
+- **RAMEDIA** ([ramedia.md](../indie/ramedia.md)): SQLite library with pagination, filters, tags, favourites.
+- **SDB2** ([sdb2.md](../indie/sdb2.md)): One global songs.xml via JAXB; reloaded when changed externally.
+- **Serif** ([serif.md](../indie/serif.md)): Songs stored in localStorage with the live state.
+- **Slovo** ([slovo.md](../indie/slovo.md)): Songbooks with groups.
+- **SmartVerses** ([smartverses.md](../indie/smartverses.md)): Lyrics library.
+- **SoftPresenter** ([softpresenter.md](../indie/softpresenter.md)): Library folders and songbooks; grid, words-only or table views.
+- **SoftProjector** ([softprojector.md](../indie/softprojector.md)): Unlimited songbooks in one SQLite file.
+- **SolideoWorship** ([solideoworship.md](../indie/solideoworship.md)): SQLite with FTS5; lyrics load on selection.
+- **TajiCast** ([tajicast.md](../indie/tajicast.md)): Lyrics library with verse/chorus order and metadata.
+- **TopPresenter** ([top-presenter.md](../indie/top-presenter.md)): Multiple versions per song, verified flag, edit log.
+- **VezyWorship** ([vezy-worship.md](../indie/vezy-worship.md)): Local DB file plus Algolia cloud indexes with offline download.
+- **Perez (VideoPsalm GPUI)** ([videopsalm-gpui.md](../indie/videopsalm-gpui.md)): SQLite library.
+- **VisioBible** ([visiobible.md](../indie/visiobible.md)): Songbooks as .vbm files with .vbi index.
+- **Vista** ([vista-presenter.md](../indie/vista-presenter.md)): Flat lyrics.json with per-user override in %LOCALAPPDATA%.
+- **WorshipDeck** ([worship-deck.md](../indie/worship-deck.md)): Song books as JSON.
+- **WorshipPresenter (KR)** ([worship-presenter-kr.md](../indie/worship-presenter-kr.md)): Key/meter/BPM.
+- **Worship Q** ([worship-q.md](../indie/worship-q.md)): Songs as plain text.
+- **Worship Studio** ([worship-studio.md](../indie/worship-studio.md)): Single-level folders with All/Unfiled views.
+- **WorshipScreen** ([worshipscreen.md](../indie/worshipscreen.md)): Personal library per account.
+- **LyricDisplay** ([lyricdisplay.md](../indie/lyricdisplay.md)): Documents/LyricDisplay/Lyrics indexed on first launch; survives reinstall and reset.

@@ -1,9 +1,0 @@
-Lighter brief for indie apps. Research the app named below (NAME, SLUG, HINT) and write /home/jabez/Projects/magi/projection-rust/research/indie/{SLUG}.md, about 80-150 lines. Cover this product only, no comparisons. Starting context (verify): its section in research/indie-presenters.md if present, and its row in research/indie/_candidates.md. If the file already exists, improve it.
-Sections:
-- Intro paragraph: what it is, developer, platforms, licence/price, current version and date.
-- ## Development history: short timeline table | When | Version | What landed | (key releases only).
-- ## Features (current version): concise grouped bullets.
-- ## Innovative ideas: the most important section. What this app does that is unusual, clever or new compared with typical worship presentation software (workflow, UI, output, sync, AI, remote, rendering, data model). Explain each idea in 2-4 sentences, with evidence.
-- ## Tech stack: Confirmed / Inferred.
-- ## Sources: URLs.
-Edit no other file, run no builds. Spend moderate effort: README, releases, website, docs, a quick look at the source tree.

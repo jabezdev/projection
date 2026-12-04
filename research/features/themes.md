@@ -1,0 +1,60 @@
+# Themes and templates
+
+Reusable styles for content types.
+
+## Products
+- **G-Presenter** ([gpresenter.md](../gpresenter.md)): Song templates with real-look thumbnails; linked songs update when template changes; unlink; usage counts; travel with exports.
+- **FreeShow** ([freeshow.md](../freeshow.md)): Live-linked show templates, per-slide templates, first-slide templates; themes export/import.
+- **ProPresenter** ([propresenter.md](../propresenter.md)): Themes and alternate themes; apply to all slides; text attributes preserved across themes; themes can include media actions.
+- **EasyWorship** ([easyworship.md](../easyworship.md)): Themes for songs, scripture, presentations; default per content type and output.
+- **Proclaim** ([proclaim.md](../proclaim.md)): Default Media per item type and per virtual screen; default confidence templates.
+- **MediaShout** ([mediashout.md](../mediashout.md)): Cue templates for Main and Stage with splitting and title-page settings; presets; `.sc7temp` files.
+- **WorshipTools Presenter** ([worshiptools-presenter.md](../worshiptools-presenter.md)): Templates for Song, Scripture, Slides, Stage Display, Alerts, Countdowns; presets Default, Lower Third, Trendy Line; apply to all songs.
+- **SongShow Plus** ([songshow-plus.md](../songshow-plus.md)): Multiple themes and sub-themes; Light Smoke and built-ins.
+- **Holyrics** ([holyrics.md](../holyrics.md)): Every content type uses a Theme; theme per song, slide or paragraph; tags and filters; batch export.
+- **VideoPsalm** ([videopsalm.md](../videopsalm.md)): Header/footer templates with many fields.
+- **ZionWorx** ([zionworx.md](../zionworx.md)): Theme Editor with layers each with "Visible When" (e.g. title on first slide only); export/share; drag onto songs or items.
+- **EasiSlides** ([easislides.md](../easislides.md)): Templates incl. per-Bible templates; shared or default profile.
+- **OpenLP** ([openlp.md](../openlp.md)): Theme Manager/Wizard; theme level Song, Service or Global; per-item override; reload live theme.
+- **Quelea** ([quelea.md](../quelea.md)): Global Song and Bible themes plus per-item themes with override option.
+- **Open Worship (Inno8)** ([openworship-inno8.md](../openworship-inno8.md)): Global appearance only (font, size, weight, colour, shadow, stroke, lower-third opacity, Center/Lower Third position).
+- **Church Presenter** ([church-presenter.md](../church-presenter.md)): Per-output profile styling for Bible and songs; draggable text boxes snapping to guides.
+- **ProjectOn** ([projecton.md](../projecton.md)): Global song and Bible fonts/backgrounds with per-song override.
+- **Worship.NET** ([worship-net.md](../worship-net.md)): Global font, colour, shadow and background only.
+- **Lyricue** ([lyricue.md](../lyricue.md)): Global header/body/footer/OSD fonts; songs restyle at once.
+- **BaryMusic** ([barymusic.md](../indie/barymusic.md)): Output style saved per user and broadcast to every joined screen.
+- **圣言投屏 bible-projector (CN)** ([bible-projector-cn.md](../indie/bible-projector-cn.md)): 8 preset themes, 4 fonts; background is texture, image or colour.
+- **Bible Song Pro (Studio)** ([bible-song-pro.md](../indie/bible-song-pro.md)): Theme studio with separate Bible and song themes, glass blur, strokes, glow.
+- **Big Screen** ([big-screen.md](../indie/big-screen.md)): Themes with logo, backgrounds, fonts, shadows, box styles, content margins; live updates without reload. Margins per content type and output insets; edits update live without reload.
+- **Cantara** ([cantara.md](../indie/cantara.md)): Named presentation designs (fonts per language, roles, background, notation settings); `.cantara-design.zip` export.
+- **CEFLYRICS** ([ceflyrics.md](../indie/ceflyrics.md)): Separate Bible and song typography/backgrounds.
+- **Chrome Bible Utilities** ([chrome-bible-utilities.md](../indie/chrome-bible-utilities.md)): Slide Master layouts with colours, fonts, background images, clock; export/import.
+- **Crater** ([crater.md](../indie/crater.md)): Theme kinds Song, Scripture, Presentation, Strong's; precedence item → screen → kind default. Percent positions; hug/stack relations; content bindings incl. Strong's slots.
+- **Datasoul** ([datasoul.md](../indie/datasoul.md)): Display templates per content type (Text, Song, Stage, Alert, Images) with items bound to Title, Slide, Next Slide, Clock, Timer, Alert; filtered per output.
+- **Floodlight Presenter** ([floodlight-presenter.md](../indie/floodlight-presenter.md)): Declarative JSON layouts with fields and per-output pages (primary, stageview).
+- **FreeWorship** ([freeworship.md](../indie/freeworship.md)): Per-item style overrides; child lock for house style (Pro).
+- **God's Assembly Songbook** ([gods-assembly-songbook.md](../indie/gods-assembly-songbook.md)): Text style bound to each background (colour, backing, opacity); named size steps.
+- **Gospel Presenter** ([gospel-presenter.md](../indie/gospel-presenter.md)): Dark, Light, Blue plus custom themes with auto text shrinking.
+- **Lumen Presenter (blue-tj01)** ([lumen-presenter.md](../indie/lumen-presenter.md)): Canvas layout editor with text, shapes, lines, pictures, videos, gradients; several layouts per theme.
+- **LyricDisplay** ([lyricdisplay.md](../indie/lyricdisplay.md)): 14 output templates (Transparent Lower Third, Kinetic LED Wall, Livestream Subtitle Band…) and 6 stage templates.
+- **OpenAdoration** ([open-adoration.md](../indie/open-adoration.md)): Theme cascade: item override → content theme → type default → app default. Theme in use can't be deleted; message says how many themes use it.
+- **OpenWorship (Jay Cho)** ([openworship-jaycho.md](../indie/openworship-jaycho.md)): Per content type size, colour, shadow, outline, alignment, padding.
+- **Pewbeam** ([pewbeam.md](../indie/pewbeam.md)): Theme Designer with shapes, GPU motion backgrounds, import/export.
+- **PraiseBase Presenter** ([praisebase-presenter.md](../indie/praisebase-presenter.md)): Master formatting with per-song overrides.
+- **RAMEDIA** ([ramedia.md](../indie/ramedia.md)): Content Themes bind text layers to semantic roles (lyrics-main, scripture-reference).
+- **Royman Worship App** ([royman-worship-app.md](../indie/royman-worship-app.md)): Font size, line height, padding, colours.
+- **SalmosPro** ([salmospro.md](../indie/salmospro.md)): Text size, colour and font per church.
+- **Scripture Pod** ([scripture-pod.md](../indie/scripture-pod.md)): Saved looks as named presets.
+- **SDB2** ([sdb2.md](../indie/sdb2.md)): Global colours and margins per screen, no templates.
+- **Show Slid** ([show-slid.md](../indie/show-slid.md)): Selectable and custom themes.
+- **SoftPresenter** ([softpresenter.md](../indie/softpresenter.md)): Templates for two-language, one-language and Bible slides; one theme per audience screen.
+- **SoftProjector** ([softprojector.md](../indie/softprojector.md)): Themes per content type and per display exported as .spt and downloadable.
+- **SolideoWorship** ([solideoworship.md](../indie/solideoworship.md)): Fonts, colours, margins, alignment, slide limits, heading/copyright lines, shadow and scrim.
+- **TajiCast** ([tajicast.md](../indie/tajicast.md)): 50+ themes (lower thirds, animated, photo, worship).
+- **TopPresenter** ([top-presenter.md](../indie/top-presenter.md)): Theme editor with draggable boxes, per-box scope (first/last/chorus-only), undo; .tptheme packages.
+- **U-Control** ([u-control.md](../indie/u-control.md)): Fonts, outline, shadow, band, position, dim.
+- **VerseCAST** ([versecast.md](../indie/versecast.md)): Animated and video-background templates; paid theme packs.
+- **WorshipPresenter (KR)** ([worship-presenter-kr.md](../indie/worship-presenter-kr.md)): Templates and themes.
+- **WorshipFlow Presenter** ([worshipflow-presenter.md](../indie/worshipflow-presenter.md)): Theme editor.
+- **WorshipScreen** ([worshipscreen.md](../indie/worshipscreen.md)): Font, colour, alignment, position.
+- **Praisenter** ([praisenter.md](../indie/praisenter.md)): Reload styles for user-edited CSS.

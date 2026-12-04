@@ -1,0 +1,272 @@
+# Platform and app
+windows|Windows app|Runs as a Windows desktop app
+macos|macOS app|Runs as a macOS desktop app
+linux|Linux app|Runs as a Linux desktop app
+web-app|Browser-based app|Operator or output runs in a web browser
+mobile-presenter|Phone/tablet as the presenter|A phone or tablet runs the presentation itself
+tv-apps|TV and kiosk apps|Apps for Fire TV, Android TV, Apple TV or kiosk boxes
+raspberry-pi-arm|ARM / Raspberry Pi builds|Runs on ARM Linux or Raspberry Pi
+portable-install|Portable install|Runs from a folder or USB stick without installing
+offline-first|Works offline|Core features work without internet
+auto-update|Auto-update|Checks for and installs updates from inside the app
+beta-channel|Beta / release channels|Separate beta or pre-release update channel
+code-signing|Signed installers|Signed or notarised installers (or notably unsigned)
+telemetry-crash|Telemetry and crash reports|Usage analytics, crash reporting and how consent works
+interface-languages|Interface languages|Translated operator interface
+rtl-text|Right-to-left text|Arabic, Hebrew, Persian content
+dark-theme|Dark theme / UI themes|Dark mode or selectable operator themes
+ui-zoom-touch|UI zoom and touch mode|Interface scaling, touch-optimised controls
+first-run-setup|First-run setup and onboarding|Wizards, tours, checklists, sample content
+help-tutorials|Help, manuals and tutorials|Built-in help, contextual tips, videos, practice modes
+profiles-workspaces|Profiles and workspaces|Separate settings/libraries per operator, church or event
+accounts-login|Accounts and sign-in|App requires or offers a user account
+graphics-fallback|GPU and graphics settings|Hardware acceleration toggles, renderer fallbacks, GPU choice
+performance-budget|Low-end hardware support|Stated budgets or modes for weak computers
+# Output
+multiple-outputs|Multiple outputs|More than one audience/stage output and how many
+output-looks|Per-output looks and content|Different layers, styles or content per output
+output-layers|Output layers|Separate background/slide/overlay/media layers
+clear-keys|Clear and blank keys|Black, clear text, clear background, clear all, logo
+restore-after-clear|Restore after clear|Undo a clear or return to last shown
+logo-screen|Logo screen|Show a church logo between items
+freeze-output|Freeze output|Hold the audience picture while working
+single-monitor-mode|Single-monitor mode|Working with only one screen
+display-hotplug|Display unplug/replug handling|Remembering and recovering projectors
+identify-test-patterns|Identify screens and test patterns|Show screen numbers, calibration patterns
+output-geometry|Custom output geometry|Pixel position/size, overscan, margins
+aspect-resolution|Aspect ratios and resolutions|Per-output aspect ratio, canvas size, 4K
+video-wall-blending|Video walls and edge blending|Grouped screens, edge blend, cropping
+output-masks|Output masks|Masking shapes on outputs
+hdr-bit-depth|HDR and bit depth|10-bit or HDR output
+windowed-output|Windowed output|Output in a normal window (for capture or demo)
+keep-awake|Keep display awake|Block screensaver/sleep while presenting
+hide-cursor|Hide mouse cursor|Cursor hidden on outputs
+transparent-output|Transparent output window|Output that shows desktop or blends
+output-preview-multiview|Output previews / multiview|Operator sees thumbnails of every output
+# Broadcast
+ndi-output|NDI output|Send outputs as NDI sources (e.g. to OBS, vMix)
+ndi-input|NDI input|Receive NDI sources into slides
+omt|Open Media Transport (OMT)|OMT input or output
+sdi-output|SDI / DeckLink output|Blackmagic or other SDI output
+capture-input|Capture card / SDI input|Live video from capture hardware
+alpha-key-fill|Alpha / key and fill output|True transparency, key and fill, premultiplied vs straight
+chroma-key-mode|Chroma key colour mode|Solid key colour backgrounds for keyers
+browser-source|Browser source output|Output served as a web page for OBS/vMix
+obs-control|OBS control|Drive OBS scenes, streams or sources
+obs-dock|OBS dock mode|App runs inside OBS as a dock
+text-file-output|Text / subtitle file output|Current slide written to TXT, XML or SRT
+rtmp-streaming|Direct streaming|RTMP, WebRTC or Icecast streaming from the app
+output-recording|Output recording|Record outputs to video files
+syphon-spout|Syphon / Spout|Mac/Windows GPU texture sharing
+atem-integration|ATEM switcher integration|Blackmagic ATEM control
+lower-third-output|Lower-third output|Dedicated lower-third output, strip or mode
+# Songs
+song-library|Song library|How songs are stored and organised
+song-sections|Song section labels|Verse/chorus labels and the set offered
+section-jump-keys|Section jump keys|Keys that jump to chorus, verse n, bridge
+section-colors|Section colours|Colour coding by section
+arrangements|Arrangements / play order|Section order per song or per service
+auto-chorus|Automatic chorus repeat|Chorus repeated after verses without retyping
+multilingual-lyrics|Multilingual lyrics|Two or more languages per song and how shown
+machine-translation|Machine translation of lyrics|Automatic translation of songs
+text-song-editor|Plain-text song editor|Edit a whole song as text with markers
+structured-song-editor|Structured song editor|Section cards, tree editors, per-line roles
+smart-paste|Smart paste of lyrics|Detecting sections, stripping chords/credits on paste
+live-edit|Edit while live|Fix typos while presenting
+lines-per-slide|Lines per slide / reflow|Re-splitting lyrics into slides by line count
+auto-fit-text|Auto-fit text|Shrink or grow text to fit
+song-search|Song search|Search engine, ranking, fuzzy matching
+song-numbers|Song numbers and hymnals|Songbook numbers, number entry
+song-metadata|Song metadata fields|Author, copyright, key, tempo, custom fields
+song-tags|Song tags and categories|Tags, categories, folders, favourites
+library-maintenance|Library maintenance|Duplicate finders, tidy tools, quality flags
+spell-check|Spell check|Spell checking in editors
+auto-capitalize|Auto-capitalisation|Capitalising sacred words or line starts
+bundled-songs|Bundled songs|Songs shipped with the app
+online-lyrics-search|Online lyrics search|Lyrics fetched from web sources
+song-usage|Song usage statistics|Play counts and usage reports
+ccli-songselect|CCLI SongSelect import|Import from SongSelect (in-app or files)
+ccli-reporting|CCLI reporting|Auto or assisted CCLI usage reporting
+copyright-display|Copyright and credits on slides|Showing copyright/CCLI lines
+song-notes|Song and slide notes|Notes visible to operator or stage only
+song-audio|Audio attached to songs|Backing tracks or MP3 per song
+timed-lyrics|Timed lyrics (LRC, audio sync)|Slides timed to audio or timestamps
+title-and-end-slides|Title and end slides|Automatic title slide or end-of-song marker
+song-backgrounds|Per-song backgrounds|Backgrounds stored with a song or section
+# Chords and music
+chords|Chords|Storing and displaying chords
+chord-transpose|Chord transposition|Changing key
+per-device-transpose|Per-device transposition|Each musician transposes on their own device
+nashville-numbers|Nashville / numeric chords|Number or roman numeral chords
+capo|Capo support|Capo-aware chords
+chord-printing|Lead sheets and chord printing|Printing chord charts and songbooks
+metronome|Metronome and tempo|Metronome, BPM features
+multitracks|Multitracks and backing tracks|MultiTracks, Loop, Playback, stems, pads
+sheet-music|Sheet music and notation|Musical notation display
+# Bible
+bible-module|Bible module|Built-in scripture presentation
+bible-bundled|Bundled Bibles|Translations shipped free
+bible-paid|Paid Bible translations|Licensed translations sold or included
+bible-import|Bible import formats|Zefania, OSIS, USFM and others
+bible-download|In-app Bible downloads|Catalogue to download translations
+bible-online|Online Bible sources|Bible text fetched at run time from web services
+bible-reference-parser|Reference entry|Typing references, abbreviations, languages
+bible-search|Bible full-text search|Search verse text
+bible-multi-translation|Multiple translations at once|Parallel versions on screen
+versification|Versification mapping|Aligning different verse numbering systems
+bible-stepping|Stepping verses live|Next/previous verse, append verse
+quick-scripture|Quick scripture over anything|Show a verse without leaving the current item
+bible-formatting|Scripture formatting|Verse numbers, red letter, layouts, splitting
+bible-study|Study tools|Strong's, interlinear, cross references, notes
+speech-verse-detection|Speech-to-scripture|Detect spoken references and show verses
+bible-history|Scripture history and favourites|Recent passages, favourites
+# Service
+service-list|Service / playlist|The running order and its item types
+service-groups|Headers and groups in a service|Sections, collapsible groups
+service-templates|Service templates|Reusable services, placeholders
+recurring-services|Recurring services|Services generated on a schedule
+item-copy-semantics|Copy vs linked items|Whether service items are copies or references
+service-packages|Portable service packages|Self-contained export with media
+autosave-recovery|Autosave and crash recovery|Saving automatically, recovering after crashes
+undo-redo|Undo / redo|Undo in editors and service
+print-service|Print / export order of service|Printing or PDF of the running order
+service-timing|Service timing and target times|Durations, planned start times, on-track
+auto-start|Start items at a time|Scheduled go-live at clock times
+calendar|Calendar|Built-in calendar of events/services
+auto-advance|Auto-advance and loops|Timed slide advance, looping announcements
+timeline-timecode|Timeline and timecode|Timeline editors, SMTPE/LTC/MTC
+sequential-mode|Single-button sequential mode|Run the whole service with next/previous
+live-progress|Live progress markers|Marking what has been shown, where you left off
+live-insertion|Insert items while live|Add songs/scripture on the fly
+quick-text|Quick text to screen|Type text and show immediately
+planning-center|Planning Center integration|PCO Services import/sync
+other-planning|Other planning integrations|Elvanto, ChurchSuite, own planners, generic APIs
+team-scheduling|Team scheduling and roles|Volunteer rosters, roles
+# Operator UI
+preview-live|Preview then live|Stage content in preview before it goes live
+click-to-live|Click a slide to go live|Selecting a slide shows it immediately
+tally-states|Tally and live state colours|Live/cued/selected colours, badges
+operator-layout|Operator window layout|Panes and their arrangement
+dockable-panels|Dockable / resizable panels|Docking, saved layouts
+slide-views|Slide views|Grid, list, text views of slides
+command-palette|Global search / command palette|One search for everything
+custom-shortcuts|Custom keyboard shortcuts|Rebindable keys
+clicker-support|Presentation clicker support|Clickers and pedals
+production-checks|Pre-service checks|Readiness checklists, diagnostics
+live-safety|Live safety locks|Blocking risky actions during service
+action-log|Operator action log|Log of live actions
+notifications-ui|Operator notices|How errors and refusals are shown
+# Media
+media-library|Media library|How images and videos are organised
+watch-folders|Linked / watched folders|Media used in place from folders
+missing-media|Missing media relink|Finding moved files
+media-transcode|Transcoding on import|Converting media to supported formats
+video-backgrounds|Video backgrounds|Looping motion backgrounds
+background-adjust|Background adjustments|Blur, dim, brightness, fit modes
+video-controls|Video playback controls|In/out points, loop, speed, transport
+alpha-video|Transparent video|Alpha-channel video playback
+image-slideshows|Image slideshows|Folders of pictures as slides
+audio-playlists|Audio playlists|Walk-in music, playlists, crossfade
+audio-routing|Audio devices and routing|Choosing devices, channel routing, effects
+audio-recording|Audio / sermon recording|Recording audio in the app
+online-video|YouTube / online video|Playing web video
+web-page-item|Web pages as items|Showing live web pages
+stock-media|Stock media|Built-in stock libraries, stores, free APIs
+media-editor|Built-in media editing|Trimming, cropping, converting
+dvd-cd|DVD and CD playback|Disc playback
+generated-backgrounds|Generated motion backgrounds|CSS/shader/visualiser backgrounds
+camera-input|Live camera input|Webcams and cameras on slides or backgrounds
+phone-camera|Phone as a camera|Phones sending video into the app
+screen-capture-input|Screen / window capture input|Showing another app's window or screen
+# Presentations
+powerpoint-control|PowerPoint/Keynote control|Driving the installed Office or Keynote
+powerpoint-images|Presentation import as images|Slides converted to pictures
+powerpoint-native|Native presentation import|Parsing PPTX/Keynote into editable or animated slides
+pdf|PDF display|PDF pages as slides
+google-slides-canva|Google Slides and Canva|Cloud deck integrations
+word-documents|Word documents|DOCX as content
+slide-editor|Slide editor|Designing custom slides
+slide-templates|Slide templates and placeholders|Templates with fields
+builds-animations|Builds and element animations|Animating elements on slides
+qr-codes|QR codes on slides|Generating QR codes in content
+drawing-annotation|Drawing on output|Annotate or spotlight on screen
+# Styling
+themes|Themes and templates|Reusable styles for content types
+style-cascade|Style levels and overrides|Global, per song, per item, per slide styling
+text-effects|Text effects|Outline, shadow, glow, gradients
+text-bands|Text background boxes|Shading or bands behind text
+fonts|Fonts|Bundled, custom, uploadable fonts
+dynamic-text|Dynamic text and variables|Placeholders, tokens, conditions
+theme-sharing|Theme import/export|Sharing themes as files
+ai-design|AI-assisted design|AI that designs or edits layouts
+lower-thirds|Lower-third designs|Lower-third templates and graphics
+kinetic-typography|Kinetic typography and text animation|Animated words and lines
+transitions|Transitions|Slide transition types and settings
+reduce-motion|Reduce motion|Turning animation off
+# Stage and messages
+stage-display|Stage / confidence display|Screens for musicians and speakers
+stage-layout-editor|Stage layout editor|Designing stage layouts
+stage-remote-device|Stage on phones and tablets|Stage view on wireless devices
+stage-messages|Stage-only messages|Messages to the platform only
+timers|Countdown and timers|Countdown, count up, count to time
+clocks|Clocks|Clocks on output or stage
+overtime-warning|Over-time warnings|Colour/flash states near or past zero
+audience-messages|Audience messages and alerts|Alerts, nursery calls, tickers
+props-overlays|Persistent overlays / props|Logos or banners that survive clears
+announcements|Announcement loops|Looping announcement content
+audience-interaction|Polls, Q&A and quizzes|Audience participation
+live-captions|Live captions and translation|Speech captions and live translation
+congregation-devices|Congregation phone view|Lyrics/scripture on congregants' phones
+signage|Digital signage|Lobby screens and sign feeds
+# Remote and control
+qr-pairing|QR code pairing|Scan a QR code to connect a phone
+remote-native-app|Native remote app|App store remote apps
+web-remote|Web remote|Remote served as a web page
+remote-security|Remote authentication|Passwords, PINs, tokens, lockouts
+remote-roles|Remote roles and permissions|Per-device permissions and roles
+cloud-remote|Remote through the cloud|Remote control across networks
+remote-messaging|Operator chat|Messages between operator and phones
+remote-upload|Upload from phone|Sending files from phones to the app
+output-to-phone|Watch output on phone|Live output streamed to phones/TVs
+multi-machine|Multi-computer control and sync|Following machines, network links
+rest-api|HTTP / WebSocket API|Programmatic control API
+osc|OSC control|Open Sound Control
+midi|MIDI control|MIDI in/out
+stream-deck|Stream Deck and Companion|Elgato and Bitfocus support
+hid-devices|HID devices|Raw HID controllers, pedals
+scripting-macros|Scripting, macros and triggers|Automation inside the app
+cli|Command line control|CLI tools
+mcp-ai-agents|MCP and AI agents|Control by AI assistants
+lighting-dmx|Lighting control|DMX, Hue, lighting cues
+projector-control|Projector control|PJLink, RS232
+ai-assistant|In-app AI assistant|Chat assistants and AI actions
+voice-commands|Voice commands|Controlling by speech
+# Data and business
+cloud-sync|Cloud sync|Syncing libraries/services across computers
+realtime-collab|Real-time collaboration|Several people editing at once
+shared-database|Shared network database or folder|LAN shared data
+import-formats|Import from other software|Song/service importers
+export-formats|Export formats|Song and content export
+backup-restore|Backup and restore|Backups, auto-backup
+data-location|Data folder location|Where data lives, relocation
+free-open-source|Free / open-source licence|Licence and cost for free apps
+paid-licensing|Paid licensing and pricing|Prices, tiers, licence units
+trial-watermark|Trials and watermarks|Trial terms, watermark rules
+regional-pricing|Regional pricing|Pricing by country
+support-community|Support and community|Support channels, forums
+# Other
+lyric-video-export|Lyric video export|Rendering lyric videos
+sermon-tools|Sermon tools|Sermon builders, notes, publishing
+liturgy-content|Liturgy and calendars|Liturgical content, lectionaries
+games-quiz|Games and quizzes|Classroom/church games
+accessibility|Accessibility features|Sign language, hearing, low vision
+weather-rss-items|Weather, RSS and data items|Live data on slides
+giving-integration|Giving and church-management links|Giving, ChMS
+chordpro-import|ChordPro and chord-sheet import|Importing chords from ChordPro, OnSong or chord-over-lyrics sheets
+hardware-bundles|Hardware bundles|Selling computers or hardware with the software
+plugins-extensions|Plugins and extensions|Plugin systems, add-on repositories, extension APIs
+guest-upload|Guest uploads|Links that let guests submit slides or content without an account
+spoken-announcements|Text-to-speech announcements|Spoken announcements or TTS reading of slides
+bulk-metadata-editor|Bulk metadata editor|Grid editing of song metadata across the library
+drive-other-presenters|Driving other presenters|Sidecar apps that control or feed ProPresenter, EasyWorship and similar
+speech-lyric-following|Voice-following lyrics|Listens to singing and advances song slides automatically

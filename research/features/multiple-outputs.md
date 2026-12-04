@@ -1,0 +1,79 @@
+# Multiple outputs
+
+More than one audience/stage output and how many.
+
+## Products
+- **G-Presenter** ([gpresenter.md](../gpresenter.md)): One audience output plus up to 4 wired stage monitors, LAN "Multi Display" browser screens, OBS sources and NDI sources.
+- **FreeShow** ([freeshow.md](../freeshow.md)): Unlimited output windows, each with colour label, display/coordinates, forced resolution, bounds lock, always-on-top, offscreen mode, taskbar visibility.
+- **ProPresenter** ([propresenter.md](../propresenter.md)): Up to 8 unique outputs advertised; Screens (Single, Mirror, Grouped, Edge Blend) mapped to Outputs (system display, Blackmagic SDI, NDI, Syphon, Placeholder); DeckLink Quad2 up to 8.
+- **EasyWorship** ([easyworship.md](../easyworship.md)): Four outputs: Control, Front of House, Alternate Output (2nd monitor or NDI; Subscription), Foldback; more via splitters; "N-number outputs" on roadmap.
+- **Proclaim** ([proclaim.md](../proclaim.md)): Up to 8 Virtual Screens: Slides (one), Confidence (many), Notes (one), Alternate Content (many).
+- **MediaShout** ([mediashout.md](../mediashout.md)): Control, Main and optional Stage (LE edition has no Stage).
+- **WorshipTools Presenter** ([worshiptools-presenter.md](../worshiptools-presenter.md)): Main Audience Output + Stage Display built in; "+ Add Screen" (Pro) unlimited Audience or Stage screens; types Display, Window or NDI.
+- **SongShow Plus** ([songshow-plus.md](../songshow-plus.md)): Up to six numbered Output Windows (Ultra): Main plus Presentation, Stage, Preview, Environmental Projection, Lower Third or Other. Four displays in 8.0, six output windows in 9.1.
+- **Holyrics** ([holyrics.md](../holyrics.md)): Public screen plus extra screens (return/stage) and HTML outputs; display presets saved and loaded.
+- **SongBeamer** ([songbeamer.md](../songbeamer.md)): Control screen plus full-screen output, stage monitor, NDI, text and SRT outputs.
+- **ZionWorx** ([zionworx.md](../zionworx.md)): v4: projector plus up to 3 independent NDI text-overlay outputs (4 total); v5 multiple synchronised outputs with dynamic pagination across outputs.
+- **EasiSlides** ([easislides.md](../easislides.md)): Up to 4 outputs of any size; non-main outputs are Subtitled or Detailed.
+- **OpenLP** ([openlp.md](../openlp.md)): One audience display plus unlimited browser stage views.
+- **OpenSong** ([opensong.md](../opensong.md)): Single-screen, dual-screen (control + helper vs output) and preview dual modes; reported to handle more monitors.
+- **Quelea** ([quelea.md](../quelea.md)): Control, Projector and Stage screens (2–3 monitors); auto-route to newly plugged display (`use.auto.extend`).
+- **theopenpresenter** ([theopenpresenter.md](../theopenpresenter.md)): Any browser device is a named screen paired by QR; several outputs show different content; Free 3 displays, Cloud unlimited.
+- **OpenWorship (openworship.app)** ([openworship.md](../openworship.md)): Screen cards added from the mini-screen panel, each with display, clears, transitions, lock; Select/Deselect/Solo targeting; up to 8 virtual displays.
+- **Open Worship (Inno8)** ([openworship-inno8.md](../openworship-inno8.md)): One frameless always-on-top output on chosen display (Auto Primary or named) plus NDI.
+- **Church Presenter** ([church-presenter.md](../church-presenter.md)): Unlimited outputs: window per display plus every DeckLink device; merge for video walls; start hidden; rename; lock; hold last frame or black.
+- **ProjectOn** ([projecton.md](../projecton.md)): One frameless output on chosen monitor plus `/stage` web page.
+- **Worship.NET** ([worship-net.md](../worship-net.md)): One output on `Screen.AllScreens(1)`; error if no second screen; no picker. One audience window on Screen.AllScreens(1) only; no display picker.
+- **Lyricue** ([lyricue.md](../lyricue.md)): Display program per host discovered via Avahi; types normal, simple (no backgrounds, for singers), headless.
+- **Anthem (Euthus)** ([anthem.md](../indie/anthem.md)): Up to four outputs (displays, windows, Mac NDI) typed Audience, Stage, Stream/ATEM.
+- **BaryMusic** ([barymusic.md](../indie/barymusic.md)): Named channels; any browser joining becomes an output; several channels per server.
+- **Bible Song Pro (Studio)** ([bible-song-pro.md](../indie/bible-song-pro.md)): Audience window, stage window, OBS/browser display page, NDI program feed and separate lower-third NDI feed. Whole-state snapshots fan out to audience, stage, OBS page and NDI; each renders locally; Program pane uses the same flattening.
+- **Big Screen** ([big-screen.md](../indie/big-screen.md)): Unlimited Frontend and Monitor outputs; Additional Outputs filtered by item type keep content otherwise.
+- **Cantara** ([cantara.md](../indie/cantara.md)): Any number of named views, each with design, slide division, focus (follow, pin chapter, pin slide) and screen or network output. Views on a monitor or a network path; one reference view sets slide sequence.
+- **Chrome Bible Utilities** ([chrome-bible-utilities.md](../indie/chrome-bible-utilities.md)): Up to two projection windows with own content and design.
+- **Crater** ([crater.md](../indie/crater.md)): Primary output plus any number of Mirror (own theme/transition) or Stage outputs; NDI.
+- **CueWorship Slides** ([cueworship-slides.md](../indie/cueworship-slides.md)): Any TV, Fire TV or laptop paired by typing a code; no HDMI needed.
+- **Datasoul** ([datasoul.md](../indie/datasoul.md)): Main and stage/monitor outputs.
+- **Diatár** ([diatar.md](../indie/diatar.md)): Desktop projector window, TCP LAN receivers, MQTT internet receivers. Separate sender and receiver apps; documented append-only protocol so old receivers keep working; text laid out per receiver.
+- **EpicWorship** ([epicworship.md](../indie/epicworship.md)): Screen Picker at startup chooses projector monitor.
+- **eucaly** ([eucaly.md](../indie/eucaly.md)): Several native monitors assigned explicitly plus NDI/OMT sources.
+- **Floodlight Presenter** ([floodlight-presenter.md](../indie/floodlight-presenter.md)): Any number of monitors with roles (Presenter Console, Primary, Stage View).
+- **FreeWorship** ([freeworship.md](../indie/freeworship.md)): Main output with positioned rectangle; can span projectors; stage display.
+- **God's Assembly Songbook** ([gods-assembly-songbook.md](../indie/gods-assembly-songbook.md)): `/audience` page in any browser.
+- **Gospel Presenter** ([gospel-presenter.md](../indie/gospel-presenter.md)): Multiple outputs (one switch per display) via Window Management API; paired TV/browser screens.
+- **GospelSlides** ([gospelslides.md](../indie/gospelslides.md)): Live Projector window plus any number of views on any device signed into the account.
+- **GottesdienstRegie** ([gottesdienst-regie.md](../indie/gottesdienst-regie.md)): Roles MAIN, STAGE, LIVESTREAM, NOTES, LOBBY with display assignment.
+- **Lumen Presenter (Orisabinone)** ([lumen-orisabinone.md](../indie/lumen-orisabinone.md)): Audience, stage and stream outputs each in a detached render process. Each screen renderer in its own process over versioned JSON-lines socket; tests kill the UI to prove output survives.
+- **Cantica / Lumen Presenter (gowthamrajum)** ([lumen-presenter-gowtham.md](../indie/lumen-presenter-gowtham.md)): Audience screens, stage display, web audience mirror, OBS lower third.
+- **Lyrical** ([lyrical.md](../indie/lyrical.md)): Frameless output on screen index 1; exits if fewer than two screens.
+- **LyricDisplay** ([lyricdisplay.md](../indie/lyricdisplay.md)): Two lyric outputs + four custom + Stage + Timer + Multiview preview (8 feeds).
+- **Omni Presenter** ([omni-presenter.md](../indie/omni-presenter.md)): Physical monitors and browser virtual screens `/screen/<id>`.
+- **Open Sacred Music** ([open-sacred-music.md](../indie/open-sacred-music.md)): Second full-screen presenter window for projector/TV.
+- **OpenPresenter (open-mission)** ([openpresenter-open-mission.md](../indie/openpresenter-open-mission.md)): `/public`, `/stage`, `/lower-third`, `/remote` URLs over one WebSocket; Google Cast.
+- **Pewbeam** ([pewbeam.md](../indie/pewbeam.md)): Up to 6 named outputs as channels with own settings; live view mirrors all.
+- **LouvorJA PIANO** ([piano-louvor-ja.md](../indie/piano-louvor-ja.md)): Multi-monitor mirrored or independent plus Palco TVs, OBS and YouTube panes, return screen.
+- **PraiseBase Presenter** ([praisebase-presenter.md](../indie/praisebase-presenter.md)): Projection window on every non-primary screen, all identical.
+- **Praisenter** ([praisenter.md](../indie/praisenter.md)): Display controller per display (and NDI displays) with different content; linking one controller to several displays.
+- **Projecult** ([projecult.md](../indie/projecult.md)): Clean projection window on chosen second monitor in one click.
+- **Prompt-Live** ([prompt-live.md](../indie/prompt-live.md)): Fullscreen prompter on any monitor, multi-screen synced.
+- **ProyecThor** ([proyecthor.md](../indie/proyecthor.md)): Audience, stage, LAN and user-named extra rooms in a screen matrix.
+- **RAMEDIA** ([ramedia.md](../indie/ramedia.md)): Arbitrary output channels: local displays, LAN browser/OBS URLs or NDI.
+- **Reuna Presenter** ([reuna-presenter.md](../indie/reuna-presenter.md)): Congregation, stage, OBS overlay, lobby rotation, network screens.
+- **Scripture Pod** ([scripture-pod.md](../indie/scripture-pod.md)): Transparent output per monitor, stream feed, wall background window.
+- **SDB2** ([sdb2.md](../indie/sdb2.md)): Two virtual screens A and B assigned to displays.
+- **Sermon** ([sermon.md](../indie/sermon.md)): One monitor or all monitors.
+- **Slovo** ([slovo.md](../indie/slovo.md)): Projector, window, NDI, web pages, HLS, mirror window.
+- **SmartVerses** ([smartverses.md](../indie/smartverses.md)): Standalone audience display, NDI and Web Output.
+- **SoftPresenter** ([softpresenter.md](../indie/softpresenter.md)): Any number of audience screens on displays, windows, NDI or DeckLink.
+- **SoftProjector** ([softprojector.md](../indie/softprojector.md)): Up to 2 display screens with own background and text position.
+- **SolideoWorship** ([solideoworship.md](../indie/solideoworship.md)): iced daemon with control and fullscreen projector windows from one state; display picker.
+- **TajiCast** ([tajicast.md](../indie/tajicast.md)): Screens 1–2 (3–4 on Premier) plus NDI.
+- **U-Control** ([u-control.md](../indie/u-control.md)): Audience, stage monitor, OBS page, presenter view, clock, countdown, ticker pages.
+- **VerseCAST** ([versecast.md](../indie/versecast.md)): Main, stage, stream subtitle, secondary displays, each with a URL.
+- **VerseVIEW** ([verseview.md](../indie/verseview.md)): Multi-screen output with AUX screen.
+- **VezyWorship** ([vezy-worship.md](../indie/vezy-worship.md)): Beamer, livestream, alpha versions, stage display, PCO Live window.
+- **VisioBible** ([visiobible.md](../indie/visiobible.md)): Auto-detected second monitor or manual coordinates; duplication.
+- **Worship Him** ([worship-him.md](../indie/worship-him.md)): Lite one feed; Power up to five independent feeds each playing video.
+- **Worship Presentation Assistant** ([worship-presentation-assistant.md](../indie/worship-presentation-assistant.md)): Outputs follow-live, manual or stage monitor with per-output blackout.
+- **WorshipPresenter (KR)** ([worship-presenter-kr.md](../indie/worship-presenter-kr.md)): Sanctuary window, OBS sources, keyed LAN output, extra named outputs.
+- **WorshipStorm Projector** ([worshipstorm-projector.md](../indie/worshipstorm-projector.md)): HDMI or AirPlay external display; browser output window.

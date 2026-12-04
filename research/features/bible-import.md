@@ -1,0 +1,51 @@
+# Bible import formats
+
+Zefania, OSIS, USFM and others.
+
+## Products
+- **G-Presenter** ([gpresenter.md](../gpresenter.md)): Zefania XML (free since 1.14.1), several at once, UTF-16 and ISO-8859-1, explains failures (zipped, OSIS, broken).
+- **FreeShow** ([freeshow.md](../freeshow.md)): Auto-detects Zefania, OSIS, Beblia, OpenSong XML, JSON, `.fsb`.
+- **WorshipTools Presenter** ([worshiptools-presenter.md](../worshiptools-presenter.md)): XML (Zefania-style) import, uploaded to cloud for other computers.
+- **VideoPsalm** ([videopsalm.md](../videopsalm.md)): Imports other formats (canonical books only).
+- **SongBeamer** ([songbeamer.md](../songbeamer.md)): Zefania XML incl. from zip; rights and language tags read.
+- **ZionWorx** ([zionworx.md](../zionworx.md)): Zefania offline Bibles; secure offline format.
+- **EasiSlides** ([easislides.md](../easislides.md)): MyBible SQLite and Zefania (66-book canon only). MyBible SQLite and Zefania XML.
+- **OpenLP** ([openlp.md](../openlp.md)): OSIS, OpenSong, CSV, Zefania, SWORD (pysword), WordProject. SWORD Bibles via pysword.
+- **OpenSong** ([opensong.md](../opensong.md)): OpenSong Bible XML and Zefania XML with book-name map; indexed on install.
+- **Quelea** ([quelea.md](../quelea.md)): Zefania, OpenSong XMM, OSIS, Beblia, unnamed 66-book XML; charset detection.
+- **OpenWorship (openworship.app)** ([openworship.md](../openworship.md)): XML from file or URL (Beblia).
+- **Church Presenter** ([church-presenter.md](../church-presenter.md)): Converter for Zefania, USFX, Holy Bible XML, Russian Synodal.
+- **ProjectOn** ([projecton.md](../projecton.md)): Zefania XML; KJV bundled. Zefania XML with 66-book reference parser.
+- **Lyricue** ([lyricue.md](../lyricue.md)): Lyricue SQL Bibles (incl. NIV, NLT, MSG dumps) and SWORD modules via diatheke.
+- **Anthem (Euthus)** ([anthem.md](../indie/anthem.md)): Zefania, OpenSong XML, MyBible SQLite; unreadable files listed.
+- **Bible Song Pro (Studio)** ([bible-song-pro.md](../indie/bible-song-pro.md)): USFX, OSIS and XML translations; 227-language engine with native book names; licensing check script.
+- **CEFLYRICS** ([ceflyrics.md](../indie/ceflyrics.md)): USFM and XML (auto-detects Zefania, OSIS, Beblia, OpenSong).
+- **Church-Projector (DE)** ([church-projector-de.md](../indie/church-projector-de.md)): Zefania XML and SoftProjector `.spb` from a watched folder.
+- **Crater** ([crater.md](../indie/crater.md)): Zefania, OpenSong, OSIS, USFM, USX incl. zipped; replaced Bibles keep old copy.
+- **Datasoul** ([datasoul.md](../indie/datasoul.md)): SWORD modules via JSword.
+- **EmetPro** ([emetpro.md](../indie/emetpro.md)): Beblia XML (none bundled).
+- **EpicWorship** ([epicworship.md](../indie/epicworship.md)): OpenSong XML Bibles.
+- **FreeWorship** ([freeworship.md](../indie/freeworship.md)): Zefania and OpenSong.
+- **Gospel Presenter** ([gospel-presenter.md](../indie/gospel-presenter.md)): Church-uploaded USX/DBL zip or USFM; Bible as one content-hashed blob.
+- **Himnova Live** ([himnova-live.md](../indie/himnova-live.md)): JSON, Zefania, USFX, OSIS, MyBible/MySword.
+- **Lumen Presenter (Orisabinone)** ([lumen-orisabinone.md](../indie/lumen-orisabinone.md)): USFM, USFX, Zefania, OpenSong, OpenLP CSV.
+- **Lumen Presenter (blue-tj01)** ([lumen-presenter.md](../indie/lumen-presenter.md)): Zefania, OSIS, USFX.
+- **OpenAdoration** ([open-adoration.md](../indie/open-adoration.md)): Zefania, OSIS, USFX, JSON variants, BibleSuperSearch.
+- **OpenPresenter (open-mission)** ([openpresenter-open-mission.md](../indie/openpresenter-open-mission.md)): Local `.sqlite` modules.
+- **PraiseBase Presenter** ([praisebase-presenter.md](../indie/praisebase-presenter.md)): Zefania only; ships KJV, Elberfelder 1905, Luther 1912/1545.
+- **Praisenter** ([praisenter.md](../indie/praisenter.md)): Unbound, Zefania, OpenSong; in-app Bible editor.
+- **ProyecThor** ([proyecthor.md](../indie/proyecthor.md)): Bibles from XML files.
+- **RAMEDIA** ([ramedia.md](../indie/ramedia.md)): Local .xml/.xml.gz with MD5 verification.
+- **Reuna Presenter** ([reuna-presenter.md](../indie/reuna-presenter.md)): User-uploaded Bible.
+- **Sermon** ([sermon.md](../indie/sermon.md)): .spb, Zefania, OSIS, USFX, USFM, MyBible, e-Sword, theWord.
+- **Slovo** ([slovo.md](../indie/slovo.md)): BibleQuote, MyBible, MySword, VisioBible folders.
+- **SoftPresenter** ([softpresenter.md](../indie/softpresenter.md)): Drop Zefania, OSIS, Beblia, USFM, USX, SoftProjector .spb.
+- **SoftProjector** ([softprojector.md](../indie/softprojector.md)): .spb and Unbound Bible text.
+- **SolideoWorship** ([solideoworship.md](../indie/solideoworship.md)): User-supplied Zefania XML streamed in one SQLite transaction; nothing bundled.
+- **TajiCast** ([tajicast.md](../indie/tajicast.md)): Import extra Bibles.
+- **TopPresenter** ([top-presenter.md](../indie/top-presenter.md)): .tpbible, OSIS, Zefania, MySword, USFM, Unbound; bulk write via Core Data.
+- **VerseVIEW** ([verseview.md](../indie/verseview.md)): Zefania XML import.
+- **Perez (VideoPsalm GPUI)** ([videopsalm-gpui.md](../indie/videopsalm-gpui.md)): OSIS, Zefania, local XML.
+- **VisioBible** ([visiobible.md](../indie/visiobible.md)): MyBible import.
+- **Worship Presentation Assistant** ([worship-presentation-assistant.md](../indie/worship-presentation-assistant.md)): Zefania XML.
+- **WorshipPresenter (KR)** ([worship-presenter-kr.md](../indie/worship-presenter-kr.md)): Import from Bethlehem Bible install.
