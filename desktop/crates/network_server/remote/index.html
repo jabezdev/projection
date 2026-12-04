@@ -88,9 +88,16 @@
     <footer class="controls">
       <nav class="modes" aria-label="Projector shows">
         <button data-display="live">Live</button>
-        <button data-display="clear">Clear</button>
         <button data-display="black">Black</button>
         <button data-display="logo">Logo</button>
+        <button id="freeze">Freeze</button>
+      </nav>
+      <nav class="modes layers" aria-label="Clear layers">
+        <button id="clear-all">Clear all</button>
+        <button data-layer="slide">Words</button>
+        <button data-layer="background">Bkgd</button>
+        <button data-layer="audio">Audio</button>
+        <button id="restore-clears">Restore</button>
       </nav>
       <nav class="steps">
         <button id="prev" aria-label="Previous slide">‹ Back</button>

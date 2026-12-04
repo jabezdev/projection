@@ -18,6 +18,10 @@
   --warn-wash: #f2a93b22;
   --select: var(--warn);
   --select-ink: var(--bg-0);
+  --frozen: #6cc4ff;
+  --frozen-wash: #6cc4ff22;
+  --frozen-ink: #bfe6ff;
+  --next: #a6a59f;
   --radius: 0px;
   --control-h: 30px;
   --key-press: inset 0 2px 3px #0008;

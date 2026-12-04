@@ -149,6 +149,7 @@ test('on-air status requires the projection to be shown, loaded, and in live mod
   expect(cueStatus(false, true).label).toBe('Cued');
   expect(cueStatus(true, false, 'logo').description).toContain('Logo');
   expect(cueStatus(true, false, 'clear').description).toContain('Clear');
+  expect(cueStatus(true, false, 'live', true).tone).toBe('ready');
 });
 
 test('section collapse and jump to current preserve the cue', async () => {

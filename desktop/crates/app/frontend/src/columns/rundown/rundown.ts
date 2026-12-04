@@ -12,8 +12,9 @@ export function groupRundown(items: SessionItem[]): RundownGroup[] {
   return groups.filter(group => group.section || group.items.length);
 }
 
-export function cueStatus(shown: boolean, pending: boolean, display: DisplayMode = 'live') {
+export function cueStatus(shown: boolean, pending: boolean, display: DisplayMode = 'live', frozen = false) {
   if (!shown) return { label: 'Cued', tone: 'cued', description: 'Projection screen is off' };
+  if (frozen) return { label: 'Ready', tone: 'ready', description: 'The outputs are frozen; this shows when you unfreeze' };
   if (pending) return { label: 'Loading', tone: 'loading', description: 'Loading this cue; the previous picture may still be showing' };
   if (display !== 'live') return { label: 'Cued', tone: 'cued', description: `${display === 'black' ? 'Blackout' : display === 'logo' ? 'Logo' : 'Clear'} override is on` };
   return { label: 'On air', tone: 'live', description: 'Showing on the projection' };

@@ -9,6 +9,7 @@ use std::cell::RefCell;
 mod coalescing;
 mod cues;
 mod media;
+mod layers;
 mod stage;
 
 #[derive(Default)]

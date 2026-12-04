@@ -57,6 +57,7 @@ fn playback(session_id: u64, item_id: i64) -> PlaybackState {
         position_at_ms: 0,
         volume: 100,
         muted: false,
+        silenced: false,
         rate_percent: 100,
         looping: false,
         start_ms: 0,
@@ -233,4 +234,60 @@ fn a_capture_shows_on_the_screens_it_is_routed_to() {
     assert_eq!(main.background.unwrap().source, MediaSource::Image("/bg.png".into()), "the projection keeps the song background");
     let black = ProgramState { display: DisplayMode::Black, ..program.clone() };
     assert_eq!(confidence_scene(&config, &black, Some(&confidence_only), None).video, None, "the teleprompter returns when not live");
+}
+
+#[test]
+fn cleared_layers_drop_out_of_the_scenes() {
+    let project = project(vec![song_item(1)]);
+    let mut program = ProgramState {
+        active_item_id: Some("1".into()),
+        active_step_index: Some(0),
+        active_text: "one".into(),
+        background: Some(Background { kind: BackgroundKind::Image, path: "/bg.png".into() }),
+        stage: protocol::StageState { message: "Wrap up".into(), timer: None },
+        ..Default::default()
+    };
+    let config = OutputConfig::default();
+    program.cleared.slide = true;
+    let main = main_scene(&config, &program, Some(&project), None);
+    assert_eq!((main.text.as_str(), main.background.is_some()), ("", true));
+    program.cleared = protocol::Cleared { background: true, ..Default::default() };
+    let main = main_scene(&config, &program, Some(&project), None);
+    assert_eq!((main.text.as_str(), main.background.is_some()), ("one", false));
+    assert_eq!(stage_overlay(&program).message, "Wrap up");
+    program.cleared.messages = true;
+    assert_eq!(stage_overlay(&program).message, "");
+}
+
+#[test]
+fn clearing_the_words_hides_a_presentation_slide() {
+    let slides = SessionItem { id: "1".into(), title: None, kind: SessionItemKind::Presentation { path: "/p/1.png".into(), slides: vec!["/p/1.png".into()] }, song: None, background: None };
+    let project = project(vec![slides]);
+    let mut program = ProgramState { active_item_id: Some("1".into()), active_step_index: Some(0), background: Some(Background { kind: BackgroundKind::Image, path: "/p/1.png".into() }), ..Default::default() };
+    program.cleared.background = true;
+    assert!(main_scene(&OutputConfig::default(), &program, Some(&project), None).background.is_some());
+    program.cleared = protocol::Cleared { slide: true, ..Default::default() };
+    assert!(main_scene(&OutputConfig::default(), &program, Some(&project), None).background.is_none());
+}
+
+#[test]
+fn a_freeze_holds_the_pictures_but_lets_stage_messages_through() {
+    let project = project(vec![song_item(1)]);
+    let config = OutputConfig::default();
+    let at = |step: u32, text: &str| ProgramState { active_item_id: Some("1".into()), active_step_index: Some(step), active_text: text.into(), ..Default::default() };
+    let scenes = |program: &ProgramState| (main_scene(&config, program, Some(&project), None), confidence_scene(&config, program, Some(&project), None));
+    let mut held = None;
+    let shown = |held: &mut Option<_>, program: &ProgramState| {
+        let (main, confidence) = scenes(program);
+        let (main, confidence) = hold(held, program, main, confidence);
+        (main.text, confidence.active, confidence.stage.message)
+    };
+    let frozen = ProgramState { frozen: true, ..at(0, "one") };
+    assert_eq!(shown(&mut held, &frozen).0, "one");
+    let moved = ProgramState { frozen: true, stage: protocol::StageState { message: "Wrap up".into(), timer: None }, ..at(1, "two") };
+    let (text, active, message) = shown(&mut held, &moved);
+    assert_eq!((text.as_str(), active, message.as_str()), ("one", Some((0, 0)), "Wrap up"));
+    let released = ProgramState { frozen: false, ..moved };
+    assert_eq!(shown(&mut held, &released).0, "two");
+    assert!(held.is_none());
 }

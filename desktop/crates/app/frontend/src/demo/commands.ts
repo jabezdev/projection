@@ -1,4 +1,5 @@
 import type { UiOnlyPair, UiOnlyProgramState } from './types';
+import type { LayerCommand } from '../api/useEngine';
 import { saveUiOnlyStore } from './store';
 import { emitUiOnly } from './events';
 import { UI_ONLY_MONITORS, UiOnlyEngine } from './engine';
@@ -188,6 +189,10 @@ export async function runDemoCommand<T = unknown>(engine: UiOnlyEngine, command:
       case 'engine_command': {
         const cmd = args?.command as { type: string; payload?: { action?: { type: string; payload?: Record<string, number | boolean> } } } | undefined;
         if (cmd?.type === 'media' && cmd.payload?.action) engine.mediaAction(cmd.payload.action);
+        if (cmd && ['clear_layer', 'clear_all', 'restore_clears', 'set_frozen'].includes(cmd.type)) {
+          engine.layers.apply(engine.store.program_state, cmd as unknown as LayerCommand);
+          engine.bumpVersion(); engine.persistAndBroadcast();
+        }
         if (cmd?.type === 'set_stage_message' || cmd?.type === 'stage_timer') {
           const program = engine.store.program_state;
           const stage = program.stage ?? { message: '', timer: null };

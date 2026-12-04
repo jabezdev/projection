@@ -57,6 +57,7 @@ Built and tested against a local Convex backend; not yet run against production 
 - [x] Long text shrinks to fit, down to 70 %, then continues on another slide. Measured at 16:9 when the service loads.
 - [x] The web library adds text slides, Bible passages and synced media to a service, not only songs.
 
+- [x] Live control: clicking a slide puts it live. Words, background, audio and messages clear separately (F2–F5), Clear all (F1) keeps messages up, and Restore (Shift+F1) undoes the last clear. Freeze (F8) holds the outputs while the next cue gets ready. The lyric column marks the slide that's live, the next one and, while frozen, the one that's ready, and has a grid view. The phone remote has the same buttons.
 - [ ] Visual redesign of the control panel. **Open:** the design.
 - [ ] A library view to browse, filter and edit songs and media in one place.
 - [ ] Small UI and display fixes, collected as they are found.

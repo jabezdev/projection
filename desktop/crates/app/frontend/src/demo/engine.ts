@@ -5,6 +5,7 @@ import { UI_ONLY_STORAGE_KEY, loadUiOnlyStore, saveUiOnlyStore } from './store';
 import { runDemoCommand } from './commands';
 import { demoScripture } from './bible';
 import type { UnlistenFn } from '../api/tauri';
+import { DemoLayers } from './layers';
 
 export const UI_ONLY_DURATIONS: Record<string, number> = { '/demo/countdown.mp4': 10_000, '/demo/worship-loop.mp4': 8_000, '/demo/offering-music.mp3': 20_000 };
 
@@ -17,6 +18,7 @@ export const UI_ONLY_MONITORS = [
 export class UiOnlyEngine {
   store: UiOnlyStore;
   listeners: Set<UiOnlyListener> = new Set();
+  layers = new DemoLayers();
   screens: Record<string, UiOnlyOutput> = {
     projection: { monitor: 1, shown: false, fullscreen: true, size: null, aspect: null },
     confidence: { monitor: 2, shown: false, fullscreen: true, size: null, aspect: null },
@@ -144,6 +146,7 @@ export class UiOnlyEngine {
     while (index >= 0 && index < listed.length && listed[index].kind.kind === 'section') index++;
     if (index >= listed.length) index = -1;
     if (index >= 0) itemId = listed[index].id;
+    const before = { id: this.store.program_state.active_item_id, step: this.store.program_state.active_step_index };
     this.store.program_state.active_item_id = itemId;
     this.store.program_state.active_caption = '';
     this.store.program_state.active_parallel = '';
@@ -171,6 +174,7 @@ export class UiOnlyEngine {
       }
       this.store.program_state.active_text = '';
     }
+    this.layers.navigated(this.store.program_state, before.id !== itemId, before.step !== this.store.program_state.active_step_index);
   }
 
   displays() {

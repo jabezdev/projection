@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { invoke, isTauri, listen } from './tauri';
 
-export type InputAction = 'next' | 'previous' | 'next_item' | 'previous_item' | 'live' | 'black' | 'clear' | 'logo' | 'play_pause' | 'stop';
+export type InputAction = 'next' | 'previous' | 'next_item' | 'previous_item' | 'live' | 'black' | 'clear' | 'logo' | 'play_pause' | 'stop'
+  | 'clear_all' | 'clear_slide' | 'clear_background' | 'clear_audio' | 'clear_messages' | 'restore_clears' | 'freeze';
 export type MidiMessage = 'note' | 'control' | 'program';
 export type InputTrigger =
   | { device: 'key'; key: string; ctrl: boolean; alt: boolean; shift: boolean }
@@ -12,7 +13,9 @@ export type InputBindings = { version: number; bindings: InputBinding[] };
 
 export const actionLabels: Record<InputAction, string> = {
   next: 'Next', previous: 'Previous', next_item: 'Next item', previous_item: 'Previous item',
-  live: 'Live', black: 'Black (toggle)', clear: 'Clear (toggle)', logo: 'Logo (toggle)', play_pause: 'Play / pause media', stop: 'Stop media',
+  live: 'Live', black: 'Black (toggle)', clear: 'Clear words (toggle)', logo: 'Logo (toggle)', play_pause: 'Play / pause media', stop: 'Stop media',
+  clear_all: 'Clear all', clear_slide: 'Clear words, layer key (toggle)', clear_background: 'Clear background (toggle)', clear_audio: 'Clear audio (toggle)',
+  clear_messages: 'Clear messages (toggle)', restore_clears: 'Restore last clear', freeze: 'Freeze outputs (toggle)',
 };
 export const inputActions = Object.keys(actionLabels) as InputAction[];
 

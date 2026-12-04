@@ -149,8 +149,15 @@ function render() {
   $('service-date').textContent = service?.scheduledAtMs ? new Date(service.scheduledAtMs).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' }) : '';
   const display = state.program?.display ?? 'live';
   document.querySelectorAll('button[data-display]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.display === display)));
-  $('display-banner').hidden = display === 'live';
-  $('display-banner').textContent = { black: 'Projector is black', clear: 'Words are cleared', logo: 'Projector shows the logo' }[display] ?? '';
+  const cleared = state.program?.cleared ?? {};
+  const frozen = !!state.program?.frozen;
+  document.querySelectorAll('button[data-layer]').forEach(b => b.setAttribute('aria-pressed', String(!!cleared[b.dataset.layer] || (b.dataset.layer === 'slide' && display === 'clear'))));
+  $('freeze').setAttribute('aria-pressed', String(frozen));
+  $('freeze').textContent = frozen ? 'Frozen' : 'Freeze';
+  $('restore-clears').disabled = !state.program?.can_restore;
+  const banner = frozen ? 'Outputs are frozen' : { black: 'Projector is black', clear: 'Words are cleared', logo: 'Projector shows the logo' }[display] ?? (cleared.slide ? 'Words are cleared' : '');
+  $('display-banner').hidden = !banner;
+  $('display-banner').textContent = banner;
   renderLive();
   renderOrder();
   renderMedia();
@@ -292,6 +299,13 @@ function setTab(tab) {
 
 document.querySelectorAll('[data-tab]').forEach(button => button.addEventListener('click', () => setTab(button.dataset.tab)));
 document.querySelectorAll('button[data-display]').forEach(button => button.addEventListener('click', () => send('set_display', { display: button.dataset.display })));
+document.querySelectorAll('button[data-layer]').forEach(button => button.addEventListener('click', () => {
+  if (button.dataset.layer === 'slide' && state.program?.display === 'clear') send('set_display', { display: 'live' });
+  else send('clear_layer', { layer: button.dataset.layer });
+}));
+$('clear-all').addEventListener('click', () => send('clear_all'));
+$('restore-clears').addEventListener('click', () => send('restore_clears'));
+$('freeze').addEventListener('click', () => send('set_frozen', { frozen: !state.program?.frozen }));
 $('prev').addEventListener('click', () => send('prev'));
 $('next-button').addEventListener('click', () => send('next'));
 $('media-toggle').addEventListener('click', () => send(state.playback && !state.playback.paused ? 'pause' : 'play'));

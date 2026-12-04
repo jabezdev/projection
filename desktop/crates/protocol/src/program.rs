@@ -36,6 +36,50 @@ pub enum DisplayMode {
     Live,
 }
 
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum Layer {
+    Background,
+    Slide,
+    Audio,
+    Messages,
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Default)]
+#[serde(default)]
+pub struct Cleared {
+    pub background: bool,
+    pub slide: bool,
+    pub audio: bool,
+    pub messages: bool,
+}
+
+impl Cleared {
+    pub const ALL: Cleared = Cleared { background: true, slide: true, audio: true, messages: false };
+
+    pub fn get(&self, layer: Layer) -> bool {
+        match layer {
+            Layer::Background => self.background,
+            Layer::Slide => self.slide,
+            Layer::Audio => self.audio,
+            Layer::Messages => self.messages,
+        }
+    }
+
+    pub fn set(&mut self, layer: Layer, cleared: bool) {
+        match layer {
+            Layer::Background => self.background = cleared,
+            Layer::Slide => self.slide = cleared,
+            Layer::Audio => self.audio = cleared,
+            Layer::Messages => self.messages = cleared,
+        }
+    }
+
+    pub fn any(&self) -> bool {
+        *self != Cleared::default()
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct ProgramState {
     #[serde(default)]
@@ -56,6 +100,12 @@ pub struct ProgramState {
     pub background: Option<Background>,
     #[serde(default)]
     pub stage: StageState,
+    #[serde(default)]
+    pub cleared: Cleared,
+    #[serde(default)]
+    pub frozen: bool,
+    #[serde(default)]
+    pub can_restore: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Default)]
@@ -95,6 +145,9 @@ impl Default for ProgramState {
             active_caption: String::new(),
             background: None,
             stage: StageState::default(),
+            cleared: Cleared::default(),
+            frozen: false,
+            can_restore: false,
         }
     }
 }

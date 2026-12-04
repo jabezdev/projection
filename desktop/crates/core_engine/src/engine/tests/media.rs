@@ -4,7 +4,7 @@ fn video_item(id: i64, path: &str, options: VideoOptions) -> SessionItem {
     SessionItem { song: None, background: None, id: id.to_string(), title: None, kind: SessionItemKind::Video { path: path.into(), options } }
 }
 
-fn video_setup() -> Harness {
+pub(super) fn video_setup() -> Harness {
     let mut h = setup();
     {
         let mut items = h.items();
@@ -211,7 +211,7 @@ fn video_cued_under_logo_waits_for_live() {
     assert_eq!(h.take_directives(), vec![MediaDirective::Play { session_id }]);
 }
 
-fn audio_setup() -> Harness {
+pub(super) fn audio_setup() -> Harness {
     let mut h = setup();
     {
         let mut items = h.items();

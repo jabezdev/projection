@@ -1,10 +1,11 @@
 use protocol::{
-    Background, EngineCommand, EngineEvent, EngineSnapshot, MediaDirective, PlaybackPhase, PlaybackReport, LiveService, SessionId,
+    Background, Cleared, EngineCommand, EngineEvent, EngineSnapshot, MediaDirective, PlaybackPhase, PlaybackReport, LiveService, SessionId,
 };
 
 mod background;
 mod coalesce;
 mod commands;
+mod layers;
 mod navigation;
 mod selection;
 mod session;
@@ -48,6 +49,8 @@ pub struct Engine {
     song_background: Option<Background>,
     next_session_id: SessionId,
     autoplay: bool,
+    restore: Option<Cleared>,
+    held_session: Option<SessionId>,
 }
 
 impl Default for Engine {
@@ -62,7 +65,7 @@ impl Engine {
     }
 
     pub fn with_session_seed(seed: SessionId) -> Self {
-        Self { state: EngineSnapshot::default(), song_background: None, next_session_id: seed, autoplay: true }
+        Self { state: EngineSnapshot::default(), song_background: None, next_session_id: seed, autoplay: true, restore: None, held_session: None }
     }
 
     pub fn snapshot(&self) -> &EngineSnapshot {

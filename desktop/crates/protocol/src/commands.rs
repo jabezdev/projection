@@ -44,6 +44,10 @@ pub enum EngineCommand {
     SetDisplay {
         display: DisplayMode,
     },
+    ClearLayer { layer: Layer },
+    ClearAll,
+    RestoreClears,
+    SetFrozen { frozen: bool },
 
     SetBackground {
         path: String,

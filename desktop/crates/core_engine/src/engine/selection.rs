@@ -31,6 +31,7 @@ impl Engine {
         program.active_parallel = sel.parallel;
         program.active_caption = sel.caption;
 
+        self.unclear_for_navigation(item_changed, step_changed, ports);
         self.sync_session(active_item.as_ref(), ports);
 
         let presentation_step = step_changed

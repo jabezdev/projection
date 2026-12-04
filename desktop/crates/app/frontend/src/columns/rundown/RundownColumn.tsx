@@ -59,7 +59,7 @@ export default function RundownColumn({ live, pending, projectionShown, serviceR
   const groups = groupRundown(live?.items ?? []);
   const sources = new Map(items.map(item => [item.id, item]));
   const itemCount = items.filter(item => item.content.kind !== 'header').length;
-  const status = useMemo(() => cueStatus(projectionShown, !!pending, program?.display), [projectionShown, pending, program?.display]);
+  const status = useMemo(() => cueStatus(projectionShown, !!pending, program?.display, !!program?.frozen), [projectionShown, pending, program?.display, program?.frozen]);
   const activeItem = live?.items.find(item => item.id === activeId);
   const drag = useRundownDrag(groups, sections);
   const { dragged, drop, draggedSection } = drag;

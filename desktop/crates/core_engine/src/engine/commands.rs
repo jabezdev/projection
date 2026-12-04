@@ -1,6 +1,6 @@
 use protocol::{
-    Background, DisplayMode, EngineCommand, EngineEvent,
-    MediaAction, MediaDirective, LiveService, PlaybackKind, PlaybackPhase, SessionId, StageTimer, TimerAction,
+    Background, EngineCommand, EngineEvent,
+    MediaAction, MediaDirective, LiveService, PlaybackPhase, SessionId, StageTimer, TimerAction,
 };
 
 use super::*;
@@ -14,19 +14,13 @@ impl Engine {
                 return false;
             }
             EngineCommand::SetDisplay { display } => {
-                let was_logo = program.display == DisplayMode::Logo;
                 program.display = display;
-                if let Some(playback) = self.state.playback.as_mut().filter(|p| p.kind == PlaybackKind::Video) {
-                    let is_logo = display == DisplayMode::Logo;
-                    if is_logo != was_logo {
-                        let was_running = playback.running();
-                        playback.suspended = is_logo;
-                        if was_running != playback.running() {
-                            ports.media.send(transport_directive(playback));
-                        }
-                    }
-                }
+                self.resuspend(ports);
             }
+            EngineCommand::ClearLayer { layer } => self.clear_layer(layer, ports),
+            EngineCommand::ClearAll => self.clear_all(ports),
+            EngineCommand::RestoreClears => self.restore_clears(ports),
+            EngineCommand::SetFrozen { frozen } => self.set_frozen(frozen, ports),
             EngineCommand::Media { session_id, action } => self.media(session_id, action, ports, errors),
             EngineCommand::Play | EngineCommand::Pause | EngineCommand::Stop | EngineCommand::Seek { .. } => {
                 unreachable!("normalized to EngineCommand::Media")

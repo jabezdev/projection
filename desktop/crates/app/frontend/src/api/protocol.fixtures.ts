@@ -3,7 +3,7 @@ import type { MediaAction, MediaDirective, PlaybackReport, PlaybackState } from 
 import type { Conflict, LiveService, MediaFile, Service, ServiceTemplate, SessionItem, Song, SyncStatus } from './models';
 import type { OutputConfig } from '../output/outputState';
 import type { InputBindings } from './input';
-import type { ProgramState, TimerAction } from './useEngine';
+import type { LayerCommand, ProgramState, TimerAction } from './useEngine';
 
 export const videoPlayback = {
   "session_id": 7,
@@ -19,6 +19,7 @@ export const videoPlayback = {
   "position_at_ms": 1700000000000,
   "volume": 80,
   "muted": false,
+  "silenced": false,
   "rate_percent": 100,
   "looping": true,
   "start_ms": 0,
@@ -40,6 +41,7 @@ export const audioPlayback = {
   "position_at_ms": 1700000000000,
   "volume": 80,
   "muted": false,
+  "silenced": false,
   "rate_percent": 100,
   "looping": true,
   "start_ms": 0,
@@ -64,6 +66,7 @@ export const directives = [
       "position_at_ms": 1700000000000,
       "volume": 80,
       "muted": false,
+      "silenced": false,
       "rate_percent": 100,
       "looping": true,
       "start_ms": 0,
@@ -102,6 +105,7 @@ export const directives = [
       "position_at_ms": 1700000000000,
       "volume": 80,
       "muted": false,
+      "silenced": false,
       "rate_percent": 100,
       "looping": true,
       "start_ms": 0,
@@ -181,6 +185,7 @@ export const playbackEvent = {
       "position_at_ms": 1700000000000,
       "volume": 80,
       "muted": false,
+      "silenced": false,
       "rate_percent": 100,
       "looping": true,
       "start_ms": 0,
@@ -394,6 +399,44 @@ export const stageCommands = [
     }
   }
 ] satisfies ({ type: 'stage_timer'; payload: { action: TimerAction } } | { type: 'set_stage_message'; payload: { text: string } })[];
+export const layerCommands = [
+  {
+    "type": "clear_layer",
+    "payload": {
+      "layer": "background"
+    }
+  },
+  {
+    "type": "clear_layer",
+    "payload": {
+      "layer": "slide"
+    }
+  },
+  {
+    "type": "clear_layer",
+    "payload": {
+      "layer": "audio"
+    }
+  },
+  {
+    "type": "clear_layer",
+    "payload": {
+      "layer": "messages"
+    }
+  },
+  {
+    "type": "clear_all"
+  },
+  {
+    "type": "restore_clears"
+  },
+  {
+    "type": "set_frozen",
+    "payload": {
+      "frozen": true
+    }
+  }
+] satisfies LayerCommand[];
 export const program = {
   "display": "live",
   "mode": "manual",
@@ -411,7 +454,15 @@ export const program = {
       "remaining_ms": 900000,
       "running_since_ms": 1795000000000
     }
-  }
+  },
+  "cleared": {
+    "background": true,
+    "slide": false,
+    "audio": true,
+    "messages": false
+  },
+  "frozen": true,
+  "can_restore": true
 } satisfies ProgramState;
 export const song = {
   "id": "song1",
@@ -798,7 +849,7 @@ export const outputConfig = {
   "logoPath": ""
 } satisfies OutputConfig;
 export const inputBindings = {
-  "version": 1,
+  "version": 2,
   "bindings": [
     {
       "trigger": {
@@ -929,6 +980,76 @@ export const inputBindings = {
         "shift": false
       },
       "action": "play_pause"
+    },
+    {
+      "trigger": {
+        "device": "key",
+        "key": "F1",
+        "ctrl": false,
+        "alt": false,
+        "shift": false
+      },
+      "action": "clear_all"
+    },
+    {
+      "trigger": {
+        "device": "key",
+        "key": "F1",
+        "ctrl": false,
+        "alt": false,
+        "shift": true
+      },
+      "action": "restore_clears"
+    },
+    {
+      "trigger": {
+        "device": "key",
+        "key": "F2",
+        "ctrl": false,
+        "alt": false,
+        "shift": false
+      },
+      "action": "clear_slide"
+    },
+    {
+      "trigger": {
+        "device": "key",
+        "key": "F3",
+        "ctrl": false,
+        "alt": false,
+        "shift": false
+      },
+      "action": "clear_background"
+    },
+    {
+      "trigger": {
+        "device": "key",
+        "key": "F4",
+        "ctrl": false,
+        "alt": false,
+        "shift": false
+      },
+      "action": "clear_audio"
+    },
+    {
+      "trigger": {
+        "device": "key",
+        "key": "F5",
+        "ctrl": false,
+        "alt": false,
+        "shift": false
+      },
+      "action": "clear_messages"
+    },
+    {
+      "trigger": {
+        "device": "key",
+        "key": "F8",
+        "ctrl": false,
+        "alt": false,
+        "shift": false
+      },
+      "action": "freeze"
     },
     {
       "trigger": {

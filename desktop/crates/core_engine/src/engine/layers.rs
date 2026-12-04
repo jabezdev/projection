@@ -1,0 +1,82 @@
+use protocol::{Cleared, DisplayMode, Layer, MediaDirective, PlaybackKind};
+
+use super::*;
+
+impl Engine {
+    pub(super) fn clear_layer(&mut self, layer: Layer, ports: &mut Ports) {
+        let mut cleared = self.state.program_state.cleared;
+        cleared.set(layer, !cleared.get(layer));
+        self.change_clears(cleared, ports);
+    }
+
+    pub(super) fn clear_all(&mut self, ports: &mut Ports) {
+        let old = self.state.program_state.cleared;
+        let all = Cleared { messages: old.messages, ..Cleared::ALL };
+        self.change_clears(all, ports);
+    }
+
+    pub(super) fn restore_clears(&mut self, ports: &mut Ports) {
+        if let Some(previous) = self.restore.take() {
+            self.apply_clears(previous, ports);
+        }
+    }
+
+    pub(super) fn unclear_for_navigation(&mut self, item_changed: bool, step_changed: bool, ports: &mut Ports) {
+        let old = self.state.program_state.cleared;
+        let mut cleared = old;
+        if item_changed || step_changed {
+            cleared.slide = false;
+        }
+        if item_changed {
+            cleared.background = false;
+            cleared.audio = false;
+        }
+        if cleared != old {
+            self.restore = None;
+            self.apply_clears(cleared, ports);
+        }
+    }
+
+    pub(super) fn set_frozen(&mut self, frozen: bool, ports: &mut Ports) {
+        if self.state.program_state.frozen == frozen {
+            return;
+        }
+        self.state.program_state.frozen = frozen;
+        self.held_session = self.state.playback.as_ref().filter(|_| frozen).map(|p| p.session_id);
+        self.resuspend(ports);
+    }
+
+    pub(super) fn resuspend(&mut self, ports: &mut Ports) {
+        let program = &self.state.program_state;
+        let logo = program.display == DisplayMode::Logo;
+        let frozen = program.frozen;
+        let held = self.held_session;
+        let Some(playback) = self.state.playback.as_mut() else { return };
+        let suspended = (playback.kind == PlaybackKind::Video && logo) || (frozen && held != Some(playback.session_id));
+        if playback.suspended != suspended {
+            let was_running = playback.running();
+            playback.suspended = suspended;
+            if was_running != playback.running() {
+                ports.media.send(transport_directive(playback));
+            }
+        }
+    }
+
+    fn change_clears(&mut self, cleared: Cleared, ports: &mut Ports) {
+        let old = self.state.program_state.cleared;
+        if cleared == old {
+            return;
+        }
+        self.restore = Some(old).filter(|_| cleared.any());
+        self.apply_clears(cleared, ports);
+    }
+
+    fn apply_clears(&mut self, cleared: Cleared, ports: &mut Ports) {
+        self.state.program_state.cleared = cleared;
+        self.state.program_state.can_restore = self.restore.is_some();
+        if let Some(playback) = self.state.playback.as_mut().filter(|p| p.silenced != cleared.audio) {
+            playback.silenced = cleared.audio;
+            ports.media.send(MediaDirective::Configure { playback: playback.clone() });
+        }
+    }
+}

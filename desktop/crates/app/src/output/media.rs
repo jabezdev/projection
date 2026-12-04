@@ -149,7 +149,7 @@ fn options(playback: &PlaybackState) -> SessionOptions {
         },
         rate: f64::from(playback.rate_percent) / 100.0,
         volume: f32::from(playback.volume) / 100.0,
-        muted: playback.muted,
+        muted: playback.muted || playback.silenced,
     }
 }
 
@@ -266,6 +266,7 @@ mod tests {
             position_at_ms: 0,
             volume: 100,
             muted: false,
+            silenced: false,
             rate_percent: 100,
             looping: false,
             start_ms: 0,

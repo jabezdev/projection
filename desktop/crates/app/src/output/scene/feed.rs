@@ -2,7 +2,7 @@ use std::sync::{Arc, RwLock};
 
 use crossbeam::channel::{unbounded, Receiver, Sender};
 use protocol::{
-    EngineSnapshot, OutputConfig,
+    EngineSnapshot, OutputConfig, ProgramState,
 };
 use render_engine::{
     ConfidenceScene, MainScene,
@@ -41,6 +41,7 @@ pub(super) fn run(
     apply: impl Fn(Vec<(OutputRole, Scene)>, &MediaPlan),
 ) {
     let mut last: Option<(MainScene, ConfidenceScene, MediaPlan)> = None;
+    let mut held: Option<(MainScene, ConfidenceScene)> = None;
     while requests.recv().is_ok() {
         while requests.try_recv().is_ok() {}
         let config = config();
@@ -48,8 +49,10 @@ pub(super) fn run(
             let state = snapshot.read().expect("snapshot poisoned");
             let (program, project, playback) = (&state.program_state, state.service.as_ref(), state.playback.as_ref());
             let main = main_scene(&config, program, project, playback);
+            let confidence = confidence_scene(&config, program, project, playback);
+            let (main, confidence) = hold(&mut held, program, main, confidence);
             let plan = media_plan(&config, &main, program, project, playback);
-            (main, confidence_scene(&config, program, project, playback), plan)
+            (main, confidence, plan)
         };
         if last.as_ref().is_some_and(|(m, c, p)| *m == main && *c == confidence && *p == plan) {
             continue;
@@ -64,4 +67,13 @@ pub(super) fn run(
         apply(scenes, &plan);
         last = Some((main, confidence, plan));
     }
+}
+
+pub(super) fn hold(held: &mut Option<(MainScene, ConfidenceScene)>, program: &ProgramState, main: MainScene, confidence: ConfidenceScene) -> (MainScene, ConfidenceScene) {
+    if !program.frozen {
+        *held = None;
+        return (main, confidence);
+    }
+    let (main, confidence) = held.get_or_insert((main, confidence)).clone();
+    (main, ConfidenceScene { stage: stage_overlay(program), ..confidence })
 }

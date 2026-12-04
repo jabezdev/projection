@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-pub const INPUT_BINDINGS_VERSION: u32 = 1;
+pub const INPUT_BINDINGS_VERSION: u32 = 2;
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Hash)]
 #[serde(rename_all = "snake_case")]
@@ -15,10 +15,17 @@ pub enum InputAction {
     Logo,
     PlayPause,
     Stop,
+    ClearAll,
+    ClearSlide,
+    ClearBackground,
+    ClearAudio,
+    ClearMessages,
+    RestoreClears,
+    Freeze,
 }
 
 impl InputAction {
-    pub const ALL: [InputAction; 10] = [
+    pub const ALL: [InputAction; 17] = [
         InputAction::Next,
         InputAction::Previous,
         InputAction::NextItem,
@@ -29,6 +36,13 @@ impl InputAction {
         InputAction::Logo,
         InputAction::PlayPause,
         InputAction::Stop,
+        InputAction::ClearAll,
+        InputAction::ClearSlide,
+        InputAction::ClearBackground,
+        InputAction::ClearAudio,
+        InputAction::ClearMessages,
+        InputAction::RestoreClears,
+        InputAction::Freeze,
     ];
 }
 
@@ -92,12 +106,41 @@ impl Default for InputBindings {
             ("l", InputAction::Logo),
             ("p", InputAction::PlayPause),
         ];
-        let bindings = keys.into_iter().map(|(key, action)| InputBinding { trigger: InputTrigger::key(key), action }).collect();
+        let bindings = keys.into_iter().map(|(key, action)| InputBinding { trigger: InputTrigger::key(key), action }).chain(layer_bindings()).collect();
         Self { version: INPUT_BINDINGS_VERSION, bindings }
     }
 }
 
+fn layer_bindings() -> Vec<InputBinding> {
+    let keys = [
+        ("F1", false, InputAction::ClearAll),
+        ("F1", true, InputAction::RestoreClears),
+        ("F2", false, InputAction::ClearSlide),
+        ("F3", false, InputAction::ClearBackground),
+        ("F4", false, InputAction::ClearAudio),
+        ("F5", false, InputAction::ClearMessages),
+        ("F8", false, InputAction::Freeze),
+    ];
+    keys.into_iter()
+        .map(|(key, shift, action)| InputBinding { trigger: InputTrigger::Key { key: key.into(), ctrl: false, alt: false, shift }, action })
+        .collect()
+}
+
 impl InputBindings {
+    pub fn upgrade(&mut self) -> bool {
+        if self.version >= INPUT_BINDINGS_VERSION {
+            return false;
+        }
+        for binding in layer_bindings() {
+            let taken = self.bindings.iter().any(|b| b.trigger == binding.trigger || b.action == binding.action);
+            if !taken {
+                self.bindings.push(binding);
+            }
+        }
+        self.version = INPUT_BINDINGS_VERSION;
+        true
+    }
+
     pub fn action_for(&self, trigger: &InputTrigger) -> Option<InputAction> {
         self.bindings.iter().find(|b| &b.trigger == trigger).map(|b| b.action)
     }
@@ -132,6 +175,17 @@ mod tests {
         assert_eq!(map.action_for(&InputTrigger::key("b")), Some(InputAction::Black));
         let ctrl_b = InputTrigger::Key { key: "b".into(), ctrl: true, alt: false, shift: false };
         assert_eq!(map.action_for(&ctrl_b), None, "modifiers must match");
+    }
+
+    #[test]
+    fn older_maps_gain_the_layer_keys_without_losing_their_own() {
+        let mut map = InputBindings { version: 1, bindings: vec![InputBinding { trigger: InputTrigger::key("F2"), action: InputAction::Black }] };
+        assert!(map.upgrade());
+        map.validate().unwrap();
+        assert_eq!(map.action_for(&InputTrigger::key("F2")), Some(InputAction::Black));
+        assert_eq!(map.action_for(&InputTrigger::key("F1")), Some(InputAction::ClearAll));
+        assert!(!map.bindings.iter().any(|b| b.action == InputAction::ClearSlide));
+        assert!(!map.upgrade());
     }
 
     #[test]

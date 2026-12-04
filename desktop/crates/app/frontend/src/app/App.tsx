@@ -2,7 +2,8 @@ import { useCallback } from 'react';
 import { invoke } from '../api/tauri';
 import { historyKey } from '../api/history';
 import { useInputBindings, useKeyboardInput } from '../api/input';
-import { useEngine, type DisplayMode } from '../api/useEngine';
+import { useEngine, type DisplayMode, type LayerCommand } from '../api/useEngine';
+import { layerCommand } from '../columns/outputs/layerCommand';
 import type { SessionItem } from '../api/models';
 import { defaultOutputConfig, useOutputState } from '../output/outputState';
 import { OutputConfigContext } from '../output/preview';
@@ -44,6 +45,7 @@ export default function App() {
   const cueFromRundown = (item: SessionItem, index = 0) => { requestAnimationFrame(() => scrollToCue(item.id, index)); return select(item, index); };
   const cueItem = useCallback((item: SessionItem, index = 0) => { void run(() => select(item, index)); }, [run, select]);
   const setDisplay = useCallback((value: DisplayMode) => void run(() => invoke('set_display', { display: value })), [run]);
+  const sendLayer = useCallback((command: LayerCommand) => void run(() => layerCommand(command)), [run]);
   async function loadService(serviceId: string) {
     if (outputsShown && live && live.service.id !== serviceId && !(await confirm('The outputs are shown. Load another service? Its first item goes on air.', 'Load service'))) return false;
     await saveQueue.current; dialogs.setInsertion(null); await invoke('load_service', { serviceId });
@@ -65,7 +67,8 @@ export default function App() {
       <ColumnDivider index={0} columns={divider}/>
       <LyricsColumn streamRef={streamRef} items={live?.items} program={program} onSelect={cueItem}/>
       <ColumnDivider index={1} columns={divider}/>
-      <OutputsColumn display={program?.display || 'live'} stage={program?.stage} loading={outputsLoading} onDisplay={setDisplay} onError={setError}/>
+      <OutputsColumn display={program?.display || 'live'} cleared={program?.cleared} frozen={program?.frozen} canRestore={program?.can_restore}
+        stage={program?.stage} loading={outputsLoading} onDisplay={setDisplay} onLayer={sendLayer} onError={setError}/>
     </div>
     <Dialogs operator={operator} dialogs={dialogs} config={outputConfig} onConfig={setOutputConfig} bindings={bindings}/>
     {confirmDialog}

@@ -5,7 +5,7 @@ use std::path::PathBuf;
 use std::sync::{Mutex, RwLock};
 use std::time::{Duration, Instant};
 
-use protocol::{DisplayMode, EngineCommand, InputAction, InputBindings, InputTrigger, MediaAction};
+use protocol::{DisplayMode, EngineCommand, InputAction, InputBindings, InputTrigger, Layer, MediaAction};
 use tauri::{Emitter, Manager};
 
 use crate::settings::{load_or_set_aside, write_atomic};
@@ -30,7 +30,12 @@ pub struct InputDevices {
 impl InputState {
     pub fn load(dir: &std::path::Path, now_ms: i64) -> (Self, Option<PathBuf>) {
         let path = dir.join(FILENAME);
-        let loaded = load_or_set_aside::<InputBindings>(&path, now_ms);
+        let mut loaded = load_or_set_aside::<InputBindings>(&path, now_ms);
+        if loaded.value.upgrade() && path.exists() {
+            if let Err(e) = write_atomic(&path, &loaded.value) {
+                log::warn!("Saving upgraded input bindings: {e}");
+            }
+        }
         let state = Self { bindings: RwLock::new(loaded.value), path, learning: Mutex::default(), devices: Mutex::default() };
         (state, loaded.set_aside)
     }
@@ -46,7 +51,7 @@ impl InputState {
     }
 }
 
-pub fn commands(action: InputAction, display: DisplayMode, playing: Option<bool>) -> Vec<EngineCommand> {
+pub fn commands(action: InputAction, display: DisplayMode, frozen: bool, playing: Option<bool>) -> Vec<EngineCommand> {
     let toggle = |mode: DisplayMode| EngineCommand::SetDisplay { display: if display == mode { DisplayMode::Live } else { mode } };
     match action {
         InputAction::Next => vec![EngineCommand::Next],
@@ -55,7 +60,7 @@ pub fn commands(action: InputAction, display: DisplayMode, playing: Option<bool>
         InputAction::PreviousItem => vec![EngineCommand::PrevItem],
         InputAction::Live => vec![EngineCommand::SetDisplay { display: DisplayMode::Live }],
         InputAction::Black => vec![toggle(DisplayMode::Black)],
-        InputAction::Clear => vec![toggle(DisplayMode::Clear)],
+        InputAction::Clear => vec![EngineCommand::ClearLayer { layer: Layer::Slide }],
         InputAction::Logo => vec![toggle(DisplayMode::Logo)],
         InputAction::PlayPause => match playing {
             Some(true) => vec![EngineCommand::Media { session_id: None, action: MediaAction::Pause }],
@@ -63,16 +68,23 @@ pub fn commands(action: InputAction, display: DisplayMode, playing: Option<bool>
             None => Vec::new(),
         },
         InputAction::Stop => playing.map(|_| vec![EngineCommand::Media { session_id: None, action: MediaAction::Stop }]).unwrap_or_default(),
+        InputAction::ClearAll => vec![EngineCommand::ClearAll],
+        InputAction::ClearSlide => vec![EngineCommand::ClearLayer { layer: Layer::Slide }],
+        InputAction::ClearBackground => vec![EngineCommand::ClearLayer { layer: Layer::Background }],
+        InputAction::ClearAudio => vec![EngineCommand::ClearLayer { layer: Layer::Audio }],
+        InputAction::ClearMessages => vec![EngineCommand::ClearLayer { layer: Layer::Messages }],
+        InputAction::RestoreClears => vec![EngineCommand::RestoreClears],
+        InputAction::Freeze => vec![EngineCommand::SetFrozen { frozen: !frozen }],
     }
 }
 
 pub fn perform(app: &tauri::AppHandle, action: InputAction) -> Result<(), String> {
     let state = app.state::<AppState>();
-    let (display, playing) = {
+    let (display, frozen, playing) = {
         let snapshot = state.snapshot.read().map_err(|_| "snapshot lock poisoned")?;
-        (snapshot.program_state.display, snapshot.playback.as_ref().map(|p| !p.paused))
+        (snapshot.program_state.display, snapshot.program_state.frozen, snapshot.playback.as_ref().map(|p| !p.paused))
     };
-    for command in commands(action, display, playing) {
+    for command in commands(action, display, frozen, playing) {
         state.send(command)?;
     }
     Ok(())
@@ -137,16 +149,16 @@ mod tests {
 
     #[test]
     fn black_clear_and_logo_toggle_back_to_live() {
-        assert!(matches!(commands(InputAction::Black, DisplayMode::Live, None).as_slice(), [EngineCommand::SetDisplay { display: DisplayMode::Black }]));
-        assert!(matches!(commands(InputAction::Black, DisplayMode::Black, None).as_slice(), [EngineCommand::SetDisplay { display: DisplayMode::Live }]));
-        assert!(matches!(commands(InputAction::Logo, DisplayMode::Black, None).as_slice(), [EngineCommand::SetDisplay { display: DisplayMode::Logo }]));
+        assert!(matches!(commands(InputAction::Black, DisplayMode::Live, false, None).as_slice(), [EngineCommand::SetDisplay { display: DisplayMode::Black }]));
+        assert!(matches!(commands(InputAction::Black, DisplayMode::Black, false, None).as_slice(), [EngineCommand::SetDisplay { display: DisplayMode::Live }]));
+        assert!(matches!(commands(InputAction::Logo, DisplayMode::Black, false, None).as_slice(), [EngineCommand::SetDisplay { display: DisplayMode::Logo }]));
     }
 
     #[test]
     fn play_pause_follows_the_transport_and_needs_media() {
-        assert!(matches!(commands(InputAction::PlayPause, DisplayMode::Live, Some(true)).as_slice(), [EngineCommand::Media { action: MediaAction::Pause, .. }]));
-        assert!(matches!(commands(InputAction::PlayPause, DisplayMode::Live, Some(false)).as_slice(), [EngineCommand::Media { action: MediaAction::Play, .. }]));
-        assert!(commands(InputAction::PlayPause, DisplayMode::Live, None).is_empty());
-        assert!(commands(InputAction::Stop, DisplayMode::Live, None).is_empty());
+        assert!(matches!(commands(InputAction::PlayPause, DisplayMode::Live, false, Some(true)).as_slice(), [EngineCommand::Media { action: MediaAction::Pause, .. }]));
+        assert!(matches!(commands(InputAction::PlayPause, DisplayMode::Live, false, Some(false)).as_slice(), [EngineCommand::Media { action: MediaAction::Play, .. }]));
+        assert!(commands(InputAction::PlayPause, DisplayMode::Live, false, None).is_empty());
+        assert!(commands(InputAction::Stop, DisplayMode::Live, false, None).is_empty());
     }
 }

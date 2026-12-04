@@ -36,6 +36,8 @@ pub struct PlaybackState {
     pub position_at_ms: i64,
     pub volume: u8,
     pub muted: bool,
+    #[serde(default)]
+    pub silenced: bool,
     pub rate_percent: u16,
     pub looping: bool,
     pub start_ms: u64,

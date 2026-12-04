@@ -6,7 +6,7 @@ export type PlaybackState = {
   session_id: number; generation: number; item_id: string; path: string; kind: 'video' | 'audio';
   paused: boolean; suspended: boolean; phase: PlaybackPhase;
   position_ms: number; duration_ms: number | null; position_at_ms: number;
-  volume: number; muted: boolean; rate_percent: number; looping: boolean;
+  volume: number; muted: boolean; silenced?: boolean; rate_percent: number; looping: boolean;
   start_ms: number; end_ms: number | null; confidence: boolean; error: string | null;
 };
 export type MediaAction =

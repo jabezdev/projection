@@ -221,3 +221,5 @@
 
 /* The thumbnail aspect ratio reserves its space even when its image is offscreen. */
 .rundown-pane .run-item .thumb { content-visibility: auto; }
+.rundown-pane .run-item.is-current.is-ready { box-shadow: inset 3px 0 var(--select); }
+.rundown-pane .run-state.is-ready { color: var(--select); }

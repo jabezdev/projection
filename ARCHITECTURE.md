@@ -19,3 +19,4 @@ The control panel (`desktop/crates/app/frontend/src`) is split by what the opera
 11. A Bible passage is stored as a reference and translation ids, never as text, so licensed Bibles never leave the computer that imported them. Bibles are gzipped TSV, loaded on first use; the two bundled ones are compiled in.
 12. Slides are fitted when the service resolves: text that would not fit at 70 % of the set size splits into more slides, measured with the projection's fonts at 16:9. The renderer still shrinks anything that overflows.
 13. Every dialog goes through `ui/modal/Modal` (backdrop, Escape, focus trap). Each feature folder owns its CSS file; `styles/index.css` imports them once, in an order where no two equally specific rules compete.
+14. Clears and freeze are engine state (`ProgramState.cleared`, `frozen`). Building a scene drops the cleared layers, and the scene feed keeps the last pictures while frozen. Media cued during a freeze waits, suspended, until it ends.

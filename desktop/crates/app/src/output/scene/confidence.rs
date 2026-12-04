@@ -118,6 +118,9 @@ pub fn confidence_scene(config: &OutputConfig, program: &ProgramState, service: 
 }
 
 pub fn stage_overlay(program: &ProgramState) -> StageOverlay {
+    if program.cleared.messages {
+        return StageOverlay::default();
+    }
     let stage = &program.stage;
     StageOverlay {
         message: stage.message.clone(),

@@ -10,6 +10,9 @@ use super::*;
 pub fn main_scene(config: &OutputConfig, program: &ProgramState, service: Option<&LiveService>, playback: Option<&PlaybackState>) -> MainScene {
     let item = active_item(program, service);
     let item_is_video = matches!(item.map(|i| &i.kind), Some(SessionItemKind::Video { .. }));
+    let is_presentation = matches!(item.map(|i| &i.kind), Some(SessionItemKind::Presentation { .. }));
+    let cleared = program.cleared;
+    let background_cleared = if is_presentation { cleared.slide } else { cleared.background };
     let fit_cover = config.background_fit == BackgroundFit::Cover;
     let capture = capture_on(item, false).map(|(key, cover)| MediaLayer { source: MediaSource::Video(key), cover });
     let background = capture.or_else(|| program.background.as_ref().and_then(|bg| match bg.kind {
@@ -19,7 +22,8 @@ pub fn main_scene(config: &OutputConfig, program: &ProgramState, service: Option
         }
         BackgroundKind::Video => Some(MediaLayer { source: MediaSource::Video(VideoKey::Ambient(bg.path.clone())), cover: true }),
         BackgroundKind::Shader => Some(MediaLayer { source: MediaSource::Video(shader_key(config, &bg.path)), cover: true }),
-    }));
+    })).filter(|_| !background_cleared);
+    let text = |value: &String| if cleared.slide { String::new() } else { value.clone() };
     let logo = Some(config.logo_path.trim()).filter(|p| !p.is_empty()).map(|path| {
         if is_video(path) {
             MediaSource::Video(VideoKey::Ambient(path.to_string()))
@@ -28,9 +32,9 @@ pub fn main_scene(config: &OutputConfig, program: &ProgramState, service: Option
         }
     });
     MainScene {
-        text: program.active_text.clone(),
-        parallel: program.active_parallel.clone(),
-        caption: program.active_caption.clone(),
+        text: text(&program.active_text),
+        parallel: text(&program.active_parallel),
+        caption: text(&program.active_caption),
         display: match program.display {
             DisplayMode::Live => Display::Live,
             DisplayMode::Clear => Display::Clear,
