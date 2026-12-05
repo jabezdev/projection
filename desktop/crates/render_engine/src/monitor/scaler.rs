@@ -2,7 +2,8 @@ use crate::Gpu;
 
 use super::*;
 
-pub(super) struct Scaler {
+pub(crate) struct Scaler {
+    pub(super) source_format: wgpu::TextureFormat,
     pub(super) pipeline: wgpu::RenderPipeline,
     pub(super) layout: wgpu::BindGroupLayout,
     pub(super) params: wgpu::Buffer,
@@ -11,7 +12,7 @@ pub(super) struct Scaler {
 }
 
 impl Scaler {
-    pub(super) fn new(device: &wgpu::Device, format: wgpu::TextureFormat) -> Self {
+    pub(crate) fn new(device: &wgpu::Device, format: wgpu::TextureFormat, source_format: wgpu::TextureFormat) -> Self {
         let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
             label: Some("Monitor scale"),
             source: wgpu::ShaderSource::Wgsl(include_str!("monitor.wgsl").into()),
@@ -76,10 +77,10 @@ impl Scaler {
             min_filter: wgpu::FilterMode::Linear,
             ..Default::default()
         });
-        Self { pipeline, layout, params, sampler, source: None }
+        Self { source_format, pipeline, layout, params, sampler, source: None }
     }
 
-    pub(super) fn source(&mut self, device: &wgpu::Device, (width, height): (u32, u32)) -> wgpu::TextureView {
+    pub(crate) fn source(&mut self, device: &wgpu::Device, (width, height): (u32, u32)) -> wgpu::TextureView {
         let current = self.source.as_ref().is_some_and(|(texture, ..)| (texture.width(), texture.height()) == (width, height));
         if !current {
             let texture = device.create_texture(&wgpu::TextureDescriptor {
@@ -88,7 +89,7 @@ impl Scaler {
                 mip_level_count: 1,
                 sample_count: 1,
                 dimension: wgpu::TextureDimension::D2,
-                format: FORMAT,
+                format: self.source_format,
                 usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::TEXTURE_BINDING,
                 view_formats: &[],
             });
@@ -107,7 +108,7 @@ impl Scaler {
         self.source.as_ref().expect("monitor source").1.clone()
     }
 
-    pub(super) fn draw(&self, gpu: &Gpu, encoder: &mut wgpu::CommandEncoder, target: &wgpu::TextureView, area: [u32; 4]) {
+    pub(crate) fn draw(&self, gpu: &Gpu, encoder: &mut wgpu::CommandEncoder, target: &wgpu::TextureView, area: [u32; 4]) {
         let Some((texture, _, group)) = &self.source else { return };
         let (w, h) = (area[2].max(1) as f32, area[3].max(1) as f32);
         let scale = (texture.width() as f32 / w).max(texture.height() as f32 / h);

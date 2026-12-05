@@ -122,10 +122,10 @@
 
 | Decision | Options | Market leaning |
 |---|---|---|
-| Remote transport | native app LAN · web page LAN · cloud · none | Web page on LAN with QR + PIN; cloud for commercial suites |
-| Remote safety | open · password · pairing tokens · approval | Short-lived codes + per-device tokens |
-| API | none · REST/WS · OSC/MIDI · scripting | REST + WebSocket + Companion module is the indie standard |
-| Hardware control | keys only · Stream Deck plug-in · Companion | Companion module covers most hardware |
-| Planning | none · PCO import · own planner | PCO import is expected in US market |
-| CCLI | none · file import · SongSelect + auto-report | SongSelect API gated by CCLI partnership |
-| Chords | none · stage-only · per output with per-device transpose | Stage-only chords with per-device transpose |
+| Remote transport | native app LAN, web page LAN, cloud, none | Web page on LAN with QR + PIN; cloud for commercial suites |
+| Remote safety | open, password, pairing tokens, approval | Short-lived codes + per-device tokens |
+| API | none, REST/WS, OSC/MIDI, scripting | REST + WebSocket + Companion module is the indie standard |
+| Hardware control | keys only, Stream Deck plug-in, Companion | Companion module covers most hardware |
+| Planning | none, PCO import, own planner | PCO import is expected in US market |
+| CCLI | none, file import, SongSelect + auto-report | SongSelect API gated by CCLI partnership |
+| Chords | none, stage-only, per output with per-device transpose | Stage-only chords with per-device transpose |

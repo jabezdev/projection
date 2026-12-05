@@ -2,7 +2,7 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use protocol::{CaptureKind, CaptureSource};
-use render_engine::{FramePixels, PixelFrame};
+use render_engine::FramePixels;
 
 use super::*;
 

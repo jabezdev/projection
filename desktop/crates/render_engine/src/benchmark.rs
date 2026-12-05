@@ -35,7 +35,7 @@ fn heavy_scene() -> Scene {
     let shader = ShaderSpec::encode("aurora", "#14213d", "#47c6bd", 1.0, true);
     Scene::Main(MainScene {
         text: "Amazing grace how sweet the sound\nThat saved a wretch like me".into(),
-        background: Some(MediaLayer { source: MediaSource::Video(VideoKey::Shader(shader)), cover: true }),
+        background: Some(MediaLayer { source: MediaSource::Video(VideoKey::Shader(shader)), fit: crate::scene::Fit::Cover }),
         transition_ms: 250.0,
         style: LyricStyle {
             shadow: Some(Shadow { color: [0.0, 0.0, 0.0, 0.8], x: 0.0, y: 6.0, blur: 10.0 }),

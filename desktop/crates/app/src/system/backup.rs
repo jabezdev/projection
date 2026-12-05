@@ -36,8 +36,8 @@ pub fn media_list(db: &Repository, logo_path: &str) -> anyhow::Result<Vec<MediaE
         for item in &live.items {
             let mut paths: Vec<&str> = item.background.as_deref().filter(|p| !p.starts_with(protocol::SHADER_PREFIX)).into_iter().collect();
             match &item.kind {
-                SessionItemKind::Image { path } | SessionItemKind::Video { path, .. } | SessionItemKind::Audio { path, .. } => paths.push(path),
-                SessionItemKind::Presentation { path, slides } => {
+                SessionItemKind::Image { path, .. } | SessionItemKind::Video { path, .. } | SessionItemKind::Audio { path, .. } => paths.push(path),
+                SessionItemKind::Presentation { path, slides, .. } => {
                     paths.push(path);
                     paths.extend(slides.iter().map(String::as_str));
                 }
@@ -113,7 +113,7 @@ fn automatic(dir: &Path) -> Vec<(PathBuf, SystemTime)> {
         .filter(|e| e.file_name().to_str().is_some_and(|n| n.starts_with(AUTO_PREFIX) && n.ends_with(".zip")))
         .filter_map(|e| Some((e.path(), e.metadata().ok()?.modified().ok()?)))
         .collect();
-    found.sort_by(|a, b| b.1.cmp(&a.1));
+    found.sort_by_key(|f| std::cmp::Reverse(f.1));
     found
 }
 
@@ -154,8 +154,8 @@ mod tests {
         std::fs::write(&present, b"png").unwrap();
         std::fs::write(dir.join("output-settings.json"), r#"{"size":5}"#).unwrap();
         let db = Repository::new(dir.join("app.db")).unwrap();
-        let still = MediaFile { id: new_id(), title: "Still".into(), kind: MediaKind::Image, hash: None, path: Some(present.to_string_lossy().into()) };
-        let clip = MediaFile { id: new_id(), title: "Clip".into(), kind: MediaKind::Video, hash: None, path: Some("/gone/clip.mp4".into()) };
+        let still = MediaFile { id: new_id(), title: "Still".into(), kind: MediaKind::Image, hash: None, path: Some(present.to_string_lossy().into()), tags: Vec::new(), defaults: None };
+        let clip = MediaFile { id: new_id(), title: "Clip".into(), kind: MediaKind::Video, hash: None, path: Some("/gone/clip.mp4".into()), tags: Vec::new(), defaults: None };
         db.save_media_file(&still).unwrap();
         db.save_media_file(&clip).unwrap();
         let item = ServiceItem { id: new_id(), title: None, notes: None, background: Some(still.id.clone()), content: ItemContent::Media { media_id: clip.id.clone(), options: Default::default() } };

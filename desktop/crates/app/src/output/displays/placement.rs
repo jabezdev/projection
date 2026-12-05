@@ -7,8 +7,13 @@ use crate::system::awake;
 use super::*;
 
 pub fn content_size(window: &tauri::Window, size: tauri::PhysicalSize<u32>) -> serde_json::Value {
-    let aspect = window.app_handle().try_state::<OutputRoutes>().and_then(|routes| routes.values.lock().ok()?.get(window.label())?.aspect);
-    let [_, _, width, height] = render_engine::fit_aspect((size.width, size.height), aspect);
+    let app = window.app_handle();
+    let framed = crate::output::role_for_label(window.label()).and_then(|role| app.try_state::<NativeOutputs>()?.canvas_size(role));
+    let (width, height) = framed.unwrap_or_else(|| {
+        let aspect = app.try_state::<OutputRoutes>().and_then(|routes| routes.values.lock().ok()?.get(window.label())?.aspect);
+        let [_, _, width, height] = render_engine::fit_aspect((size.width, size.height), aspect);
+        (width, height)
+    });
     serde_json::json!({ "label": window.label(), "width": width, "height": height })
 }
 pub(super) fn present_output(app: &tauri::AppHandle, output: &str) -> Result<(), String> {
@@ -32,6 +37,8 @@ pub(super) fn place_output(app: &tauri::AppHandle, output: &str) -> Result<(), S
         outputs.set_shown(role, false);
         return window.hide().map_err(|e| e.to_string());
     };
+    let canvas = if route.fullscreen { (target.size().width, target.size().height) } else { route.size.unwrap_or(WINDOWED_SIZE) };
+    outputs.set_canvas(role, Some(canvas));
     outputs.set_aspect(role, route.aspect);
     window.set_decorations(false).map_err(|e| e.to_string())?;
     if !route.fullscreen {

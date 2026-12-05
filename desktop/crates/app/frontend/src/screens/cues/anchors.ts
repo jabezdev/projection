@@ -9,7 +9,7 @@ export const anchorKey = (a: Anchor) => a.sectionId ? `${a.sectionId}:${a.slide}
 export function anchorOptions(sections: Section[]): AnchorOption[] {
   return sections.flatMap(section => slides(section).map((text, slide) => ({
     sectionId: section.id, slide, key: `${section.id}:${slide}`,
-    label: `${sectionCode(section)} · ${text.split('\n')[0].trim() || 'slide ' + (slide + 1)}`,
+    label: `${sectionCode(section)}: ${text.split('\n')[0].trim() || 'slide ' + (slide + 1)}`,
   })));
 }
 

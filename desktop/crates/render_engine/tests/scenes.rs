@@ -74,7 +74,7 @@ fn lyrics_crossfade_on_one_clock_and_the_box_stays() {
     let half = capture.render(SIZE, t1 + Duration::from_millis(100));
     let level = text_brightness(&half);
     assert!((100..200).contains(&level), "outgoing text half faded: {level}");
-    assert!(half.chunks_exact(4).any(|p| p[2] == 255 && p[0] == 0), "box still drawn");
+    assert!(half.as_chunks::<4>().0.iter().any(|p| p[2] == 255 && p[0] == 0), "box still drawn");
     let gone = capture.render(SIZE, t1 + Duration::from_millis(250));
     assert_eq!(brightest(&gone, 0, 180, SIZE.0, SIZE.1), 0, "box and text removed after the fade");
 }
@@ -97,7 +97,7 @@ fn rapid_cues_keep_only_the_newest_and_one_outgoing_text() {
 fn black_hides_the_background_and_logo_shows_a_fallback() {
     let Some(mut capture) = capture(OutputRole::Projection) else { return };
     let red = solid_png("red.png", [255, 0, 0]);
-    let background = Some(MediaLayer { source: MediaSource::Image(red.to_str().unwrap().into()), cover: true });
+    let background = Some(MediaLayer { source: MediaSource::Image(red.to_str().unwrap().into()), fit: render_engine::Fit::Cover });
     let t0 = Instant::now();
     capture.set_scene(Scene::Main(MainScene { background: background.clone(), ..main_scene("") }), t0);
     let (frame, t1) = capture.settle(SIZE, t0, Duration::from_secs(5));
@@ -118,7 +118,7 @@ fn a_failed_image_keeps_the_previous_background() {
     let Some(mut capture) = capture(OutputRole::Projection) else { return };
     let green = solid_png("green.png", [0, 255, 0]);
     let t0 = Instant::now();
-    let layer = |path: &str| Some(MediaLayer { source: MediaSource::Image(path.into()), cover: true });
+    let layer = |path: &str| Some(MediaLayer { source: MediaSource::Image(path.into()), fit: render_engine::Fit::Cover });
     capture.set_scene(Scene::Main(MainScene { background: layer(green.to_str().unwrap()), ..main_scene("") }), t0);
     let (_, t1) = capture.settle(SIZE, t0, Duration::from_secs(5));
     capture.set_scene(Scene::Main(MainScene { background: layer("/nonexistent/missing.png"), ..main_scene("") }), t1);
@@ -153,14 +153,14 @@ fn a_video_layer_appears_only_with_its_first_frame() {
     let t0 = Instant::now();
     capture.set_scene(
         Scene::Main(MainScene {
-            background: Some(MediaLayer { source: MediaSource::Image(blue.to_str().unwrap().into()), cover: true }),
+            background: Some(MediaLayer { source: MediaSource::Image(blue.to_str().unwrap().into()), fit: render_engine::Fit::Cover }),
             ..main_scene("")
         }),
         t0,
     );
     let (_, t1) = capture.settle(SIZE, t0, Duration::from_secs(5));
     let key = VideoKey::Session(42);
-    capture.set_scene(Scene::Main(MainScene { background: Some(MediaLayer { source: MediaSource::Video(key.clone()), cover: true }), ..main_scene("") }), t1);
+    capture.set_scene(Scene::Main(MainScene { background: Some(MediaLayer { source: MediaSource::Video(key.clone()), fit: render_engine::Fit::Cover }), ..main_scene("") }), t1);
     let waiting = capture.render(SIZE, t1 + Duration::from_millis(500));
     assert_eq!(pixel(&waiting, 10, 10), [0, 0, 255, 255], "previous background holds while the video prepares");
     upload(&capture, &key, [255, 255, 0, 255]);
@@ -177,12 +177,12 @@ fn a_video_layer_appears_only_with_its_first_frame() {
 fn confidence_video_replaces_the_teleprompter_once_ready() {
     let Some(mut capture) = capture(OutputRole::Confidence) else { return };
     let group = ConfidenceGroup { key: "1".into(), code: "V1".into(), title: "Song".into(), color: [0.3, 0.5, 0.9, 1.0], lines: vec!["line".into()] };
-    let teleprompter = ConfidenceScene { stage: Default::default(), groups: vec![group], active: Some((0, 0)), size: 4.0, video: None, video_cover: false, transition_ms: 200.0, style: Default::default() };
+    let teleprompter = ConfidenceScene { stage: Default::default(), groups: vec![group], active: Some((0, 0)), size: 4.0, media: None, transition_ms: 200.0, style: Default::default() };
     let t0 = Instant::now();
     capture.set_scene(Scene::Confidence(teleprompter.clone()), t0);
     let lyrics = capture.render(SIZE, t0 + Duration::from_secs(1));
     let key = VideoKey::Session(9);
-    capture.set_scene(Scene::Confidence(ConfidenceScene { video: Some(key.clone()), ..teleprompter.clone() }), t0 + Duration::from_secs(1));
+    capture.set_scene(Scene::Confidence(ConfidenceScene { media: Some(MediaLayer { source: MediaSource::Video(key.clone()), fit: render_engine::Fit::Contain }), ..teleprompter.clone() }), t0 + Duration::from_secs(1));
     let before = capture.render(SIZE, t0 + Duration::from_millis(1100));
     assert_eq!(pixel(&before, 320, 200), pixel(&lyrics, 320, 200), "teleprompter stays until the video has a frame");
     upload(&capture, &key, [255, 0, 255, 255]);
@@ -223,7 +223,7 @@ fn long_service_layout_time() {
         })
         .collect();
     let t0 = Instant::now();
-    let scene = ConfidenceScene { stage: Default::default(), groups, active: Some((150, 2)), size: 4.0, video: None, video_cover: false, transition_ms: 200.0, style: Default::default() };
+    let scene = ConfidenceScene { stage: Default::default(), groups, active: Some((150, 2)), size: 4.0, media: None, transition_ms: 200.0, style: Default::default() };
     capture.set_scene(Scene::Confidence(scene.clone()), t0);
     let started = Instant::now();
     capture.render((1920, 1080), t0);
@@ -274,12 +274,12 @@ fn a_slide_moves_the_new_text_in_from_behind_the_movement() {
 fn an_outline_surrounds_the_glyphs() {
     let Some(mut capture) = capture(OutputRole::Projection) else { return };
     let red = solid_png("outline-red.png", [255, 0, 0]);
-    let background = Some(MediaLayer { source: MediaSource::Image(red.to_str().unwrap().into()), cover: true });
+    let background = Some(MediaLayer { source: MediaSource::Image(red.to_str().unwrap().into()), fit: render_engine::Fit::Cover });
     let outlined = LyricStyle { size: 8.0, outline: Some(Stroke { color: [0.0, 0.0, 1.0, 1.0], size: 16.0 }), ..Default::default() };
     let t0 = Instant::now();
     capture.set_scene(Scene::Main(MainScene { background, style: outlined, ..main_scene("O") }), t0);
     let (frame, _) = capture.settle(SIZE, t0, Duration::from_secs(5));
-    let blue = frame.chunks_exact(4).filter(|p| p[2] > 200 && p[0] < 60).count();
+    let blue = frame.as_chunks::<4>().0.iter().filter(|p| p[2] > 200 && p[0] < 60).count();
     assert!(blue > 100, "an outline in the outline color: {blue} pixels");
     assert!(text_brightness(&frame) >= 250, "the glyph fill is drawn over it");
 }

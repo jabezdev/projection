@@ -2,7 +2,7 @@ use protocol::{
     DisplayMode, LiveService, OutputConfig, PlaybackState, ProgramState, SessionItemKind,
 };
 use render_engine::{
-    css_color, ConfidenceGroup, ConfidenceScene, StageClock, StageOverlay,
+    css_color, ConfidenceGroup, ConfidenceScene, MediaLayer, MediaSource, StageClock, StageOverlay,
 };
 
 use super::*;
@@ -23,8 +23,7 @@ pub fn confidence_sample_scene(config: &OutputConfig) -> ConfidenceScene {
         ],
         active: Some((1, 0)),
         size: config.confidence_size as f32,
-        video: None,
-        video_cover: false,
+        media: None,
         transition_ms: config.confidence_transition as f32,
         style: confidence_style(config),
         stage: StageOverlay::default(),
@@ -100,17 +99,18 @@ pub fn confidence_scene(config: &OutputConfig, program: &ProgramState, service: 
     let item = active_item(program, service);
     let live = program.display == DisplayMode::Live;
     let shows_video = live && matches!(item.map(|i| &i.kind), Some(SessionItemKind::Video { options, .. }) if options.confidence);
-    let capture = capture_on(item, true).filter(|_| live);
+    let image = match item.map(|i| &i.kind) {
+        Some(SessionItemKind::Image { path, options }) if live && options.confidence && !path.is_empty() => {
+            Some(MediaLayer { source: MediaSource::Image(path.clone()), fit: media_fit(options.fit, Fit::Contain) })
+        }
+        _ => None,
+    };
+    let capture = capture_on(item, program, true).filter(|_| live).map(|(key, fit)| MediaLayer { source: MediaSource::Video(key), fit });
     ConfidenceScene {
         groups: groups.into_iter().map(|(_, _, g)| g).collect(),
         active,
         size: config.confidence_size as f32,
-        video_cover: capture.as_ref().is_some_and(|(_, cover)| *cover),
-        video: match capture {
-            Some((key, _)) => Some(key),
-            None if shows_video => foreground_video(item, playback),
-            None => None,
-        },
+        media: capture.or(image).or_else(|| shows_video.then(|| foreground_video(item, playback)).flatten().map(|key| MediaLayer { source: MediaSource::Video(key), fit: Fit::Contain })),
         transition_ms: config.confidence_transition as f32,
         style: confidence_style(config),
         stage: stage_overlay(program),

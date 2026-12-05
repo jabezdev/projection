@@ -6,7 +6,7 @@ fn section(id: &str, lyrics: &str) -> Section {
 }
 
 fn cue(id: &str, section_id: Option<&str>, slide: u32) -> EmphasisCue {
-    EmphasisCue { id: id.into(), theme_id: "t".into(), fields: Default::default(), auto_out_ms: None, section_id: section_id.map(Into::into), slide }
+    EmphasisCue { id: id.into(), theme_id: "t".into(), fields: Default::default(), auto_out_ms: None, section_id: section_id.map(Into::into), slide, timing: Default::default() }
 }
 
 fn version() -> SongVersion {
@@ -17,6 +17,7 @@ fn version() -> SongVersion {
         arrangement: vec!["v".into(), "c".into(), "c".into()],
         background: None,
         cues: vec![cue("second", Some("v"), 1), cue("chorus", Some("c"), 0), cue("loose", None, 0), cue("gone", Some("v"), 5)],
+        look: None,
     }
 }
 

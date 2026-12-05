@@ -58,8 +58,8 @@ export default function MediaTransport({ playback, items, nextItemId }: { playba
   return <section className={`now-playing ${paused ? 'is-paused' : 'is-playing'}`} aria-label="Now playing">
     <div className="np-what">
       <MediaThumb kind={playback.kind} path={playback.path}/>
-      <span className="np-title"><strong>{item?.title?.replaceAll(' · ', ' / ') || playback.path.split(/[\\/]/).pop()}</strong>
-        <small>{playback.error ? <span className="cue-problem">{playback.error}</span> : playback.looping ? 'Loops until the next cue' : next ? <>Next: {next.title?.replaceAll(' · ', ' / ') || next.kind.kind}</> : 'Last item in the service'}</small>
+      <span className="np-title"><strong>{item?.title || playback.path.split(/[\\/]/).pop()}</strong>
+        <small>{playback.error ? <span className="cue-problem">{playback.error}</span> : playback.looping ? 'Loops until the next cue' : next ? <>Next: {next.title || next.kind.kind}</> : 'Last item in the service'}</small>
       </span>
     </div>
     <div className="np-transport">

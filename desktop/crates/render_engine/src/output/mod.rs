@@ -63,6 +63,7 @@ struct Pending {
     redraw: std::sync::atomic::AtomicBool,
     shown: std::sync::atomic::AtomicBool,
     aspect: Mutex<Option<(u32, u32)>>,
+    canvas: Mutex<Option<(u32, u32)>>,
 }
 
 pub(crate) struct OutputWorker {

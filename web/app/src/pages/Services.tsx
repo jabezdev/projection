@@ -69,7 +69,7 @@ function NewService() {
       </div>
       {template && (
         <fieldset className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-          <legend className="mb-1 text-xs text-muted">Parts this week · <Link className="hover:text-fg" to="/templates">edit templates</Link></legend>
+          <legend className="mb-1 text-xs text-muted">Parts this week <Link className="ml-2 underline underline-offset-2 hover:text-fg" to="/templates">edit templates</Link></legend>
           {template.parts.map((p) => (
             <label key={p.id} className={`flex items-center gap-1.5 ${chosen.includes(p.id) ? "" : "text-muted"}`}>
               <input type="checkbox" checked={chosen.includes(p.id)} onChange={() => toggle(p.id)} />

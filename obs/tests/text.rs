@@ -41,17 +41,17 @@ fn section_and_song_info_show_only_for_songs() {
     assert_eq!(text(Kind::Section, Some(&fixture("song")), &options), "Verse 1");
     assert_eq!(text(Kind::Section, Some(&fixture("song_tag")), &options), "Ending");
     assert_eq!(text(Kind::Section, Some(&fixture("text")), &options), "");
-    assert_eq!(text(Kind::Section, Some(&fixture("scripture")), &options), "John 3:16 · KJV");
+    assert_eq!(text(Kind::Section, Some(&fixture("scripture")), &options), "John 3:16 (KJV)");
     assert_eq!(text(Kind::SongInfo, Some(&fixture("scripture")), &options), "");
     assert_eq!(text(Kind::SongInfo, Some(&fixture("text")), &options), "");
-    assert_eq!(text(Kind::SongInfo, Some(&fixture("song")), &options), "Amazing Grace\nJohn Newton\nPublic Domain · CCLI Song #22025 · CCLI License #12345");
+    assert_eq!(text(Kind::SongInfo, Some(&fixture("song")), &options), "Amazing Grace\nJohn Newton\nPublic Domain | CCLI Song #22025 | CCLI License #12345");
 }
 
 #[test]
 fn empty_parts_of_the_template_drop_out() {
     let song = fixture("song");
-    let options = Options { template: "{title} · {music} · {year}\n{publisher}\n© {copyright} {unknown}".into(), ..Options::default() };
-    assert_eq!(text(Kind::SongInfo, Some(&song), &options), "Amazing Grace · 1779\n© Public Domain {unknown}");
+    let options = Options { template: "{title} | {music} | {year}\n{publisher}\n© {copyright} {unknown}".into(), ..Options::default() };
+    assert_eq!(text(Kind::SongInfo, Some(&song), &options), "Amazing Grace | 1779\n© Public Domain {unknown}");
     let words = Options { template: "Words: {words}".into(), ..Options::default() };
     assert_eq!(text(Kind::SongInfo, Some(&song), &words), "Words: John Newton");
 }

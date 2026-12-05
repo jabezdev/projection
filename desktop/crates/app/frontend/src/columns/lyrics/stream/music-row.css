@@ -1,0 +1,18 @@
+.music-row { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 6px 10px 14px; background: var(--bg-2); }
+.music-row > .ui-icon { width: 20px; height: 20px; color: var(--fg-2); }
+.music-row.is-loaded { box-shadow: inset 4px 0 var(--live); }
+.music-row.is-loaded > .ui-icon { color: var(--live); }
+.music-body { display: grid; gap: 6px; min-width: 0; }
+.music-head { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.music-head b { flex: 1; min-width: 0; color: var(--fg-1); font-size: 15px; font-weight: 600; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.music-tag { padding: 1px 7px; background: var(--bg-4); color: var(--fg-2); font-size: 11px; font-weight: 600; white-space: nowrap; }
+.music-progress { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; color: var(--fg-3); font-size: 11px; font-variant-numeric: tabular-nums; }
+.music-track { display: block; height: 4px; background: var(--bg-0); }
+.music-track > span { display: block; height: 100%; background: var(--fg-2); }
+.music-row.is-loaded .music-track > span { background: var(--live); }
+.music-keys { flex: none; }
+.music-keys button { display: grid; place-items: center; min-width: 40px; padding: 0 10px; background: var(--bg-3); color: var(--fg-1); font-size: 12px; font-weight: 600; }
+.music-keys button:hover:not(:disabled) { background: var(--bg-4); }
+.music-keys button[aria-pressed=true] { background: var(--live); color: var(--bg-0); }
+.music-keys button:disabled { color: var(--fg-3); }
+.music-keys .ui-icon { width: 15px; height: 15px; }

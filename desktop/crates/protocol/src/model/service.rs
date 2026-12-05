@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 
 use super::{EmphasisCue, Section, SectionPatch, SongVersion};
-use crate::{CaptureOptions, CaptureSource, VideoOptions};
+use crate::{CaptureInput, CaptureOptions, CaptureSource, SlideSection, VideoOptions};
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
@@ -54,18 +54,24 @@ pub enum ItemContent {
         media_id: Option<String>,
         #[serde(default)]
         slides: Vec<String>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        sections: Vec<SlideSection>,
     },
     Capture {
         #[serde(default)]
         options: CaptureOptions,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         source: Option<CaptureSource>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        inputs: Vec<CaptureInput>,
     },
     Scripture {
         reference: String,
         translation: String,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         parallel: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        look: Option<String>,
     },
     Header,
 }
@@ -97,8 +103,8 @@ pub struct Entry {
 impl ItemContent {
     pub fn without_device_fields(&self) -> ItemContent {
         match self {
-            ItemContent::Presentation { media_id, .. } => ItemContent::Presentation { media_id: media_id.clone(), slides: Vec::new() },
-            ItemContent::Capture { options, .. } => ItemContent::Capture { options: options.clone(), source: None },
+            ItemContent::Presentation { media_id, sections, .. } => ItemContent::Presentation { media_id: media_id.clone(), slides: Vec::new(), sections: sections.clone() },
+            ItemContent::Capture { options, .. } => ItemContent::Capture { options: options.clone(), source: None, inputs: Vec::new() },
             other => other.clone(),
         }
     }

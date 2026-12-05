@@ -2,6 +2,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::*;
 
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "type", content = "payload", rename_all = "snake_case")]
 pub enum EngineEvent {
@@ -25,6 +26,11 @@ pub enum EngineEvent {
         version: u64,
     },
 
+    MusicChanged {
+        music: Option<PlaybackState>,
+        revision: u64,
+    },
+
     Error {
         source: String,
         message: String,
@@ -33,7 +39,7 @@ pub enum EngineEvent {
 }
 
 impl EngineSnapshot {
-    pub fn sync_events(&self) -> [EngineEvent; 4] {
+    pub fn sync_events(&self) -> [EngineEvent; 5] {
         [
             EngineEvent::ServiceChanged {
                 service: self.service.clone(),
@@ -50,6 +56,10 @@ impl EngineSnapshot {
             EngineEvent::ThemesChanged {
                 themes: self.themes.clone(),
                 version: self.version,
+            },
+            EngineEvent::MusicChanged {
+                music: self.music.clone(),
+                revision: self.music_revision,
             },
         ]
     }

@@ -48,19 +48,19 @@ test("a service follows the song's arrangement and credits stay on the song", as
 test("repeat, move and remove address entries by id", async () => {
   const { admin, itemId, get } = await setup();
   const [verse, chorus] = (await get()).entries;
-  await admin.mutation(api.services.insertEntry, { itemId, index: 99, sectionId: "c" });
-  await admin.mutation(api.services.moveEntry, { itemId, entryId: verse.entryId, toIndex: 2 });
+  await admin.mutation(api.serviceEntries.insertEntry, { itemId, index: 99, sectionId: "c" });
+  await admin.mutation(api.serviceEntries.moveEntry, { itemId, entryId: verse.entryId, toIndex: 2 });
   expect(labels((await get()).entries)).toEqual(["chorus", "chorus", "verse1"]);
-  await admin.mutation(api.services.removeEntry, { itemId, entryId: chorus.entryId });
+  await admin.mutation(api.serviceEntries.removeEntry, { itemId, entryId: chorus.entryId });
   expect(labels((await get()).entries)).toEqual(["chorus", "verse1"]);
-  await admin.mutation(api.services.resetSequence, { itemId });
+  await admin.mutation(api.serviceEntries.resetSequence, { itemId });
   expect(labels((await get()).entries)).toEqual(["verse1", "chorus"]);
 });
 
 test("a variation stays in the service until saved to the library", async () => {
   const { admin, songId, itemId, get, song } = await setup();
   const [verse] = (await get()).entries;
-  await admin.mutation(api.services.setEntryText, { itemId, entryId: verse.entryId, lyrics: "Amazing GRACE" });
+  await admin.mutation(api.serviceEntries.setEntryText, { itemId, entryId: verse.entryId, lyrics: "Amazing GRACE" });
   expect((await get()).entries[0]).toMatchObject({ lyrics: "Amazing GRACE", isVariation: true });
   expect((await song()).current.sections[0].lyrics).toBe("Amazing grace");
 
@@ -69,7 +69,7 @@ test("a variation stays in the service until saved to the library", async () => 
   expect((await get()).entries[0].lyrics).toBe("Amazing GRACE");
 
   const entryId = (await get()).entries[0].entryId;
-  await admin.mutation(api.services.promoteEntry, { itemId, entryId });
+  await admin.mutation(api.serviceEntries.promoteEntry, { itemId, entryId });
   expect((await get()).entries[0]).toMatchObject({ lyrics: "Amazing GRACE", isVariation: false });
   expect((await song()).current.sections[0].lyrics).toBe("Amazing GRACE");
 });
@@ -140,7 +140,7 @@ test("the web adds Bible passages, text and media, and checks references", async
   await admin.mutation(api.services.updateItem, { itemId: textId, steps: ["Welcome home"] });
   await admin.mutation(api.services.updateItem, { itemId: verseId, scripture: { reference: "Juan 3:16", translation: "adb1905" } });
   const items = (await admin.query(api.services.get, { serviceId }))!.items;
-  expect(items.map((i) => [i.kind, i.title])).toEqual([["song", "Amazing Grace"], ["scripture", "Juan 3:16 · ADB1905"], ["text", "Welcome home"], ["media", "Worship loop"]]);
+  expect(items.map((i) => [i.kind, i.title])).toEqual([["song", "Amazing Grace"], ["scripture", "Juan 3:16 (ADB1905)"], ["text", "Welcome home"], ["media", "Worship loop"]]);
   expect(items[1].scripture).toEqual({ reference: "Juan 3:16", translation: "adb1905" });
   expect(items[2].steps).toEqual(["Welcome home"]);
 });

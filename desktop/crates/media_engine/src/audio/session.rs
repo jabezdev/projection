@@ -6,13 +6,17 @@ use crate::ring::SampleRing;
 
 pub(super) const RING_SECONDS: f64 = 1.0;
 const REFILL_SECONDS: f64 = 0.05;
+const RAMP_SECONDS: f64 = 0.012;
 
 pub struct SessionAudio {
     pub ring: SampleRing,
     pub channels: u16,
     pub device_rate: u32,
     running: AtomicBool,
+    leaving: AtomicBool,
     gain: AtomicU32,
+    level: AtomicU32,
+    ramp_step: f32,
     pub drained: AtomicBool,
     anchor: Mutex<Anchor>,
     timing: AudioTimingCell,
@@ -34,7 +38,10 @@ impl SessionAudio {
             channels,
             device_rate,
             running: AtomicBool::new(false),
+            leaving: AtomicBool::new(false),
             gain: AtomicU32::new(1f32.to_bits()),
+            level: AtomicU32::new(0f32.to_bits()),
+            ramp_step: 1.0 / (device_rate as f64 * RAMP_SECONDS).max(1.0) as f32,
             drained: AtomicBool::new(false),
             anchor: Mutex::new(Anchor { epoch: 0, position_us: 0, rate: 1.0 }),
             timing: AudioTimingCell::default(),
@@ -49,6 +56,18 @@ impl SessionAudio {
 
     pub fn set_running(&self, running: bool) {
         self.running.store(running, Ordering::Release);
+    }
+
+    pub fn leave(&self) {
+        self.leaving.store(true, Ordering::Release);
+    }
+
+    pub fn is_leaving(&self) -> bool {
+        self.leaving.load(Ordering::Acquire)
+    }
+
+    pub fn silent(&self) -> bool {
+        f32::from_bits(self.level.load(Ordering::Acquire)) == 0.0
     }
 
     pub fn set_gain(&self, gain: f32) {
@@ -81,13 +100,24 @@ impl SessionAudio {
             self.refilling.store(false, Ordering::Release);
         }
         let refilling = self.refilling.load(Ordering::Acquire);
-        let read = if self.running.load(Ordering::Acquire) && !refilling { self.ring.pop(out) } else { 0 };
-        let gain = f32::from_bits(self.gain.load(Ordering::Acquire));
-        for sample in &mut out[..read] {
-            *sample *= gain;
+        let running = self.running.load(Ordering::Acquire) && !refilling;
+        let leaving = self.leaving.load(Ordering::Acquire);
+        let target = if running && !leaving { f32::from_bits(self.gain.load(Ordering::Acquire)) } else { 0.0 };
+        let mut level = f32::from_bits(self.level.load(Ordering::Acquire));
+        let fading_out = level > 0.0 && !refilling;
+        let read = if running || fading_out { self.ring.pop(out) } else { 0 };
+        for frame in out[..read].chunks_mut(self.channels.max(1) as usize) {
+            level = if level < target { (level + self.ramp_step).min(target) } else { (level - self.ramp_step).max(target) };
+            for sample in frame {
+                *sample *= level;
+            }
         }
+        if read < out.len() && !refilling && (!running || leaving) {
+            level = 0.0;
+        }
+        self.level.store(level.to_bits(), Ordering::Release);
         out[read..].fill(0.0);
-        if self.running.load(Ordering::Acquire) && !refilling && read < out.len() && !drained {
+        if running && !leaving && read < out.len() && !drained {
             self.underruns.fetch_add(1, Ordering::Relaxed);
         }
         let frames = (read / self.channels.max(1) as usize) as u64;

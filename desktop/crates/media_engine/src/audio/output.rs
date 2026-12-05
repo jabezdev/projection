@@ -1,5 +1,5 @@
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 use std::thread::JoinHandle;
 use std::time::Duration;
 
@@ -16,7 +16,7 @@ pub struct DeviceFormat {
 
 pub struct AudioOutput {
     pub format: DeviceFormat,
-    slot: Arc<Mutex<Option<Arc<SessionAudio>>>>,
+    slot: Slot,
     stop: Sender<()>,
     thread: Option<JoinHandle<()>>,
     failed: Arc<AtomicBool>,
@@ -35,7 +35,7 @@ pub fn audio_recoveries() -> u64 {
 
 pub(super) const RECOVERY_POLL: Duration = Duration::from_millis(500);
 
-pub(super) type Slot = Arc<Mutex<Option<Arc<SessionAudio>>>>;
+pub(super) type Slot = Arc<Mixer>;
 
 impl AudioOutput {
     pub fn open_default() -> anyhow::Result<Self> {
@@ -63,11 +63,7 @@ impl AudioOutput {
                 let _ = ready_tx.send(Ok(format));
                 let mut stream = Some(stream);
                 let mut retrying = false;
-                loop {
-                    match stop_rx.recv_timeout(RECOVERY_POLL) {
-                        Err(RecvTimeoutError::Timeout) => {}
-                        Ok(()) | Err(RecvTimeoutError::Disconnected) => break,
-                    }
+                while let Err(RecvTimeoutError::Timeout) = stop_rx.recv_timeout(RECOVERY_POLL) {
                     if !failed.load(Ordering::Acquire) {
                         continue;
                     }
@@ -99,15 +95,15 @@ impl AudioOutput {
     }
 
     pub fn attach(&self, audio: Arc<SessionAudio>) {
-        *audio.attached.lock().expect("audio attached poisoned") = true;
-        *self.slot.lock().expect("audio slot poisoned") = Some(audio);
+        self.slot.attach(audio);
     }
 
     pub fn detach(&self, audio: &Arc<SessionAudio>) {
-        let mut slot = self.slot.lock().expect("audio slot poisoned");
-        if slot.as_ref().is_some_and(|current| Arc::ptr_eq(current, audio)) {
-            *slot = None;
-        }
+        self.slot.detach(audio);
+    }
+
+    pub fn set_master(&self, gain: f32) {
+        self.slot.set_master(gain);
     }
 
     pub fn failed(&self) -> bool {

@@ -8,7 +8,6 @@ impl Engine {
     pub(super) fn sync_session(&mut self, item: Option<&SessionItem>, ports: &mut Ports) {
         let target = item.and_then(|item| match &item.kind {
             SessionItemKind::Video { path, options } => Some((item.id.as_str(), PlaybackKind::Video, path, options)),
-            SessionItemKind::Audio { path, options } => Some((item.id.as_str(), PlaybackKind::Audio, path, options)),
             _ => None,
         });
         if let (Some(playback), Some((item_id, kind, path, options))) = (self.state.playback.as_mut(), target.as_ref()) {

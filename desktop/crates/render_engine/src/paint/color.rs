@@ -18,7 +18,11 @@ pub fn with_alpha(color: Rgba, alpha: f32) -> Rgba {
     [color[0], color[1], color[2], color[3] * alpha]
 }
 
-pub fn fit(content: (u32, u32), area: Rect, cover: bool) -> (Rect, [f32; 4]) {
+pub fn fit(content: (u32, u32), area: Rect, mode: crate::scene::Fit) -> (Rect, [f32; 4]) {
+    if mode == crate::scene::Fit::Stretch {
+        return (area, [0.0, 0.0, 1.0, 1.0]);
+    }
+    let cover = mode == crate::scene::Fit::Cover;
     let (cw, ch) = (content.0.max(1) as f32, content.1.max(1) as f32);
     let scale = if cover { (area.w / cw).max(area.h / ch) } else { (area.w / cw).min(area.h / ch) };
     let (w, h) = (cw * scale, ch * scale);

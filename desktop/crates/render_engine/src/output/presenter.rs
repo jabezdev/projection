@@ -3,6 +3,7 @@ use std::time::{Duration, Instant};
 
 use crossbeam::channel::{Receiver, RecvTimeoutError};
 
+use crate::monitor::Scaler;
 use crate::paint::Painter;
 use crate::Gpu;
 
@@ -76,6 +77,7 @@ impl Presenter {
         let label = self.role.label();
         let mut renderer = Renderer::for_role(self.role);
         let mut painter = Painter::new(&gpu.device, self.view_format);
+        let mut scaler: Option<Scaler> = None;
         let mut dirty = true;
         let mut shown_generation = u64::MAX;
         let mut last_present: Option<Instant> = None;
@@ -188,7 +190,8 @@ impl Presenter {
             let now = Instant::now();
             let drawing = now;
             let area = crate::fit_aspect((texture.texture.width(), texture.texture.height()), *pending.aspect.lock().expect("output aspect poisoned"));
-            let size = (area[2], area[3]);
+            let stretch = stretched(area, *pending.canvas.lock().expect("output canvas poisoned"), *pending.aspect.lock().expect("output aspect poisoned"));
+            let size = stretch.unwrap_or((area[2], area[3]));
             let list = renderer.frame(&resources.fonts, size, now);
             let activity = renderer.activity(now);
             report(activity.loading);
@@ -202,8 +205,16 @@ impl Presenter {
             }
             let view = texture.texture.create_view(&wgpu::TextureViewDescriptor { format: Some(self.view_format), ..Default::default() });
             let mut encoder = gpu.device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: Some(label) });
-            painter.paint_in(&gpu.device, &gpu.queue, &resources.fonts, &list, &view, area, &mut encoder);
-            renderer.paint_motion(gpu, &mut painter, &resources.fonts, &mut encoder, &view, self.view_format, area);
+            if let Some(layout) = stretch {
+                let scaler = scaler.get_or_insert_with(|| Scaler::new(&gpu.device, self.view_format, self.view_format));
+                let source = scaler.source(&gpu.device, layout);
+                painter.paint(&gpu.device, &gpu.queue, &resources.fonts, &list, &source, layout, &mut encoder);
+                renderer.paint_motion(gpu, &mut painter, &resources.fonts, &mut encoder, &source, self.view_format, [0, 0, layout.0, layout.1]);
+                scaler.draw(gpu, &mut encoder, &view, area);
+            } else {
+                painter.paint_in(&gpu.device, &gpu.queue, &resources.fonts, &list, &view, area, &mut encoder);
+                renderer.paint_motion(gpu, &mut painter, &resources.fonts, &mut encoder, &view, self.view_format, area);
+            }
             gpu.queue.submit(Some(encoder.finish()));
             let submitted = Instant::now();
             crate::profile::draw(role).record(submitted - drawing);

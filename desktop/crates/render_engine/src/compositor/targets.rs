@@ -85,8 +85,4 @@ impl TargetPool {
         }
         self.slots.retain(|s| s.idle < EVICT_AFTER);
     }
-
-    pub fn len(&self) -> usize {
-        self.slots.len()
-    }
 }

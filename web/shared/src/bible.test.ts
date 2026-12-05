@@ -35,6 +35,6 @@ describe("bible references", () => {
   test("are written back in the Bible's language", () => {
     expect(formatReference(spans("jn 3:16-18, 20; 4:1"))).toBe("John 3:16–18, 20; 4:1");
     expect(formatReference(spans("jn 3:16"), "tl")).toBe("Juan 3:16");
-    expect(scriptureTitle("awit 23", "adb1905", "kjv")).toBe("Mga Awit 23 · ADB1905 · KJV");
+    expect(scriptureTitle("awit 23", "adb1905", "kjv")).toBe("Mga Awit 23 (ADB1905, KJV)");
   });
 });

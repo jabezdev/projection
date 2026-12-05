@@ -2,11 +2,14 @@ mod automatic_backups;
 mod crash_recovery;
 pub(crate) mod demo;
 mod event_bridge;
+mod notices;
 mod operator_window;
 mod outputs;
 mod remote_server;
 mod settings_files;
 mod theme_store;
+
+pub(crate) use notices::{NoticeAction, StartupNotice};
 
 use std::error::Error;
 use std::sync::atomic::AtomicBool;
@@ -69,7 +72,11 @@ pub(crate) fn run(app: &mut tauri::App, channels: Channels) -> Result<(), Box<dy
         Ok(id) => id,
         Err(error) => {
             log::warn!("Installing the bundled demo: {error:#}");
-            warnings.push(format!("The demo service could not be installed: {error}. PALTO will try again next time."));
+            warnings.push(StartupNotice::new(
+                "The demo service is missing",
+                format!("PALTO could not add the example service it ships with ({error})."),
+                "Your own services are not affected. PALTO will try again the next time it starts.",
+            ));
             None
         }
     };
@@ -118,7 +125,7 @@ fn start_fitting(app: &tauri::App, fitter: &crate::library::fit::Fitter, channel
         fitter.set_fonts(fonts);
     }
     if let Ok(config) = app.state::<crate::settings::OutputState>().config.lock() {
-        fitter.set_style(crate::output::scene::lyric_style(&config));
+        fitter.set_config(&config);
     }
     let _ = channels.engine.command(core_engine::EngineCommand::RefreshService);
 }

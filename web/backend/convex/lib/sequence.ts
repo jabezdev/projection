@@ -1,7 +1,7 @@
 import { ConvexError, type Infer } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
-import type { emphasisCue, itemContent, section } from "../schema";
+import type { emphasisCue, itemContent, section, songLook } from "../schema";
 import { edits, newId } from "@magi/shared";
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
@@ -9,7 +9,7 @@ import { currentUser } from "./auth";
 import { nextSeq } from "./clock";
 
 export type Content = Infer<typeof itemContent>;
-export type SongContent = { sections: Infer<typeof section>[]; arrangement: string[]; background?: string; cues?: Infer<typeof emphasisCue>[] };
+export type SongContent = { sections: Infer<typeof section>[]; arrangement: string[]; background?: string; cues?: Infer<typeof emphasisCue>[]; look?: Infer<typeof songLook> };
 
 export async function songByUid(ctx: QueryCtx, uid: string): Promise<Doc<"songs"> | null> {
   return ctx.db.query("songs").withIndex("by_uid", (q) => q.eq("uid", uid)).unique();
@@ -61,7 +61,8 @@ export async function setSongContent(ctx: MutationCtx, song: Doc<"songs">, conte
   const pinned = await ctx.db.query("serviceItems").withIndex("by_version", (q) => q.eq("versionUid", current.uid)).first();
   let versionUid = current.uid;
   const cues = content.cues ?? current.cues;
-  const body = { sections: content.sections, arrangement: content.arrangement, background: content.background, cues: cues?.length ? cues : undefined };
+  const look = content.look ?? current.look;
+  const body = { sections: content.sections, arrangement: content.arrangement, background: content.background, cues: cues?.length ? cues : undefined, look: look && (look.id || Object.keys(look.changes ?? {}).length) ? look : undefined };
   if (pinned) {
     versionUid = newId();
     await ctx.db.insert("songVersions", { uid: versionUid, songUid: song.uid, number: current.number + 1, ...body });

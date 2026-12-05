@@ -48,7 +48,7 @@ impl MainRenderer {
         self.background.set_transition(scene.transition);
         self.background.set(scene.background.as_ref(), media, now, fade);
         if scene.display == Display::Logo {
-            let logo = scene.logo.clone().map(|source| MediaLayer { source, cover: false });
+            let logo = scene.logo.clone().map(|source| MediaLayer { source, fit: crate::scene::Fit::Contain });
             self.logo.set(logo.as_ref(), media, now, fade);
         } else {
             self.logo.clear();
@@ -59,7 +59,7 @@ impl MainRenderer {
             SlideText::default()
         };
         self.lyrics.set(&slide, now, fade, scene.transition);
-        self.motion.set(scene.motion.clone());
+        self.motion.set(scene.motion.iter().chain(&scene.layered).cloned().collect());
         self.scene = scene;
     }
 

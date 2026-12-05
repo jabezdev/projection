@@ -1,3 +1,2 @@
 .env.local
-# Local anonymous dev backend data
 .convex

@@ -1,5 +1,5 @@
 use super::*;
-use protocol::{Cleared, Layer};
+use protocol::{Cleared, DisplayMode, Layer};
 
 use super::media::{audio_setup, video_setup};
 
@@ -17,30 +17,78 @@ fn a_layer_key_toggles_its_layer() {
     assert_eq!(cleared(&h), Cleared::default());
 }
 
-#[test]
-fn clear_all_keeps_messages_and_restore_brings_back_what_was_on() {
-    let mut h = setup();
-    h.load();
-    h.send(EngineCommand::ClearLayer { layer: Layer::Messages });
-    h.send(EngineCommand::ClearAll);
-    assert_eq!(cleared(&h), Cleared { messages: true, ..Cleared::ALL });
-    assert!(h.engine.snapshot().program_state.can_restore);
-    h.send(EngineCommand::RestoreClears);
-    assert_eq!(cleared(&h), Cleared { messages: true, ..Cleared::default() });
-    assert!(!h.engine.snapshot().program_state.can_restore);
+fn visual(h: &Harness) -> (bool, bool, bool) {
+    let c = cleared(h);
+    (c.background, c.slide, c.graphics)
 }
 
 #[test]
-fn a_new_slide_brings_the_words_back_and_a_new_item_brings_everything_back() {
+fn clear_hides_text_and_graphics_and_pressing_it_again_undoes_it() {
     let mut h = setup();
     h.load();
-    h.send(EngineCommand::ClearAll);
-    h.send(EngineCommand::NextStep);
-    assert_eq!(cleared(&h), Cleared { slide: false, ..Cleared::ALL });
-    assert!(!h.engine.snapshot().program_state.can_restore);
     h.send(EngineCommand::ClearLayer { layer: Layer::Messages });
+    h.send(EngineCommand::ClearAll);
+    assert_eq!(cleared(&h), Cleared { messages: true, slide: true, graphics: true, ..Cleared::default() });
+    h.send(EngineCommand::ClearAll);
+    assert_eq!(cleared(&h), Cleared { messages: true, ..Cleared::default() });
+}
+
+#[test]
+fn black_hides_every_visual_layer_and_keeps_audio() {
+    let mut h = setup();
+    h.load();
+    h.send(EngineCommand::ToggleBlack);
+    assert_eq!(cleared(&h), Cleared { background: true, slide: true, graphics: true, ..Cleared::default() });
+    h.send(EngineCommand::ToggleBlack);
+    assert_eq!(cleared(&h), Cleared::default());
+}
+
+#[test]
+fn jumping_between_black_and_clear_undoes_back_to_where_it_started() {
+    let mut h = setup();
+    h.load();
+    h.send(EngineCommand::ClearLayer { layer: Layer::Graphics });
+    h.send(EngineCommand::ToggleBlack);
+    h.send(EngineCommand::ClearAll);
+    assert_eq!(visual(&h), (false, true, true));
+    h.send(EngineCommand::ClearAll);
+    assert_eq!(visual(&h), (false, false, true), "back to graphics off, as before Black");
+}
+
+#[test]
+fn reaching_a_preset_by_hand_lets_its_key_undo_the_last_step() {
+    let mut h = setup();
+    h.load();
+    h.send(EngineCommand::ClearLayer { layer: Layer::Slide });
+    h.send(EngineCommand::ClearLayer { layer: Layer::Graphics });
+    assert_eq!(visual(&h), (false, true, true));
+    h.send(EngineCommand::ClearAll);
+    assert_eq!(visual(&h), (false, true, false));
+}
+
+#[test]
+fn black_holds_through_navigation_and_clear_lets_a_new_slide_show() {
+    let mut h = setup();
+    h.load();
+    h.send(EngineCommand::ToggleBlack);
+    h.send(EngineCommand::NextStep);
     h.send(EngineCommand::GoToItem { item_id: "30".into() });
-    assert_eq!(cleared(&h), Cleared { messages: true, graphics: true, ..Cleared::default() });
+    assert_eq!(visual(&h), (true, true, true));
+    h.send(EngineCommand::ToggleBlack);
+    h.send(EngineCommand::ClearAll);
+    h.send(EngineCommand::GoToItem { item_id: "10".into() });
+    assert_eq!(visual(&h), (false, false, true));
+}
+
+#[test]
+fn the_old_black_display_command_now_means_the_black_preset() {
+    let mut h = setup();
+    h.load();
+    h.send(EngineCommand::SetDisplay { display: DisplayMode::Black });
+    assert_eq!(h.engine.snapshot().program_state.display, DisplayMode::Live);
+    assert_eq!(visual(&h), (true, true, true));
+    h.send(EngineCommand::SetDisplay { display: DisplayMode::Black });
+    assert_eq!(visual(&h), (true, true, true));
 }
 
 #[test]
@@ -49,10 +97,10 @@ fn clearing_audio_silences_the_session_without_touching_its_own_mute() {
     h.send(EngineCommand::GoToItem { item_id: "20".into() });
     h.take_directives();
     h.send(EngineCommand::ClearLayer { layer: Layer::Audio });
-    assert!(h.playback().silenced && !h.playback().muted);
+    assert!(h.music().silenced && !h.music().muted);
     assert!(matches!(h.take_directives().as_slice(), [MediaDirective::Configure { playback }] if playback.silenced));
     h.send(EngineCommand::RestoreClears);
-    assert!(!h.playback().silenced);
+    assert!(!h.music().silenced);
 }
 
 #[test]

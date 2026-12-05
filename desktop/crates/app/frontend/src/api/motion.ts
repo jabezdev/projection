@@ -56,5 +56,5 @@ export type MotionTemplate = {
   durationIn: number; durationOut: number; durationUpdate?: number; fields?: FieldDef[]; layers?: Layer[];
 };
 export type Theme = { id: string; name: string; motion?: MotionTemplate };
-export type MotionState = { theme_id: string | null; cue_id?: string; item_id?: string; region: Region; region_started_ms: number; out_at_ms?: number; fields: Record<string, string> };
+export type MotionState = { theme_id: string | null; cue_id?: string; item_id?: string; region: Region; region_started_ms: number; out_at_ms?: number; fields: Record<string, string>; effects?: import('./models').CueEffects };
 export type MotionCommand = { type: 'save_theme'; payload: { theme: Theme } } | { type: 'delete_theme'; payload: { theme_id: string } } | { type: 'show_emphasis'; payload: { item_id: string; cue_id: string } } | { type: 'hide_emphasis' };

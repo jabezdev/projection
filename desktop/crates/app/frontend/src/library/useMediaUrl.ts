@@ -2,13 +2,12 @@ import { useEffect, useState } from 'react';
 import { invoke, isTauri } from '../api/tauri';
 import { mediaSource } from './media';
 
-type ImageCommand = 'resolve_media_path' | 'video_thumbnail';
+type ImageCommand = 'resolve_media_path' | 'video_thumbnail' | 'image_thumbnail';
 type ImageResource = { users: number; url: string; pending: Promise<string> };
 const resources = new Map<string, ImageResource>();
 
 async function loadImage(path: string, command: ImageCommand) {
-  const file = await invoke<string>(command, { path });
-  // WebKit can fetch asset URLs while failing to decode them directly in <img>.
+  const file = await invoke<string>(command, { path }).catch(error => command === 'image_thumbnail' ? invoke<string>('resolve_media_path', { path }) : Promise.reject(error));
   const response = await fetch(mediaSource(file));
   if (!response.ok) throw new Error(`Cannot load preview (${response.status})`);
   return URL.createObjectURL(await response.blob());
@@ -38,7 +37,6 @@ function retainImage(path: string, command: ImageCommand) {
     pending: entry.pending,
     release: () => {
       entry.users--;
-      // Keep the shared request through React StrictMode's immediate remount.
       queueMicrotask(() => {
         if (entry.users || resources.get(key) !== entry) return;
         resources.delete(key);

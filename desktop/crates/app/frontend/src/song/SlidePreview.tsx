@@ -1,28 +1,31 @@
 import type { CSSProperties } from 'react';
 import { isShader, isVideoPath, shaderStyle, useOutputConfig, withOpacity } from '../output/preview';
-import { useMediaUrl } from '../library/useMediaUrl';
+import { useMediaResource } from '../library/useMediaUrl';
 import { useVideoPoster } from '../library/useVideoPoster';
 import { isTauri } from '../api/tauri';
 import { mediaSource } from '../library/media';
+import { withDefaultLook } from '../output/looks';
+import type { OutputConfig } from '../output/outputState';
 
-export function Background({ path, fit }: { path: string; fit?: 'cover' | 'contain' }) {
+export function Background({ path, fit, small }: { path: string; fit?: 'cover' | 'contain'; small?: boolean }) {
   const config = useOutputConfig();
   if (!path) return null;
   if (isShader(path)) return <span className="preview-bg is-shader" style={shaderStyle(path.slice(7), config)}/>;
-  return isVideoPath(path) ? <VideoStill path={path} fit={fit ?? config.backgroundFit}/> : <ImageFill path={path} fit={fit ?? config.backgroundFit}/>;
+  return isVideoPath(path) ? <VideoStill path={path} fit={fit ?? config.backgroundFit}/> : <ImageFill path={path} fit={fit ?? config.backgroundFit} small={small}/>;
 }
-function ImageFill({ path, fit }: { path: string; fit: 'cover' | 'contain' }) {
-  const url = useMediaUrl(path);
-  return url ? <img className="preview-bg" src={url} alt="" style={{ objectFit: fit }} draggable={false}/> : null;
+function ImageFill({ path, fit, small }: { path: string; fit: 'cover' | 'contain'; small?: boolean }) {
+  const url = useMediaResource(path, small ? 'image_thumbnail' : 'resolve_media_path').url;
+  return url ? <img className="preview-bg" src={url} alt="" decoding="async" style={{ objectFit: fit }} draggable={false}/> : null;
 }
 function VideoStill({ path, fit }: { path: string; fit: 'cover' | 'contain' }) {
   const poster = useVideoPoster(path);
   if (!isTauri()) return <video className="preview-bg" src={mediaSource(path)} muted autoPlay loop playsInline style={{ objectFit: fit }}/>;
-  return poster ? <img className="preview-bg" src={poster} alt="" style={{ objectFit: fit }} draggable={false}/> : null;
+  return poster ? <img className="preview-bg" src={poster} alt="" decoding="async" style={{ objectFit: fit }} draggable={false}/> : null;
 }
 
-export function SlidePreview({ text, background, className = '' }: { text: string; background: string; className?: string }) {
-  const c = useOutputConfig();
+export function SlidePreview({ text, parallel, background, className = '', config }: { text: string; parallel?: string; background: string; className?: string; config?: OutputConfig }) {
+  const shared = useOutputConfig();
+  const c = config ?? withDefaultLook(shared);
   const px = (value: number) => `${value / 16}cqw`;
   const shadows = [
     c.textShadow && `${px(c.shadowOffsetX)} ${px(c.shadowOffsetY)} ${px(c.shadowSize)} ${withOpacity(c.shadowColor, c.shadowOpacity)}`,
@@ -38,6 +41,7 @@ export function SlidePreview({ text, background, className = '' }: { text: strin
   };
   return <div className={`slide-preview ${className}`}>
     <Background path={background}/>
-    {text && <div className="slide-area" style={area}><div style={box}><p style={type}>{text}</p></div></div>}
+    {text && !parallel && <div className="slide-area" style={area}><div style={box}><p style={type}>{text}</p></div></div>}
+    {text && parallel && <div className="slide-area" style={area}><div className="slide-parallel" style={box}>{[text, parallel].map((t, i) => <p key={i} style={{ ...type, fontSize: `${c.size * 0.55}cqw` }}>{t}</p>)}</div></div>}
   </div>;
 }

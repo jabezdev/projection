@@ -1,12 +1,26 @@
+import { useState } from 'react';
 import type { OutputConfig } from '../../../output/outputState';
+import LookCard from '../../looks/LookCard';
+import LookEditor from '../../looks/LookEditor';
+import { looksApi } from '../../looks/useLooks';
 import { configFields } from './configFields';
 import StylePreview from './StylePreview';
 
 type Props = { config: OutputConfig; update: (patch: Partial<OutputConfig>) => void; onReset: () => void };
 
+const SAMPLE = 'Your love never fails\nYour mercy remains';
+
 export default function ProjectionTab({ config, update, onReset }: Props) {
+  const looks = looksApi(config, async next => update(next));
+  const [editing, setEditing] = useState<string | null | undefined>(undefined);
   const { range, color, toggle, select, fontField } = configFields(config, update);
   return <div className="settings-body"><div className="settings-fields">
+    <fieldset className="settings-looks"><legend>Default look</legend>
+      <small>Songs and text slides use this look unless a song picks its own on the song editor’s Look page.</small>
+      <div className="settings-look-grid">{looks.looks.map(look => <LookCard key={look.id} look={look} config={config} text={SAMPLE} selected={config.defaultLook === look.id} isDefault={config.defaultLook === look.id} onPick={() => void looks.makeDefault(look.id)} onEdit={() => setEditing(look.id)}/>)}</div>
+      <button onClick={() => setEditing(null)}>+ New look</button>
+    </fieldset>
+    <details className="settings-base-style"><summary>Base text style (every look starts from this)</summary>
     <fieldset><legend>Typography</legend>{fontField('font', 'Font family')}
       {range('size', 'Font size (% of screen width)', 1, 16, .1)}{range('weight', 'Font weight', 100, 900, 100)}
       <div className="setting-toggles"><button aria-pressed={config.weight >= 700} onClick={() => update({ weight: config.weight >= 700 ? 400 : 700 })}><b>Bold</b></button><button aria-pressed={config.italic} onClick={() => update({ italic: !config.italic })}><i>Italic</i></button><button aria-pressed={config.caps} onClick={() => update({ caps: !config.caps })}>ALL CAPS</button></div>
@@ -22,5 +36,8 @@ export default function ProjectionTab({ config, update, onReset }: Props) {
     <fieldset><legend>Outline & glow</legend>{toggle('textOutline', 'Outline')}<fieldset className="setting-group" disabled={!config.textOutline}>{range('outlineWidth', 'Outline width', 1, 24)}{color('outlineColor', 'Outline color')}</fieldset>
       {toggle('textGlow', 'Glow')}<fieldset className="setting-group" disabled={!config.textGlow}>{range('glowSize', 'Glow size', 1, 48)}{color('glowColor', 'Glow color')}{range('glowOpacity', 'Glow opacity (%)', 0, 100)}</fieldset>
       <small>Effects add GPU work; check them on the church PC before a service.</small></fieldset>
-    </div><StylePreview target="style" onReset={onReset} note="Changes apply live to the projection and are saved automatically."/></div>;
+    </details>
+    </div><StylePreview target="style" onReset={onReset} note="Changes apply live to the projection and are saved automatically."/>
+    {editing !== undefined && <LookEditor looks={looks} id={editing} onClose={() => setEditing(undefined)}/>}
+  </div>;
 }

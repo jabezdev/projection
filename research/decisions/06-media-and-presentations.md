@@ -101,9 +101,9 @@
 
 | Decision | Options | Notes |
 |---|---|---|
-| Library | link in place · copy in · transcode in · cloud | Link-in-place + relocate is friendliest; transcode fixes codec support calls |
-| Video engine features | basic loop · in/out, markers, speed · alpha | Alpha video and in/out are expected in mid-tier |
-| PowerPoint | drive Office · images · native parse · cloud convert | Native parse is the new bar (ProPresenter 21, Church Presenter) |
-| PDF | none · page images | Cheap to add, absent from several commercial apps |
-| Stock media | none · free APIs · paid store | Paid store is a recurring revenue line |
-| Live input | none · webcam · NDI/SDI · phone cameras | NDI in is the mid-tier expectation |
+| Library | link in place, copy in, transcode in, cloud | Link-in-place + relocate is friendliest; transcode fixes codec support calls |
+| Video engine features | basic loop, in/out, markers, speed, alpha | Alpha video and in/out are expected in mid-tier |
+| PowerPoint | drive Office, images, native parse, cloud convert | Native parse is the new bar (ProPresenter 21, Church Presenter) |
+| PDF | none, page images | Cheap to add, absent from several commercial apps |
+| Stock media | none, free APIs, paid store | Paid store is a recurring revenue line |
+| Live input | none, webcam, NDI/SDI, phone cameras | NDI in is the mid-tier expectation |

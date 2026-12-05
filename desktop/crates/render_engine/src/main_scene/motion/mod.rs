@@ -1,4 +1,5 @@
 mod draw;
+mod envelope;
 mod layers;
 mod mapping;
 mod text_cache;
@@ -51,27 +52,34 @@ pub struct MotionContext<'a> {
 
 #[derive(Default)]
 pub struct MotionStage {
-    input: Option<MotionSceneInput>,
+    inputs: Vec<MotionSceneInput>,
     texts: RefCell<TextCache>,
     gears: Option<Gears>,
 }
 
 impl MotionStage {
-    pub fn set(&mut self, input: Option<MotionSceneInput>) {
-        self.input = input;
+    pub fn set(&mut self, inputs: Vec<MotionSceneInput>) {
+        self.inputs = inputs;
     }
 
     pub fn active(&self) -> bool {
-        self.input.is_some()
+        !self.inputs.is_empty()
     }
 
     pub fn activity(&self, now_ms: i64) -> Activity {
-        timing::activity(self.input.as_ref(), now_ms)
+        timing::activity(&self.inputs, now_ms)
     }
 
     pub fn paint(&mut self, ctx: MotionContext) {
-        let Some(input) = &self.input else { return };
         let MotionContext { gpu, painter, fonts, encoder, view, format, area, now_ms } = ctx;
+        for index in 0..self.inputs.len() {
+            self.paint_one(index, gpu, &mut *painter, fonts, &mut *encoder, view, format, area, now_ms);
+        }
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn paint_one(&mut self, index: usize, gpu: &Gpu, painter: &mut Painter, fonts: &Fonts, encoder: &mut wgpu::CommandEncoder, view: &wgpu::TextureView, format: wgpu::TextureFormat, area: [u32; 4], now_ms: i64) {
+        let input = &self.inputs[index];
         let size = (area[2], area[3]);
         if size.0 == 0 || size.1 == 0 {
             return;
@@ -83,7 +91,11 @@ impl MotionStage {
         let template = &input.template;
         let scale = Scale { x: size.0 as f32 / template.width.max(1) as f32, y: size.1 as f32 / template.height.max(1) as f32 };
         let playhead = timing::playhead(input, now_ms);
-        let frame = motion::evaluate(template, &playhead, &input.fields, &|id| self.texts.borrow_mut().units_for(fonts, template, &input.fields, id));
+        let mut frame = motion::evaluate(template, &playhead, &input.fields, &|id| self.texts.borrow_mut().units_for(fonts, template, &input.fields, id));
+        let (region, local) = timing::current(input, now_ms);
+        if let Some(effect) = envelope::chosen(&input.effects, region) {
+            envelope::apply(&mut frame, &envelope::envelope(effect, region, local));
+        }
 
         gears.compositor.begin_frame(size);
         gears.shapes.begin_frame();

@@ -1,219 +1,26 @@
 import type { UiOnlyPair, UiOnlyProgramState } from './types';
-import type { LayerCommand } from '../api/useEngine';
 import { saveUiOnlyStore } from './store';
 import { emitUiOnly } from './events';
 import { UI_ONLY_MONITORS, UiOnlyEngine } from './engine';
-import { isPast, newId, type MediaFile, type Service, type ServiceItem, type Song } from '../api/models';
-import { dropHistory, historyOf, recordService, recordSong, stepService, stepSong } from './history';
 import { runTemplateCommand } from './templates';
 import { runThemeCommand } from './themes';
-import { runEmphasis } from './emphasis';
 import { runBibleCommand } from './bible';
-import type { TimerAction } from '../api/useEngine';
+import { runLibraryCommand } from './libraryCommands';
+import { runServiceCommand } from './serviceCommands';
+import { runProgramCommand } from './programCommands';
+import type { Handled } from './records';
 
-function freeze(engine: UiOnlyEngine, service: Service): Service {
-  dropHistory(service.id);
-  if (!engine.store.frozen.includes(service.id)) engine.store.frozen.push(service.id);
-  return { ...service, items: service.items.map(item => item.content.kind === 'song' && !item.content.versionId ? { ...item, content: { ...item.content, versionId: engine.store.songs[item.content.songId]?.current.id } } : item) };
-}
-
-function store(engine: UiOnlyEngine, service: Service) {
-  const frozen = engine.store.frozen.includes(service.id) ? freeze(engine, service) : service;
-  engine.store.services[service.id] = frozen;
-  return frozen;
-}
-
-function writeSong(engine: UiOnlyEngine, song: Song, track = true): Song {
-  const old = engine.store.songs[song.id];
-  if (!old) throw new Error('Song not found');
-  let current = { ...song.current, id: old.current.id, number: old.current.number };
-  const sameContent = JSON.stringify([current.sections, current.arrangement, current.background]) === JSON.stringify([old.current.sections, old.current.arrangement, old.current.background]);
-  if (!sameContent && pinned(engine, old.current.id)) { engine.store.versions[old.current.id] = old.current; current = { ...current, id: newId(), number: old.current.number + 1 }; }
-  engine.store.songs[song.id] = { ...song, current };
-  if (track) recordSong(old, engine.store.songs[song.id]);
-  return engine.store.songs[song.id];
-}
-
-function itemName(engine: UiOnlyEngine, items: ServiceItem[]) {
-  return (id: string) => {
-    const item = items.find(i => i.id === id);
-    if (!item) return 'an item';
-    if (item.title?.trim()) return item.title.trim();
-    const c = item.content;
-    if (c.kind === 'song') return engine.store.songs[c.songId]?.title ?? 'a song';
-    if (c.kind === 'media') return engine.store.media.find(m => m.id === c.mediaId)?.title ?? 'a media item';
-    if (c.kind === 'text') return c.steps[0]?.split('\n')[0] || 'a text item';
-    return `a ${c.kind}`;
-  };
-}
-
-function stepTimer(timer: NonNullable<UiOnlyProgramState['stage']>['timer'], action: TimerAction, now: number) {
-  const remaining = timer ? (timer.running_since_ms == null ? timer.remaining_ms : timer.remaining_ms - (now - timer.running_since_ms)) : 0;
-  switch (action.type) {
-    case 'start': return { duration_ms: action.duration_ms, remaining_ms: action.duration_ms, running_since_ms: now };
-    case 'clear': return null;
-    case 'pause': return timer && { ...timer, remaining_ms: remaining, running_since_ms: null };
-    case 'resume': return timer && { ...timer, running_since_ms: timer.running_since_ms ?? now };
-    case 'adjust': return timer && { ...timer, remaining_ms: timer.remaining_ms + action.delta_ms, duration_ms: Math.max(0, timer.duration_ms + action.delta_ms) };
-  }
-}
-
-function pinned(engine: UiOnlyEngine, versionId: string) {
-  return Object.values(engine.store.services).some(s => s.items.some(i => i.content.kind === 'song' && i.content.versionId === versionId));
-}
-
-function refresh(engine: UiOnlyEngine) {
-  engine.bumpVersion();
-  saveUiOnlyStore(engine.store);
-  engine.setActiveItem(engine.store.program_state.active_item_id, engine.store.program_state.active_step_index ?? 0);
-  engine.persistAndBroadcast();
-}
+const runners: ((engine: UiOnlyEngine, command: string, args: Record<string, unknown> | undefined, now: number) => Handled)[] = [runLibraryCommand, runServiceCommand, runProgramCommand];
 
 export async function runDemoCommand<T = unknown>(engine: UiOnlyEngine, command: string, args?: Record<string, unknown>): Promise<T> {
   const now = Date.now();
-  const id = String(args?.id ?? '');
 
   try {
+    for (const run of runners) {
+      const handled = run(engine, command, args, now);
+      if (handled.done) return handled.value as T;
+    }
     switch (command) {
-      case 'list_media': return engine.store.media as T;
-      case 'create_media': {
-        const media: MediaFile = { id: newId(), title: String(args?.title || ''), kind: args?.kind as MediaFile['kind'], path: String(args?.path || '') };
-        engine.store.media = [...engine.store.media, media]; saveUiOnlyStore(engine.store); return media as T;
-      }
-      case 'delete_media': {
-        const path = engine.store.media.find(m => m.id === id)?.path;
-        const usedBySong = Object.values(engine.store.songs).some(song => song.current.background === id);
-        const usedByService = Object.values(engine.store.services).some(service => service.items.some(item => {
-          const c = item.content;
-          return item.background === id || (c.kind === 'media' && c.mediaId === id) || (c.kind === 'presentation' && (c.mediaId === id || !!path && c.slides.includes(path))) || (c.kind === 'song' && !!c.versionId && engine.store.versions[c.versionId]?.background === id);
-        }));
-        if (usedBySong || usedByService) throw new Error('This file is used by a service or song. Remove those references before deleting it from the library.');
-        engine.store.media = engine.store.media.filter(m => m.id !== id); saveUiOnlyStore(engine.store); return undefined as T;
-      }
-      case 'rename_media': {
-        const title = String(args?.title ?? '').trim();
-        if (!title) throw new Error('Enter a title.');
-        engine.store.media = engine.store.media.map(m => m.id === id ? { ...m, title } : m);
-        saveUiOnlyStore(engine.store); return undefined as T;
-      }
-      case 'import_media_files': return [] as T;
-
-      case 'list_songs': return Object.values(engine.store.songs).filter(s => args?.includeArchived || !s.archived).sort((a, b) => a.title.localeCompare(b.title)) as T;
-      case 'get_song': {
-        const song = engine.store.songs[id];
-        if (!song) throw new Error('Song not found');
-        return structuredClone(song) as T;
-      }
-      case 'get_song_version': {
-        const version = engine.store.versions[id] ?? Object.values(engine.store.songs).find(s => s.current.id === id)?.current;
-        if (!version) throw new Error('Song version not found');
-        return structuredClone(version) as T;
-      }
-      case 'create_song': {
-        const draft = args?.song as Song;
-        const song: Song = { ...draft, id: newId(), current: { ...draft.current, id: newId(), number: 1 } };
-        engine.store.songs[song.id] = song;
-        saveUiOnlyStore(engine.store);
-        return song as T;
-      }
-      case 'update_song': {
-        const song = writeSong(engine, args?.song as Song);
-        refresh(engine);
-        return song as T;
-      }
-      case 'archive_song': {
-        const song = engine.store.songs[id];
-        if (song) writeSong(engine, { ...song, archived: Boolean(args?.archived) });
-        refresh(engine); return undefined as T;
-      }
-
-      case 'list_services': return Object.values(engine.store.services).sort((a, b) => b.scheduledAtMs - a.scheduledAtMs) as T;
-      case 'get_service': {
-        const service = engine.store.services[String(args?.serviceId)];
-        if (!service) throw new Error('Service not found');
-        return structuredClone(service) as T;
-      }
-      case 'create_service': {
-        const service: Service = { id: newId(), title: String(args?.title || '').trim() || 'Service', scheduledAtMs: Number(args?.scheduledAtMs ?? now), items: [] };
-        engine.store.services[service.id] = service;
-        saveUiOnlyStore(engine.store);
-        return service as T;
-      }
-      case 'save_service': {
-        const incoming = args?.service as Service;
-        const old = engine.store.services[incoming.id];
-        const service = store(engine, incoming);
-        if (old && !engine.store.frozen.includes(service.id)) recordService(old, service, itemName(engine, [...service.items, ...old.items]));
-        if (engine.store.active_service_id === service.id) refresh(engine); else saveUiOnlyStore(engine.store);
-        return undefined as T;
-      }
-      case 'edit_history': return historyOf(id) as T;
-      case 'undo_edit':
-      case 'redo_edit': {
-        const redo = command === 'redo_edit';
-        if (args?.record === 'song') {
-          const song = engine.store.songs[id];
-          const next = song && stepSong(song, redo);
-          const saved = next ? writeSong(engine, next, false) : undefined;
-          if (saved) refresh(engine);
-          return { song: saved, history: historyOf(id) } as T;
-        }
-        const service = engine.store.services[id];
-        const next = service && !engine.store.frozen.includes(id) ? stepService(service, redo) : null;
-        if (next) { engine.store.services[id] = next; if (engine.store.active_service_id === id) refresh(engine); else saveUiOnlyStore(engine.store); }
-        return { service: next ?? undefined, history: historyOf(id) } as T;
-      }
-      case 'end_service': {
-        const service = engine.store.services[String(args?.serviceId)];
-        if (service) engine.store.services[service.id] = freeze(engine, { ...service, endedAtMs: service.endedAtMs ?? now });
-        refresh(engine); return undefined as T;
-      }
-      case 'freeze_past_services': {
-        const cutoff = Number(args?.todayStartsAtMs ?? now);
-        const due = Object.values(engine.store.services).filter(s => !engine.store.frozen.includes(s.id) && isPast(s, cutoff));
-        for (const service of due) engine.store.services[service.id] = freeze(engine, service);
-        if (due.length) refresh(engine);
-        return due.length as T;
-      }
-      case 'delete_service': {
-        const serviceId = String(args?.serviceId);
-        if (engine.store.active_service_id === serviceId) throw new Error('This service is loaded. Load another service before deleting it.');
-        delete engine.store.services[serviceId];
-        dropHistory(serviceId);
-        saveUiOnlyStore(engine.store); return undefined as T;
-      }
-      case 'load_service': {
-        engine.store.active_service_id = String(args?.serviceId);
-        engine.setActiveItem(engine.items()[0]?.id ?? null);
-        engine.bumpVersion(); engine.persistAndBroadcast(); return undefined as T;
-      }
-
-      case 'engine_command': {
-        const raw = args?.command as { type: string; payload?: Record<string, unknown> } | undefined;
-        if (raw && runEmphasis(engine.store, engine.items(), raw.type, raw.payload, now)) { engine.bumpVersion(); engine.persistAndBroadcast(); return undefined as T; }
-        if (raw && ['save_theme', 'delete_theme'].includes(raw.type)) {
-          runThemeCommand(engine.store, raw.type, raw.payload);
-          refresh(engine); return undefined as T;
-        }
-        const cmd = args?.command as { type: string; payload?: { action?: { type: string; payload?: Record<string, number | boolean> } } } | undefined;
-        if (cmd?.type === 'media' && cmd.payload?.action) engine.mediaAction(cmd.payload.action);
-        if (cmd && ['clear_layer', 'clear_all', 'restore_clears', 'set_frozen'].includes(cmd.type)) {
-          engine.layers.apply(engine.store.program_state, cmd as unknown as LayerCommand);
-          engine.bumpVersion(); engine.persistAndBroadcast();
-        }
-        if (cmd?.type === 'set_stage_message' || cmd?.type === 'stage_timer') {
-          const program = engine.store.program_state;
-          const stage = program.stage ?? { message: '', timer: null };
-          const payload = cmd.payload as unknown as { text?: string; action?: TimerAction };
-          if (cmd.type === 'set_stage_message') stage.message = String(payload.text ?? '').trim();
-          else if (payload.action) stage.timer = stepTimer(stage.timer, payload.action, now);
-          program.stage = stage;
-          engine.bumpVersion(); engine.persistAndBroadcast();
-        }
-        return undefined as T;
-      }
-      case 'get_media_autoplay': return engine.autoplay as T;
-      case 'set_media_autoplay': engine.autoplay = Boolean(args?.enabled); return undefined as T;
       case 'set_display': {
         const display = args?.display as UiOnlyProgramState['display'];
         if (!display || !['logo', 'black', 'clear', 'live'].includes(display)) throw new Error('Invalid display mode');
@@ -224,6 +31,7 @@ export async function runDemoCommand<T = unknown>(engine: UiOnlyEngine, command:
 
       case 'cue': {
         const itemId = String(args?.itemId);
+        if (engine.items().some(i => i.id === itemId && i.kind.kind === 'audio')) { engine.music.play({ type: 'item', item_id: itemId }, engine.items(), engine.store.media); return undefined as T; }
         engine.setActiveItem(itemId, Number(args?.index ?? 0));
         engine.bumpVersion(); engine.persistAndBroadcast(); return undefined as T;
       }
@@ -253,7 +61,7 @@ export async function runDemoCommand<T = unknown>(engine: UiOnlyEngine, command:
             engine.setActiveItem(activeId, current + dir);
           } else if (activeIndex >= 0) {
             let target = activeIndex + dir;
-            while (target >= 0 && target < items.length && items[target].kind.kind === 'section') target += dir;
+            while (target >= 0 && target < items.length && ['section', 'audio'].includes(items[target].kind.kind)) target += dir;
             if (target >= 0 && target < items.length) engine.setActiveItem(items[target].id);
           }
         }

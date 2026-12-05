@@ -29,7 +29,7 @@ fn song() -> Song {
         number: 1,
         sections: vec![section("a", SectionKind::Verse, "one"), section("b", SectionKind::Chorus, "two")],
         arrangement: vec!["a".into(), "b".into()],
-        background: None, cues: Vec::new(),
+        background: None, cues: Vec::new(), look: None,
     };
     Song { id: "grace".into(), title: "Amazing Grace".into(), archived: false, credits: Default::default(), key: None, tags: vec![], current }
 }

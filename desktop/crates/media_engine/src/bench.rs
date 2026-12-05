@@ -52,7 +52,6 @@ pub fn decode_run(path: &str, device: Option<&'static str>, max_frames: u32, max
             context.set_threading(ffmpeg::codec::threading::Config {
                 kind: ffmpeg::codec::threading::Type::Frame,
                 count: decode_threads(),
-                ..Default::default()
             });
             None
         }

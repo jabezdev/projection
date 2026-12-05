@@ -47,6 +47,7 @@ pub enum EngineCommand {
     },
     ClearLayer { layer: Layer },
     ClearAll,
+    ToggleBlack,
     RestoreClears,
     SetFrozen { frozen: bool },
 
@@ -73,6 +74,16 @@ pub enum EngineCommand {
 
     ShowEmphasis { item_id: String, cue_id: String },
     HideEmphasis,
+
+    PlayMusic { source: MusicSource },
+    CloseMusic,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(tag = "type", rename_all = "snake_case")]
+pub enum MusicSource {
+    Item { item_id: String },
+    File { path: String },
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]

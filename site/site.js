@@ -20,7 +20,7 @@ function show(name, found) {
   const date = new Date(release.published_at).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
   document.querySelectorAll(`[data-download="${name}"]`).forEach(link => { link.href = asset.browser_download_url; });
   document.querySelectorAll(`[data-version="${name}"]`).forEach(el => { el.textContent = version; });
-  document.querySelectorAll(`[data-version-line="${name}"]`).forEach(el => { el.textContent = `Version ${version} · ${megabytes(asset.size)} · ${date}`; });
+  document.querySelectorAll(`[data-version-line="${name}"]`).forEach(el => { el.textContent = `Version ${version}, ${megabytes(asset.size)}, released ${date}`; });
 }
 
 fetch(RELEASES, { headers: { Accept: 'application/vnd.github+json' } })

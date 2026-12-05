@@ -29,6 +29,8 @@ pub struct LiveSong {
     pub credits: Credits,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub cues: Vec<LiveCue>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub look: Option<crate::model::SongLook>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -49,11 +51,15 @@ impl LiveCue {
         }
         cues.iter()
             .map(|cue| {
+                let slide = if cue.timing.unit == Some(crate::model::CueUnit::Section) { 0 } else { cue.slide };
                 let steps = sections
                     .iter()
                     .zip(&offsets)
-                    .filter(|((source, _), (_, count))| cue.section_id.is_some() && *source == cue.section_id && cue.slide < *count)
-                    .map(|(_, (start, _))| start + cue.slide)
+                    .filter(|((source, _), (_, count))| cue.section_id.is_some() && *source == cue.section_id && slide < *count)
+                    .map(|(_, (start, _))| start + slide)
+                    .enumerate()
+                    .filter(|(n, _)| cue.timing.occurrence.is_none_or(|only| only as usize == *n))
+                    .map(|(_, step)| step)
                     .collect();
                 LiveCue { cue: cue.clone(), steps }
             })
@@ -88,11 +94,23 @@ pub enum SessionItemKind {
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         captions: Vec<String>,
     },
-    Image { path: String },
+    Image { path: String, #[serde(default)] options: VideoOptions },
     Video { path: String, #[serde(default)] options: VideoOptions },
     Audio { path: String, #[serde(default)] options: VideoOptions },
-    Presentation { path: String, #[serde(default)] slides: Vec<String> },
-    Capture { source: CaptureSource, #[serde(default)] options: CaptureOptions },
+    Presentation {
+        path: String,
+        #[serde(default)]
+        slides: Vec<String>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        sections: Vec<SlideSection>,
+    },
+    Capture {
+        source: CaptureSource,
+        #[serde(default)]
+        options: CaptureOptions,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        inputs: Vec<CaptureInput>,
+    },
     Section {},
 }
 
@@ -104,6 +122,35 @@ impl SessionItemKind {
     pub fn is_cueable(&self) -> bool {
         !matches!(self, SessionItemKind::Section {})
     }
+
+    pub fn capture_input(&self, step: Option<u32>) -> Option<(&CaptureSource, &CaptureOptions)> {
+        let SessionItemKind::Capture { source, options, inputs } = self else { return None };
+        match step.and_then(|i| inputs.get(i as usize)).or(inputs.first()) {
+            Some(input) => Some((&input.source, &input.options)),
+            None => Some((source, options)),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct SlideSection {
+    pub name: String,
+    pub start: u32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct CaptureInput {
+    pub source: CaptureSource,
+    #[serde(default)]
+    pub options: CaptureOptions,
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum MediaFit {
+    Fit,
+    Fill,
+    Stretch,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Hash)]
@@ -152,7 +199,11 @@ pub struct VideoOptions {
     pub end_ms: Option<u64>,
     pub volume: u8,
     pub rate_percent: u16,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fit: Option<MediaFit>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub advance_ms: Option<u64>,
 }
 impl Default for VideoOptions {
-    fn default() -> Self { Self { confidence: false, looping: false, start_ms: 0, end_ms: None, volume: 100, rate_percent: 100 } }
+    fn default() -> Self { Self { confidence: false, looping: false, start_ms: 0, end_ms: None, volume: 100, rate_percent: 100, fit: None, advance_ms: None } }
 }

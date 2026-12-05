@@ -1,7 +1,5 @@
 import { spawn } from 'node:child_process';
 
-// Tauri starts Vite and Cargo below its CLI process. Give that whole tree its
-// own process group so an interrupted Bun script cannot leave a server behind.
 export async function supervise(command, args, options = {}) {
   const grouped = process.platform !== 'win32';
   const child = spawn(command, args, { ...options, stdio: 'inherit', detached: grouped });
@@ -30,7 +28,6 @@ export async function supervise(command, args, options = {}) {
         clearTimeout(force);
         if (grouped) {
           signalTree('SIGTERM');
-          // Give descendants time to close sockets before the launcher exits.
           await new Promise(done => setTimeout(done, 200));
           signalTree('SIGKILL');
         } else if (child.pid) {

@@ -21,9 +21,9 @@ export function PassagePreview({ passage, empty }: { passage: Passage | null; em
   if (!passage) return <p className="field-hint">{empty}</p>;
   return <div className="passage-preview">
     {passage.warning && <p className="passage-warning" role="status">{passage.warning}</p>}
-    {passage.slides.length > 0 && <p className="passage-title">{passage.title.replaceAll(' · ', ' / ')}<small>{passage.slides.length} slide{passage.slides.length === 1 ? '' : 's'}</small></p>}
+    {passage.slides.length > 0 && <p className="passage-title">{passage.title}<small>{passage.slides.length} slide{passage.slides.length === 1 ? '' : 's'}</small></p>}
     <ol className="passage-verses">{passage.slides.map((slide, index) => <li key={index}>
-      <small>{slide.caption.split(' · ')[0]}</small>
+      <small>{slide.caption.split(' (')[0]}</small>
       <span>{slide.text}</span>
       {slide.parallel && <span className="passage-parallel">{slide.parallel}</span>}
     </li>)}</ol>

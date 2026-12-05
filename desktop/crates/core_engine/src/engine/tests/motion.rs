@@ -5,12 +5,12 @@ use protocol::{Layer, LiveCue, LiveSong};
 
 fn cue(id: &str, auto_out_ms: Option<u32>) -> LiveCue {
     let fields = [("line".to_string(), id.to_uppercase())].into();
-    LiveCue { cue: EmphasisCue { id: id.into(), theme_id: "t".into(), fields, auto_out_ms, section_id: Some("v".into()), slide: 0 }, steps: vec![0] }
+    LiveCue { cue: EmphasisCue { id: id.into(), theme_id: "t".into(), fields, auto_out_ms, section_id: Some("v".into()), slide: 0, timing: Default::default() }, steps: vec![0] }
 }
 
 fn staged() -> Harness {
     let mut h = setup();
-    h.items()[0].song = Some(LiveSong { song_id: "s".into(), version_id: "v1".into(), sections: Vec::new(), title: "Song".into(), credits: Default::default(), cues: vec![cue("holy", None), cue("amen", Some(2_000))] });
+    h.items()[0].song = Some(LiveSong { song_id: "s".into(), version_id: "v1".into(), sections: Vec::new(), title: "Song".into(), credits: Default::default(), cues: vec![cue("holy", None), cue("amen", Some(2_000))], look: None });
     h.load();
     let motion = MotionTemplate { id: "m".into(), name: "m".into(), duration_in: 0.5, duration_out: 0.5, ..MotionTemplate::default() };
     h.send(EngineCommand::SaveTheme { theme: Theme { id: "t".into(), name: "T".into(), motion: Some(motion) } });
@@ -87,4 +87,49 @@ fn unknown_cues_and_deleted_themes_do_nothing_harmful() {
     show(&mut h, "holy");
     h.send(EngineCommand::DeleteTheme { theme_id: "t".into() });
     assert_eq!(motion(&h), protocol::MotionState::default());
+}
+
+#[test]
+fn a_second_cue_layers_over_the_first_until_both_go_out() {
+    let mut h = staged();
+    show(&mut h, "holy");
+    show(&mut h, "amen");
+    let program = h.engine.snapshot().program_state.clone();
+    assert_eq!(program.layered.iter().map(|m| m.cue_id.as_deref()).collect::<Vec<_>>(), vec![Some("holy")]);
+    h.send(EngineCommand::HideEmphasis);
+    let program = h.engine.snapshot().program_state.clone();
+    assert_eq!((program.motion.region, program.layered[0].region), (Region::Out, Region::Out));
+}
+
+#[test]
+fn an_automatic_cue_fires_when_its_slide_goes_live_and_stays_put_on_repeat() {
+    let mut h = setup();
+    let mut auto = cue("rise", None);
+    auto.cue.timing.auto = true;
+    auto.steps = vec![1];
+    h.items()[0].song = Some(LiveSong { song_id: "s".into(), version_id: "v1".into(), sections: Vec::new(), title: "Song".into(), credits: Default::default(), cues: vec![auto], look: None });
+    h.load();
+    let motion_template = MotionTemplate { id: "m".into(), name: "m".into(), duration_in: 0.5, duration_out: 0.5, ..MotionTemplate::default() };
+    h.send(EngineCommand::SaveTheme { theme: Theme { id: "t".into(), name: "T".into(), motion: Some(motion_template) } });
+    h.send(EngineCommand::Cue { item_id: "10".into(), index: 0 });
+    assert_eq!(motion(&h).cue_id, None);
+    h.send(EngineCommand::Cue { item_id: "10".into(), index: 1 });
+    let started = motion(&h).region_started_ms;
+    assert_eq!((motion(&h).cue_id.as_deref(), motion(&h).region), (Some("rise"), Region::In));
+    h.now_ms += 100;
+    h.send(EngineCommand::Cue { item_id: "10".into(), index: 1 });
+    assert_eq!(motion(&h).region_started_ms, started);
+}
+
+#[test]
+fn an_effect_sets_the_intro_length_used_for_auto_out() {
+    let mut h = setup();
+    let mut timed = cue("amen", Some(1_000));
+    timed.cue.timing.effects = Some(protocol::model::CueEffects { enter: Some(protocol::model::CueEffect { kind: "fade".into(), ms: 200 }), hold: None, out: None });
+    h.items()[0].song = Some(LiveSong { song_id: "s".into(), version_id: "v1".into(), sections: Vec::new(), title: "Song".into(), credits: Default::default(), cues: vec![timed], look: None });
+    h.load();
+    let motion_template = MotionTemplate { id: "m".into(), name: "m".into(), duration_in: 0.5, duration_out: 0.5, ..MotionTemplate::default() };
+    h.send(EngineCommand::SaveTheme { theme: Theme { id: "t".into(), name: "T".into(), motion: Some(motion_template) } });
+    show(&mut h, "amen");
+    assert_eq!(motion(&h).out_at_ms, Some(h.now_ms + 200 + 1_000));
 }

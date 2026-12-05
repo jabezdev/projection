@@ -1,9 +1,9 @@
 import { invoke } from '../../api/tauri';
 import type { InputBindings } from '../../api/input';
-import type { MediaFile, ServiceItem, Song, SongVersion } from '../../api/models';
+import type { MediaFile, ServiceItem, Song } from '../../api/models';
 import type { OutputConfig } from '../../output/outputState';
 import { readPreference } from '../../api/bible';
-import { captureItem, mediaItem, scriptureItem, songItem, textItem, withPartLyrics } from '../../service/serviceItems';
+import { captureItem, mediaItem, scriptureItem, songItem, textItem } from '../../service/serviceItems';
 import { mergeDetails } from '../../service/serviceDetails';
 import type { SearchResult } from '../../library/search';
 import SettingsScreen from '../../screens/settings/SettingsScreen';
@@ -11,7 +11,6 @@ import LibraryScreen from '../../screens/library/LibraryScreen';
 import SongEditor from '../../screens/song-editor/SongEditor';
 import ItemEditorScreen from '../../screens/item-editor/ItemEditorScreen';
 import PresentationEditor from '../../screens/presentation/PresentationEditor';
-import PartEditor from '../../modals/part-editor/PartEditor';
 import ServiceDetailsDialog from '../../modals/service-details/ServiceDetailsDialog';
 import QuickSearch from '../../modals/quick-search/QuickSearch';
 import BibleDialog from '../../modals/bible/BibleDialog';
@@ -27,7 +26,7 @@ type Props = { operator: Operator; dialogs: DialogState; config: OutputConfig; o
 
 export default function Dialogs({ operator, dialogs, config, onConfig, bindings }: Props) {
   const { live, program, serviceRef, media, outputsShown, run, actions, confirm, catalog } = operator;
-  const { settings, songEditor, partEditor, itemEditor, details, insertion, slides } = dialogs;
+  const { settings, songEditor, itemEditor, details, insertion, slides } = dialogs;
 
   async function appendToService(item: ServiceItem, missing: string) {
     const current = serviceRef.current;
@@ -42,16 +41,9 @@ export default function Dialogs({ operator, dialogs, config, onConfig, bindings 
       return;
     }
     const preference = readPreference();
-    const item = choice.kind === 'text' ? textItem() : choice.kind === 'scripture' ? scriptureItem('', preference.translation, preference.parallel) : captureItem(choice.source);
+    const item = choice.kind === 'text' ? textItem() : choice.kind === 'scripture' ? scriptureItem('', preference.translation, preference.parallel, preference.look, preference.background) : captureItem(choice.source);
     dialogs.setInsertion(null);
     dialogs.setItemEditor({ item, serviceId: destination.serviceId, creating: destination });
-  }
-  async function savePart(itemId: string, occurrence: number, lyrics: string) {
-    const original = partEditor?.original;
-    const versionId = live?.items.find(i => i.id === itemId)?.song?.version_id;
-    if (!partEditor || !original || original.content.kind !== 'song' || !versionId) throw new Error('The song changed. Reopen its part editor.');
-    const version = await invoke<SongVersion>('get_song_version', { id: versionId });
-    return actions.saveItem(partEditor.serviceId, { ...original, content: { ...withPartLyrics(original.content, version, occurrence, lyrics), kind: 'song' } }, original);
   }
   async function saveSong(song: Song) {
     if (!songEditor) return;
@@ -64,7 +56,6 @@ export default function Dialogs({ operator, dialogs, config, onConfig, bindings 
 
   return <>
     {settings && <SettingsScreen config={config} onChange={onConfig} bindings={bindings} initialTab={settings.tab} onClose={() => dialogs.setSettings(null)}/>}
-    {partEditor && <PartEditor part={partEditor} onClose={() => dialogs.setPartEditor(null)} onSave={part => run(async () => { await savePart(part.itemId, part.occurrence, part.lyrics); dialogs.setPartEditor(null); })}/>}
     {songEditor && <SongEditor backgrounds={media} song={songEditor.song} heading={songEditor.song ? 'Library song' : 'New library song'} onClose={() => dialogs.setSongEditor(null)} onStepped={catalog.refresh} onSave={saveSong}/>}
     {itemEditor && <ItemEditorScreen key={itemEditor.item.id} isNew={!!itemEditor.creating} item={itemEditor.item} songs={catalog.songs} media={media} activeItemId={outputsShown ? program?.active_item_id : null} onClose={() => dialogs.setItemEditor(null)} onSave={async item => {
       if (itemEditor.creating) await actions.insert(itemEditor.serviceId, [item], itemEditor.creating.after);
@@ -85,12 +76,15 @@ export default function Dialogs({ operator, dialogs, config, onConfig, bindings 
     {dialogs.themes && <div hidden={!!dialogs.themeEditor}><ThemesScreen confirm={confirm} onEdit={dialogs.setThemeEditor} onClose={() => dialogs.setThemes(false)}/></div>}
     {dialogs.themeEditor && <MotionEditor key={dialogs.themeEditor.id} theme={dialogs.themeEditor} onClose={() => dialogs.setThemeEditor(null)}
       onSave={theme => void run(async () => { await saveTheme(theme); dialogs.setThemeEditor(theme); themesChanged(); })}/>}
-    {dialogs.bible && <BibleDialog service={live?.service ?? null} onClose={() => dialogs.setBible(false)} onAdd={async (item, show) => {
-      const current = serviceRef.current;
-      if (!current) throw new Error('Load a service first.');
-      const after = show && program?.active_item_id && current.items.some(i => i.id === program.active_item_id) ? program.active_item_id : current.items.at(-1)?.id ?? null;
-      await actions.insert(current.id, [item], after);
-      if (show) await invoke('cue', { itemId: item.id, index: 0 });
-    }}/>}
+    {dialogs.bible && <BibleDialog live={live} activeItemId={program?.active_item_id ?? null} activeStep={program?.active_step_index ?? null} media={media} config={config}
+      onClose={() => dialogs.setBible(false)} onEditLooks={() => { dialogs.setBible(false); dialogs.setSettings({ tab: 'bible' }); }}
+      onInsert={async (item, where) => {
+        const current = serviceRef.current;
+        if (!current) throw new Error('Load a service first.');
+        const onAir = program?.active_item_id && current.items.some(i => i.id === program.active_item_id) ? program.active_item_id : null;
+        await actions.insert(current.id, [item], where === 'live' && onAir ? onAir : current.items.at(-1)?.id ?? null);
+      }}
+      onSave={async (item, original) => { const current = serviceRef.current; if (current) await actions.saveItem(current.id, item, original); }}
+      onCue={async (itemId, index) => { await invoke('cue', { itemId, index }); }}/>}
   </>;
 }

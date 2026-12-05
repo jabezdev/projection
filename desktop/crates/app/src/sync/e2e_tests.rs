@@ -12,7 +12,7 @@ fn computer() -> Db {
 }
 
 fn song() -> Song {
-    let current = SongVersion { id: new_id(), number: 1, sections: vec![Section { id: "v".into(), kind: SectionKind::Verse, number: Some(1), name: None, color: None, lyrics: "Amazing grace".into() }], arrangement: vec!["v".into()], background: None, cues: Vec::new() };
+    let current = SongVersion { id: new_id(), number: 1, sections: vec![Section { id: "v".into(), kind: SectionKind::Verse, number: Some(1), name: None, color: None, lyrics: "Amazing grace".into() }], arrangement: vec!["v".into()], background: None, cues: Vec::new(), look: None };
     Song { id: new_id(), title: "Amazing Grace".into(), archived: false, credits: Default::default(), key: Some("G".into()), tags: vec![], current }
 }
 

@@ -1,10 +1,12 @@
-import { useCallback } from 'react';
+import { useCallback, useLayoutEffect, useRef } from 'react';
 import { invoke } from '../api/tauri';
 import { historyKey } from '../api/history';
 import { useInputBindings, useKeyboardInput } from '../api/input';
+import { useMusic } from '../api/playback';
+import { MusicContext } from '../api/musicContext';
 import { useEngine, type DisplayMode, type LayerCommand } from '../api/useEngine';
 import { layerCommand } from '../columns/outputs/layerCommand';
-import type { SessionItem } from '../api/models';
+import type { ServiceItem, SessionItem } from '../api/models';
 import { defaultOutputConfig, useOutputState } from '../output/outputState';
 import { OutputConfigContext } from '../output/preview';
 import { useOutputsLoading, useOutputsShown } from '../output/useOutputs';
@@ -17,7 +19,8 @@ import RundownColumn from '../columns/rundown/RundownColumn';
 import LyricsColumn from '../columns/lyrics/LyricsColumn';
 import { useLyricScroll } from '../columns/lyrics/useLyricScroll';
 import OutputsColumn from '../columns/outputs/OutputsColumn';
-import Notices from './Notices';
+import StartupNotices from './attention/StartupNotices';
+import Toasts from './attention/Toasts';
 import Dialogs from './dialogs/Dialogs';
 import { useDialogs } from './dialogs/useDialogs';
 import { useCatalog } from './useCatalog';
@@ -26,9 +29,10 @@ import type { Operator } from './operator';
 
 export default function App() {
   const [outputConfig, setOutputConfig] = useOutputState('config', defaultOutputConfig);
-  const { live, serviceRef, services, setServices, program, media, setMedia, error, setError, run, persist, adopt, saveQueue } = useEngine();
+  const { live, serviceRef, services, setServices, program, media, setMedia, issue, setError, run, persist, adopt, saveQueue } = useEngine();
   const { panesRef, panesStyle, divider } = useColumns();
   const bindings = useInputBindings();
+  const music = useMusic();
   useKeyboardInput(bindings, setError);
   const outputsShown = useOutputsShown();
   const projectionShown = useOutputsShown('projection');
@@ -44,6 +48,15 @@ export default function App() {
   const select = useCallback(async (item: SessionItem, index = 0) => { await invoke('cue', { itemId: item.id, index }); }, []);
   const cueFromRundown = (item: SessionItem, index = 0) => { requestAnimationFrame(() => scrollToCue(item.id, index)); return select(item, index); };
   const cueItem = useCallback((item: SessionItem, index = 0) => { void run(() => select(item, index)); }, [run, select]);
+  const editRef = useRef<(itemId: string, change: (source: ServiceItem) => ServiceItem) => void>(() => {});
+  useLayoutEffect(() => {
+    editRef.current = (itemId, change) => void run(async () => {
+      const service = serviceRef.current;
+      const source = service?.items.find(i => i.id === itemId);
+      if (service && source) await actions.saveItem(service.id, change(source), source);
+    });
+  });
+  const editItem = useCallback((itemId: string, change: (source: ServiceItem) => ServiceItem) => editRef.current(itemId, change), []);
   const setDisplay = useCallback((value: DisplayMode) => void run(() => invoke('set_display', { display: value })), [run]);
   const sendLayer = useCallback((command: LayerCommand) => void run(() => layerCommand(command)), [run]);
   async function loadService(serviceId: string) {
@@ -52,26 +65,27 @@ export default function App() {
     return true;
   }
 
-  return <OutputConfigContext.Provider value={outputConfig}><div className="operator-shell" onKeyDown={event => {
+  return <OutputConfigContext.Provider value={outputConfig}><MusicContext.Provider value={music}><div className="operator-shell" onKeyDown={event => {
     if (event.defaultPrevented || overlayOpen()) return;
     const key = historyKey(event);
     if (key) { event.preventDefault(); void run(() => actions.step(key === 'redo')); }
   }}>
-    <Notices error={error} onDismissError={() => setError('')} onReviewSync={() => dialogs.setSettings({ tab: 'sync' })}/>
     <div ref={panesRef} className="operator-panes" style={panesStyle}>
-      <RundownColumn live={live} pending={outputsLoading.projection} projectionShown={projectionShown} serviceRef={serviceRef} services={services} program={program} run={run} persist={persist} actions={actions}
+      <RundownColumn live={live} pending={outputsLoading.projection} projectionShown={projectionShown} serviceRef={serviceRef} services={services} media={media} program={program} run={run} persist={persist} actions={actions}
         onInsert={(after, anchor) => void run(() => dialogs.openInsert(after, anchor))} onAddSection={dialogs.addSection}
-        onOpenSettings={() => dialogs.setSettings({})} onOpenBible={() => dialogs.setBible(true)} onOpenThemes={() => dialogs.setThemes(true)}
+        onOpenSettings={tab => dialogs.setSettings({ tab })} onOpenSearch={() => void run(dialogs.openQuickSearch)} onOpenBible={() => dialogs.setBible(true)} onOpenThemes={() => dialogs.setThemes(true)}
         onLoadService={loadService} onEditService={itemId => void run(() => dialogs.openService(itemId))} onOpenLibrary={() => void run(dialogs.openLibrary)}
-        onServicesChanged={catalog.refreshServices} confirm={confirm} onError={setError} onEditPart={dialogs.editPart} onCue={cueFromRundown}/>
+        onServicesChanged={catalog.refreshServices} confirm={confirm} onError={setError} onCue={cueFromRundown}/>
       <ColumnDivider index={0} columns={divider}/>
-      <LyricsColumn streamRef={streamRef} items={live?.items} program={program} onSelect={cueItem} onError={setError}/>
+      <LyricsColumn streamRef={streamRef} items={live?.items} program={program} onSelect={cueItem} onEdit={editItem} onError={setError}/>
       <ColumnDivider index={1} columns={divider}/>
-      <OutputsColumn display={program?.display || 'live'} cleared={program?.cleared} frozen={program?.frozen} canRestore={program?.can_restore}
-        stage={program?.stage} loading={outputsLoading} motion={program?.motion} items={live?.items}
+      <OutputsColumn display={program?.display || 'live'} cleared={program?.cleared} frozen={program?.frozen}
+        stage={program?.stage} loading={outputsLoading} items={live?.items} media={media}
         onDisplay={setDisplay} onLayer={sendLayer} onError={setError}/>
     </div>
+    <StartupNotices onSettings={tab => dialogs.setSettings({ tab })} onError={setError}/>
     <Dialogs operator={operator} dialogs={dialogs} config={outputConfig} onConfig={setOutputConfig} bindings={bindings}/>
+    <Toasts issue={issue} onDismissIssue={() => setError('')} onSettings={tab => dialogs.setSettings({ tab })}/>
     {confirmDialog}
-  </div></OutputConfigContext.Provider>;
+  </div></MusicContext.Provider></OutputConfigContext.Provider>;
 }

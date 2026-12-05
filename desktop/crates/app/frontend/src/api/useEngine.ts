@@ -3,6 +3,7 @@ import { invoke, listen } from './tauri';
 import { startOfToday, type LiveService, type MediaFile, type Service } from './models';
 import type { MotionState } from './motion';
 import { sameValue, ServiceSaves } from './serviceSave';
+import { describeIssue, type Issue } from './issues';
 
 export type DisplayMode = 'logo' | 'black' | 'clear' | 'live';
 export type Background = { kind: 'image' | 'video' | 'shader'; path: string };
@@ -21,10 +22,12 @@ export type ProgramState = {
   frozen?: boolean;
   can_restore?: boolean;
   motion?: MotionState;
+  layered?: MotionState[];
+  advance_at_ms?: number;
 };
 export type Layer = 'background' | 'slide' | 'audio' | 'messages' | 'graphics';
 export type Cleared = Record<Layer, boolean>;
-export type LayerCommand = { type: 'clear_layer'; payload: { layer: Layer } } | { type: 'clear_all' } | { type: 'restore_clears' } | { type: 'set_frozen'; payload: { frozen: boolean } };
+export type LayerCommand = { type: 'clear_layer'; payload: { layer: Layer } } | { type: 'clear_all' } | { type: 'toggle_black' } | { type: 'restore_clears' } | { type: 'set_frozen'; payload: { frozen: boolean } };
 export type StageTimer = { duration_ms: number; remaining_ms: number; running_since_ms: number | null };
 export type StageState = { message: string; timer: StageTimer | null };
 export type TimerAction = { type: 'start'; duration_ms: number } | { type: 'pause' } | { type: 'resume' } | { type: 'adjust'; delta_ms: number } | { type: 'clear' };
@@ -42,7 +45,8 @@ export function useEngine() {
   const [services, setServices] = useState<Service[]>([]);
   const [program, setProgram] = useState<ProgramState | null>(null);
   const [media, setMedia] = useState<MediaFile[]>([]);
-  const [error, setError] = useState('');
+  const [issue, setIssue] = useState<Issue | null>(null);
+  const setError = useCallback((message: string) => setIssue(message ? describeIssue(message) : null), []);
   const saveQueue = useRef(Promise.resolve());
   const serviceRef = useRef<Service | null>(null);
   const pendingSaves = useRef(0);
@@ -64,7 +68,7 @@ export function useEngine() {
           }
         }
         if (payload.type === 'program_changed') setProgram(old => keepStage(old, payload.payload.program_state));
-        if (payload.type === 'error') setError(payload.payload.message);
+        if (payload.type === 'error') setIssue(describeIssue(payload.payload.message, payload.payload.source));
       });
       if (disposed) { unlisten(); return; }
       cleanup = unlisten;
@@ -73,12 +77,10 @@ export function useEngine() {
       if (disposed) return;
       setProgram(snapshot.program_state); setLive(snapshot.service); serviceRef.current = snapshot.service?.service ?? null;
       setServices(list); setMedia(assets);
-      const warnings = await invoke<string[] | undefined>('get_startup_warnings');
-      if (!disposed && warnings?.length) setError(warnings.join(' '));
     })().catch(e => { if (!disposed) setError(String(e)); });
     const saves = serviceSaves.current;
     return () => { disposed = true; cleanup?.(); saves.clear(); };
-  }, []);
+  }, [setError]);
   const persist = useCallback((updated: Service) => {
     const loaded = serviceRef.current?.id === updated.id;
     serviceRef.current = updated; pendingSaves.current++;
@@ -104,5 +106,5 @@ export function useEngine() {
     setServices(old => old.map(s => s.id === updated.id ? updated : s));
     void saveQueue.current.then(() => invoke<EngineSnapshot>('get_engine_snapshot')).then(s => { if (!pendingSaves.current) setLive(s.service); });
   }, []);
-  return { live, serviceRef, services, setServices, program, media, setMedia, error, setError, run, persist, adopt, saveQueue };
+  return { live, serviceRef, services, setServices, program, media, setMedia, issue, setError, run, persist, adopt, saveQueue };
 }

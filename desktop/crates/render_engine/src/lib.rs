@@ -1,3 +1,5 @@
+#![allow(clippy::too_many_arguments, clippy::large_enum_variant)]
+
 mod engine;
 mod frame_pump;
 mod gpu;
@@ -30,7 +32,7 @@ pub use output::{OutputRole, OutputStats, StatusSink};
 pub use paint::{css_color, Rgba, TextEffects};
 pub use preview::{PreviewTarget, Snapshot, SnapshotSink};
 pub use scene::{
-    ConfidenceGroup, ConfidenceScene, ConfidenceStyle, Direction, Display, Easing, LyricStyle, MainScene, MediaLayer, MediaSource, MotionSceneInput, Scene, Shadow, StageClock, StageOverlay, Stroke,
+    ConfidenceGroup, ConfidenceScene, ConfidenceStyle, Direction, Display, Easing, Fit, LyricStyle, MainScene, MediaLayer, MediaSource, MotionSceneInput, PhaseEffect, PhaseEffects, Scene, Shadow, StageClock, StageOverlay, Stroke,
     Transition, TransitionKind, Vertical,
 };
 pub use shader_bg::{ShaderSpec, SHADER_SIZE};

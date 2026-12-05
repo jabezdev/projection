@@ -103,8 +103,8 @@
 
 | Decision | Options | Notes |
 |---|---|---|
-| Text source | PD bundled + import · in-app catalogue · paid per translation · licensed in subscription · web at run time | Licensed modern translations are a revenue line for ProPresenter, EasyWorship, SongShow; indies rely on Zefania/eBible |
+| Text source | PD bundled + import, in-app catalogue, paid per translation, licensed in subscription, web at run time | Licensed modern translations are a revenue line for ProPresenter, EasyWorship, SongShow; indies rely on Zefania/eBible |
 | Formats to import | Zefania, OSIS, OpenSong, USFM/USX, Beblia, SWORD, MyBible | Zefania is the de facto minimum |
-| Input | parser · grid · search · speech | Forgiving parser with feedback line is best in class |
-| Multi-translation | 2 · 3–6 · N with versification mapping | Versification matters for Slavic churches |
-| Live behaviour | step verses · append · quick overlay over anything | Quick overlay without leaving current item is valued |
+| Input | parser, grid, search, speech | Forgiving parser with feedback line is best in class |
+| Multi-translation | 2, 3–6, N with versification mapping | Versification matters for Slavic churches |
+| Live behaviour | step verses, append, quick overlay over anything | Quick overlay without leaving current item is valued |

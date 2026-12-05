@@ -79,7 +79,7 @@ pub fn restore_commands(state: &SessionState, service: &LiveService) -> Vec<Engi
     let item = state.item_id.as_deref().and_then(|id| service.item(id));
     if let Some(item) = item {
         commands.push(EngineCommand::Cue { item_id: item.id.clone(), index: state.step.unwrap_or(0) });
-        if matches!(item.kind, SessionItemKind::Video { .. } | SessionItemKind::Audio { .. }) {
+        if matches!(item.kind, SessionItemKind::Video { .. }) {
             commands.push(EngineCommand::Media { session_id: None, action: MediaAction::Pause });
         }
     }

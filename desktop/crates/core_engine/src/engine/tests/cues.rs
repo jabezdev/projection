@@ -80,7 +80,6 @@ fn display_override_keeps_selection_and_lyrics_for_return_to_live() {
     let mut h = setup();
     h.load();
     for display in [
-        protocol::DisplayMode::Black,
         protocol::DisplayMode::Clear,
         protocol::DisplayMode::Logo,
         protocol::DisplayMode::Live,
@@ -249,7 +248,7 @@ fn editing_the_schedule_keeps_the_current_item_and_slide_by_id() {
 #[test]
 fn presentation_steps_cue_images_and_follow_navigation() {
     let mut h = setup();
-    h.items()[1].kind = SessionItemKind::Presentation { path: "first.png".into(), slides: vec!["first.png".into(), "second.png".into(), "third.png".into()] };
+    h.items()[1].kind = SessionItemKind::Presentation { path: "first.png".into(), slides: vec!["first.png".into(), "second.png".into(), "third.png".into()], sections: vec![] };
     h.load();
     h.send(EngineCommand::GoToItem { item_id: "20".into() });
     assert_eq!(selection(&h.engine), (Some(20), Some(0), ""));
@@ -266,11 +265,11 @@ fn presentation_steps_cue_images_and_follow_navigation() {
 #[test]
 fn editing_active_presentation_refreshes_the_selected_image() {
     let mut h = setup();
-    h.items()[1].kind = SessionItemKind::Presentation { path: "first.png".into(), slides: vec!["first.png".into(), "second.png".into()] };
+    h.items()[1].kind = SessionItemKind::Presentation { path: "first.png".into(), slides: vec!["first.png".into(), "second.png".into()], sections: vec![] };
     h.load();
     h.send(EngineCommand::GoToItem { item_id: "20".into() });
     h.send(EngineCommand::GoToStep { index: 1 });
-    h.save(|items| items[1].kind = SessionItemKind::Presentation { path: "first.png".into(), slides: vec!["first.png".into(), "edited.png".into()] });
+    h.save(|items| items[1].kind = SessionItemKind::Presentation { path: "first.png".into(), slides: vec!["first.png".into(), "edited.png".into()], sections: vec![] });
     assert_eq!(selection(&h.engine), (Some(20), Some(1), ""));
     assert_eq!(h.assets.backgrounds.borrow().last().unwrap(), "edited.png");
 }

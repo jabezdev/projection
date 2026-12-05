@@ -20,11 +20,11 @@ export function EntryEditor({
 }) {
   const me = useMe();
   const safe = useSafe();
-  const moveEntry = useMutation(api.services.moveEntry);
-  const removeEntry = useMutation(api.services.removeEntry);
-  const insertEntry = useMutation(api.services.insertEntry);
-  const setEntryText = useMutation(api.services.setEntryText);
-  const promoteEntry = useMutation(api.services.promoteEntry);
+  const moveEntry = useMutation(api.serviceEntries.moveEntry);
+  const removeEntry = useMutation(api.serviceEntries.removeEntry);
+  const insertEntry = useMutation(api.serviceEntries.insertEntry);
+  const setEntryText = useMutation(api.serviceEntries.setEntryText);
+  const promoteEntry = useMutation(api.serviceEntries.promoteEntry);
   const index = entries.findIndex((e) => e.entryId === entry.entryId);
   const entryId = entry.entryId;
 

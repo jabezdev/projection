@@ -229,30 +229,16 @@ pub(super) fn audio_setup() -> Harness {
 }
 
 #[test]
-fn cueing_standalone_audio_opens_an_audio_session_over_the_song_background() {
-    let mut h = audio_setup();
-    h.send(EngineCommand::GoToItem { item_id: "0".into() });
-    h.take_directives();
-    h.send(EngineCommand::GoToItem { item_id: "20".into() });
-    let playback = h.playback().clone();
-    assert_eq!((playback.kind, playback.volume, playback.looping, playback.paused), (PlaybackKind::Audio, 40, true, false));
-    assert!(matches!(h.take_directives().as_slice(), [MediaDirective::Open { playback: p }] if p.kind == PlaybackKind::Audio));
-    assert_eq!(h.engine.snapshot().program_state.background.as_ref().map(|b| b.path.as_str()), Some("song.jpg"));
-
-    h.send(EngineCommand::GoToItem { item_id: "30".into() });
-    assert_eq!(h.take_directives(), vec![MediaDirective::Close { session_id: playback.session_id }]);
-}
-
-#[test]
 fn standalone_audio_keeps_playing_under_the_logo() {
     let mut h = audio_setup();
     h.send(EngineCommand::SetDisplay { display: DisplayMode::Logo });
     h.send(EngineCommand::GoToItem { item_id: "20".into() });
-    assert!(h.playback().running(), "audio cued under the Logo starts");
+    assert!(h.music().running(), "audio cued under the Logo starts");
     h.take_directives();
     h.send(EngineCommand::SetDisplay { display: DisplayMode::Live });
     h.send(EngineCommand::SetDisplay { display: DisplayMode::Logo });
-    assert!(h.playback().running());
+    h.send(EngineCommand::SetFrozen { frozen: true });
+    assert!(h.music().running());
     assert!(h.take_directives().is_empty());
 }
 

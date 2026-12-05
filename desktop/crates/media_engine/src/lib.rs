@@ -12,7 +12,7 @@ mod session;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
-pub use audio::{audio_recoveries, describe_devices, opened_outputs, AudioOutput, DeviceFormat, SessionAudio};
+pub use audio::{audio_recoveries, describe_devices, opened_outputs, AudioOutput, DeviceFormat, Mixer, SessionAudio};
 pub use clock::now_us;
 pub use decoder::{active_decoders, fit_within, Clip, MAX_FRAME, MAX_YUV_FRAME};
 pub use frames::{FrameFormat, FrameStats, Plane, VideoFrame, YuvMatrix};
@@ -22,6 +22,7 @@ pub use session::{MediaSession, Phase, SessionOptions, SessionStatus};
 pub struct MediaEngine {
     audio: Option<AudioOutput>,
     foreground: Mutex<Option<(u64, Arc<MediaSession>)>>,
+    music: Mutex<Option<(u64, Arc<MediaSession>)>>,
     ambient: Mutex<HashMap<String, (Arc<MediaSession>, bool)>>,
     prepared: Mutex<Option<(String, Arc<MediaSession>)>>,
 }
@@ -39,7 +40,7 @@ impl MediaEngine {
     }
 
     pub fn with_audio(audio: Option<AudioOutput>) -> Self {
-        Self { audio, foreground: Mutex::new(None), ambient: Mutex::default(), prepared: Mutex::default() }
+        Self { audio, foreground: Mutex::new(None), music: Mutex::new(None), ambient: Mutex::default(), prepared: Mutex::default() }
     }
 
     pub fn audio_unavailable(&self) -> bool {
@@ -87,29 +88,45 @@ impl MediaEngine {
             *self.foreground.lock().expect("foreground poisoned") = Some((id, session.clone()));
             return Ok(session);
         }
+        let session = self.open_audible(path, options)?;
+        *self.foreground.lock().expect("foreground poisoned") = Some((id, session.clone()));
+        Ok(session)
+    }
+
+    pub fn open_music(&self, id: u64, path: &str, options: SessionOptions) -> anyhow::Result<Arc<MediaSession>> {
+        let previous = self.music.lock().expect("music poisoned").take();
+        if let Some((_, session)) = previous {
+            self.release(&session);
+        }
+        let session = self.open_audible(path, options)?;
+        *self.music.lock().expect("music poisoned") = Some((id, session.clone()));
+        Ok(session)
+    }
+
+    fn open_audible(&self, path: &str, options: SessionOptions) -> anyhow::Result<Arc<MediaSession>> {
         let feed = self.audio.as_ref().map(|output| {
             let feed = Arc::new(SessionAudio::new(output.format.rate, output.format.channels));
             output.attach(feed.clone());
             feed
         });
-        let session = match MediaSession::open(path, options, feed.clone()) {
-            Ok(session) => Arc::new(session),
-            Err(e) => {
-                if let (Some(output), Some(feed)) = (&self.audio, &feed) {
-                    output.detach(feed);
-                }
-                return Err(e);
+        MediaSession::open(path, options, feed.clone()).map(Arc::new).inspect_err(|_| {
+            if let (Some(output), Some(feed)) = (&self.audio, &feed) {
+                output.detach(feed);
             }
-        };
-        *self.foreground.lock().expect("foreground poisoned") = Some((id, session.clone()));
-        Ok(session)
+        })
+    }
+
+    pub fn set_master(&self, gain: f32) {
+        if let Some(output) = &self.audio {
+            output.set_master(gain);
+        }
     }
 
     pub fn session(&self, id: u64) -> Option<Arc<MediaSession>> {
-        match &*self.foreground.lock().expect("foreground poisoned") {
+        [&self.foreground, &self.music].into_iter().find_map(|slot| match &*slot.lock().expect("media slot poisoned") {
             Some((current, session)) if *current == id => Some(session.clone()),
             _ => None,
-        }
+        })
     }
 
     pub fn foreground(&self) -> Option<(u64, Arc<MediaSession>)> {
@@ -117,15 +134,17 @@ impl MediaEngine {
     }
 
     pub fn close(&self, id: u64) {
-        let session = {
-            let mut foreground = self.foreground.lock().expect("foreground poisoned");
-            match &*foreground {
-                Some((current, _)) if *current == id => foreground.take().map(|(_, s)| s),
-                _ => None,
+        for slot in [&self.foreground, &self.music] {
+            let session = {
+                let mut slot = slot.lock().expect("media slot poisoned");
+                match &*slot {
+                    Some((current, _)) if *current == id => slot.take().map(|(_, s)| s),
+                    _ => None,
+                }
+            };
+            if let Some(session) = session {
+                self.release(&session);
             }
-        };
-        if let Some(session) = session {
-            self.release(&session);
         }
     }
 
@@ -195,6 +214,10 @@ impl MediaEngine {
 
     pub fn shutdown(&self) {
         self.close_foreground();
+        let music = self.music.lock().expect("music poisoned").take();
+        if let Some((_, session)) = music {
+            self.release(&session);
+        }
         self.prepare(None);
         self.set_ambient(&[], &[]);
     }

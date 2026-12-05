@@ -1,26 +1,26 @@
-import { useState } from 'react';
-import { Icon } from '../../ui/Icons';
+import type { StageState } from '../../api/useEngine';
 import type { useScreens } from './screens/useScreens';
 import { ScreenSwitch } from './screens/ScreenSwitch';
 import PreviewFrame from './PreviewFrame';
+import PreviewHandle from './PreviewHandle';
+import StageTools from './stage/StageTools';
+import { useConfidenceHeight } from './useConfidenceHeight';
 
-const KEY = 'palto.confidence.collapsed';
-const read = () => { try { return localStorage.getItem(KEY) === '1'; } catch { return false; } };
-const write = (value: boolean) => { try { localStorage.setItem(KEY, value ? '1' : '0'); } catch { return; } };
+type Props = { aspect: number; loading?: boolean; screens: ReturnType<typeof useScreens>; stage?: StageState; onError: (message: string) => void };
 
-type Props = { aspect: number; loading?: boolean; screens: ReturnType<typeof useScreens> };
-
-export default function ConfidencePanel({ aspect, loading, screens }: Props) {
-  const [collapsed, setCollapsed] = useState(read);
-  const toggle = () => setCollapsed(old => { write(!old); return !old; });
-  return <section className={`output-panel confidence-panel ${collapsed ? 'is-collapsed' : ''}`} aria-label="Confidence">
+export default function ConfidencePanel({ aspect, loading, screens, stage, onError }: Props) {
+  const { ref, height, style, handle } = useConfidenceHeight();
+  return <section className={`output-panel confidence-panel${height === null ? '' : ' is-sized'}`} aria-label="Confidence">
     <header className="output-bar">
-      <button className="confidence-toggle" aria-expanded={!collapsed} title={collapsed ? 'Show the confidence preview' : 'Hide the confidence preview'} onClick={toggle}>
-        <Icon name="chevron"/><h2>Confidence</h2>
-      </button>
+      <h2>Confidence</h2>
       {loading && <span className="output-chip is-loading" role="status">Loading…</span>}
+      <span className="output-bar-fill"/>
       <ScreenSwitch output="confidence" name="Confidence" screens={screens}/>
     </header>
-    {!collapsed && <PreviewFrame target="confidence" label="Confidence output" aspect={aspect} className="confidence-preview-surface"/>}
+    <div ref={ref} className="confidence-preview" style={style}>
+      <PreviewFrame target="confidence" label="Confidence output" aspect={aspect} className="confidence-preview-surface"/>
+    </div>
+    <PreviewHandle resize={handle}/>
+    <StageTools stage={stage} onError={onError}/>
   </section>;
 }

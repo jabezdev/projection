@@ -6,6 +6,7 @@ import { runDemoCommand } from './commands';
 import { demoScripture } from './bible';
 import type { UnlistenFn } from '../api/tauri';
 import { DemoLayers } from './layers';
+import { DemoMusic } from './music';
 
 export const UI_ONLY_DURATIONS: Record<string, number> = { '/demo/countdown.mp4': 10_000, '/demo/worship-loop.mp4': 8_000, '/demo/offering-music.mp3': 20_000 };
 
@@ -19,6 +20,7 @@ export class UiOnlyEngine {
   store: UiOnlyStore;
   listeners: Set<UiOnlyListener> = new Set();
   layers = new DemoLayers();
+  advanceTimer: ReturnType<typeof setTimeout> | undefined;
   screens: Record<string, UiOnlyOutput> = {
     projection: { monitor: 1, shown: false, fullscreen: true, size: null, aspect: null },
     confidence: { monitor: 2, shown: false, fullscreen: true, size: null, aspect: null },
@@ -50,13 +52,15 @@ export class UiOnlyEngine {
     return this.live()?.items ?? [];
   }
 
-  snapshot(): UiOnlyEngineSnapshot & { playback: UiOnlyPlayback | null; playback_revision: number } {
+  snapshot(): UiOnlyEngineSnapshot & { playback: UiOnlyPlayback | null; playback_revision: number; music: UiOnlyPlayback | null; music_revision: number } {
     return structuredClone({
       program_state: this.store.program_state,
       version: this.store.version,
       service: this.live(),
       playback: this.playback,
       playback_revision: this.playbackRevision,
+      music: this.music.playback,
+      music_revision: this.music.revision,
     });
   }
 
@@ -64,6 +68,7 @@ export class UiOnlyEngine {
   playbackRevision = 0;
   autoplay = true;
   nextSession = 1;
+  music = new DemoMusic(event => this.emit(event), () => this.nextSession++);
   publishPlayback(): void {
     this.playbackRevision++;
     this.emit({ type: 'playback_changed', payload: { playback: structuredClone(this.playback), revision: this.playbackRevision } });
@@ -72,7 +77,7 @@ export class UiOnlyEngine {
     return p.paused ? p.position_ms : p.position_ms + (Date.now() - p.position_at_ms) * p.rate_percent / 100;
   }
   syncPlayback(item: SessionItem | null): void {
-    const media = item && (item.kind.kind === 'video' || item.kind.kind === 'audio') ? item : null;
+    const media = item && item.kind.kind === 'video' ? item : null;
     if (this.playback && media && this.playback.item_id === media.id) return;
     this.playback = null;
     if (media && (media.kind.kind === 'video' || media.kind.kind === 'audio')) {
@@ -88,8 +93,10 @@ export class UiOnlyEngine {
     }
     this.publishPlayback();
   }
-  mediaAction(action: { type: string; payload?: Record<string, number | boolean> }): void {
-    const p = this.playback;
+  mediaAction(action: { type: string; payload?: Record<string, number | boolean> }, sessionId?: number): void {
+    const music = this.music.playback;
+    const isMusic = music && (sessionId === undefined ? !this.playback : sessionId === music.session_id);
+    const p = isMusic ? music : this.playback;
     if (!p) return;
     const now = Date.now();
     switch (action.type) {
@@ -101,7 +108,7 @@ export class UiOnlyEngine {
       case 'set_muted': p.muted = Boolean(action.payload?.muted); break;
     }
     p.position_at_ms = now;
-    this.publishPlayback();
+    if (isMusic) this.music.publish(); else this.publishPlayback();
   }
 
   emit(event: UiOnlyEngineEvent): void {
@@ -172,9 +179,30 @@ export class UiOnlyEngine {
         this.store.program_state.background = { kind: 'image', path: paths[index] || item.kind.data.path };
         this.store.program_state.active_step_index = paths.length ? index : null;
       }
+      if (item?.kind.kind === 'capture' && item.kind.data.inputs?.length) {
+        const count = item.kind.data.inputs.length;
+        this.store.program_state.active_step_index = Number.isInteger(step) && step >= 0 && step < count ? step : 0;
+      }
       this.store.program_state.active_text = '';
     }
+    if (before.id !== itemId) this.scheduleAdvance(item);
     this.layers.navigated(this.store.program_state, before.id !== itemId, before.step !== this.store.program_state.active_step_index);
+  }
+
+  scheduleAdvance(item: SessionItem | null) {
+    clearTimeout(this.advanceTimer);
+    const ms = item?.kind.kind === 'image' ? item.kind.data.options?.advance_ms : undefined;
+    this.store.program_state.advance_at_ms = ms ? Date.now() + ms : undefined;
+    if (!ms || !item) return;
+    this.advanceTimer = setTimeout(() => {
+      if (this.store.program_state.active_item_id !== item.id) return;
+      const items = this.items();
+      const next = items.slice(items.findIndex(i => i.id === item.id) + 1).find(i => !['section', 'audio'].includes(i.kind.kind));
+      if (!next) return;
+      this.setActiveItem(next.id);
+      this.bumpVersion();
+      this.persistAndBroadcast();
+    }, ms);
   }
 
   displays() {

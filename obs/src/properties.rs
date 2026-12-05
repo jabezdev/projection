@@ -8,7 +8,7 @@ use crate::source::{self, kind, text_source};
 use crate::text::{Kind, DEFAULT_TEMPLATE};
 
 const SCAN_LIMIT: Duration = Duration::from_secs(4);
-const PLACEHOLDERS: &CStr = c"Use {title}, {authors}, {words}, {music}, {translation}, {copyright}, {ccli}, {publisher}, {year}, {license} and {section}. Parts between · are left out when they are empty, and so are empty lines.";
+const PLACEHOLDERS: &CStr = c"Use {title}, {authors}, {words}, {music}, {translation}, {copyright}, {ccli}, {publisher}, {year}, {license} and {section}. Parts between | are left out when they are empty, and so are empty lines.";
 
 pub unsafe extern "C" fn defaults<const K: u8>(settings: *mut obs_data_t) {
     data::copy_defaults(text_source(), settings);

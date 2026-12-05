@@ -4,7 +4,7 @@ use std::time::Instant;
 use crate::frame::SharedFrame;
 use crate::media::{ImageSlot, MediaTextures};
 use crate::paint::{fit, DrawList, Rect};
-use crate::scene::{millis, Activity, Fade, MediaLayer, MediaSource, Transition, TransitionKind};
+use crate::scene::{millis, Activity, Fade, Fit, MediaLayer, MediaSource, Transition, TransitionKind};
 
 pub(super) enum Handle {
     Video(Arc<SharedFrame>),
@@ -33,14 +33,14 @@ impl Handle {
         }
     }
 
-    pub(super) fn draw(&self, list: &mut DrawList, area: Rect, cover: bool, opacity: f32) {
+    pub(super) fn draw(&self, list: &mut DrawList, area: Rect, mode: Fit, opacity: f32) {
         if area.w <= 0.0 || area.h <= 0.0 {
             return;
         }
         match self {
             Handle::Video(frame) => {
                 if let Some(size) = frame.size() {
-                    let (rect, uv) = fit(size, area, cover);
+                    let (rect, uv) = fit(size, area, mode);
                     let [u0, v0, u1, v1] = uv;
                     let [_, _, su, sv] = frame.uv();
                     list.image(rect, [u0 * su, v0 * sv, u1 * su, v1 * sv], frame.texture(), opacity);
@@ -48,7 +48,7 @@ impl Handle {
             }
             Handle::Image(slot) => {
                 if let Some((texture, size)) = slot.ready() {
-                    let (rect, uv) = fit(size, area, cover);
+                    let (rect, uv) = fit(size, area, mode);
                     list.image(rect, uv, &texture, opacity);
                 }
             }
@@ -58,7 +58,7 @@ impl Handle {
 
 pub(super) struct Layer {
     pub(super) source: MediaSource,
-    pub(super) cover: bool,
+    pub(super) fit: Fit,
     pub(super) handle: Handle,
     pub(super) opacity: Fade,
 }
@@ -93,7 +93,7 @@ impl MediaStage {
         let easing = self.transition.easing;
         let key = layer.map(|l| l.source.clone());
         if let Some(existing) = layer.and_then(|l| self.layers.iter_mut().find(|x| x.source == l.source)) {
-            existing.cover = layer.is_some_and(|l| l.cover);
+            existing.fit = layer.map(|l| l.fit).unwrap_or_default();
         }
         if key == self.target {
             return;
@@ -104,7 +104,7 @@ impl MediaStage {
             if !self.layers.iter().any(|l| l.source == layer.source) {
                 self.layers.push(Layer {
                     source: layer.source.clone(),
-                    cover: layer.cover,
+                    fit: layer.fit,
                     handle: Handle::open(&layer.source, media),
                     opacity: Fade::fixed(0.0, now),
                 });
@@ -151,9 +151,9 @@ impl MediaStage {
             if sliding {
                 let incoming = layer.opacity.target() > 0.0;
                 let (dx, dy) = slide_offset(&self.transition, incoming, progress, area);
-                layer.handle.draw(list, Rect::new(area.x + dx, area.y + dy, area.w, area.h), layer.cover, 1.0);
+                layer.handle.draw(list, Rect::new(area.x + dx, area.y + dy, area.w, area.h), layer.fit, 1.0);
             } else {
-                layer.handle.draw(list, area, layer.cover, progress);
+                layer.handle.draw(list, area, layer.fit, progress);
             }
         }
         if sliding {

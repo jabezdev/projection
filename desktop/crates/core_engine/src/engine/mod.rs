@@ -1,5 +1,5 @@
 use protocol::{
-    Background, Cleared, EngineCommand, EngineEvent, EngineSnapshot, MediaDirective, PlaybackPhase, PlaybackReport, LiveService, SessionId,
+    Background, Cleared, EngineCommand, EngineEvent, EngineSnapshot, MediaDirective, PlaybackPhase, PlaybackReport, PlaybackState, LiveService, SessionId,
 };
 
 mod background;
@@ -7,6 +7,7 @@ mod coalesce;
 mod commands;
 mod layers;
 mod motion;
+mod music;
 mod navigation;
 mod selection;
 mod session;
@@ -52,6 +53,7 @@ pub struct Engine {
     next_session_id: SessionId,
     autoplay: bool,
     restore: Option<Cleared>,
+    preset_from: Option<Cleared>,
     held_session: Option<SessionId>,
 }
 
@@ -67,7 +69,7 @@ impl Engine {
     }
 
     pub fn with_session_seed(seed: SessionId) -> Self {
-        Self { state: EngineSnapshot::default(), song_background: None, next_session_id: seed, autoplay: true, restore: None, held_session: None }
+        Self { state: EngineSnapshot::default(), song_background: None, next_session_id: seed, autoplay: true, restore: None, preset_from: None, held_session: None }
     }
 
     pub fn snapshot(&self) -> &EngineSnapshot {
@@ -85,12 +87,22 @@ impl Engine {
         self.observe(ports, |engine, ports, errors| engine.apply(cmd.normalize(), ports, errors))
     }
 
+    pub fn tick(&mut self, ports: &mut Ports) -> Vec<EngineEvent> {
+        let due = self.state.program_state.advance_at_ms.is_some_and(|at| ports.now_ms >= at);
+        if !due {
+            return Vec::new();
+        }
+        self.observe(ports, |engine, ports, errors| {
+            engine.state.program_state.advance_at_ms = None;
+            engine.apply(EngineCommand::NextItem, ports, errors)
+        })
+    }
+
     pub fn handle_report(&mut self, report: PlaybackReport, ports: &mut Ports) -> Vec<EngineEvent> {
         self.observe(ports, |engine, ports, _| {
-            let Some(playback) = engine.state.playback.as_mut() else { return false };
-            if report.session_id != playback.session_id || report.generation != playback.generation {
-                return false;
-            }
+            let state = &mut engine.state;
+            let matches = |p: &&mut PlaybackState| report.session_id == p.session_id && report.generation == p.generation;
+            let Some(playback) = state.playback.as_mut().filter(matches).or_else(|| state.music.as_mut().filter(matches)) else { return false };
             playback.phase = report.phase;
             playback.position_ms = report.position_ms;
             playback.position_at_ms = ports.now_ms;
@@ -110,6 +122,7 @@ impl Engine {
     ) -> Vec<EngineEvent> {
         let program_before = self.state.program_state.clone();
         let playback_before = self.state.playback.clone();
+        let music_before = self.state.music.clone();
         let themes_before = self.state.themes.clone();
         let mut errors = Vec::new();
         let service_changed = change(self, ports, &mut errors);
@@ -144,6 +157,10 @@ impl Engine {
                 playback: self.state.playback.clone(),
                 revision: self.state.playback_revision,
             });
+        }
+        if self.state.music != music_before {
+            self.state.music_revision += 1;
+            events.push(EngineEvent::MusicChanged { music: self.state.music.clone(), revision: self.state.music_revision });
         }
         events.extend(errors);
         events

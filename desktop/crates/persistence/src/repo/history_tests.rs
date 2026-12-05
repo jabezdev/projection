@@ -142,7 +142,7 @@ fn old_steps_fold_into_the_saved_record() {
 #[test]
 fn saving_rewrites_only_changed_items_and_keeps_device_bindings() {
     let repo = Repository::new(":memory:").unwrap();
-    let capture = item(ItemContent::Capture { options: Default::default(), source: Some(protocol::CaptureSource { kind: protocol::CaptureKind::Screen, id: "1".into(), name: "Main".into() }) });
+    let capture = item(ItemContent::Capture { options: Default::default(), source: Some(protocol::CaptureSource { kind: protocol::CaptureKind::Screen, id: "1".into(), name: "Main".into() }), inputs: vec![] });
     let mut sunday = service("Sunday", NOV_1, vec![capture, titled("A"), titled("B")]);
     repo.save_service(&sunday, 1).unwrap();
     sunday.items.swap(1, 2);

@@ -10,7 +10,6 @@ export function sameValue(a: unknown, b: unknown): boolean {
 
 type Pending = { service: Service; resolve: () => void };
 
-// A disk acknowledgment and the engine's applied service are separate events.
 export class ServiceSaves {
   private waiting = new Set<Pending>();
 

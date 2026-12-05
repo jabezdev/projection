@@ -51,8 +51,8 @@ fn bundled_bibles_give_one_slide_per_verse() {
     assert_eq!(p.slides.len(), 2);
     assert!(p.slides[0].text.starts_with("For God so loved the world"), "{}", p.slides[0].text);
     assert!(p.slides[0].parallel.contains("Dios"), "{}", p.slides[0].parallel);
-    assert_eq!(p.slides[0].caption, "John 3:16 · KJV · ADB1905");
-    assert_eq!(p.title, "John 3:16–17 · KJV · ADB1905");
+    assert_eq!(p.slides[0].caption, "John 3:16 (KJV, ADB1905)");
+    assert_eq!(p.title, "John 3:16–17 (KJV, ADB1905)");
     let psalm = passage(&bibles, "Awit 23", "adb1905", None);
     assert_eq!(psalm.slides.len(), 6);
     assert!(psalm.slides[0].caption.starts_with("Mga Awit 23:1"));
@@ -99,4 +99,18 @@ fn zefania_and_usfm_files_import() {
     store.remove("tst").unwrap();
     assert!(!store.list().iter().any(|b| b.id == "tst"));
     std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn search_finds_verses_from_remembered_words_and_chapters_know_their_length() {
+    let bibles = Bibles::default();
+    let kjv = bibles.get("kjv").unwrap();
+    let first = |q: &str| kjv.search(q, 20).first().map(|v| (v.book, v.chapter, v.verse));
+    assert_eq!(first("renew strength eagles"), Some((22, 40, 31)));
+    assert_eq!(first("mount wings eag"), Some((22, 40, 31)));
+    assert!(kjv.search("renew strength eagles zebra", 200).iter().any(|v| (v.book, v.chapter, v.verse) == (22, 40, 31)));
+    let john = kjv.verse_counts(42);
+    assert_eq!((john.len(), john[2]), (21, 36));
+    let slide = &passage(&bibles, "John 3:16, 18", "kjv", None).slides[1];
+    assert_eq!((slide.book, slide.chapter, slide.verse), (42, 3, 18));
 }

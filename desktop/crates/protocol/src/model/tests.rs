@@ -10,7 +10,7 @@ fn version() -> SongVersion {
         number: 1,
         sections: vec![section("a", SectionKind::Verse, "one"), section("b", SectionKind::Chorus, "two")],
         arrangement: vec!["a".into(), "b".into(), "b".into()],
-        background: None, cues: Vec::new(),
+        background: None, cues: Vec::new(), look: None,
     }
 }
 
@@ -62,9 +62,11 @@ fn device_fields_can_be_split_off() {
     let content = ItemContent::Capture {
         options: crate::CaptureOptions::default(),
         source: Some(crate::CaptureSource { kind: crate::CaptureKind::Screen, id: "1".into(), name: "Main".into() }),
+        inputs: vec![crate::CaptureInput { source: crate::CaptureSource { kind: crate::CaptureKind::Window, id: "2".into(), name: "Zoom".into() }, options: Default::default() }],
     };
     assert!(serde_json::to_string(&content).unwrap().contains("Main"));
-    assert!(!serde_json::to_string(&content.without_device_fields()).unwrap().contains("Main"));
+    let shared = serde_json::to_string(&content.without_device_fields()).unwrap();
+    assert!(!shared.contains("Main") && !shared.contains("Zoom"));
 }
 
 #[test]

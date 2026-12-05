@@ -34,11 +34,11 @@ fn stage_messages_are_trimmed_and_cleared() {
 #[test]
 fn scripture_slides_carry_their_reference_and_second_translation() {
     let mut h = setup();
-    h.items()[2].kind = SessionItemKind::Text { steps: vec!["For God so loved".into(), "For God sent not".into()], parallel: vec!["Sapagka't".into(), "Sapagka't hindi".into()], captions: vec!["John 3:16 · KJV".into(), "John 3:17 · KJV".into()] };
+    h.items()[2].kind = SessionItemKind::Text { steps: vec!["For God so loved".into(), "For God sent not".into()], parallel: vec!["Sapagka't".into(), "Sapagka't hindi".into()], captions: vec!["John 3:16 (KJV)".into(), "John 3:17 (KJV)".into()] };
     h.load();
     h.send(EngineCommand::Cue { item_id: "30".into(), index: 1 });
     let p = &h.engine.snapshot().program_state;
-    assert_eq!((p.active_text.as_str(), p.active_parallel.as_str(), p.active_caption.as_str()), ("For God sent not", "Sapagka't hindi", "John 3:17 · KJV"));
+    assert_eq!((p.active_text.as_str(), p.active_parallel.as_str(), p.active_caption.as_str()), ("For God sent not", "Sapagka't hindi", "John 3:17 (KJV)"));
     h.send(EngineCommand::Cue { item_id: "10".into(), index: 0 });
     let p = &h.engine.snapshot().program_state;
     assert_eq!((p.active_parallel.as_str(), p.active_caption.as_str()), ("", ""));

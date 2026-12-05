@@ -1,0 +1,8 @@
+.session-foot { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; flex-shrink: 0; border-top: 1px solid var(--seam); background: var(--seam); }
+.session-foot > button { display: grid; justify-items: center; align-content: center; gap: 3px; min-width: 0; min-height: 44px; padding: 5px 2px; background: var(--bg-3); color: var(--fg-2); font-size: 11px; font-weight: 550; }
+.session-foot > button:hover { background: var(--bg-4); color: var(--fg-1); }
+.session-foot > button:active { box-shadow: var(--key-press); }
+.session-foot .ui-icon { width: 16px; height: 16px; }
+.session-foot kbd { padding: 0 3px; font-size: 9px; font-weight: 500; }
+.session-label { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.rundown-pane[data-narrow=true] .session-foot kbd { display: none; }

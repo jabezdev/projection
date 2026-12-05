@@ -55,6 +55,18 @@ impl NativeOutputs {
         }
     }
 
+    pub fn set_canvas(&self, role: OutputRole, canvas: Option<(u32, u32)>) {
+        if let Ok(guard) = self.0.lock() {
+            if let Some(engine) = guard.as_ref() {
+                engine.set_canvas(role, canvas);
+            }
+        }
+    }
+
+    pub fn canvas_size(&self, role: OutputRole) -> Option<(u32, u32)> {
+        self.0.lock().ok()?.as_ref()?.canvas_size(role)
+    }
+
     pub fn set_scene(&self, role: OutputRole, scene: Scene) {
         if let Ok(guard) = self.0.lock() {
             if let Some(engine) = guard.as_ref() {

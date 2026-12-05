@@ -1,0 +1,10 @@
+.cue-strip { display: flex; flex-wrap: wrap; gap: 1px; padding: 0 0 0 46px; background: var(--seam); border-bottom: 1px solid var(--seam); }
+.cue-strip.is-loose { padding: 0; margin: 0 0 1px; }
+.cue-button { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; max-width: 100%; padding: 0 10px; background: var(--bg-3); color: var(--fg-1); font-size: 12px; font-weight: 700; letter-spacing: .02em; }
+.cue-button > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cue-button .ui-icon { width: 13px; height: 13px; flex-shrink: 0; color: var(--live); }
+.cue-button em { font-style: normal; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+.cue-button:hover { background: var(--bg-4); }
+.cue-button:active { background: var(--bg-5); }
+.cue-button.is-on-air { background: var(--live); color: var(--bg-0); }
+.cue-button.is-on-air .ui-icon { color: var(--bg-0); }

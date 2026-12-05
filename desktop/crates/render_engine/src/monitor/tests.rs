@@ -13,7 +13,7 @@ fn lays_out_at_output_size_up_to_1080p_width() {
 fn scales_a_full_size_frame_into_a_small_surface() {
     let gpu = Gpu::headless().expect("headless GPU");
     let scope = gpu.device.push_error_scope(wgpu::ErrorFilter::Validation);
-    let mut scaler = Scaler::new(&gpu.device, FORMAT);
+    let mut scaler = Scaler::new(&gpu.device, FORMAT, FORMAT);
     let source = scaler.source(&gpu.device, (1920, 1080));
     let target = gpu.device.create_texture(&wgpu::TextureDescriptor {
         label: None,
@@ -76,7 +76,7 @@ fn paints_the_live_motion_theme_into_the_monitor_frame() {
     let template = motion::presets::all().into_iter().next().expect("a preset");
     let fields = [("line".to_string(), "Amazing grace how sweet".to_string())].into_iter().collect();
     let started = SystemTime::now().duration_since(UNIX_EPOCH).expect("clock").as_millis() as i64 - 10_000;
-    let input = MotionSceneInput { template, region: motion::Region::In, region_started_ms: started, preview_time: None, fields, out_at_ms: None };
+    let input = MotionSceneInput { template, region: motion::Region::In, region_started_ms: started, preview_time: None, fields, out_at_ms: None, effects: Default::default() };
     let mut renderer = Renderer::for_role(OutputRole::Projection);
     let now = Instant::now();
     renderer.set_scene(Scene::Main(MainScene { motion: Some(input), ..Default::default() }), &media, now);
@@ -98,5 +98,5 @@ fn paints_the_live_motion_theme_into_the_monitor_frame() {
     paint_content(&gpu, &fonts, &mut renderer, &mut painter, &list, &view, layout, &mut encoder);
     gpu.queue.submit(Some(encoder.finish()));
     let pixels = crate::capture::read_texture(&gpu, &texture, layout);
-    assert!(pixels.chunks_exact(4).filter(|p| p[..3].iter().any(|c| *c > 80)).count() > 100, "motion text in the monitor frame");
+    assert!(pixels.as_chunks::<4>().0.iter().filter(|p| p[..3].iter().any(|c| *c > 80)).count() > 100, "motion text in the monitor frame");
 }

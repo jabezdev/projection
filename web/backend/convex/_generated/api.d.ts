@@ -16,6 +16,7 @@ import type * as lib_records from "../lib/records.js";
 import type * as lib_sequence from "../lib/sequence.js";
 import type * as lib_util from "../lib/util.js";
 import type * as live from "../live.js";
+import type * as serviceEntries from "../serviceEntries.js";
 import type * as serviceParts from "../serviceParts.js";
 import type * as services from "../services.js";
 import type * as songs from "../songs.js";
@@ -38,6 +39,7 @@ declare const fullApi: ApiFromModules<{
   "lib/sequence": typeof lib_sequence;
   "lib/util": typeof lib_util;
   live: typeof live;
+  serviceEntries: typeof serviceEntries;
   serviceParts: typeof serviceParts;
   services: typeof services;
   songs: typeof songs;

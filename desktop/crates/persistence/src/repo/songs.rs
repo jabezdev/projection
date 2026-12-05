@@ -1,5 +1,5 @@
 use anyhow::{anyhow, Context, Result};
-use protocol::model::{new_id, EmphasisCue, Section, Song, SongVersion};
+use protocol::model::{new_id, EmphasisCue, Section, Song, SongLook, SongVersion};
 use rusqlite::{params, OptionalExtension};
 use serde::{Deserialize, Serialize};
 
@@ -15,6 +15,8 @@ struct VersionBody {
     background: Option<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     cues: Vec<EmphasisCue>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    look: Option<SongLook>,
 }
 
 impl Repository {
@@ -50,8 +52,7 @@ impl Repository {
 
     pub(super) fn write_song(&self, song: &Song, now_ms: i64) -> Result<Song> {
         self.update_song_details(song, now_ms)?;
-        let version = &song.current;
-        let current = self.edit_song_content(&song.id, version.sections.clone(), version.arrangement.clone(), version.background.clone(), version.cues.clone(), now_ms)?;
+        let current = self.edit_song_content(&song.id, song.current.clone(), now_ms)?;
         Ok(Song { current, ..song.clone() })
     }
 
@@ -69,17 +70,9 @@ impl Repository {
         self.mark_dirty(Kind::Song, &song.id)
     }
 
-    pub fn edit_song_content(
-        &self,
-        song_id: &str,
-        sections: Vec<Section>,
-        arrangement: Vec<String>,
-        background: Option<String>,
-        cues: Vec<EmphasisCue>,
-        now_ms: i64,
-    ) -> Result<SongVersion> {
+    pub fn edit_song_content(&self, song_id: &str, content: SongVersion, now_ms: i64) -> Result<SongVersion> {
         let current = self.song(song_id)?.ok_or_else(|| anyhow!("song {song_id} not found"))?.current;
-        let mut version = SongVersion { id: current.id.clone(), number: current.number, sections, arrangement, background, cues };
+        let mut version = SongVersion { id: current.id.clone(), number: current.number, ..content };
         if version.same_content(&current) {
             return Ok(current);
         }
@@ -137,7 +130,7 @@ impl Repository {
             .context("get song version")?;
         let Some((id, number, body)) = row else { return Ok(None) };
         let body: VersionBody = serde_json::from_str(&body).context("decode song version")?;
-        Ok(Some(SongVersion { id, number, sections: body.sections, arrangement: body.arrangement, background: body.background, cues: body.cues }))
+        Ok(Some(SongVersion { id, number, sections: body.sections, arrangement: body.arrangement, background: body.background, cues: body.cues, look: body.look }))
     }
 
     pub(super) fn insert_version(&self, song_id: &str, version: &SongVersion) -> Result<()> {
@@ -160,6 +153,6 @@ impl Repository {
 }
 
 pub(super) fn body_json(version: &SongVersion) -> Result<String> {
-    let body = VersionBody { sections: version.sections.clone(), arrangement: version.arrangement.clone(), background: version.background.clone(), cues: version.cues.clone() };
+    let body = VersionBody { sections: version.sections.clone(), arrangement: version.arrangement.clone(), background: version.background.clone(), cues: version.cues.clone(), look: version.look.clone() };
     Ok(serde_json::to_string(&body)?)
 }

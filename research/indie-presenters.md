@@ -13,7 +13,7 @@ A survey of small, developer-led worship and church presentation apps that have 
 
 ## Contents
 
-LyricDisplay · Cantara · Praisenter · Song Database 2 (SDB2) · EpicWorship and EpicWorshipNeo · PraiseBase Presenter · Datasoul · Show Slid · SoftProjector · Worship Him · SongPro · Big Screen · Crater Bible Project · SoftPresenter · SolideoWorship · OpenPresenter (open-mission) · Slovo · Lumen Presenter · Bible Song Pro · Worship Presentation Assistant · Himnova Live · Worship Q · Scripture Pod · ClearStage · Sermon · VezyWorship · BaryMusic · Serif · God's Assembly Songbook · Worship Studio · Lyrical
+LyricDisplay, Cantara, Praisenter, Song Database 2 (SDB2), EpicWorship and EpicWorshipNeo, PraiseBase Presenter, Datasoul, Show Slid, SoftProjector, Worship Him, SongPro, Big Screen, Crater Bible Project, SoftPresenter, SolideoWorship, OpenPresenter (open-mission), Slovo, Lumen Presenter, Bible Song Pro, Worship Presentation Assistant, Himnova Live, Worship Q, Scripture Pod, ClearStage, Sermon, VezyWorship, BaryMusic, Serif, God's Assembly Songbook, Worship Studio, Lyrical
 
 ---
 

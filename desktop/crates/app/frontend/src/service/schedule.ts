@@ -52,8 +52,6 @@ export function moveItems(items: ServiceItem[], id: string, targetId: string, be
   const end = isHeader(items[from]) ? sectionEnd(items, from) : from + 1;
   if (targetIndex >= from && targetIndex < end) return [...items];
 
-  // Inserting a heading in the middle of another section would silently adopt
-  // that section's remaining items. Move sections only across whole sections.
   if (isHeader(items[from]) && !isHeader(items[targetIndex])) {
     while (targetIndex > 0 && !isHeader(items[targetIndex])) targetIndex--;
     if (!isHeader(items[targetIndex])) throw new Error('Drop a section onto another section heading to keep its items together.');

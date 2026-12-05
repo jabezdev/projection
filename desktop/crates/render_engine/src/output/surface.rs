@@ -51,6 +51,13 @@ pub(crate) fn configure_surface(gpu: &Gpu, surface: &wgpu::Surface<'_>, config: 
 
 pub(super) const REFRESH_MS: f64 = 1000.0 / 60.0;
 
+pub(super) fn stretched(area: [u32; 4], canvas: Option<(u32, u32)>, aspect: Option<(u32, u32)>) -> Option<(u32, u32)> {
+    let [_, _, width, height] = crate::fit_aspect(canvas?, aspect);
+    let drawn = u64::from(area[2]) * u64::from(height);
+    let wanted = u64::from(area[3]) * u64::from(width);
+    (drawn.abs_diff(wanted) * 100 > wanted).then_some((width, height))
+}
+
 pub(super) fn dropped_refreshes(interval_ms: f64) -> u64 {
     if interval_ms <= REFRESH_MS * 1.5 {
         return 0;
@@ -60,7 +67,15 @@ pub(super) fn dropped_refreshes(interval_ms: f64) -> u64 {
 
 #[cfg(test)]
 mod dropped_tests {
-    use super::dropped_refreshes;
+    use super::{dropped_refreshes, stretched};
+
+    #[test]
+    fn stretches_only_when_the_window_shape_leaves_the_canvas() {
+        assert_eq!(stretched([0, 0, 1280, 720], None, None), None);
+        assert_eq!(stretched([0, 0, 1280, 720], Some((1920, 1080)), None), None);
+        assert_eq!(stretched([0, 0, 900, 1000], Some((1280, 720)), None), Some((1280, 720)));
+        assert_eq!(stretched([0, 0, 900, 675], Some((1920, 1080)), Some((4, 3))), None);
+    }
 
     #[test]
     fn counts_whole_refreshes_missed_and_ignores_jitter() {

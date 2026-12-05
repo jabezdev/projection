@@ -64,7 +64,7 @@ try {
     appendFileSync(csv, [Math.round(sample.at / 1000), sample.rss === null ? '' : (sample.rss / 2 ** 20).toFixed(1), m?.decoders, m?.audioOutputs, m?.reopened, m?.presented, m?.late, m?.underruns, sample.fps.projection, sample.fps.confidence].map(v => v ?? '').join(',') + '\n');
     if (m && m.presented !== lastProgress.presented) lastProgress = { presented: m.presented, at: Date.now() };
     if (Date.now() - lastProgress.at > 30_000) { failures.push(`No new video frames for 30 s (at ${Math.round(sample.at / 1000)} s)`); break; }
-    process.stdout.write(`\r${Math.round(sample.at / 60_000)}/${minutes} min · ${sample.rss ? (sample.rss / 2 ** 20).toFixed(0) : '?'} MB · decoders ${m?.decoders ?? '?'} · ${sample.fps.projection ?? '?'}/${sample.fps.confidence ?? '?'} fps   `);
+    process.stdout.write(`\r${Math.round(sample.at / 60_000)}/${minutes} min, ${sample.rss ? (sample.rss / 2 ** 20).toFixed(0) : '?'} MB, decoders ${m?.decoders ?? '?'}, ${sample.fps.projection ?? '?'}/${sample.fps.confidence ?? '?'} fps   `);
   }
   console.log();
   remote.close();

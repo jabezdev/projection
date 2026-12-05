@@ -217,7 +217,7 @@ mod tests {
             assert_eq!(frame.size(), Some(SHADER_SIZE));
             assert!(!shaders.tick(&gpu, &key, &frame, Instant::now() + Duration::from_secs(1)), "a still renders only once");
             let pixels = crate::capture::read_texture(&gpu, &frame.texture, SHADER_SIZE);
-            let lit = pixels.chunks_exact(4).filter(|p| p[0] as u32 + p[1] as u32 + p[2] as u32 > 30).count();
+            let lit = pixels.as_chunks::<4>().0.iter().filter(|p| p[0] as u32 + p[1] as u32 + p[2] as u32 > 30).count();
             assert!(lit > pixels.len() / 8, "{preset} draws visible color ({lit} lit pixels)");
         }
     }

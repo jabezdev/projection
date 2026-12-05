@@ -1,14 +1,15 @@
 use tauri::Manager;
 use tauri_plugin_dialog::DialogExt;
 
+use crate::startup::StartupNotice;
 use crate::AppState;
 use crate::system::backup;
 use crate::system::logging;
 
-pub struct StartupWarnings(pub Vec<String>);
+pub struct StartupWarnings(pub Vec<StartupNotice>);
 
 #[tauri::command]
-pub fn get_startup_warnings(warnings: tauri::State<StartupWarnings>) -> Vec<String> {
+pub fn get_startup_warnings(warnings: tauri::State<StartupWarnings>) -> Vec<StartupNotice> {
     warnings.0.clone()
 }
 

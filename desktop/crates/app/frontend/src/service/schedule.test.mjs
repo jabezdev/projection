@@ -47,19 +47,15 @@ test('moveItems always moves a header with its entire section block (expanded/co
   const initial = sampleSchedule();
   const snapshot = structuredClone(initial);
 
-  // Drop header h1 AFTER header h2 -> moves [h1, s1, s2] after h2's complete section [h2, t1]
   const afterH2 = moveItems(initial, 'h1', 'h2', false);
   assert.deepEqual(ids(afterH2), ['h2', 't1', 'h1', 's1', 's2', 'h3']);
 
-  // Drop header h2 BEFORE header h1 -> moves [h2, t1] before h1
   const beforeH1 = moveItems(initial, 'h2', 'h1', true);
   assert.deepEqual(ids(beforeH1), ['h2', 't1', 'h1', 's1', 's2', 'h3']);
 
-  // Drop header h1 AFTER empty trailing header h3 -> moves [h1, s1, s2] to the end
   const afterEmpty = moveItems(initial, 'h1', 'h3', false);
   assert.deepEqual(ids(afterEmpty), ['h2', 't1', 'h3', 'h1', 's1', 's2']);
 
-  // Drop empty header h3 BEFORE h2 -> only moves h3
   const emptyBefore = moveItems(initial, 'h3', 'h2', true);
   assert.deepEqual(ids(emptyBefore), ['h1', 's1', 's2', 'h3', 'h2', 't1']);
 
@@ -69,19 +65,14 @@ test('moveItems always moves a header with its entire section block (expanded/co
 test('moveItems moves only a single non-header item across sections', () => {
   const initial = sampleSchedule();
 
-  // Move s1 after h2 (becomes first item inside Message section)
   assert.deepEqual(ids(moveItems(initial, 's1', 'h2', false)), ['h1', 's2', 'h2', 's1', 't1', 'h3']);
 
-  // Move s1 after t1 (becomes last item inside Message section)
   assert.deepEqual(ids(moveItems(initial, 's1', 't1', false)), ['h1', 's2', 'h2', 't1', 's1', 'h3']);
 
-  // Move t1 before s2 (moves from Message into Worship)
   assert.deepEqual(ids(moveItems(initial, 't1', 's2', true)), ['h1', 's1', 't1', 's2', 'h2', 'h3']);
 
-  // Move s2 after empty section header h3 (moves into Closing)
   assert.deepEqual(ids(moveItems(initial, 's2', 'h3', false)), ['h1', 's1', 'h2', 't1', 'h3', 's2']);
 
-  // Move t1 before h1 (becomes loose item at top)
   assert.deepEqual(ids(moveItems(initial, 't1', 'h1', true)), ['t1', 'h1', 's1', 's2', 'h2', 'h3']);
 });
 
@@ -109,20 +100,16 @@ test('removeItems removes only a header by default, or the entire section block 
   const initial = sampleSchedule();
   const snapshot = structuredClone(initial);
 
-  // Header alone (default)
   assert.deepEqual(ids(removeItems(initial, 'h1')), ['s1', 's2', 'h2', 't1', 'h3']);
   assert.deepEqual(ids(removeItems(initial, 'h1', false)), ['s1', 's2', 'h2', 't1', 'h3']);
 
-  // Header with section items
   assert.deepEqual(ids(removeItems(initial, 'h1', true)), ['h2', 't1', 'h3']);
   assert.deepEqual(ids(removeItems(initial, 'h2', true)), ['h1', 's1', 's2', 'h3']);
   assert.deepEqual(ids(removeItems(initial, 'h3', true)), ['h1', 's1', 's2', 'h2', 't1']);
 
-  // Non-header always removes only that single item even with withSectionItems = true
   assert.deepEqual(ids(removeItems(initial, 's1', false)), ['h1', 's2', 'h2', 't1', 'h3']);
   assert.deepEqual(ids(removeItems(initial, 's1', true)), ['h1', 's2', 'h2', 't1', 'h3']);
 
-  // Unknown ID is a non-mutating no-op
   const unchanged = removeItems(initial, 'missing', true);
   assert.deepEqual(ids(unchanged), ids(initial));
   assert.notEqual(unchanged, initial);
@@ -133,7 +120,6 @@ test('replaceItem merges only edited top-level fields after reorder and concurre
   const original = text('t1', 'Sermon Notes', ['Point 1'], { notes: 'Pastor speaks', background: 'bg-1' });
   const saved = { ...original, title: 'Sunday Message', notes: undefined };
 
-  // Concurrently, t1 moved to the top AND its content and background changed
   const latest = [
     text('t1', 'Sermon Notes', ['Point 1', 'Point 2'], { notes: 'Pastor speaks', background: 'bg-2' }),
     header('h1', 'Worship'),
@@ -155,12 +141,10 @@ test('replaceItem allows compatible concurrent edits and ignores undefined-vs-om
   const saved = { id: 's1', title: undefined, content: { kind: 'song', songId: 'song-1', key: 'G' } };
   const latest = [{ id: 's1', title: 'Concurrent Title', content: { kind: 'song', songId: 'song-1', key: undefined } }];
 
-  // title was omitted in original and undefined in saved -> treated as unedited, so Concurrent Title survives
   const merged = replaceItem(latest, saved, original);
   assert.equal(merged[0].title, 'Concurrent Title');
   assert.deepEqual(merged[0].content, { kind: 'song', songId: 'song-1', key: 'G' });
 
-  // Both user and concurrent update set the same title -> compatible, no conflict
   const orig2 = text('t1', 'Old', ['A']);
   const saved2 = text('t1', 'Same New', ['A']);
   const latest2 = [text('t1', 'Same New', ['B'])];
@@ -193,19 +177,16 @@ test('replaceItem never resurrects deleted items and replaces matching ID direct
   const original = text('t1', 'Sermon Notes', ['Point 1']);
   const edited = text('t1', 'Updated Notes', ['Point 1', 'Point 2'], { notes: 'New note' });
 
-  // Without original -> replaces matching ID directly
   const replaced = replaceItem(initial, edited);
   assert.deepEqual(ids(replaced), ids(initial));
   assert.deepEqual(replaced[4], edited);
   assert.notEqual(replaced[4], edited, 'clones saved item to prevent external mutation');
 
-  // Deleted item -> throws and never resurrects (with or without original)
   const withoutT1 = removeItems(initial, 't1');
   assert.throws(() => replaceItem(withoutT1, edited, original), /removed/i);
   assert.throws(() => replaceItem(withoutT1, edited), /removed/i);
   assert.equal(withoutT1.some(item => item.id === 't1'), false);
 
-  // Mismatched original ID -> throws
   assert.throws(() => replaceItem(initial, edited, song('s1', 'Song A')), /does not match/i);
 });
 

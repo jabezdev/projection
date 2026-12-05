@@ -27,6 +27,7 @@ pub(super) fn start(app: &tauri::App, channels: &Channels, config: &Arc<RwLock<A
     }
 
     let media = NativeMedia::start(channels.engine.clone())?;
+    media.set_master(config.read().expect("config lock poisoned").master_volume);
     app.manage(media.clone());
     let captures = Arc::new(Captures::new(&config.read().expect("config lock poisoned").capture_method, dir));
     app.manage(captures.clone());
@@ -71,11 +72,8 @@ fn start_scene_feed(app: &tauri::App, channels: &Channels, media: &Arc<NativeMed
     let refreshed = feed.clone();
     let mut events = channels.events.subscribe();
     tauri::async_runtime::spawn(async move {
-        loop {
-            match events.recv().await {
-                Ok(_) | Err(RecvError::Lagged(_)) => refreshed.refresh(),
-                Err(RecvError::Closed) => break,
-            }
+        while let Ok(_) | Err(RecvError::Lagged(_)) = events.recv().await {
+            refreshed.refresh();
         }
     });
     Ok(feed)

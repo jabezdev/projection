@@ -45,7 +45,7 @@ pub fn media_plan(config: &OutputConfig, main: &MainScene, program: &ProgramStat
     }
     let items = service.map(|s| s.items.as_slice()).unwrap_or_default();
     let current = program.active_item_id.as_ref().and_then(|id| items.iter().position(|item| &item.id == id));
-    if let Some(SessionItemKind::Capture { source, options }) = current.map(|i| &items[i].kind) {
+    if let Some((source, options)) = current.and_then(|i| items[i].kind.capture_input(program.active_step_index)) {
         if options.projection || options.confidence {
             plan.captures.push(source.clone());
         }
@@ -65,14 +65,14 @@ pub fn media_plan(config: &OutputConfig, main: &MainScene, program: &ProgramStat
     };
     for item in neighbors.into_iter().flatten() {
         match &item.kind {
-            SessionItemKind::Image { path } => add(&mut plan.images, path),
-            SessionItemKind::Presentation { path, slides } => add(&mut plan.images, slides.first().unwrap_or(path)),
-            SessionItemKind::Video { path, .. } | SessionItemKind::Audio { path, .. } => {
+            SessionItemKind::Image { path, .. } => add(&mut plan.images, path),
+            SessionItemKind::Presentation { path, slides, .. } => add(&mut plan.images, slides.first().unwrap_or(path)),
+            SessionItemKind::Video { path, .. } => {
                 if plan.foreground.is_none() && playback.is_none_or(|p| p.path != *path) {
                     plan.foreground = Some(path.clone());
                 }
             }
-            SessionItemKind::Text { .. } | SessionItemKind::Capture { .. } | SessionItemKind::Section {} => {}
+            SessionItemKind::Text { .. } | SessionItemKind::Audio { .. } | SessionItemKind::Capture { .. } | SessionItemKind::Section {} => {}
         }
         if let Some(background) = item.background.as_deref().filter(|b| !b.starts_with(protocol::SHADER_PREFIX)) {
             if is_video(background) {

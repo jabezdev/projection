@@ -5,7 +5,7 @@ use crossbeam::channel::bounded;
 
 use crate::media::MediaTextures;
 use crate::paint::{with_alpha, DrawList, Item, Rect, TextEffects};
-use crate::scene::{Activity, ConfidenceScene, MediaLayer, MediaSource};
+use crate::scene::{Activity, ConfidenceScene};
 use crate::text::{layout, Fonts, TextAlign, TextStyle};
 
 use super::*;
@@ -16,8 +16,7 @@ pub(super) fn clock_text() -> String {
 
 impl ConfidenceRenderer {
     pub fn set_scene(&mut self, scene: ConfidenceScene, media: &MediaTextures, now: Instant) {
-        let video = scene.video.clone().map(|key| MediaLayer { source: MediaSource::Video(key), cover: scene.video_cover });
-        self.video.set(video.as_ref(), media, now, scene.transition_ms);
+        self.video.set(scene.media.as_ref(), media, now, scene.transition_ms);
         if scene.groups != self.scene.groups || scene.size != self.scene.size || scene.active != self.scene.active || scene.style != self.scene.style || scene.stage.is_empty() != self.scene.stage.is_empty() {
             self.revision += 1;
         }

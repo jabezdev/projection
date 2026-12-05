@@ -1,0 +1,22 @@
+.song-order { display: flex; align-items: center; gap: 10px; padding: 8px 14px; background: var(--bg-3); box-shadow: 0 1px 0 var(--seam); }
+.song-order-chips { display: flex; flex-wrap: wrap; gap: 3px; }
+.song-order-chips button { min-width: 34px; padding: 3px 7px; background: var(--part-color); color: #0d0d0d; font-family: var(--font-label); font-weight: 600; font-size: 13px; }
+.song-order-chips button[aria-pressed=true] { box-shadow: 0 0 0 2px var(--fg-1); }
+.song-order input { flex: 0 1 260px; min-width: 120px; margin-left: auto; padding: 6px 9px; background: var(--bg-0); color: var(--fg-1); font-size: 13px; letter-spacing: .03em; }
+.song-words-body { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 200px minmax(0, 1fr) minmax(300px, 34%); gap: 1px; background: var(--seam); }
+.song-parts { overflow-y: auto; display: grid; align-content: start; gap: 1px; padding: 12px 10px; background: var(--bg-3); }
+.song-parts .label-text { margin: 0 0 6px 4px; }
+.song-parts button { display: flex; align-items: center; gap: 8px; min-height: 30px; padding: 0 8px; background: var(--bg-2); color: var(--fg-1); font-size: 13px; text-align: left; box-shadow: inset 3px 0 var(--part-color); }
+.song-parts button:hover { background: var(--bg-4); }
+.song-parts button[aria-pressed=true] { background: var(--bg-5); box-shadow: inset 3px 0 var(--part-color), inset 0 0 0 1px var(--part-color); }
+.song-parts button small { margin-left: auto; color: var(--fg-3); font-size: 11px; }
+.song-parts .part-code-badge { min-width: 26px; }
+.song-parts .field-hint { margin: 8px 4px 0; }
+.song-sheet { display: flex; flex-direction: column; min-height: 0; background: var(--bg-1); }
+.song-sheet-head { display: grid; gap: 8px; padding: 10px 14px; background: var(--bg-3); box-shadow: 0 1px 0 var(--seam); }
+.song-per-slide { align-items: stretch; align-self: start; }
+.song-per-slide > span { display: flex; align-items: center; padding: 0 10px; background: var(--bg-3); color: var(--fg-3); font-size: 12px; }
+.song-per-slide button { min-width: 34px; padding: 0 10px; background: var(--bg-4); color: var(--fg-2); font-size: 12px; font-weight: 600; }
+.song-per-slide button[aria-pressed=true] { background: var(--select); color: var(--select-ink); }
+.song-sheet textarea { flex: 1 1 auto; min-height: 0; width: 100%; padding: 14px 18px 60px; border: 0; resize: none; background: var(--bg-1); color: var(--fg-1); font-size: 15px; line-height: 24px; }
+.song-words-side { overflow-y: auto; display: grid; align-content: start; gap: 14px; padding: 14px; background: var(--bg-2); }

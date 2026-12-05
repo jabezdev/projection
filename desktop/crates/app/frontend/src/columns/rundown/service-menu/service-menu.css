@@ -22,11 +22,8 @@
 .rundown-pane .service-new { display: inline-flex; align-items: center; gap: 4px; padding: 4px; border-radius: var(--radius); color: var(--fg-2); font-size: 11px; }
 .rundown-pane .service-new:hover { background: var(--bg-4); color: var(--fg-1); }
 .rundown-pane .service-new .ui-icon { width: 13px; height: 13px; }
-.rundown-pane .service-heading > .icon-button { width: 24px; height: 24px; }
 .rundown-pane .service-name { flex: 1; min-width: 0; min-height: 28px; gap: 8px; padding: 0; box-shadow: none; background: transparent; font-size: 16px; font-weight: 550; line-height: 1.3; letter-spacing: 0; }
-.rundown-pane .rundown-service:has(> .service-heading:is(:hover, :focus-within)) { background-color: var(--bg-4); }
 .rundown-pane .service-name:hover { color: #fff; background: transparent; }
-.rundown-pane .service-name > span { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .rundown-pane .service-name > .ui-icon { width: 16px; height: 16px; margin-right: 3px; }
 .rundown-pane .service-context { display: flex; flex-wrap: wrap; gap: 3px 12px; margin: 3px 0 0; color: var(--fg-3); font-size: 11px; }
 .rundown-pane .service-context > span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
@@ -53,3 +50,45 @@
 .rundown-pane[data-narrow=true] .service-name { font-size: 16px; }
 .rundown-pane[data-narrow=true] .service-context { font-size: 10px; }
 .rundown-pane .service-row-text > .service-row-meta { display: flex; gap: 10px; }
+.rundown-pane .header-status { position: relative; display: grid; place-items: center; flex: none; width: 32px; height: 32px; color: var(--fg-3); }
+.rundown-pane .header-status:hover, .rundown-pane .header-status[aria-expanded=true] { background: var(--bg-4); color: var(--fg-1); }
+.rundown-pane .header-status .ui-icon { width: 16px; height: 16px; }
+.rundown-pane .header-status.is-ok { color: var(--ok); }
+.rundown-pane .header-status.is-busy { color: var(--frozen); }
+.rundown-pane .header-status.is-busy .ui-icon { animation: status-spin 1.4s linear infinite; }
+.rundown-pane .header-status.is-warn { color: var(--warn); }
+.rundown-pane .header-status.is-error { color: var(--live); }
+@keyframes status-spin { to { transform: rotate(360deg); } }
+.status-popover { width: 270px; gap: 9px; font-size: 12px; }
+.status-popover > header { display: flex; align-items: center; gap: 8px; }
+.status-popover > header strong { font-size: 13px; font-weight: 650; }
+.status-popover > header small { margin-left: auto; color: var(--fg-3); font-size: 11px; }
+.status-popover > header .ui-icon { width: 16px; height: 16px; }
+.status-popover > header.is-ok .ui-icon { color: var(--ok); }
+.status-popover > header.is-busy .ui-icon { color: var(--frozen); }
+.status-popover > header.is-warn .ui-icon { color: var(--warn); }
+.status-popover > header.is-error .ui-icon { color: var(--live); }
+.status-popover p { margin: 0; color: var(--fg-2); line-height: 1.45; }
+.status-popover dl { display: grid; gap: 1px; margin: 0; background: var(--seam); }
+.status-popover dl > div { display: flex; justify-content: space-between; gap: 12px; padding: 5px 8px; background: var(--bg-2); }
+.status-popover dt { color: var(--fg-3); }
+.status-popover dd { margin: 0; font-variant-numeric: tabular-nums; }
+.status-actions { display: flex; gap: 1px; background: var(--seam); }
+.status-actions > button { flex: 1; min-height: var(--control-h); padding: 0 10px; background: var(--bg-4); font-size: 12px; }
+.status-actions > button:hover:not(:disabled) { background: var(--bg-5); }
+@media (prefers-reduced-motion: reduce) { .rundown-pane .header-status.is-busy .ui-icon { animation: none; } }
+.rundown-pane .rundown-head { display: grid; flex-shrink: 0; padding: 8px; border-bottom: 1px solid var(--seam); background: var(--bg-2); }
+.rundown-pane .rundown-head > .rundown-service { padding: 0; border: 0; background: transparent; }
+.rundown-pane .service-heading { gap: 8px; min-height: 36px; }
+.rundown-pane .service-box { display: flex; align-items: stretch; flex: 1 1 0; max-width: 60%; min-width: 0; height: 36px; border: 1px solid #ffffff1c; background: var(--bg-3); container-type: inline-size; }
+.rundown-pane .service-box:is(:hover, :focus-within) { background: var(--bg-4); }
+.rundown-pane .service-box > .service-name { flex: 1; min-width: 0; min-height: 0; gap: 8px; padding: 0 6px 0 10px; font-size: 14px; font-weight: 600; line-height: 1.2; }
+.rundown-pane .service-box > .service-name > span { flex: 0 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.rundown-pane .service-box > .service-name > small { flex: none; color: var(--fg-3); font-size: 12px; font-weight: 450; white-space: nowrap; }
+.rundown-pane .service-box > .service-name > .ui-icon { flex: none; width: 15px; height: 15px; margin: 0 0 0 auto; }
+.rundown-pane .service-box > .icon-button, .rundown-pane .service-box > .service-new { flex: none; width: 32px; height: auto; border-left: 1px solid #ffffff12; }
+.rundown-pane .service-box > .icon-button:hover { background: var(--bg-5); }
+@container (max-width: 240px) { .rundown-pane .service-box > .service-name > small { display: none; } }
+.rundown-pane .service-status { display: flex; align-items: center; gap: 2px; margin-left: auto; }
+.rundown-pane .rundown-service { container: service-head / inline-size; }
+@container service-head (max-width: 470px) { .rundown-toolbar .rundown-add > span { display: none; } .rundown-toolbar .rundown-add { padding: 0 9px; } }

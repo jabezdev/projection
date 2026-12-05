@@ -112,6 +112,10 @@ pub struct ProgramState {
     pub can_restore: bool,
     #[serde(default)]
     pub motion: MotionState,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub layered: Vec<MotionState>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub advance_at_ms: Option<i64>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Default)]
@@ -155,6 +159,8 @@ impl Default for ProgramState {
             frozen: false,
             can_restore: false,
             motion: MotionState::default(),
+            layered: Vec::new(),
+            advance_at_ms: None,
         }
     }
 }
@@ -172,4 +178,9 @@ pub struct EngineSnapshot {
     pub playback: Option<PlaybackState>,
     #[serde(default)]
     pub playback_revision: u64,
+
+    #[serde(default)]
+    pub music: Option<PlaybackState>,
+    #[serde(default)]
+    pub music_revision: u64,
 }

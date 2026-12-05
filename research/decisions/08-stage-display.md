@@ -59,8 +59,8 @@
 
 | Decision | Options | Market leaning |
 |---|---|---|
-| Stage existence | none · mirror · fixed · presets · editor | Presets + editor; stage is a paid-tier feature in WorshipTools, SongShow Ultra, MediaShout (not LE) |
-| Delivery | HDMI · NDI · LAN browser · cloud page · native app | LAN browser page is the cheapest high-value option |
-| Per-device stage | one layout · per-device layout/chords | Per-device chord/transpose valued by bands |
-| Timers | countdown only · several kinds with over-time states · schedule-driven | Over-time colour states and schedule tracking |
-| Messages | none · ticker · stage-only · persistent overlays | Stage-only + persistent overlay that survives Clear |
+| Stage existence | none, mirror, fixed, presets, editor | Presets + editor; stage is a paid-tier feature in WorshipTools, SongShow Ultra, MediaShout (not LE) |
+| Delivery | HDMI, NDI, LAN browser, cloud page, native app | LAN browser page is the cheapest high-value option |
+| Per-device stage | one layout, per-device layout/chords | Per-device chord/transpose valued by bands |
+| Timers | countdown only, several kinds with over-time states, schedule-driven | Over-time colour states and schedule tracking |
+| Messages | none, ticker, stage-only, persistent overlays | Stage-only + persistent overlay that survives Clear |

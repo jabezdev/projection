@@ -57,8 +57,9 @@ Built and tested against a local Convex backend; not yet run against production 
 - [x] Long text shrinks to fit, down to 70 %, then continues on another slide. Measured at 16:9 when the service loads.
 - [x] The web library adds text slides, Bible passages and synced media to a service, not only songs.
 
-- [x] Live control: clicking a slide puts it live. Words, background, audio and messages clear separately (F2–F5), Clear all (F1) keeps messages up, and Restore (Shift+F1) undoes the last clear. Freeze (F8) holds the outputs while the next cue gets ready. The lyric column marks the slide that's live, the next one and, while frozen, the one that's ready, and has a grid view. The phone remote has the same buttons.
-- [ ] Visual redesign of the control panel. **Open:** the design.
+- [x] Live control: clicking a slide puts it live. Background, text, graphics, audio and messages turn off separately (F2–F6). Black (B) and Clear (F1) are presets of the visual layers: Black hides all three and holds through navigation, Clear hides the text and graphics. Pressing either again undoes it, and they light up when the layers match by hand. Stopping or pausing audio fades it over 12 ms, so it doesn't click. Freeze (F8) holds the outputs while the next cue gets ready. The lyric column marks the slide that's live, the next one and, while frozen, the one that's ready, and has a grid view. The phone remote has the same buttons.
+- [ ] Visual redesign of the control panel. **Open:** the design. Wireframes live in `mockup/` (`bun run mockup`).
+- [x] Right column from the mockups: projection keys under the preview, confidence with timer and a multiline note, and an audio mixer (Video, Music, Master) with music as its own layer. Not yet heard on the church PC.
 - [ ] A library view to browse, filter and edit songs and media in one place.
 - [ ] Small UI and display fixes, collected as they are found.
 

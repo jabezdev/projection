@@ -2,7 +2,7 @@ export type SectionKind = "verse" | "pre_chorus" | "chorus" | "bridge" | "intro"
 export type Section = { id: string; kind: SectionKind; number?: number; name?: string; color?: string; lyrics: string };
 export type SectionPatch = Partial<Omit<Section, "id">>;
 export type Entry = { id: string; sectionId?: string; variation?: SectionPatch };
-export type EmphasisCue = { id: string; themeId: string; fields: Record<string, string>; autoOutMs?: number; sectionId?: string; slide: number };
+export type EmphasisCue = { id: string; themeId: string; fields: Record<string, string>; autoOutMs?: number; sectionId?: string; slide: number; unit?: "line" | "slide" | "section"; line?: number; occurrence?: number; auto?: boolean; effects?: { in?: { kind: string; ms: number }; hold?: { kind: string; ms: number }; out?: { kind: string; ms: number } } };
 export type SongContent = { sections: Section[]; arrangement: string[]; background?: string; cues?: EmphasisCue[] };
 
 export const SECTION_KINDS: { kind: SectionKind; label: string; code: string; color: string }[] = [
@@ -25,7 +25,7 @@ export function sectionCode(section: Pick<Section, "kind" | "number" | "name">):
 export function sectionLabel(section: Pick<Section, "kind" | "number" | "name">): string {
   if (section.kind === "other") return section.name?.trim() || "Part";
   const base = `${info(section.kind).label}${section.number != null ? ` ${section.number}` : ""}`;
-  return section.name ? `${base} · ${section.name}` : base;
+  return section.name ? `${base} (${section.name})` : base;
 }
 
 export const sectionColor = (section: Pick<Section, "kind" | "color">) => section.color || info(section.kind).color;

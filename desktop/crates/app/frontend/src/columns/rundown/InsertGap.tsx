@@ -1,9 +1,15 @@
 import { Icon } from '../../ui/Icons';
 
-type Props = { label: string; disabled: boolean; dragging: boolean; onInsert: (anchor: HTMLElement) => void };
+type Props = { label: string; itemOnly: boolean; disabled: boolean; dragging: boolean; onInsert: (anchor: HTMLElement) => void; onSection: () => void };
 
-export default function InsertGap({ label, disabled, dragging, onInsert }: Props) {
+export default function InsertGap({ label, itemOnly, disabled, dragging, onInsert, onSection }: Props) {
   return <div className={`schedule-gap${dragging ? ' is-dragging' : ''}`}>
-    <button data-rundown-insert="" disabled={disabled} aria-label={label} onClick={event => onInsert(event.currentTarget)}><Icon name="plus"/><span>Insert here</span></button>
+    <div className="schedule-gap-zone">
+      <span className="schedule-gap-line" aria-hidden="true"/>
+      <span className="schedule-gap-actions">
+        <button data-rundown-insert="" disabled={disabled} aria-label={label} title={label} onClick={event => onInsert(event.currentTarget)}><Icon name="plus"/><span>Insert item</span></button>
+        {!itemOnly && <button disabled={disabled} title="Start a new section here" onClick={onSection}><Icon name="plus"/><span>Insert section</span></button>}
+      </span>
+    </div>
   </div>;
 }

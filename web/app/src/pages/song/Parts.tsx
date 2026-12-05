@@ -83,9 +83,9 @@ function PartCard({ section, uses, editable, onChange, onRemove }: { section: Se
             {sectionLabel(section)}
           </h3>
         )}
-        <span className="ml-auto text-xs text-faint">
-          {slides} slide{slides === 1 ? "" : "s"}
-          {uses === 0 ? " · not in the order" : uses > 1 ? ` · sung ${uses}×` : ""}
+        <span className="meta-list ml-auto text-xs text-faint">
+          <span>{slides} slide{slides === 1 ? "" : "s"}</span>
+          {uses === 0 ? <span>Not in the order</span> : uses > 1 ? <span>Sung {uses}×</span> : null}
         </span>
         {editable && (
           <button className="btn-icon" aria-label={`Delete ${sectionLabel(section)}`} title="Delete part" onClick={onRemove}>

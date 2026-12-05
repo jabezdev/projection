@@ -12,6 +12,7 @@ pub const READ_TIMEOUT: Duration = Duration::from_secs(10);
 
 const FILES: &[(&str, &str, &[u8])] = &[
     ("/", "text/html; charset=utf-8", include_bytes!("../remote/index.html")),
+    ("/slides.js", "text/javascript; charset=utf-8", include_bytes!("../remote/slides.js")),
     ("/remote.js", "text/javascript; charset=utf-8", include_bytes!("../remote/remote.js")),
     ("/remote.css", "text/css; charset=utf-8", include_bytes!("../remote/remote.css")),
     ("/manifest.webmanifest", "application/manifest+json", include_bytes!("../remote/manifest.webmanifest")),

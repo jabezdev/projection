@@ -59,7 +59,7 @@ pub fn commands(action: InputAction, display: DisplayMode, frozen: bool, playing
         InputAction::NextItem => vec![EngineCommand::NextItem],
         InputAction::PreviousItem => vec![EngineCommand::PrevItem],
         InputAction::Live => vec![EngineCommand::SetDisplay { display: DisplayMode::Live }],
-        InputAction::Black => vec![toggle(DisplayMode::Black)],
+        InputAction::Black => vec![EngineCommand::ToggleBlack],
         InputAction::Clear => vec![EngineCommand::ClearLayer { layer: Layer::Slide }],
         InputAction::Logo => vec![toggle(DisplayMode::Logo)],
         InputAction::PlayPause => match playing {
@@ -150,8 +150,7 @@ mod tests {
 
     #[test]
     fn black_clear_and_logo_toggle_back_to_live() {
-        assert!(matches!(commands(InputAction::Black, DisplayMode::Live, false, None).as_slice(), [EngineCommand::SetDisplay { display: DisplayMode::Black }]));
-        assert!(matches!(commands(InputAction::Black, DisplayMode::Black, false, None).as_slice(), [EngineCommand::SetDisplay { display: DisplayMode::Live }]));
+        assert!(matches!(commands(InputAction::Black, DisplayMode::Live, false, None).as_slice(), [EngineCommand::ToggleBlack]));
         assert!(matches!(commands(InputAction::Logo, DisplayMode::Black, false, None).as_slice(), [EngineCommand::SetDisplay { display: DisplayMode::Logo }]));
     }
 

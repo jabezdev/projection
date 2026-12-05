@@ -15,26 +15,38 @@ pub fn resolve_media_path(app: tauri::AppHandle, path: String) -> Result<String,
     Ok(file.to_string_lossy().into_owned())
 }
 
+fn cached_preview(app: &tauri::AppHandle, path: String, folder: &str, extension: &str, make: impl FnOnce(&std::path::Path, &std::path::Path) -> Result<(), String>) -> Result<String, String> {
+    use std::hash::{Hash, Hasher};
+    let file = std::fs::canonicalize(path).map_err(|e| e.to_string())?;
+    let metadata = file.metadata().map_err(|e| e.to_string())?;
+    let mut hash = std::collections::hash_map::DefaultHasher::new();
+    file.hash(&mut hash); metadata.len().hash(&mut hash); metadata.modified().ok().hash(&mut hash);
+    let cache = app.path().app_cache_dir().map_err(|e| e.to_string())?.join(folder);
+    std::fs::create_dir_all(&cache).map_err(|e| e.to_string())?;
+    let preview = cache.join(format!("{:x}.{extension}", hash.finish()));
+    if !preview.exists() {
+        let temporary = cache.join(format!("{}.{extension}", uuid::Uuid::new_v4()));
+        make(&file, &temporary)?;
+        std::fs::rename(&temporary, &preview).map_err(|e| e.to_string())?;
+    }
+    app.asset_protocol_scope().allow_file(&preview).map_err(|e| e.to_string())?;
+    Ok(preview.to_string_lossy().into_owned())
+}
+
 #[tauri::command]
 pub async fn video_thumbnail(app: tauri::AppHandle, path: String) -> Result<String, String> {
-    tauri::async_runtime::spawn_blocking(move || {
-        use std::hash::{Hash, Hasher};
-        let file = std::fs::canonicalize(path).map_err(|e| e.to_string())?;
-        let metadata = file.metadata().map_err(|e| e.to_string())?;
-        let mut hash = std::collections::hash_map::DefaultHasher::new();
-        file.hash(&mut hash); metadata.len().hash(&mut hash); metadata.modified().ok().hash(&mut hash);
-        let cache = app.path().app_cache_dir().map_err(|e| e.to_string())?.join("video-thumbnails");
-        std::fs::create_dir_all(&cache).map_err(|e| e.to_string())?;
-        let poster = cache.join(format!("{:x}.jpg", hash.finish()));
-        if !poster.exists() {
-            let frame = media_engine::poster(&file.to_string_lossy(), 640).map_err(|e| format!("Thumbnail: {e:#}"))?;
-            let temporary = cache.join(format!("{}.jpg", uuid::Uuid::new_v4()));
-            image::save_buffer_with_format(&temporary, &frame.rgb, frame.width, frame.height, image::ColorType::Rgb8, image::ImageFormat::Jpeg).map_err(|e| e.to_string())?;
-            std::fs::rename(&temporary, &poster).map_err(|e| e.to_string())?;
-        }
-        app.asset_protocol_scope().allow_file(&poster).map_err(|e| e.to_string())?;
-        Ok(poster.to_string_lossy().into_owned())
-    }).await.map_err(|e| e.to_string())?
+    tauri::async_runtime::spawn_blocking(move || cached_preview(&app, path, "video-thumbnails", "jpg", |file, out| {
+        let frame = media_engine::poster(&file.to_string_lossy(), 640).map_err(|e| format!("Thumbnail: {e:#}"))?;
+        image::save_buffer_with_format(out, &frame.rgb, frame.width, frame.height, image::ColorType::Rgb8, image::ImageFormat::Jpeg).map_err(|e| e.to_string())
+    })).await.map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+pub async fn image_thumbnail(app: tauri::AppHandle, path: String) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || cached_preview(&app, path, "image-thumbnails", "png", |file, out| {
+        let source = image::open(file).map_err(|e| format!("Thumbnail: {e}"))?;
+        source.thumbnail(320, 320).save_with_format(out, image::ImageFormat::Png).map_err(|e| e.to_string())
+    })).await.map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
@@ -99,7 +111,7 @@ pub(super) fn add_media(app: &tauri::AppHandle, title: String, kind: MediaKind, 
     if let Some(existing) = db.media_file_at(&path).map_err(|e| e.to_string())? {
         return Ok(existing);
     }
-    let media = MediaFile { id: new_id(), title, kind, hash: None, path: Some(path) };
+    let media = MediaFile { id: new_id(), title, kind, hash: None, path: Some(path), tags: Vec::new(), defaults: None };
     db.save_media_file(&media).map_err(|e| e.to_string())?;
     Ok(media)
 }
@@ -123,7 +135,7 @@ fn media_in_use(db: &persistence::Repository, id: &str) -> anyhow::Result<bool> 
             if item.background.as_deref() == Some(id) { return Ok(true); }
             match item.content {
                 ItemContent::Media { media_id, .. } if media_id == id => return Ok(true),
-                ItemContent::Presentation { media_id, slides } if media_id.as_deref() == Some(id) || path.as_ref().is_some_and(|path| slides.contains(path)) => return Ok(true),
+                ItemContent::Presentation { media_id, slides, .. } if media_id.as_deref() == Some(id) || path.as_ref().is_some_and(|path| slides.contains(path)) => return Ok(true),
                 ItemContent::Song(song) => {
                     if let Some(version_id) = song.version_id {
                         if db.song_version(&version_id)?.is_some_and(|v| v.background.as_deref() == Some(id)) { return Ok(true); }
@@ -144,6 +156,27 @@ pub fn rename_media(state: tauri::State<AppState>, id: String, title: String) ->
     let mut media = db.media_file(&id).map_err(|e| e.to_string())?.ok_or_else(|| format!("Media {id} not found"))?;
     media.title = title.into();
     db.save_media_file(&media).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn update_media(state: tauri::State<AppState>, id: String, title: String, tags: Vec<String>, defaults: Option<protocol::VideoOptions>) -> Result<MediaFile, String> {
+    let title = title.trim();
+    if title.is_empty() { return Err("Enter a title.".into()); }
+    let db = state.db.lock().map_err(|e| e.to_string())?;
+    let mut media = db.media_file(&id).map_err(|e| e.to_string())?.ok_or_else(|| format!("Media {id} not found"))?;
+    media.title = title.into();
+    media.tags = clean_tags(tags);
+    media.defaults = defaults;
+    db.save_media_file(&media).map_err(|e| e.to_string())?;
+    Ok(media)
+}
+
+fn clean_tags(tags: Vec<String>) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for tag in tags.into_iter().map(|t| t.trim().to_string()).filter(|t| !t.is_empty()) {
+        if !out.iter().any(|t| t.eq_ignore_ascii_case(&tag)) { out.push(tag); }
+    }
+    out
 }
 
 pub fn media_kind_of(path: &std::path::Path) -> Option<MediaKind> {
@@ -172,7 +205,7 @@ mod usage_tests {
     #[test]
     fn referenced_media_stays_protected_until_the_service_reference_is_removed() {
         let db = persistence::Repository::new(":memory:").unwrap();
-        let media = MediaFile { id: "m".into(), title: "Video".into(), kind: MediaKind::Video, hash: None, path: Some("clip.mp4".into()) };
+        let media = MediaFile { id: "m".into(), title: "Video".into(), kind: MediaKind::Video, hash: None, path: Some("clip.mp4".into()), tags: Vec::new(), defaults: None };
         db.save_media_file(&media).unwrap();
         assert!(!media_in_use(&db, "m").unwrap());
         let mut service = service(vec![item(ItemContent::Media { media_id: "m".into(), options: Default::default() })]);
@@ -186,13 +219,13 @@ mod usage_tests {
     #[test]
     fn pinned_song_backgrounds_are_protected_even_after_the_library_background_changes() {
         let db = persistence::Repository::new(":memory:").unwrap();
-        let song = Song { id: "song".into(), title: "Song".into(), archived: false, credits: Default::default(), key: None, tags: vec![], current: SongVersion { id: "v1".into(), number: 1, sections: vec![], arrangement: vec![], background: Some("m".into()), cues: Vec::new() } };
+        let song = Song { id: "song".into(), title: "Song".into(), archived: false, credits: Default::default(), key: None, tags: vec![], current: SongVersion { id: "v1".into(), number: 1, sections: vec![], arrangement: vec![], background: Some("m".into()), cues: Vec::new(), look: None } };
         db.insert_song(&song, 1).unwrap();
         assert!(media_in_use(&db, "m").unwrap());
         let service = service(vec![item(ItemContent::Song(SongItem { song_id: song.id.clone(), version_id: None, key: None, arrangement: None, cues: None }))]);
         db.save_service(&service, 1).unwrap();
         db.end_service(&service.id, 2).unwrap();
-        db.edit_song_content(&song.id, vec![], vec![], None, Vec::new(), 3).unwrap();
+        db.edit_song_content(&song.id, SongVersion { background: None, ..song.current.clone() }, 3).unwrap();
         assert!(media_in_use(&db, "m").unwrap(), "past services still need the earlier song background");
         db.delete_service(&service.id).unwrap();
         assert!(!media_in_use(&db, "m").unwrap());

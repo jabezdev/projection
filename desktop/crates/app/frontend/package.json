@@ -7,9 +7,10 @@
     "dev": "vite",
     "dev:ui": "vite",
     "build": "tsc -b && vite build",
-    "lint": "eslint .",
+    "lint": "eslint . --max-warnings 0",
+    "check": "tsc -b && bun run lint && vite build --logLevel warn && bun run test",
     "preview": "vite preview",
-    "test": "node --experimental-strip-types --test src/song/song.test.mjs src/library/search.test.mjs src/service/templates.test.mjs src/service/schedule.test.mjs src/api/serviceSave.test.mjs && bun test ./src/columns/rundown/rundown.test.mjs && bun test ./src/output/NativePreview.test.mjs && bun test ./src/library/useMediaUrl.test.mjs && bun test ./src/demo/engine.test.mjs ./src/service/scheduleFlow.test.mjs"
+    "test": "node --experimental-strip-types --test src/song/song.test.mjs src/song/sheet.test.mjs src/library/search.test.mjs src/service/templates.test.mjs src/service/schedule.test.mjs src/api/serviceSave.test.mjs && bun test ./src/columns/rundown/rundown.test.mjs && bun test ./src/output/NativePreview.test.mjs && bun test ./src/library/useMediaUrl.test.mjs && bun test ./src/demo/engine.test.mjs ./src/service/scheduleFlow.test.mjs"
   },
   "dependencies": {
     "@fontsource-variable/geist-mono": "^5.3.0",

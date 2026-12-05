@@ -14,8 +14,6 @@ pub struct DemoBundle {
 }
 
 impl Repository {
-    /// Prepare assets only for a new library. A failed preparation can be retried;
-    /// an installed or intentionally skipped demo is never recreated.
     pub fn seed_demo_bundle(&self, now_ms: i64, prepare: impl FnOnce() -> Result<DemoBundle>) -> Result<Option<String>> {
         match self.meta(STATUS)?.as_deref() {
             Some("installed" | "skipped") => return Ok(None),
@@ -35,7 +33,6 @@ impl Repository {
         self.add_demo_bundle(now_ms, prepare).map(|service| Some(service.id))
     }
 
-    /// Explicitly add the bundled demo to any library without replacing user data.
     pub fn add_demo_bundle(&self, now_ms: i64, prepare: impl FnOnce() -> Result<DemoBundle>) -> Result<Service> {
         if let Some(id) = self.meta(SERVICE)? {
             if let Some(service) = self.service(&id)? { return Ok(service); }

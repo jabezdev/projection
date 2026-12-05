@@ -51,7 +51,7 @@ function TemplateCard({ template, open, onToggle, editable }: { template: Servic
     parts.splice(index + by, 0, part);
     commit({ ...draft, parts });
   };
-  const summary = `${draft.parts.length} parts${draft.weekday !== undefined ? ` · ${DAYS[draft.weekday]}s` : ""}${draft.startMinutes !== undefined ? ` at ${time(draft.startMinutes)}` : ""}`;
+  const summary = `${draft.parts.length} parts${draft.weekday !== undefined ? `, ${DAYS[draft.weekday]}s` : ""}${draft.startMinutes !== undefined ? ` at ${time(draft.startMinutes)}` : ""}`;
 
   return (
     <section className="card space-y-3">

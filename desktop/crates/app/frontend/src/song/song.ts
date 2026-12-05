@@ -9,9 +9,9 @@ const colors: Record<SectionKind, string> = { verse: '#4f91e8', chorus: '#e76774
 const prefixes: Record<SectionKind, string> = { verse: 'V', pre_chorus: 'PC', chorus: 'C', bridge: 'BR', intro: 'I', outro: 'O', tag: 'T', other: '' };
 export const kindColor = (kind: SectionKind) => colors[kind];
 export const sectionColor = (section: Section) => section.color || colors[section.kind];
-export const verseCode = (caption?: string) => caption?.match(/(\d+(?::\d+)?) · /)?.[1];
+export const verseCode = (caption?: string) => caption?.match(/(\d+(?::\d+)?) \(/)?.[1];
 export const sectionCode = (section: Section) => `${section.kind === 'other' ? (verseCode(section.name) || section.name?.trim()[0]?.toUpperCase() || 'P') : prefixes[section.kind]}${section.number ?? ''}`;
-export const sectionLabel = (section: Section) => section.kind === 'other' ? (section.name?.trim().replaceAll(' · ', ' / ') || 'Part') : `${sectionKinds.find(k => k.kind === section.kind)?.label}${section.number != null ? ` ${section.number}` : ''}${section.name ? ` (${section.name})` : ''}`;
+export const sectionLabel = (section: Section) => section.kind === 'other' ? (section.name?.trim() || 'Part') : `${sectionKinds.find(k => k.kind === section.kind)?.label}${section.number != null ? ` ${section.number}` : ''}${section.name ? ` (${section.name})` : ''}`;
 export const slides = (section: Section) => splitSlides(section.lyrics);
 
 export type SongDraft = { sections: Section[]; arrangement: string[]; background?: string };

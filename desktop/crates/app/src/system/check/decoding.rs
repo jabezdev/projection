@@ -40,7 +40,7 @@ pub fn library_videos(data_dir: &Path) -> Vec<PathBuf> {
         .filter(|p| p.extension().and_then(|e| e.to_str()).is_some_and(|e| EXTENSIONS.contains(&e.to_ascii_lowercase().as_str())))
         .filter_map(|p| Some((p.metadata().ok()?.modified().ok()?, p)))
         .collect();
-    videos.sort_by(|a, b| b.0.cmp(&a.0));
+    videos.sort_by_key(|v| std::cmp::Reverse(v.0));
     videos.into_iter().take(VIDEOS).map(|(_, p)| p).collect()
 }
 

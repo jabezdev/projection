@@ -1,17 +1,17 @@
-mod input;
-mod output_config;
 mod commands;
 mod events;
 mod feed;
+mod input;
 mod library;
-mod motion_state;
 pub mod model;
+mod motion_state;
+mod output_config;
 mod playback;
 mod program;
 pub mod sync;
 
 pub use input::{InputAction, InputBinding, InputBindings, InputTrigger, MidiMessage, INPUT_BINDINGS_VERSION};
-pub use output_config::{BackgroundFit, Easing, OutputConfig, TextAlign, TransitionDirection, TransitionKind, VerticalAlign, OUTPUT_CONFIG_VERSION, SHADER_PRESETS};
+pub use output_config::{default_bible_looks, BackgroundFit, Easing, OutputConfig, TextAlign, TransitionDirection, TransitionKind, VerticalAlign, OUTPUT_CONFIG_VERSION, SHADER_PRESETS};
 pub use commands::*;
 pub use events::*;
 pub use feed::*;

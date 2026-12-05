@@ -5,7 +5,7 @@ use std::time::{Duration, Instant};
 
 use core_engine::MediaBackend;
 use media_engine::{now_us, Clip, FrameFormat, MediaEngine, Phase, SessionOptions, VideoFrame, YuvMatrix};
-use protocol::{MediaDirective, PlaybackPhase, PlaybackReport, PlaybackState};
+use protocol::{MediaDirective, PlaybackKind, PlaybackPhase, PlaybackReport, PlaybackState};
 use render_engine::{FramePixels, PixelFrame, VideoFrames, VideoKey, YuvLayout, YuvPixels};
 
 use crate::engine_host::EngineHandle;
@@ -20,9 +20,17 @@ struct Tracked {
     generation: u64,
 }
 
+type Slots = [Option<Tracked>; 2];
+const FOREGROUND: usize = 0;
+const MUSIC: usize = 1;
+
+fn slot(playback: &PlaybackState) -> usize {
+    if playback.kind == PlaybackKind::Audio { MUSIC } else { FOREGROUND }
+}
+
 pub struct NativeMedia {
     engine: Arc<MediaEngine>,
-    tracked: Arc<Mutex<Option<Tracked>>>,
+    tracked: Arc<Mutex<Slots>>,
     running: Arc<AtomicBool>,
     reporter: Mutex<Option<JoinHandle<()>>>,
 }
@@ -30,7 +38,7 @@ pub struct NativeMedia {
 impl NativeMedia {
     pub fn start(reports: EngineHandle) -> anyhow::Result<Arc<Self>> {
         let engine = Arc::new(MediaEngine::new());
-        let tracked: Arc<Mutex<Option<Tracked>>> = Arc::default();
+        let tracked: Arc<Mutex<Slots>> = Arc::default();
         let running = Arc::new(AtomicBool::new(true));
         let reporter = {
             let (engine, tracked, running) = (engine.clone(), tracked.clone(), running.clone());
@@ -53,6 +61,10 @@ impl NativeMedia {
         self.engine.prepare(path);
     }
 
+    pub fn set_master(&self, volume: u8) {
+        self.engine.set_master(f32::from(volume.min(100)) / 100.0);
+    }
+
     pub fn shutdown(&self) {
         self.running.store(false, Ordering::Release);
         if let Some(thread) = self.reporter.lock().expect("reporter poisoned").take() {
@@ -62,8 +74,8 @@ impl NativeMedia {
     }
 }
 
-fn report_loop(engine: &MediaEngine, tracked: &Mutex<Option<Tracked>>, running: &AtomicBool, reports: &EngineHandle) {
-    let mut last: Option<(u64, u64, PlaybackPhase, Instant)> = None;
+fn report_loop(engine: &MediaEngine, tracked: &Mutex<Slots>, running: &AtomicBool, reports: &EngineHandle) {
+    let mut last: [Option<(u64, u64, PlaybackPhase, Instant)>; 2] = [None; 2];
     let mut telemetry_at = Instant::now();
     let mut profile_at = Instant::now();
     while running.load(Ordering::Acquire) {
@@ -72,50 +84,66 @@ fn report_loop(engine: &MediaEngine, tracked: &Mutex<Option<Tracked>>, running: 
             profile_at = Instant::now();
             log_profile();
         }
-        let Some(target) = *tracked.lock().expect("tracked session poisoned") else { continue };
-        let Some(session) = engine.session(target.session_id) else { continue };
-        let status = session.status(now_us());
-        if telemetry_at.elapsed() >= TELEMETRY_INTERVAL {
+        let targets = *tracked.lock().expect("tracked session poisoned");
+        let telemetry = telemetry_at.elapsed() >= TELEMETRY_INTERVAL;
+        if telemetry {
             telemetry_at = Instant::now();
-            log::info!(
-                "media: session {} {:?} at {:.2}s; decoders {}, audio outputs {} (reopened {}), frames presented {} late {}, audio underruns {}",
-                target.session_id,
-                status.phase,
-                status.position_us as f64 / 1e6,
-                media_engine::active_decoders(),
-                media_engine::opened_outputs(),
-                media_engine::audio_recoveries(),
-                status.frames.presented,
-                status.frames.dropped_late,
-                status.audio_underruns,
-            );
         }
-        let phase = match status.phase {
-            Phase::Preparing => PlaybackPhase::Preparing,
-            Phase::Ready => PlaybackPhase::Ready,
-            Phase::Playing => PlaybackPhase::Playing,
-            Phase::Paused => PlaybackPhase::Paused,
-            Phase::Ended => PlaybackPhase::Ended,
-            Phase::Failed => PlaybackPhase::Failed,
-        };
-        let changed = last.is_none_or(|(id, generation, previous, _)| {
-            id != target.session_id || generation != target.generation || previous != phase
-        });
-        if !changed && last.is_some_and(|(.., at)| at.elapsed() < REPORT_INTERVAL) {
-            continue;
+        for (target, last) in targets.iter().zip(last.iter_mut()) {
+            let Some(target) = *target else { continue };
+            let Some(session) = engine.session(target.session_id) else { continue };
+            report_session(engine, target, &session.status(now_us()), last, telemetry, reports);
         }
-        reports.report(PlaybackReport {
-            session_id: target.session_id,
-            generation: target.generation,
-            phase,
-            position_ms: (status.position_us.max(0) / 1000) as u64,
-            duration_ms: status.duration_us.map(|d| (d / 1000) as u64),
-            error: status.error.or_else(|| {
-                engine.audio_unavailable().then(|| "The audio output device is unavailable; reconnecting…".to_string())
-            }),
-        });
-        last = Some((target.session_id, target.generation, phase, Instant::now()));
     }
+}
+
+fn report_session(
+    engine: &MediaEngine,
+    target: Tracked,
+    status: &media_engine::SessionStatus,
+    last: &mut Option<(u64, u64, PlaybackPhase, Instant)>,
+    telemetry: bool,
+    reports: &EngineHandle,
+) {
+    if telemetry {
+        log::info!(
+            "media: session {} {:?} at {:.2}s; decoders {}, audio outputs {} (reopened {}), frames presented {} late {}, audio underruns {}",
+            target.session_id,
+            status.phase,
+            status.position_us as f64 / 1e6,
+            media_engine::active_decoders(),
+            media_engine::opened_outputs(),
+            media_engine::audio_recoveries(),
+            status.frames.presented,
+            status.frames.dropped_late,
+            status.audio_underruns,
+        );
+    }
+    let phase = match status.phase {
+        Phase::Preparing => PlaybackPhase::Preparing,
+        Phase::Ready => PlaybackPhase::Ready,
+        Phase::Playing => PlaybackPhase::Playing,
+        Phase::Paused => PlaybackPhase::Paused,
+        Phase::Ended => PlaybackPhase::Ended,
+        Phase::Failed => PlaybackPhase::Failed,
+    };
+    let changed = last.is_none_or(|(id, generation, previous, _)| {
+        id != target.session_id || generation != target.generation || previous != phase
+    });
+    if !changed && last.is_some_and(|(.., at)| at.elapsed() < REPORT_INTERVAL) {
+        return;
+    }
+    reports.report(PlaybackReport {
+        session_id: target.session_id,
+        generation: target.generation,
+        phase,
+        position_ms: (status.position_us.max(0) / 1000) as u64,
+        duration_ms: status.duration_us.map(|d| (d / 1000) as u64),
+        error: status.error.clone().or_else(|| {
+            engine.audio_unavailable().then(|| "The audio output device is unavailable; reconnecting…".to_string())
+        }),
+    });
+    *last = Some((target.session_id, target.generation, phase, Instant::now()));
 }
 
 fn log_profile() {
@@ -135,8 +163,12 @@ pub struct NativeMediaBackend {
 }
 
 impl NativeMediaBackend {
-    fn track(&self, session_id: u64, generation: u64) {
-        *self.media.tracked.lock().expect("tracked session poisoned") = Some(Tracked { session_id, generation });
+    fn track(&self, index: usize, session_id: u64, generation: u64) {
+        self.media.tracked.lock().expect("tracked session poisoned")[index] = Some(Tracked { session_id, generation });
+    }
+
+    fn slot_of(&self, session_id: u64) -> Option<usize> {
+        self.media.tracked.lock().expect("tracked session poisoned").iter().position(|t| t.is_some_and(|t| t.session_id == session_id))
     }
 }
 
@@ -159,8 +191,14 @@ impl MediaBackend for NativeMediaBackend {
         let now = now_us();
         match directive {
             MediaDirective::Open { playback } => {
-                self.track(playback.session_id, playback.generation);
-                match media.open(playback.session_id, &playback.path, options(&playback)) {
+                let index = slot(&playback);
+                self.track(index, playback.session_id, playback.generation);
+                let opened = if index == MUSIC {
+                    media.open_music(playback.session_id, &playback.path, options(&playback))
+                } else {
+                    media.open(playback.session_id, &playback.path, options(&playback))
+                };
+                match opened {
                     Ok(session) if playback.running() => session.play(now),
                     Ok(_) => {}
                     Err(e) => log::error!("Opening {}: {e:#}", playback.path),
@@ -179,7 +217,9 @@ impl MediaBackend for NativeMediaBackend {
             MediaDirective::Seek { session_id, generation, position_ms } => {
                 if let Some(session) = media.session(session_id) {
                     session.seek(position_ms as i64 * 1000, now);
-                    self.track(session_id, generation);
+                    if let Some(index) = self.slot_of(session_id) {
+                        self.track(index, session_id, generation);
+                    }
                 }
             }
             MediaDirective::Configure { playback } => {
@@ -189,8 +229,8 @@ impl MediaBackend for NativeMediaBackend {
             }
             MediaDirective::Close { session_id } => {
                 let mut tracked = self.media.tracked.lock().expect("tracked session poisoned");
-                if tracked.is_some_and(|t| t.session_id == session_id) {
-                    *tracked = None;
+                for slot in tracked.iter_mut().filter(|t| t.is_some_and(|t| t.session_id == session_id)) {
+                    *slot = None;
                 }
                 drop(tracked);
                 media.close(session_id);
@@ -277,7 +317,7 @@ mod tests {
     }
 
     #[test]
-    fn reports_follow_the_open_session_until_it_closes() {
+    fn reports_follow_the_video_and_music_sessions_until_they_close() {
         let media = Arc::new(NativeMedia {
             engine: Arc::new(MediaEngine::with_audio(None)),
             tracked: Arc::default(),
@@ -285,10 +325,12 @@ mod tests {
             reporter: Mutex::new(None),
         });
         let mut backend = NativeMediaBackend { media: media.clone() };
+        backend.send(MediaDirective::Open { playback: playback(1, PlaybackKind::Video) });
         backend.send(MediaDirective::Open { playback: playback(2, PlaybackKind::Audio) });
-        assert!(media.tracked.lock().unwrap().is_some_and(|t| t.session_id == 2));
+        let tracked = |index: usize| media.tracked.lock().unwrap()[index].map(|t| t.session_id);
+        assert_eq!((tracked(FOREGROUND), tracked(MUSIC)), (Some(1), Some(2)));
         backend.send(MediaDirective::Play { session_id: 2 });
         backend.send(MediaDirective::Close { session_id: 2 });
-        assert!(media.tracked.lock().unwrap().is_none());
+        assert_eq!((tracked(FOREGROUND), tracked(MUSIC)), (Some(1), None));
     }
 }

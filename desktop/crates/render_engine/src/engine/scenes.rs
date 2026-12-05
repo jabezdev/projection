@@ -60,7 +60,8 @@ impl RenderEngine {
     }
 
     pub(super) fn content_size(&self, role: OutputRole) -> (u32, u32) {
-        let size = self.sizes.lock().expect("sizes poisoned").get(&role).copied().unwrap_or((1920, 1080));
+        let canvas = self.canvases.lock().expect("canvases poisoned").get(&role).copied();
+        let size = canvas.or_else(|| self.sizes.lock().expect("sizes poisoned").get(&role).copied()).unwrap_or((1920, 1080));
         let aspect = self.aspects.lock().expect("aspects poisoned").get(&role).copied();
         let [_, _, width, height] = fit_aspect(size, aspect);
         (width, height)
@@ -137,6 +138,6 @@ pub(super) fn scene_sources(scene: &Scene) -> Vec<MediaSource> {
             .map(|layer| layer.source.clone())
             .chain(main.logo.clone().filter(|_| main.display == Display::Logo))
             .collect(),
-        Scene::Confidence(confidence) => confidence.video.iter().map(|key| MediaSource::Video(key.clone())).collect(),
+        Scene::Confidence(confidence) => confidence.media.iter().map(|layer| layer.source.clone()).collect(),
     }
 }

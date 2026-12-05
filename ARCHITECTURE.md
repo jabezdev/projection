@@ -7,7 +7,7 @@ The control panel (`desktop/crates/app/frontend/src`) is split by what the opera
 ## Decisions
 
 1. Native outputs only. If they fail, use a separate output process, never a webview.
-2. One decoder and one audio output per session, shared by both screens.
+2. One decoder per session, shared by both screens. One audio output mixes the on-air video and the music session, with a master gain.
 3. The engine owns playback state. React is for editing and controls only.
 4. Windows 10/11 on a Ryzen 3 2200G with a GTX 1050 Ti is the bar. Linux runs under XWayland.
 5. Keep it light: bounded queues, redraw only on change, no per-frame JSON.
@@ -20,3 +20,5 @@ The control panel (`desktop/crates/app/frontend/src`) is split by what the opera
 12. Slides are fitted when the service resolves: text that would not fit at 70 % of the set size splits into more slides, measured with the projection's fonts at 16:9. The renderer still shrinks anything that overflows.
 13. Every dialog goes through `ui/modal/Modal` (backdrop, Escape, focus trap). Each feature folder owns its CSS file; `styles/index.css` imports them once, in an order where no two equally specific rules compete.
 14. Clears and freeze are engine state (`ProgramState.cleared`, `frozen`). Building a scene drops the cleared layers, and the scene feed keeps the last pictures while frozen. Media cued during a freeze waits, suspended, until it ends.
+15. Music is its own layer. Audio items never go on air: cueing one plays it as music, which keeps playing under whatever comes next until it is stopped, faded or cleared (F4). Next and Previous skip audio items.
+16. A Bible passage can pick a Bible look: named text-style changes over the base projection style (`OutputConfig.bibleLooks`), kept apart from song looks. The projection and the slide fitter both apply it, so splits match what is shown.

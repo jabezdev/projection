@@ -32,7 +32,7 @@ impl Default for Options {
     }
 }
 
-pub const DEFAULT_TEMPLATE: &str = "{title}\n{authors}\n{copyright} · CCLI Song #{ccli} · CCLI License #{license}";
+pub const DEFAULT_TEMPLATE: &str = "{title}\n{authors}\n{copyright} | CCLI Song #{ccli} | CCLI License #{license}";
 
 pub fn text(kind: Kind, feed: Option<&FeedState>, options: &Options) -> String {
     let Some(feed) = feed else { return String::new() };
@@ -107,8 +107,8 @@ pub fn fill(template: &str, song: &FeedSong, feed: &FeedState, license: &str) ->
     template
         .lines()
         .filter_map(|line| {
-            let parts: Vec<String> = line.split('·').filter_map(|part| fill_part(part, song, feed, license)).collect();
-            (!parts.is_empty()).then(|| parts.join(" · "))
+            let parts: Vec<String> = line.split('|').filter_map(|part| fill_part(part, song, feed, license)).collect();
+            (!parts.is_empty()).then(|| parts.join(" | "))
         })
         .collect::<Vec<_>>()
         .join("\n")

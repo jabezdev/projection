@@ -31,7 +31,6 @@ pub(super) fn open_video(input: &ffmpeg::format::context::Input, index: usize, h
     context.set_threading(ffmpeg::codec::threading::Config {
         kind: ffmpeg::codec::threading::Type::Frame,
         count: decode_threads(),
-        ..Default::default()
     });
     Ok((context.decoder().video()?, None))
 }

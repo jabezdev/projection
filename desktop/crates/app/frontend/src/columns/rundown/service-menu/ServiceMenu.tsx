@@ -1,10 +1,10 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Icon } from '../../../ui/Icons';
 import ActionMenu from '../../../ui/ActionMenu';
 import { isPast, type LiveService, type Service } from '../../../api/models';
 import { useTemplateFlows } from '../../../modals/templates/useTemplateFlows';
 import ServicePopover from './ServicePopover';
-import { when } from './serviceDates';
+import { day } from './serviceDates';
 import { useServiceCommands } from './useServiceCommands';
 
 type Props = {
@@ -16,9 +16,11 @@ type Props = {
   onListChanged: () => Promise<void>;
   confirm: (message: string, action: string) => Promise<boolean>;
   onError: (message: string) => void;
+  tools?: ReactNode;
+  actions?: ReactNode;
 };
 
-export default function ServiceMenu({ live, services, persist, onLoad, onEdit, onListChanged, confirm, onError }: Props) {
+export default function ServiceMenu({ live, services, persist, onLoad, onEdit, onListChanged, confirm, onError, tools, actions }: Props) {
   const project = live?.service ?? null;
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -56,10 +58,11 @@ export default function ServiceMenu({ live, services, persist, onLoad, onEdit, o
   return <>
     <div className="service-menu rundown-service" ref={root}>
       <div className="service-heading">
-        <button ref={trigger} className="service-name" aria-label={project ? `Switch service, ${project.title}` : 'Choose a service'} aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? popoverId : undefined} disabled={working}
-          onClick={() => open ? close() : setOpen(true)}>
-          <span>{project?.title || 'Choose a service'}</span><Icon name="chevron"/>
-        </button>
+        <div className="service-box">
+          <button ref={trigger} className="service-name" aria-label={project ? `Switch service, ${project.title}` : 'Choose a service'} aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? popoverId : undefined} disabled={working}
+            onClick={() => open ? close() : setOpen(true)}>
+            <span>{project?.title || 'Choose a service'}</span>{project && <small>{day(project.scheduledAtMs)}</small>}<Icon name="chevron"/>
+          </button>
         {!project && <button className="service-new" disabled={working} onClick={newService} aria-label="New service" title="New service"><Icon name="plus"/></button>}
         {project && <ActionMenu label="Service actions" disabled={working}>
           <button role="menuitem" onClick={newService}><Icon name="plus"/>New service</button>
@@ -69,8 +72,10 @@ export default function ServiceMenu({ live, services, persist, onLoad, onEdit, o
           <button role="menuitem" onClick={editTemplates}><Icon name="template"/>Manage templates…</button>
           {!isPast(project) && <button role="menuitem" onClick={() => void act(() => commands.end(project))}>End service…</button>}
         </ActionMenu>}
+        </div>
+        {actions}
+        {tools && <div className="service-status">{tools}</div>}
       </div>
-      {project && <div className="service-context"><time dateTime={new Date(project.scheduledAtMs).toISOString()}>{when(project.scheduledAtMs)}</time>{project.leader && <span title={project.leader}>{project.leader}</span>}{isPast(project) && <span title="Song versions are preserved">Past</span>}</div>}
       {open && <ServicePopover id={popoverId} search={search} services={services} currentId={project?.id} query={query} renaming={renaming} commands={commands}
         onQuery={setQuery} onRenaming={setRenaming} onClose={close} onNewService={newService} onTemplates={editTemplates} onSaveAsTemplate={saveAsTemplate}/>}
     </div>

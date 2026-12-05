@@ -39,7 +39,7 @@ export default function Stage({ ed }: { ed: Editor }) {
       <div className="me-stage-view" onPointerDown={() => ed.setSelection({ layerId: null, propPath: null, keyframeIndex: null })}>
         <div className="me-canvas" ref={box} style={{ aspectRatio: `${template.width} / ${template.height}`, ['--ar' as string]: template.width / template.height }}>
           {url && <img src={url} alt="" draggable={false}/>}
-          {!url && <div className="me-canvas-empty">{isTauri() ? 'Rendering preview…' : 'Preview renders in the desktop app'}<small>{template.width} × {template.height} · {template.fps} fps</small></div>}
+          {!url && <div className="me-canvas-empty">{isTauri() ? 'Rendering preview…' : 'Preview renders in the desktop app'}<small className="meta-list"><span>{template.width} × {template.height}</span><span>{template.fps} fps</span></small></div>}
           {layers.filter(l => !l.hidden && time >= l.inPoint && time <= l.outPoint).map(l => {
             const b = layerBox(template, l, time);
             const p = (n: number) => `${(n / template.width) * 100}%`;

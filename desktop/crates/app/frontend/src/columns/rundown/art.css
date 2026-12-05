@@ -1,0 +1,21 @@
+.rundown-pane .run-art { display: grid; place-items: center; flex-shrink: 0; width: var(--art-width); color: var(--fg-3); }
+.rundown-pane .run-art > .ui-icon { width: 24px; height: 24px; }
+.rundown-pane .run-art .thumb { width: 100%; border-radius: var(--radius); overflow: hidden; }
+.rundown-pane .run-art .thumb-badge { display: none; }
+.rundown-pane .run-art.is-picker { position: relative; align-self: center; margin-right: calc(var(--title-gap) - var(--head-gap)); padding: 0; aspect-ratio: 16 / 9; background: var(--bg-3); box-shadow: inset 0 0 0 1px #ffffff12; cursor: pointer; }
+.rundown-pane .run-art.is-picker:hover, .rundown-pane .run-art.is-picker[aria-expanded=true] { box-shadow: inset 0 0 0 1px var(--fg-2); }
+.rundown-pane .run-art.is-picker > .ui-icon { width: 18px; height: 18px; }
+.rundown-pane .run-art.is-picker .thumb { height: 100%; }
+.rundown-pane .run-art.is-picker:hover .thumb { box-shadow: 0 0 0 1px var(--fg-2); }
+.rundown-pane .run-art-glyph { position: absolute; left: 0; bottom: 0; display: grid; place-items: center; width: 16px; height: 16px; background: #000b; color: var(--fg-1); }
+.rundown-pane .run-art-glyph .ui-icon { width: 10px; height: 10px; }
+.run-background-popover { width: 320px; }
+.run-background-popover > header { font-size: 12px; font-weight: 650; }
+.run-background-popover h3 { margin: 0 0 5px; color: var(--fg-3); font-size: 10px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.run-background-popover > small { color: var(--fg-3); font-size: 10px; }
+.run-background-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.run-background-grid > button { display: grid; gap: 3px; padding: 3px; background: var(--bg-2); font-size: 10px; text-align: left; }
+.run-background-grid > button > span:last-child { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.run-background-grid > button:hover, .run-background-default:hover { background: var(--bg-5); }
+.run-background-grid > button[aria-pressed=true], .run-background-default[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--fg-1); color: var(--fg-1); }
+.run-background-default { min-height: var(--control-h); padding: 0 10px; background: var(--bg-2); font-size: 11px; text-align: left; }

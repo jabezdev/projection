@@ -31,8 +31,18 @@ impl Engine {
         program.active_parallel = sel.parallel;
         program.active_caption = sel.caption;
 
+        if item_changed {
+            program.advance_at_ms = match active_item.as_ref().map(|it| &it.kind) {
+                Some(SessionItemKind::Image { options, .. }) => options.advance_ms.map(|ms| ports.now_ms + ms as i64),
+                _ => None,
+            };
+        }
+
         self.unclear_for_navigation(item_changed, step_changed, ports);
         self.sync_session(active_item.as_ref(), ports);
+        if item_changed || step_changed {
+            self.fire_auto_cues(ports);
+        }
 
         let presentation_step = step_changed
             && matches!(active_item.as_ref().map(|it| &it.kind), Some(SessionItemKind::Presentation { .. }));
@@ -82,6 +92,9 @@ pub(super) fn resolve_selection(service: &LiveService, item_id: Option<&str>, st
         SessionItemKind::Presentation { slides, .. } if !slides.is_empty() => {
             (Some(step.filter(|&i| (i as usize) < slides.len()).unwrap_or(0)), String::new(), String::new(), String::new())
         }
+        SessionItemKind::Capture { inputs, .. } if !inputs.is_empty() => {
+            (Some(step.filter(|&i| (i as usize) < inputs.len()).unwrap_or(0)), String::new(), String::new(), String::new())
+        }
         _ => (None, String::new(), String::new(), String::new()),
     };
 
@@ -94,10 +107,14 @@ impl Selection {
     }
 }
 
+fn on_screen(item: &SessionItem) -> bool {
+    item.kind.is_cueable() && !matches!(item.kind, SessionItemKind::Audio { .. })
+}
+
 pub(super) fn next_cueable(items: &[SessionItem], from: usize) -> Option<usize> {
-    (from..items.len()).find(|&i| items[i].kind.is_cueable())
+    (from..items.len()).find(|&i| on_screen(&items[i]))
 }
 
 pub(super) fn previous_cueable(items: &[SessionItem], from: usize) -> Option<usize> {
-    (0..=from.min(items.len().checked_sub(1)?)).rev().find(|&i| items[i].kind.is_cueable())
+    (0..=from.min(items.len().checked_sub(1)?)).rev().find(|&i| on_screen(&items[i]))
 }

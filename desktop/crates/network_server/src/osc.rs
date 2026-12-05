@@ -160,7 +160,7 @@ mod tests {
         let pad = |s: &str| {
             let mut bytes = s.as_bytes().to_vec();
             bytes.push(0);
-            while bytes.len() % 4 != 0 {
+            while !bytes.len().is_multiple_of(4) {
                 bytes.push(0);
             }
             bytes

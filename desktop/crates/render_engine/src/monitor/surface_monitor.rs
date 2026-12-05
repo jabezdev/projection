@@ -21,7 +21,7 @@ pub(super) struct Monitor {
 
 impl Monitor {
     pub(super) fn new(gpu: &Gpu, role: OutputRole, label: String, surface: wgpu::Surface<'static>, config: wgpu::SurfaceConfiguration, view_format: wgpu::TextureFormat) -> Self {
-        let scaler = Scaler::new(&gpu.device, view_format);
+        let scaler = Scaler::new(&gpu.device, view_format, FORMAT);
         Self { role, label, surface, config, view_format, configured: false, scaler }
     }
 

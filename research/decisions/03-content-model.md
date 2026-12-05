@@ -144,9 +144,9 @@
 
 | Decision | Options | Market leaning |
 |---|---|---|
-| Song storage | text file per song · DB rows · slide document · lyrics + generated slides | Commercial: DB/slide docs; indie & EU: text files; trend toward lyrics separate from layout so outputs can reflow |
-| Arrangement | code string · named drag arrangements · auto chorus | Named arrangements, switchable live |
-| Languages | regions · line-by-line · separate lyric per language | Per-output language choice growing |
-| Service model | flat list · headers · fixed phases · cue script · programmable flow | Flat list with headers; pros add timelines |
-| Item copy semantics | copy · reference · linked | Copy with explicit "save back" is safest |
-| Portability | reference files · self-contained package | Self-contained package with media |
+| Song storage | text file per song, DB rows, slide document, lyrics + generated slides | Commercial: DB/slide docs; indie & EU: text files; trend toward lyrics separate from layout so outputs can reflow |
+| Arrangement | code string, named drag arrangements, auto chorus | Named arrangements, switchable live |
+| Languages | regions, line-by-line, separate lyric per language | Per-output language choice growing |
+| Service model | flat list, headers, fixed phases, cue script, programmable flow | Flat list with headers; pros add timelines |
+| Item copy semantics | copy, reference, linked | Copy with explicit "save back" is safest |
+| Portability | reference files, self-contained package | Self-contained package with media |

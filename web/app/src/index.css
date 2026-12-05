@@ -76,3 +76,11 @@
 @utility eyebrow {
   @apply font-label text-xs font-semibold tracking-[0.14em] text-muted uppercase;
 }
+
+@utility meta-list {
+  @apply inline-flex flex-wrap items-center gap-x-2;
+  & > * + *::before {
+    content: "";
+    @apply mr-2 inline-block h-[0.8em] w-px bg-current align-[-0.05em] opacity-35;
+  }
+}

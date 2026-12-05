@@ -5,29 +5,41 @@ use core_engine::EngineCommand;
 use media_engine::hwaccel::{self, DecoderChoice};
 use tauri::Manager;
 
+use super::{NoticeAction, StartupNotice};
 use crate::output::displays::OutputRoutes;
 use crate::engine_host::EngineHandle;
 use crate::input::InputState;
 use crate::now_ms;
 use crate::settings::{load_config, load_or_set_aside, AppConfig, ConfigStore, OutputState, CONFIG_FILENAME};
 
-pub(super) fn load_output_and_input_settings(app: &tauri::App, dir: &Path) -> Vec<String> {
+pub(super) fn load_output_and_input_settings(app: &tauri::App, dir: &Path) -> Vec<StartupNotice> {
     let output_path = dir.join("output-settings.json");
     let output_config = load_or_set_aside(&output_path, now_ms());
     let routes_path = dir.join("output-displays.json");
     let saved_routes = load_or_set_aside(&routes_path, now_ms());
     let (input_state, input_aside) = InputState::load(dir, now_ms());
 
-    let warnings = [output_config.set_aside.as_ref(), saved_routes.set_aside.as_ref(), input_aside.as_ref()]
-        .into_iter()
-        .flatten()
-        .map(|aside| format!("A settings file could not be read, so defaults are in use. The original was kept as {}.", aside.display()))
-        .collect();
+    let warnings = [
+        output_config.set_aside.as_ref().map(|aside| reset_notice("projection and confidence settings", aside, "Check the look in Settings, Projection and Confidence, before the service.").with(NoticeAction::Projection)),
+        saved_routes.set_aside.as_ref().map(|aside| reset_notice("screen assignments", aside, "Choose the display for each screen again with the settings button next to each screen in the Outputs column.")),
+        input_aside.as_ref().map(|aside| reset_notice("controls and shortcuts", aside, "Check your keyboard, MIDI and Stream Deck bindings in Settings, Controls.").with(NoticeAction::Controls)),
+    ]
+    .into_iter()
+    .flatten()
+    .collect();
 
     app.manage(input_state);
     app.manage(OutputState { config: Mutex::new(output_config.value), path: output_path });
     app.manage(OutputRoutes::new(saved_routes.value, routes_path));
     warnings
+}
+
+fn reset_notice(what: &str, aside: &Path, next: &str) -> StartupNotice {
+    StartupNotice::new(
+        format!("Your {what} were reset"),
+        format!("The saved file could not be read, so PALTO started with the default {what}. The unreadable file was kept as {}.", aside.display()),
+        next,
+    )
 }
 
 pub(super) fn load_app_config(app: &tauri::App, dir: &Path, engine: &EngineHandle) -> (Arc<RwLock<AppConfig>>, PathBuf) {

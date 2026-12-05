@@ -41,6 +41,8 @@ jobs:
           bun run build
           bun run lint
           bun run test
+      - name: Rust lints
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - name: Rust tests
         run: cargo test --workspace --locked
 
@@ -75,6 +77,7 @@ jobs:
             obs/target
           key: obs-${{ hashFiles('obs/Cargo.lock') }}
           restore-keys: obs-
+      - run: cargo clippy --all-targets --locked -- -D warnings
       - run: cargo test --locked
 
   obs-release:

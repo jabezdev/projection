@@ -53,3 +53,8 @@
 .bible-settings h3 { margin: 8px 0 0; font-size: 13px; color: var(--fg-2); }
 .bible-settings button:not([class]) { display: inline-flex; align-items: center; gap: 7px; padding: 8px 12px; border-radius: var(--radius); background: var(--bg-4); font-size: 13px; font-weight: 600; }
 .metadata-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.about-settings .about-news { color: var(--warn); }
+.about-settings ul { display: grid; gap: 3px; margin: 0; padding-left: 18px; color: var(--fg-2); list-style: square; }
+.about-settings fieldset > button { justify-self: start; }
+.settings-look-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 8px 0; }
+.settings-base-style > summary { cursor: pointer; padding: 8px 0; color: var(--fg-2); font-size: 13px; font-weight: 600; }

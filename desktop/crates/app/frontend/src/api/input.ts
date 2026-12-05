@@ -13,8 +13,8 @@ export type InputBindings = { version: number; bindings: InputBinding[] };
 
 export const actionLabels: Record<InputAction, string> = {
   next: 'Next', previous: 'Previous', next_item: 'Next item', previous_item: 'Previous item',
-  live: 'Live', black: 'Black (toggle)', clear: 'Clear words (toggle)', logo: 'Logo (toggle)', play_pause: 'Play / pause media', stop: 'Stop media',
-  clear_all: 'Clear all', clear_slide: 'Clear words, layer key (toggle)', clear_background: 'Clear background (toggle)', clear_audio: 'Clear audio (toggle)',
+  live: 'Live', black: 'Black (toggle)', clear: 'Clear text (toggle)', logo: 'Logo (toggle)', play_pause: 'Play / pause media', stop: 'Stop media',
+  clear_all: 'Clear text and graphics', clear_slide: 'Clear text, layer key (toggle)', clear_background: 'Clear background (toggle)', clear_audio: 'Clear audio (toggle)',
   clear_messages: 'Clear messages (toggle)', clear_graphics: 'Clear graphics (toggle)', restore_clears: 'Restore last clear', freeze: 'Freeze outputs (toggle)',
 };
 export const inputActions = Object.keys(actionLabels) as InputAction[];

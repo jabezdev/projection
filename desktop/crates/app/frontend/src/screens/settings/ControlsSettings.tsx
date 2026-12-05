@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import { invoke, listen } from '../../api/tauri';
 import { actionLabels, inputActions, keyTrigger, sameTrigger, triggerLabel, type InputAction, type InputBindings, type InputTrigger } from '../../api/input';
 import { Icon } from '../../ui/Icons';
@@ -21,12 +21,12 @@ export default function ControlsSettings({ bindings }: { bindings: InputBindings
     setError('');
     try { await invoke('set_input_bindings', { bindings: next }); } catch (e) { setError(String(e)); }
   };
-  const bind = async (action: InputAction, trigger: InputTrigger) => {
+  const bind = useEffectEvent(async (action: InputAction, trigger: InputTrigger) => {
     if (!bindings) return;
     const previous = bindings.bindings.find(b => sameTrigger(b.trigger, trigger));
     setMessage(previous && previous.action !== action ? `${triggerLabel(trigger)} moved from ${actionLabels[previous.action]} to ${actionLabels[action]}.` : `${triggerLabel(trigger)} now does ${actionLabels[action]}.`);
     await save({ ...bindings, bindings: [...bindings.bindings.filter(b => !sameTrigger(b.trigger, trigger)), { trigger, action }] });
-  };
+  });
 
   useEffect(() => {
     if (!learning) return;
@@ -50,7 +50,6 @@ export default function ControlsSettings({ bindings }: { bindings: InputBindings
     void invoke('learn_input', { learning: true });
     void listen<InputTrigger>('input:learned', ({ payload }) => finish(payload)).then(unlisten => { if (disposed) unlisten(); else cleanup = unlisten; });
     return () => { disposed = true; window.removeEventListener('keydown', onKey, true); cleanup?.(); void invoke('learn_input', { learning: false }); };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [learning]);
 
   if (!bindings) return <div className="settings-fields"><p>Loading controls…</p></div>;

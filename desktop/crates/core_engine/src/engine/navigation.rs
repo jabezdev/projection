@@ -24,7 +24,7 @@ pub(super) fn navigation_target(
     };
 
     let step_forward = |cur: Option<u32>| match cur {
-        _ if steps == 0 => None,
+        _ if steps == 0 => cur,
         None => Some(0),
         Some(i) => Some(if (i.saturating_add(1) as usize) < steps {
             i + 1
@@ -33,7 +33,7 @@ pub(super) fn navigation_target(
         }),
     };
     let step_back = |cur: Option<u32>| match cur {
-        _ if steps == 0 => None,
+        _ if steps == 0 => cur,
         cur => cur.map(|i| i.saturating_sub(1)),
     };
 

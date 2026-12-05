@@ -1,33 +1,31 @@
 import { Icon } from '../../ui/Icons';
 import type { Cleared, DisplayMode, Layer, LayerCommand } from '../../api/useEngine';
+import { NOTHING_CLEARED, presets } from './presets';
 
 const LAYERS: [Layer, string, string][] = [
-  ['slide', 'Words', 'F2'],
   ['background', 'Background', 'F3'],
-  ['audio', 'Audio', 'F4'],
-  ['messages', 'Messages', 'F5'],
+  ['slide', 'Text', 'F2'],
   ['graphics', 'Graphics', 'F6'],
 ];
 
-const NOTHING_CLEARED: Cleared = { background: false, slide: false, audio: false, messages: false, graphics: false };
+type Props = { cleared?: Cleared; display: DisplayMode; onDisplay: (display: DisplayMode) => void; onCommand: (command: LayerCommand) => void };
 
-type Props = { cleared?: Cleared; canRestore?: boolean; display: DisplayMode; onDisplay: (display: DisplayMode) => void; onCommand: (command: LayerCommand) => void };
-
-export default function LayerControls({ cleared = NOTHING_CLEARED, canRestore, display, onDisplay, onCommand }: Props) {
-  const isCleared = (layer: Layer) => cleared[layer] || (layer === 'slide' && display === 'clear');
-  const toggle = (layer: Layer) => layer === 'slide' && display === 'clear' ? onDisplay('live') : onCommand({ type: 'clear_layer', payload: { layer } });
-  return <div className="layer-strip" role="group" aria-label="Layers on the projection">
-    {LAYERS.map(([layer, label, key]) => <button key={layer} className="layer-tile" aria-pressed={isCleared(layer)}
-      title={isCleared(layer) ? `${label} is off. Click to bring it back (${key}).` : `Take the ${label.toLowerCase()} off (${key})`}
-      onClick={() => toggle(layer)}>
-      <span className="layer-tile-name">{label}</span>
-      <span className="layer-tile-state">{isCleared(layer) ? 'Off' : 'On'}<kbd>{key}</kbd></span>
-    </button>)}
-    <button className="layer-tile is-action" title="Clear the words, background, audio and graphics; messages stay (F1)" onClick={() => onCommand({ type: 'clear_all' })}>
-      <Icon name="clear-all"/><span className="layer-tile-name">Clear</span><kbd>F1</kbd>
-    </button>
-    <button className="layer-tile is-action" disabled={!canRestore} title={canRestore ? 'Bring back what the last clear took off (Shift+F1)' : 'Nothing to restore'} onClick={() => onCommand({ type: 'restore_clears' })}>
-      <Icon name="restore"/><span className="layer-tile-name">Restore</span><kbd>⇧F1</kbd>
+export default function LayerControls({ cleared = NOTHING_CLEARED, display, onDisplay, onCommand }: Props) {
+  const hiddenBy = (layer: Layer) => display === 'black' || (layer === 'slide' && display === 'clear');
+  const isOn = (layer: Layer) => !(hiddenBy(layer) || cleared[layer]);
+  const toggle = (layer: Layer) => {
+    if (hiddenBy(layer)) onDisplay('live');
+    if (!hiddenBy(layer) || cleared[layer]) onCommand({ type: 'clear_layer', payload: { layer } });
+  };
+  const { clear } = presets(cleared, display);
+  return <div className="projection-keys is-layers" role="group" aria-label="Layers on the projection">
+    {LAYERS.map(([layer, label, key]) => <button key={layer} className="layer-key" aria-pressed={isOn(layer)}
+      title={isOn(layer) ? `${label} is showing. Click to take it off (${key}).` : `${label} is off. Click to bring it back (${key}).`}
+      onClick={() => toggle(layer)}>{label}</button>)}
+    <span className="projection-keys-gap" aria-hidden="true"/>
+    <button className="projection-key is-clear" aria-pressed={clear} title={clear ? 'Text and graphics are cleared. Click to bring them back (F1).' : 'Clear the text and graphics; the background stays (F1)'}
+      onClick={() => onCommand({ type: 'clear_all' })}>
+      <Icon name="clear-all"/><span>Clear</span>
     </button>
   </div>;
 }

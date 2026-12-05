@@ -20,7 +20,7 @@ export default function CueList({ sections, cues, onChange, anchor, onError }: P
     {cues.map(cue => <button key={cue.id} className="cue-row" onClick={() => setEditing({ cue, isNew: false })}>
       <Icon name="sparkle"/>
       <span className="cue-row-main"><strong>{cueLabel(cue)}</strong><small>{anchorLabel(cue, options)}</small></span>
-      <span className="cue-row-meta">{themes.find(t => t.id === cue.themeId)?.name ?? 'No look'}{cue.autoOutMs !== undefined ? ` · ${cue.autoOutMs / 1000}s` : ''}</span>
+      <span className="cue-row-meta meta-list"><span>{themes.find(t => t.id === cue.themeId)?.name ?? 'No look'}</span>{cue.autoOutMs !== undefined && <span>{cue.autoOutMs / 1000}s</span>}</span>
     </button>)}
     <button className="cue-add" onClick={add}><Icon name="plus"/><span>Add graphic{anchor?.sectionId ? ' on this slide' : ''}</span></button>
     {editing && <CueDialog cue={editing.cue} isNew={editing.isNew} options={options} onSave={save} onDelete={() => remove(editing.cue.id)} onClose={() => setEditing(null)} onError={onError}/>}

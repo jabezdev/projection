@@ -1,11 +1,11 @@
 import type { DragEvent } from 'react';
 import type { SessionItem } from '../../api/models';
-import type { PartEdit } from '../../modals/part-editor/PartEditor';
 
 export type RunHandlers = {
   cue: (item: SessionItem, index?: number) => void;
   edit: (id: string) => void;
-  editPart: (part: PartEdit) => void;
+  select: (itemId: string, index: number) => void;
+  setBackground: (itemId: string, background: string | undefined) => void;
   insertAfter: (id: string) => void;
   moveBy: (id: string, direction: -1 | 1) => void;
   duplicate: (id: string) => void;

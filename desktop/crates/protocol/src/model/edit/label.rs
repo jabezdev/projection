@@ -98,7 +98,7 @@ pub fn section_label(section: &Section) -> String {
         None => kind.to_string(),
     };
     match name {
-        Some(name) => format!("{base} · {name}"),
+        Some(name) => format!("{base} ({name})"),
         None => base,
     }
 }

@@ -47,7 +47,7 @@ impl Backend for TestPattern {
                 }
                 let bar = (started.elapsed().as_millis() as u32 / 8) % width;
                 let mut data = vec![0u8; (width * height * 4) as usize];
-                for (i, pixel) in data.chunks_exact_mut(4).enumerate() {
+                for (i, pixel) in data.as_chunks_mut::<4>().0.iter_mut().enumerate() {
                     let x = i as u32 % width;
                     pixel.copy_from_slice(if x.abs_diff(bar) < 20 { &[255, 255, 255, 255] } else { &[0, 128, 255, 255] });
                 }

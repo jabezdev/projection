@@ -1,21 +1,47 @@
 import { useEffect, useState } from 'react';
 import { invoke } from './tauri';
-import type { BibleHit, BibleInfo, Passage } from './models';
+import type { BibleHit, BibleInfo, BookOutline, Passage } from './models';
 
 const PREFERENCE_KEY = 'palto.bible';
-export type BiblePreference = { translation: string; parallel: string };
+export type BiblePreference = { translation: string; parallel: string; look?: string; background?: string };
+
+function stored(): Record<string, unknown> {
+  try { return JSON.parse(localStorage.getItem(PREFERENCE_KEY) ?? '{}') ?? {}; } catch { return {}; }
+}
 
 export function readPreference(): BiblePreference {
+  const saved = stored() as Partial<BiblePreference>;
+  return { translation: saved.translation || 'kjv', parallel: saved.parallel ?? '', look: saved.look || undefined, background: saved.background || undefined };
+}
+
+export function writePreference(preference: Partial<BiblePreference>) {
+  try { localStorage.setItem(PREFERENCE_KEY, JSON.stringify({ ...stored(), ...preference })); } catch { return; }
+}
+
+const LAYOUT_KEY = 'palto.bible.layout';
+export type BibleLayout = { slidesWidth: number; previewSize: number; follow: boolean };
+
+export function readLayout(): BibleLayout {
   try {
-    const stored = JSON.parse(localStorage.getItem(PREFERENCE_KEY) ?? '{}') as Partial<BiblePreference>;
-    return { translation: stored.translation || 'kjv', parallel: stored.parallel ?? '' };
+    const saved = JSON.parse(localStorage.getItem(LAYOUT_KEY) ?? '{}') as Partial<BibleLayout>;
+    return { slidesWidth: saved.slidesWidth ?? 440, previewSize: saved.previewSize ?? 260, follow: saved.follow ?? true };
   } catch {
-    return { translation: 'kjv', parallel: '' };
+    return { slidesWidth: 440, previewSize: 260, follow: true };
   }
 }
 
-export function writePreference(preference: BiblePreference) {
-  try { localStorage.setItem(PREFERENCE_KEY, JSON.stringify(preference)); } catch { return; }
+export function writeLayout(layout: BibleLayout) {
+  try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout)); } catch { return; }
+}
+
+export function useOutline(translation: string) {
+  const [outline, setOutline] = useState<{ translation: string; books: BookOutline[] } | null>(null);
+  useEffect(() => {
+    let disposed = false;
+    void invoke<BookOutline[]>('bible_outline', { translation }).then(books => { if (!disposed) setOutline({ translation, books: books ?? [] }); }).catch(() => {});
+    return () => { disposed = true; };
+  }, [translation]);
+  return outline?.books ?? null;
 }
 
 export function useBibles(revision = 0) {

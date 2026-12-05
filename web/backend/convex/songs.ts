@@ -12,7 +12,7 @@ async function withVersion(ctx: QueryCtx, song: Doc<"songs">) {
   const current = await versionByUid(ctx, song.currentVersion);
   if (!current) throw new ConvexError("Song has no current version");
   const { uid, title, archived, credits, key, tags } = song;
-  return { id: uid, title, archived, credits, key, tags, current: { id: current.uid, number: current.number, sections: current.sections, arrangement: current.arrangement, background: current.background, cues: current.cues } };
+  return { id: uid, title, archived, credits, key, tags, current: { id: current.uid, number: current.number, sections: current.sections, arrangement: current.arrangement, background: current.background, cues: current.cues, look: current.look } };
 }
 
 export const list = query({
@@ -41,7 +41,7 @@ export const version = query({
   handler: async (ctx, { versionId }) => {
     await requirePermission(ctx, "view");
     const found = await versionByUid(ctx, versionId);
-    return found ? { id: found.uid, number: found.number, sections: found.sections, arrangement: found.arrangement, background: found.background, cues: found.cues } : null;
+    return found ? { id: found.uid, number: found.number, sections: found.sections, arrangement: found.arrangement, background: found.background, cues: found.cues, look: found.look } : null;
   },
 });
 

@@ -86,18 +86,34 @@ fn paused_sessions_output_silence_and_hold_the_clock() {
 }
 
 #[test]
-fn running_sessions_apply_gain_and_advance_the_clock_by_frames_heard() {
+fn running_sessions_ramp_to_their_gain_and_advance_the_clock_by_frames_heard() {
     let audio = SessionAudio::new(1_000, 2);
-    audio.ring.push(&[0.5; 40]);
+    audio.ring.push(&[0.5; 80]);
     audio.set_running(true);
     audio.set_gain(0.5);
     let mut out = [0.0; 20];
     audio.render(&mut out, 1_000_000);
-    assert_eq!(out, [0.25; 20]);
+    assert!(out[0] > 0.0 && out[0] < 0.25 && out.windows(2).all(|w| w[1] >= w[0]), "the gain ramps in instead of jumping: {out:?}");
     assert_eq!(audio.position(1_000_000), 0);
     assert_eq!(audio.position(1_010_000), 10_000);
     audio.render(&mut out, 1_010_000);
+    assert_eq!(out, [0.25; 20]);
     assert_eq!(audio.position(1_015_000), 15_000);
+}
+
+#[test]
+fn pausing_fades_out_instead_of_cutting_the_waveform() {
+    let audio = SessionAudio::new(1_000, 1);
+    audio.ring.push(&[0.5; 100]);
+    audio.set_running(true);
+    audio.render(&mut [0.0; 20], 0);
+    audio.set_running(false);
+    let mut out = [0.0; 20];
+    audio.render(&mut out, 20_000);
+    assert!(out[0] > 0.4 && out.windows(2).all(|w| w[1] <= w[0]) && out[19] == 0.0, "{out:?}");
+    let left = audio.ring.len();
+    audio.render(&mut out, 40_000);
+    assert_eq!((out, audio.ring.len()), ([0.0; 20], left), "silent and still once faded");
 }
 
 #[test]
@@ -144,8 +160,8 @@ fn after_a_seek_the_output_waits_for_a_refill_instead_of_counting_underruns() {
     *audio.attached.lock().unwrap() = true;
     audio.set_running(true);
     audio.ring.push(&[0.1; 200]);
+    audio.render(&mut [1.0; 20], 0);
     let mut out = [1.0; 10];
-    audio.render(&mut out, 0);
     audio.restart(0, 1.0);
     audio.ring.push(&[0.3; 20]);
     audio.render(&mut out, 10_000);
@@ -167,6 +183,58 @@ fn a_short_clip_plays_even_when_it_ends_before_the_refill_target() {
     audio.drained.store(true, Ordering::Release);
     let mut out = [0.0; 10];
     audio.render(&mut out, 0);
-    assert_eq!(&out[..5], &[0.2; 5]);
+    assert!(out[..5].iter().all(|&s| s > 0.0) && out[5..] == [0.0; 5], "{out:?}");
     assert_eq!(audio.underruns.load(Ordering::Relaxed), 0);
+}
+
+#[test]
+fn the_mixer_sums_its_inputs_and_applies_the_master_gain() {
+    let mixer = Mixer::default();
+    let (video, music) = (Arc::new(SessionAudio::new(1_000, 1)), Arc::new(SessionAudio::new(1_000, 1)));
+    for (audio, level) in [(&video, 0.2), (&music, 0.3)] {
+        audio.ring.push(&[level; 200]);
+        audio.set_running(true);
+        mixer.attach(audio.clone());
+    }
+    mixer.set_master(0.5);
+    let (mut out, mut scratch) = ([0.0; 20], Vec::new());
+    mixer.render(&mut out, &mut scratch, 0);
+    mixer.render(&mut out, &mut scratch, 20_000);
+    assert!(out.iter().all(|s| (s - 0.25).abs() < 1e-6), "{out:?}");
+    mixer.detach(&video);
+    mixer.render(&mut out, &mut scratch, 40_000);
+    assert!(out[0] > 0.15 && out[19] - 0.15 < 1e-6, "the detached input fades out: {out:?}");
+    mixer.render(&mut out, &mut scratch, 60_000);
+    assert!(out.iter().all(|s| (s - 0.15).abs() < 1e-6), "{out:?}");
+    let left = video.ring.len();
+    mixer.render(&mut out, &mut scratch, 80_000);
+    assert_eq!(video.ring.len(), left, "a faded, detached input is no longer pulled");
+}
+
+#[test]
+fn a_silent_input_leaves_the_mixer_at_once() {
+    let mixer = Mixer::default();
+    let audio = Arc::new(SessionAudio::new(1_000, 1));
+    audio.ring.push(&[0.5; 20]);
+    mixer.attach(audio.clone());
+    mixer.detach(&audio);
+    let (mut out, mut scratch) = ([0.0; 10], Vec::new());
+    audio.set_running(true);
+    mixer.render(&mut out, &mut scratch, 0);
+    assert_eq!((out, audio.ring.len()), ([0.0; 10], 20));
+}
+
+#[test]
+fn the_mixer_clips_instead_of_wrapping() {
+    let mixer = Mixer::default();
+    for _ in 0..2 {
+        let audio = Arc::new(SessionAudio::new(1_000, 1));
+        audio.ring.push(&[0.8; 40]);
+        audio.set_running(true);
+        mixer.attach(audio);
+    }
+    let (mut out, mut scratch) = ([0.0; 20], Vec::new());
+    mixer.render(&mut out, &mut scratch, 0);
+    mixer.render(&mut out, &mut scratch, 20_000);
+    assert_eq!(out, [1.0; 20]);
 }

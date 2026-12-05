@@ -1,8 +1,9 @@
 use protocol::{
-    Background, EngineCommand, EngineEvent,
-    MediaAction, MediaDirective, LiveService, PlaybackPhase, SessionId, StageTimer, TimerAction,
+    Background, DisplayMode, EngineCommand, EngineEvent,
+    MediaAction, MediaDirective, LiveService, MusicSource, PlaybackPhase, SessionId, StageTimer, TimerAction,
 };
 
+use super::layers::CLEAR;
 use super::*;
 
 impl Engine {
@@ -13,12 +14,18 @@ impl Engine {
                 self.autoplay = enabled;
                 return false;
             }
+            EngineCommand::SetDisplay { display: DisplayMode::Black } => {
+                program.display = DisplayMode::Live;
+                self.resuspend(ports);
+                self.show_black(ports);
+            }
             EngineCommand::SetDisplay { display } => {
                 program.display = display;
                 self.resuspend(ports);
             }
             EngineCommand::ClearLayer { layer } => self.clear_layer(layer, ports),
-            EngineCommand::ClearAll => self.clear_all(ports),
+            EngineCommand::ClearAll => self.toggle_preset(CLEAR, ports),
+            EngineCommand::ToggleBlack => self.toggle_black(ports),
             EngineCommand::RestoreClears => self.restore_clears(ports),
             EngineCommand::SetFrozen { frozen } => self.set_frozen(frozen, ports),
             EngineCommand::Media { session_id, action } => self.media(session_id, action, ports, errors),
@@ -60,6 +67,11 @@ impl Engine {
             EngineCommand::DeleteTheme { theme_id } => self.delete_theme(&theme_id),
             EngineCommand::ShowEmphasis { item_id, cue_id } => self.show_emphasis(&item_id, &cue_id, ports),
             EngineCommand::HideEmphasis => self.hide_emphasis(ports.now_ms),
+            EngineCommand::PlayMusic { source } => self.play_music(source, ports, errors),
+            EngineCommand::CloseMusic => self.close_music(ports),
+            EngineCommand::Cue { item_id, .. } | EngineCommand::GoToItem { item_id } if self.audio_item(&item_id).is_some() => {
+                self.play_music(MusicSource::Item { item_id }, ports, errors);
+            }
             EngineCommand::RefreshService => {
                 let Some(current) = self.state.service.as_ref().map(|s| s.service.clone()) else { return false };
                 let resolved = ports.store.resolve_service(&current);
@@ -116,7 +128,13 @@ impl Engine {
         ports: &mut Ports,
         errors: &mut Vec<EngineEvent>,
     ) {
-        let Some(playback) = self.state.playback.as_mut() else {
+        let state = &mut self.state;
+        let is_music = match session_id {
+            Some(id) => state.music.as_ref().is_some_and(|m| m.session_id == id),
+            None => state.playback.is_none(),
+        };
+        let target = if is_music { state.music.as_mut() } else { state.playback.as_mut() };
+        let Some(playback) = target else {
             errors.push(error("media", "No media is cued."));
             return;
         };

@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use super::{Credits, EmphasisCue};
+use super::{Credits, EmphasisCue, SongLook};
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
@@ -29,11 +29,13 @@ pub struct SongVersion {
     pub background: Option<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub cues: Vec<EmphasisCue>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub look: Option<SongLook>,
 }
 
 impl SongVersion {
     pub fn same_content(&self, other: &SongVersion) -> bool {
-        self.sections == other.sections && self.arrangement == other.arrangement && self.background == other.background && self.cues == other.cues
+        self.sections == other.sections && self.arrangement == other.arrangement && self.background == other.background && self.cues == other.cues && self.look == other.look
     }
 
     pub fn section(&self, id: &str) -> Option<&Section> {

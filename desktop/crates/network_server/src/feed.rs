@@ -41,7 +41,7 @@ fn register(shared: &Shared, peer: SocketAddr) -> Option<Registered<'_>> {
 
 pub(crate) async fn serve(stream: TcpStream, peer: SocketAddr, shared: Arc<Shared>) -> anyhow::Result<()> {
     let Some(_registered) = register(&shared, peer) else {
-        crate::refuse_websocket(stream, 503, "Too many OBS connections").await;
+        crate::client::refuse_websocket(stream, 503, "Too many OBS connections").await;
         return Ok(());
     };
     let socket = tokio_tungstenite::accept_async(stream).await?;

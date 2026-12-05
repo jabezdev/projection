@@ -51,7 +51,7 @@ test('the caret picks the slide it is in', async () => {
 });
 
 test('scripture items get one part key per verse, coded by chapter and verse', () => {
-  const item = { id: 'b', title: 'John 3:16–17', kind: { kind: 'text', data: { steps: ['For God so loved', 'the world', 'For God sent not'], captions: ['John 3:16 · KJV', 'John 3:16 · KJV', 'John 3:17 · KJV'] } } };
+  const item = { id: 'b', title: 'John 3:16–17', kind: { kind: 'text', data: { steps: ['For God so loved', 'the world', 'For God sent not'], captions: ['John 3:16 (KJV)', 'John 3:16 (KJV)', 'John 3:17 (KJV)'] } } };
   const parts = occurrences(item);
   assert.deepEqual(parts.map(p => [sectionCode(p.section), p.start, p.lines.length]), [['3:16', 0, 2], ['3:17', 2, 1]]);
   assert.equal(sectionCode({ id: 'x', kind: 'other', name: 'Vamp', lyrics: '' }), 'V');

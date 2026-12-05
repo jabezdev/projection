@@ -1,8 +1,8 @@
 use protocol::{
-    CaptureFit, LiveService, PlaybackState, ProgramState,
+    CaptureFit, LiveService, MediaFit, PlaybackState, ProgramState,
     SessionItem, SessionItemKind,
 };
-use render_engine::VideoKey;
+use render_engine::{Fit, VideoKey};
 
 mod confidence;
 mod feed;
@@ -30,6 +30,14 @@ fn active_item<'a>(program: &ProgramState, service: Option<&'a LiveService>) -> 
     service?.item(program.active_item_id.as_deref()?)
 }
 
+fn active_bible_look<'a>(program: &ProgramState, service: Option<&'a LiveService>) -> Option<&'a str> {
+    let id = program.active_item_id.as_deref()?;
+    service?.service.items.iter().find(|i| i.id == id).and_then(|i| match &i.content {
+        protocol::model::ItemContent::Scripture { look, .. } => look.as_deref(),
+        _ => None,
+    })
+}
+
 fn foreground_video(item: Option<&SessionItem>, playback: Option<&PlaybackState>) -> Option<VideoKey> {
     let item = item?;
     let playback = playback?;
@@ -41,10 +49,26 @@ fn foreground_video(item: Option<&SessionItem>, playback: Option<&PlaybackState>
     }
 }
 
-fn capture_on(item: Option<&SessionItem>, confidence: bool) -> Option<(VideoKey, bool)> {
-    let SessionItemKind::Capture { source, options } = &item?.kind else { return None };
+fn capture_on(item: Option<&SessionItem>, program: &ProgramState, confidence: bool) -> Option<(VideoKey, Fit)> {
+    let (source, options) = item?.kind.capture_input(program.active_step_index)?;
     let (shown, fit) = if confidence { (options.confidence, options.confidence_fit) } else { (options.projection, options.projection_fit) };
-    shown.then(|| (VideoKey::Capture(source.id.clone()), fit == CaptureFit::Fill))
+    shown.then(|| (VideoKey::Capture(source.id.clone()), Fit::cover(fit == CaptureFit::Fill)))
+}
+
+fn media_fit(fit: Option<MediaFit>, fallback: Fit) -> Fit {
+    match fit {
+        Some(MediaFit::Fit) => Fit::Contain,
+        Some(MediaFit::Fill) => Fit::Cover,
+        Some(MediaFit::Stretch) => Fit::Stretch,
+        None => fallback,
+    }
+}
+
+fn item_fit(item: Option<&SessionItem>, fallback: Fit) -> Fit {
+    match item.map(|i| &i.kind) {
+        Some(SessionItemKind::Image { options, .. } | SessionItemKind::Video { options, .. }) => media_fit(options.fit, fallback),
+        _ => fallback,
+    }
 }
 
 #[cfg(test)]

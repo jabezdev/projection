@@ -1,7 +1,7 @@
 use lyon::math::point;
 use lyon::path::Path;
 
-const KAPPA: f32 = 0.552_284_75;
+const KAPPA: f32 = 0.552_284_8;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct PathPoint {

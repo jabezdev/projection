@@ -28,7 +28,13 @@ const sectionFields = {
 
 export const section = v.object({ id: v.string(), kind: sectionKind, ...sectionFields, lyrics: v.string() });
 export const sectionPatch = v.object({ kind: v.optional(sectionKind), ...sectionFields, lyrics: v.optional(v.string()) });
-export const emphasisCue = v.object({ id: v.string(), themeId: v.string(), fields: v.record(v.string(), v.string()), autoOutMs: v.optional(v.number()), sectionId: v.optional(v.string()), slide: v.number() });
+export const songLook = v.object({ id: v.optional(v.string()), changes: v.optional(v.record(v.string(), v.string())) });
+const cueEffect = v.optional(v.object({ kind: v.string(), ms: v.number() }));
+export const emphasisCue = v.object({
+  id: v.string(), themeId: v.string(), fields: v.record(v.string(), v.string()), autoOutMs: v.optional(v.number()), sectionId: v.optional(v.string()), slide: v.number(),
+  unit: v.optional(v.union(v.literal("line"), v.literal("slide"), v.literal("section"))), line: v.optional(v.number()), occurrence: v.optional(v.number()), auto: v.optional(v.boolean()),
+  effects: v.optional(v.object({ in: cueEffect, hold: cueEffect, out: cueEffect })),
+});
 export const entry = v.object({ id: v.string(), sectionId: v.optional(v.string()), variation: v.optional(sectionPatch) });
 
 export const credits = v.object({
@@ -48,6 +54,8 @@ export const videoOptions = v.object({
   end_ms: v.union(v.number(), v.null()),
   volume: v.number(),
   rate_percent: v.number(),
+  fit: v.optional(v.union(v.literal("fit"), v.literal("fill"), v.literal("stretch"))),
+  advance_ms: v.optional(v.number()),
 });
 
 const fit = v.union(v.literal("fit"), v.literal("fill"));
@@ -66,9 +74,9 @@ export const itemContent = v.union(
   songContent,
   v.object({ kind: v.literal("text"), steps: v.array(v.string()) }),
   v.object({ kind: v.literal("media"), mediaId: v.string(), options: videoOptions }),
-  v.object({ kind: v.literal("presentation"), mediaId: v.optional(v.string()) }),
+  v.object({ kind: v.literal("presentation"), mediaId: v.optional(v.string()), sections: v.optional(v.array(v.object({ name: v.string(), start: v.number() }))) }),
   v.object({ kind: v.literal("capture"), options: captureOptions }),
-  v.object({ kind: v.literal("scripture"), reference: v.string(), translation: v.string(), parallel: v.optional(v.string()) }),
+  v.object({ kind: v.literal("scripture"), reference: v.string(), translation: v.string(), parallel: v.optional(v.string()), look: v.optional(v.string()) }),
   v.object({ kind: v.literal("header") }),
 );
 
@@ -119,6 +127,7 @@ export default defineSchema({
     arrangement: v.array(v.string()),
     background: v.optional(v.string()),
     cues: v.optional(v.array(emphasisCue)),
+    look: v.optional(songLook),
   })
     .index("by_uid", ["uid"])
     .index("by_song", ["songUid", "number"]),
@@ -162,6 +171,8 @@ export default defineSchema({
     title: v.string(),
     kind: mediaKind,
     hash: v.optional(v.string()),
+    tags: v.optional(v.array(v.string())),
+    defaults: v.optional(videoOptions),
     storageId: v.optional(v.id("_storage")),
     size: v.optional(v.number()),
     seq: v.number(),

@@ -11,7 +11,7 @@ use crate::scene::Scene;
 mod scaler;
 mod surface_monitor;
 
-use scaler::*;
+pub(crate) use scaler::Scaler;
 use surface_monitor::*;
 
 const FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba8Unorm;

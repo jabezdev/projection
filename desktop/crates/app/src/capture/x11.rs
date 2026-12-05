@@ -91,7 +91,7 @@ impl Backend for X11 {
             if title.is_empty() {
                 continue;
             }
-            let name = if class.is_empty() { title.clone() } else { format!("{title} — {class}") };
+            let name = if class.is_empty() { title.clone() } else { format!("{title} ({class})") };
             sources.push(CaptureSource { kind: CaptureKind::Window, id: format!("x11-window:{class}|{title}"), name });
         }
         Ok(sources)

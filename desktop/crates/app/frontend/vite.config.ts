@@ -58,6 +58,9 @@ function demoMedia(): Plugin {
 export default defineConfig({
   plugins: [react(), tailwindcss(), pdfjsAssets(), demoMedia()],
   appType: 'spa',
+  build: {
+    rolldownOptions: { output: { codeSplitting: { groups: [{ name: 'vendor', test: /node_modules\/(?!pdfjs-dist)/ }] } } },
+  },
   server: {
     port: 5174,
     strictPort: true,

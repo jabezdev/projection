@@ -1,0 +1,32 @@
+.look-card { position: relative; }
+.look-card-pick { display: grid; gap: 4px; width: 100%; padding: 3px; background: transparent; color: var(--fg-2); font-size: 12px; font-weight: 600; text-align: left; }
+.look-card-pick:hover { background: var(--bg-4); color: var(--fg-1); }
+.look-card-pick[aria-pressed=true] { background: var(--bg-4); color: var(--fg-1); box-shadow: 0 0 0 2px var(--select); }
+.look-card-tag { position: absolute; top: 7px; right: 7px; padding: 1px 6px; background: var(--select); color: var(--select-ink); font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; pointer-events: none; }
+.look-card-edit { position: absolute; right: 7px; bottom: 26px; display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; background: var(--bg-5); color: var(--fg-1); font-size: 12px; font-weight: 600; opacity: 0; transition: opacity var(--fast); }
+.look-card-edit .ui-icon { width: 13px; height: 13px; }
+.look-card:hover .look-card-edit, .look-card-edit:focus-visible { opacity: 1; }
+.look-fields { display: grid; gap: 12px; }
+.look-fields fieldset { display: grid; gap: 1px; margin: 0; padding: 0; border: 0; background: var(--seam); }
+.look-fields legend { padding: 0 0 6px; color: var(--fg-3); font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.look-field { display: grid; gap: 2px; padding: 6px 8px; background: var(--bg-2); }
+.look-field.is-changed { box-shadow: inset 3px 0 var(--select); }
+.look-field label { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: center; gap: 8px; color: var(--fg-2); font-size: 12px; }
+.look-field input:not([type]), .look-field input[list], .look-field select { min-width: 0; padding: 5px 8px; background: var(--bg-0); color: var(--fg-1); font-size: 13px; }
+.look-field input[type=color] { width: 44px; height: 24px; padding: 0; border: 0; background: transparent; }
+.look-field input[type=checkbox] { justify-self: start; }
+.look-range { display: grid; grid-template-columns: minmax(0, 1fr) 40px; gap: 8px; align-items: center; }
+.look-range output { color: var(--fg-3); font-size: 11px; text-align: right; font-variant-numeric: tabular-nums; }
+.look-note { display: flex; align-items: center; gap: 6px; padding-left: 120px; color: var(--fg-3); font-size: 11px; }
+.look-note button { padding: 0 6px; background: var(--bg-4); color: var(--fg-1); font-size: 12px; }
+.look-editor { width: min(1100px, 100%); height: min(780px, 92dvh); display: flex; flex-direction: column; background: var(--bg-2); box-shadow: 0 24px 60px #000c; }
+.look-editor-head { display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 16px; background: var(--bg-3); box-shadow: 0 1px 0 var(--seam); }
+.look-editor-head h2 { margin: 0; font-size: 17px; font-weight: 600; }
+.look-editor-head input { width: 260px; padding: 6px 9px; background: var(--bg-0); color: var(--fg-1); font-size: 14px; font-weight: 600; }
+.look-editor-hint { margin: 0; padding: 8px 16px; color: var(--fg-3); font-size: 12px; }
+.look-editor-body { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; padding: 0 16px 16px; }
+.look-editor-body > .look-fields { overflow-y: auto; }
+.look-editor-preview { align-self: start; }
+.look-editor-foot { display: flex; gap: 1px; background: var(--seam); box-shadow: 0 -1px 0 var(--seam); }
+.look-editor-foot > button { min-height: 36px; padding: 0 16px; }
+.look-editor-foot > .grow { background: var(--bg-3); }

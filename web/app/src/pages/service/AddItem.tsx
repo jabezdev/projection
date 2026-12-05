@@ -32,7 +32,7 @@ export function TranslationFields({ translation, parallel, onChange }: { transla
   return (
     <div className="flex flex-wrap gap-2 text-sm">
       <select aria-label="Translation" value={known ? translation : "__other"} onChange={(e) => onChange(e.target.value === "__other" ? "" : e.target.value, parallel)}>
-        {BUNDLED_BIBLES.map((b) => <option key={b.id} value={b.id}>{b.abbreviation} · {b.name}</option>)}
+        {BUNDLED_BIBLES.map((b) => <option key={b.id} value={b.id}>{b.name} ({b.abbreviation})</option>)}
         <option value="__other">Another Bible PALTO has…</option>
       </select>
       {!known && <input className="w-28" aria-label="Bible abbreviation" placeholder="e.g. NIV" value={translation} onChange={(e) => onChange(e.target.value.toLowerCase(), parallel)} />}
@@ -64,7 +64,7 @@ function AddScripture({ serviceId }: { serviceId: string }) {
       <input className="w-full" placeholder="John 3:16-18, Awit 23, Rom 5:8; 8:28" aria-label="Bible reference" value={reference} onChange={(e) => setReference(e.target.value)} />
       <TranslationFields translation={translation} parallel={parallel} onChange={(t, p) => { setTranslation(t); setParallel(p); }} />
       {parsed && !parsed.ok && <p className="text-sm text-variation">{parsed.error}</p>}
-      {parsed?.ok && <p className="text-sm text-muted">{scriptureTitle(reference, translation, parallel)} · PALTO shows one verse per slide</p>}
+      {parsed?.ok && <p className="text-sm text-muted">{scriptureTitle(reference, translation, parallel)}. PALTO shows one verse per slide.</p>}
       <button className="btn-primary" disabled={!parsed?.ok || !translation}>Add passage</button>
     </form>
   );

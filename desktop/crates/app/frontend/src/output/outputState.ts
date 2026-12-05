@@ -4,6 +4,7 @@ import { invoke, isTauri, listen } from '../api/tauri';
 export type TransitionKind = 'fade' | 'cut' | 'slide';
 export type Easing = 'linear' | 'ease' | 'ease_in' | 'ease_out' | 'ease_in_out';
 export type TransitionDirection = 'left' | 'right' | 'up' | 'down';
+export type Look = { id: string; name: string; changes: Record<string, string> };
 export type OutputConfig = {
   version?: number;
   font: string; size: number; weight: number; italic: boolean; caps: boolean;
@@ -19,6 +20,9 @@ export type OutputConfig = {
   confidenceSize: number; confidenceFont: string; confidenceLineHeight: number; confidenceCaps: boolean;
   confidenceClock: boolean; confidenceTape: boolean; confidenceTransition: number;
   logoPath: string;
+  bibleLooks: Look[];
+  looks: Look[];
+  defaultLook: string;
 };
 export const defaultOutputConfig: OutputConfig = {
   font: 'Geist', size: 6, weight: 800, italic: false, caps: false, color: '#ffffff', align: 'center', vertical: 'bottom',
@@ -31,6 +35,21 @@ export const defaultOutputConfig: OutputConfig = {
   confidenceSize: 4, confidenceFont: 'Geist', confidenceLineHeight: 1.35, confidenceCaps: false,
   confidenceClock: true, confidenceTape: true, confidenceTransition: 250,
   logoPath: '',
+  bibleLooks: [
+    { id: 'bible-lower-third', name: 'Lower third', changes: { vertical: 'bottom', align: 'left', size: '3.6', weight: '600', marginX: '6', marginY: '6', lineHeight: '1.3', boxColor: '#000000', boxOpacity: '70' } },
+    { id: 'bible-big-centered', name: 'Big centered', changes: { vertical: 'center', size: '6.5', lineHeight: '1.15', textShadow: 'true', shadowSize: '16', shadowOpacity: '85' } },
+    { id: 'bible-clean-white', name: 'Clean white', changes: { vertical: 'center', size: '4.6', weight: '600', color: '#111111', boxColor: '#ffffff', boxOpacity: '92', lineHeight: '1.3' } },
+    { id: 'bible-reading', name: 'Reading', changes: { vertical: 'center', align: 'left', size: '4.2', weight: '500', marginX: '10', lineHeight: '1.45' } },
+  ],
+  looks: [
+    { id: 'standard', name: 'Standard', changes: {} },
+    { id: 'bold-caps', name: 'Bold caps', changes: { weight: '900', caps: 'true', size: '6.5', letterSpacing: '1' } },
+    { id: 'lower-third', name: 'Lower third', changes: { vertical: 'bottom', align: 'left', size: '4.2', marginY: '6', boxOpacity: '70', boxColor: '#000000' } },
+    { id: 'soft-shadow', name: 'Soft shadow', changes: { weight: '600', textShadow: 'true', shadowSize: '18', shadowOpacity: '90' } },
+    { id: 'hymn', name: 'Hymn', changes: { font: 'Georgia', weight: '400', lineHeight: '1.35', vertical: 'center' } },
+    { id: 'outlined', name: 'Outlined', changes: { textOutline: 'true', outlineWidth: '4', caps: 'true' } },
+  ],
+  defaultLook: 'standard',
 };
 export const shaderPresets = [{ name: 'gradient', title: 'Gradient (animated)' }, { name: 'aurora', title: 'Aurora (animated)' }, { name: 'bokeh', title: 'Bokeh lights (animated)' }] as const;
 const prefix = 'magi.output.';

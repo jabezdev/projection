@@ -64,6 +64,7 @@ pub struct AppConfig {
     pub osc_allowed: Vec<String>,
     pub capture_method: String,
     pub media_autoplay: bool,
+    pub master_volume: u8,
     pub decoder_chosen: bool,
     pub system_check_version: String,
 }
@@ -81,6 +82,7 @@ impl Default for AppConfig {
             osc_allowed: Vec::new(),
             capture_method: String::new(),
             media_autoplay: true,
+            master_volume: 100,
             decoder_chosen: false,
             system_check_version: String::new(),
         }
@@ -153,6 +155,18 @@ pub fn set_media_autoplay(config: tauri::State<ConfigStore>, state: tauri::State
     state.send(core_engine::EngineCommand::SetAutoplay { enabled })
 }
 
+#[tauri::command]
+pub fn get_master_volume(config: tauri::State<ConfigStore>) -> u8 {
+    config.get().master_volume
+}
+
+#[tauri::command]
+pub fn set_master_volume(config: tauri::State<ConfigStore>, media: tauri::State<std::sync::Arc<crate::output::media::NativeMedia>>, volume: u8) -> Result<(), String> {
+    let volume = volume.min(100);
+    media.set_master(volume);
+    config.update(|c| c.master_volume = volume).map(|_| ())
+}
+
 pub const DATA_DIR_ENV: &str = "PALTO_DATA_DIR";
 
 pub fn data_dir(new_data_dir: std::path::PathBuf) -> std::path::PathBuf {
@@ -203,7 +217,7 @@ pub fn set_output_state(state: tauri::State<OutputState>, app: tauri::AppHandle,
         feed.refresh();
     }
     if let Some(state) = app.try_state::<crate::AppState>() {
-        if state.db.fitter.set_style(scene::lyric_style(&value)) {
+        if state.db.fitter.set_config(&value) {
             let _ = state.send(protocol::EngineCommand::RefreshService);
         }
     }

@@ -11,7 +11,9 @@ mod cues;
 mod media;
 mod layers;
 mod motion;
+mod music;
 mod stage;
+mod timing;
 
 #[derive(Default)]
 struct FakeAssets {
@@ -87,6 +89,7 @@ fn image_item(id: i64, path: &str) -> SessionItem {
         title: None,
         kind: SessionItemKind::Image {
             path: path.to_string(),
+            options: Default::default(),
         },
     }
 }
@@ -125,6 +128,9 @@ impl Harness {
     }
     fn playback(&self) -> &PlaybackState {
         self.engine.snapshot().playback.as_ref().expect("a cued media session")
+    }
+    fn music(&self) -> &PlaybackState {
+        self.engine.snapshot().music.as_ref().expect("music playing")
     }
     fn take_directives(&mut self) -> Vec<MediaDirective> {
         std::mem::take(&mut self.media.directives)

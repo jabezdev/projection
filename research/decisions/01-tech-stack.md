@@ -132,8 +132,8 @@ Old apps that depended on QuickTime/DirectShow codec packs (EasyWorship, K-Lite)
 
 | Decision | Main options | Leaning of the market |
 |---|---|---|
-| Runtime | Electron · Tauri · native per OS · .NET · JVM · Qt · Rust GPU · web | Indies: Electron; commercial: native + shared core; newest indies moving to Tauri/Rust/Qt for size |
-| Renderer | HTML/CSS · own GPU engine · Skia/Qt Quick/wgpu | HTML for flexibility; GPU engines where 4K, many outputs and NDI matter |
-| Video | Chromium · FFmpeg · VLC · mpv · OS media | Bundled FFmpeg or mpv replacing codec-pack dependence |
-| Storage | SQLite · JSON files · per-song files · cloud | SQLite + FTS5 for libraries; JSON for settings |
-| Updates | electron-updater · Sparkle · Tauri · custom | Signed auto-update with beta channel |
+| Runtime | Electron, Tauri, native per OS, .NET, JVM, Qt, Rust GPU, web | Indies: Electron; commercial: native + shared core; newest indies moving to Tauri/Rust/Qt for size |
+| Renderer | HTML/CSS, own GPU engine, Skia/Qt Quick/wgpu | HTML for flexibility; GPU engines where 4K, many outputs and NDI matter |
+| Video | Chromium, FFmpeg, VLC, mpv, OS media | Bundled FFmpeg or mpv replacing codec-pack dependence |
+| Storage | SQLite, JSON files, per-song files, cloud | SQLite + FTS5 for libraries; JSON for settings |
+| Updates | electron-updater, Sparkle, Tauri, custom | Signed auto-update with beta channel |

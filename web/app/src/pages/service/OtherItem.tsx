@@ -12,8 +12,8 @@ const KINDS = {
   header: ["Section", FileText],
   text: ["Text", Type],
   media: ["Media", Film],
-  presentation: ["Slides · added in PALTO", Presentation],
-  capture: ["Screen capture · set up in PALTO", Monitor],
+  presentation: ["Slides, added in PALTO", Presentation],
+  capture: ["Screen capture, set up in PALTO", Monitor],
   scripture: ["Bible passage", BookOpen],
   song: ["Song", FileText],
 } as const;
@@ -27,14 +27,14 @@ export function OtherItem({ item, isFirst, isLast }: { item: Item; isFirst: bool
   const itemId = item.id;
   const [label, Icon] = KINDS[item.kind];
   const editable = item.kind === "text" || item.kind === "scripture";
-  const detail = item.kind === "text" ? `${label} · ${item.steps.length} slide${item.steps.length === 1 ? "" : "s"}` : item.kind === "media" && item.media ? `${label} · ${item.media.kind}` : label;
+  const detail = item.kind === "text" ? `${label}, ${item.steps.length} slide${item.steps.length === 1 ? "" : "s"}` : item.kind === "media" && item.media ? `${label}, ${item.media.kind}` : label;
   return (
     <div className="rounded-xl border border-line bg-card/60 text-sm">
       <div className="flex items-center gap-3 px-3 py-2">
         <span className={`grid size-8 shrink-0 place-items-center rounded-lg ${item.kind === "scripture" ? "bg-[#c9a24a22] text-[#c9a24a]" : "bg-hover text-muted"}`}><Icon size={15} /></span>
         <button className="min-w-0 flex-1 text-left disabled:cursor-default" disabled={!editable} onClick={() => setOpen(!open)} aria-expanded={editable ? open : undefined}>
           <span className="block truncate font-medium">{item.title}</span>
-          <span className="text-xs text-faint">{detail}{editable && (open ? " · close" : " · edit")}</span>
+          <span className="meta-list text-xs text-faint"><span>{detail}</span>{editable && <span>{open ? "Close" : "Edit"}</span>}</span>
         </button>
         <button className="btn-icon" disabled={isFirst} aria-label="Move up" onClick={() => safe(moveItem)({ itemId, direction: -1 })}><ArrowUp size={15} /></button>
         <button className="btn-icon" disabled={isLast} aria-label="Move down" onClick={() => safe(moveItem)({ itemId, direction: 1 })}><ArrowDown size={15} /></button>

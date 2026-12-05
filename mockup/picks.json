@@ -1,0 +1,152 @@
+{
+  "operator-layout": {
+    "pick": "v0-current",
+    "feedback": "Keep the current three-column operator screen. Iterate on the right column only (topic outputs-column)."
+  },
+  "outputs-column": {
+    "pick": "v2-keypad",
+    "feedback": "Go with v2-keypad. Move the timer back into the Timer and notes section (keep that section right under confidence, not pinned to the bottom). Put an Audio control where the timer was, separate from the video/media transport. Round 2: outputs-column-r2."
+  },
+  "outputs-column-r2": {
+    "pick": "v2-audio-mixer",
+    "feedback": "Timer and notes go inside the Confidence area, with a multiline note. Audio is taller: selector and controls on top, vertical faders Video / Music / Master below; Video goes gray when no video but stays. Projection keys: drop Audio; row 1 Logo, Black, Clear, Freeze; row 2 Restore, Words, Background, Messages, Graphics; equal spacing. Next round: one variant only."
+  },
+  "library": {
+    "pick": "v2-sidebar"
+  },
+  "schedule-column": {
+    "pick": "v0-current",
+    "notes": {
+      "v3-inspector": "Keep the inspector: open an item there to edit words and rearrange quickly. Join it with v0."
+    },
+    "feedback": "Keep v0's succinct list with clickable part keys (it must not take over the middle column's role) and add v3's inspector. v0 is too flat end-to-end: unclear where a section starts and ends, which items belong to it, and where each song part (verse, chorus) starts. Round 2: schedule-column-r2, variants on showing ownership/grouping."
+  },
+  "schedule-column-r2": {
+    "pick": "v1-nested-boxes",
+    "feedback": "Go with v1-nested-boxes. Drop the Next highlight; show only what is on air. Round 3 develops the whole left column as four cohesive topics: service selector and date (top), the schedule list, the inspector, and the bottom tools (Library, Bible, Themes, Search, Settings)."
+  },
+  "library-r2": {
+    "pick": "v2-inspector-tabs",
+    "feedback": "Go with the inspector with tabs. Last round for the library: library-r3."
+  },
+  "song-editor": {
+    "pick": "v1-plain-text",
+    "feedback": "Paste the full lyrics; parts (verse, pre-chorus, chorus) are found automatically; keep the order. Also want graphics edited on the slide like v5. Round 2: song-editor-r2."
+  },
+  "song-editor-r2": {
+    "pick": "v5-screen-first",
+    "feedback": "Screen first, but not a split screen: pages like DaVinci Resolve. Page 1 is the lyrics text; page 2 is the animated text over the baseline lyrics. Keep the simple parts list from the original pick on the left. Round 3: song-editor-r3."
+  },
+  "schedule-r3-header": {
+    "pick": "v3-compact-progress",
+    "feedback": "One line + progress is most sensible, but simplify further: remove the progress bar."
+  },
+  "schedule-r3-list": {
+    "pick": "v1-ruled-rows",
+    "feedback": "Section box with ruled rows is okay; make it minimal and cute."
+  },
+  "schedule-r3-inspector": {
+    "pick": "v4-quick-bar",
+    "feedback": "Quick bar: it is mostly for quick fixes like typos, so changes must apply really quickly."
+  },
+  "schedule-r3-footer": {
+    "pick": "v2-tab-bar",
+    "feedback": "Tool bar + status."
+  },
+  "schedule-r4": {
+    "pick": "v2-fix-whats-live",
+    "feedback": "Go with v2. Single click on a part (or item) opens it in the quick panel without cueing; double-click puts it on air, so the operator can hunt around without cueing by accident. Drop the right-click hint line. Bring back thumbnails and use better icons."
+  },
+  "library-r3": {
+    "pick": "v3-type-tabs",
+    "feedback": "Final: tabs follow the type of item. Build this."
+  },
+  "song-editor-r3": {
+    "pick": "v3-three-steps",
+    "feedback": "Words → Look → Graphics. Look: pick a premade theme, every Projection setting (font etc.) is here too, make my own themes, edit a theme for this song only. Settings just picks the default look. Graphics: show the song look under the graphics; use a timeline like v2, but a slide can have several graphics and a graphic may not be tied to a part. Round 4 in two parts: look and graphics."
+  },
+  "schedule-r5": {
+    "pick": "v2-bigger-rows",
+    "feedback": "Put v1 and v2 together (bigger rows with click-to-edit, double-click-to-show). Move '✕ back to live' to the right side of the quick panel. Clicking a song's thumbnail should change its background video."
+  },
+  "song-editor-r4-look": {
+    "pick": "v5-theme-editor",
+    "feedback": "Mix v5 and v1: themes on the left like v1, and each one opens the shared theme editor (v5) in a popup to edit it for every song. Keep the full panel on the right; changes there are for this song only, with a clear note saying so."
+  },
+  "song-editor-r4-graphics": {
+    "pick": "v4-cue-stack",
+    "feedback": "Join v3 zoom to lines and v4 cue list: edit a list of cues, then put them on the timeline at the bottom. Each placed cue either fires automatically when its slide or section is clicked, or sits there without firing (by hand). That setting must be there."
+  },
+  "song-editor-r5-look": {
+    "pick": "v1-banner",
+    "feedback": "Go with v1. Remove every middle dot. Drop the bottom back/next buttons. Move Save as new theme (and save/reset) to the bottom of the right styling panel. Instead of the top banner of differences, put a small note under each changed setting showing the theme value. On theme thumbnails: Edit appears on hover inside the thumbnail, Default is a tag at the top right. Keep + New."
+  },
+  "song-editor-r5-graphics": {
+    "pick": "v1-list-and-timeline",
+    "feedback": "Go with v1. Add preview controls (play, pause, reset, in, out). Describe each graphic as three phases: In effect, Hold (what runs while it stays up, and for how long), Out effect. No middle dots."
+  },
+  "song-editor-r6-look": {
+    "pick": "v1-applied",
+    "feedback": "Final. Looks good."
+  },
+  "song-editor-r6-graphics": {
+    "pick": "v1-under-slide",
+    "feedback": "Final: player under the slide."
+  },
+  "slides-column": {
+    "pick": "v3-spine",
+    "feedback": "Keep the left gutters. First gutter is the Section. Second gutter is the part of the song (Verse, Chorus, etc.) on a per-song basis. Retain current line-by-line as the default with horizontal part labels removed since parts are now in the second gutter."
+  },
+  "slide-cards-r1-song": {
+    "pick": "v3-cue-lane",
+    "feedback": "Go with #3 (bracket and cue lane)."
+  },
+  "slide-cards-r1-text": {
+    "pick": "v0-current",
+    "feedback": "Keep current line-by-line as default, and allow toggling to screens (v2)."
+  },
+  "slide-cards-r1-bible": {
+    "pick": "v1-verse-gutter",
+    "feedback": "Go with #1 (verse gutter, two translations) and also allow toggling to the screens view (v3)."
+  },
+  "slide-cards-r1-image": {
+    "pick": "v3-quick-options",
+    "feedback": "Go with #3 (thumbnail and options)."
+  },
+  "slide-cards-r1-slides": {
+    "pick": "v0-current",
+    "feedback": "Current grid that can be resized (S/M/L), plus allow sections on the slides (e.g. Intro, Point 1, etc.)."
+  },
+  "slide-cards-r1-video": {
+    "pick": "v2-trim-row",
+    "feedback": "Go with #2 (row with trim bar)."
+  },
+  "slide-cards-r1-audio": {
+    "pick": "v1-music-row",
+    "feedback": "Go with #1 (music row)."
+  },
+  "slide-cards-r1-capture": {
+    "pick": "v3-source-keys",
+    "feedback": "Go with #3 (source switcher), combined with the settings and config from #1 (signal lamp, resolution, Fit/Fill, Projection/Confidence)."
+  },
+  "slide-cards-r2-text": {
+    "pick": "v1-title-toggle",
+    "feedback": "Okay: lines by default with a Lines / Screens toggle."
+  },
+  "slide-cards-r2-bible": {
+    "pick": "v1-verses-and-screens",
+    "feedback": "Okay: verse gutter by default with a Verses / Screens toggle."
+  },
+  "slide-cards-r2-slides": {
+    "pick": "v2-section-gutter",
+    "feedback": "Use the one with the section gutter."
+  },
+  "slide-cards-r2-capture": {
+    "pick": "v2-switcher-and-panel",
+    "feedback": "Go with #2: switcher on the left, live config on the right."
+  },
+  "slides-column-r2": {
+    "pick": "v1-section-and-parts",
+    "feedback": "Number 1. Built in the real app."
+  }
+}

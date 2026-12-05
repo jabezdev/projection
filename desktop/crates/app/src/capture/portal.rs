@@ -188,7 +188,7 @@ fn stream(node: u32, fd: OwnedFd, slot: &FrameSlot, stopped: pw::channel::Receiv
             let mut copy = pixels.to_vec();
             if matches!(video_format, VideoFormat::RGBx | VideoFormat::RGBA) {
                 for row in copy.chunks_exact_mut(stride) {
-                    for pixel in row[..width as usize * 4].chunks_exact_mut(4) {
+                    for pixel in row[..width as usize * 4].as_chunks_mut::<4>().0 {
                         pixel.swap(0, 2);
                     }
                 }

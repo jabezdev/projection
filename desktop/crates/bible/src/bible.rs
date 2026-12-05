@@ -64,21 +64,34 @@ impl Bible {
             return Vec::new();
         }
         let phrase = words.join(" ");
-        let (mut exact, mut loose) = (Vec::new(), Vec::new());
+        let enough = if words.len() >= 3 { words.len() - 1 } else { words.len() };
+        let mut tiers: [Vec<&Verse>; 3] = Default::default();
         for v in &self.verses {
             let text = fold(&v.text);
-            if text.contains(&phrase) {
-                exact.push(v);
-                if exact.len() >= limit {
-                    break;
+            let tier = if text.contains(&phrase) {
+                0
+            } else {
+                let found = words.iter().filter(|w| text.split(|c: char| !c.is_alphanumeric()).any(|t| t.starts_with(w.as_str()))).count();
+                match found {
+                    n if n == words.len() => 1,
+                    n if n >= enough => 2,
+                    _ => continue,
                 }
-            } else if loose.len() < limit && words.iter().all(|w| text.contains(w.as_str())) {
-                loose.push(v);
+            };
+            if tiers[tier].len() < limit {
+                tiers[tier].push(v);
+            }
+            if tiers[0].len() >= limit {
+                break;
             }
         }
-        exact.extend(loose);
-        exact.truncate(limit);
-        exact
+        let mut found: Vec<&Verse> = tiers.into_iter().flatten().collect();
+        found.truncate(limit);
+        found
+    }
+
+    pub fn verse_counts(&self, book: u8) -> Vec<u16> {
+        (1..=self.last_chapter(book)).map(|c| self.chapter(book, c).last().map_or(0, |v| v.verse)).collect()
     }
 
     pub fn to_tsv_gz(&self) -> Result<Vec<u8>> {

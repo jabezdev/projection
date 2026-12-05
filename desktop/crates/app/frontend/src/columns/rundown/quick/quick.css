@@ -1,0 +1,21 @@
+.quick-panel { display: grid; gap: 7px; flex-shrink: 0; margin: 6px; padding: 8px 10px 10px; border: 2px solid var(--preview); background: var(--bg-3); }
+.quick-panel.is-empty p { margin: 0; color: var(--fg-3); font-size: 11px; }
+.quick-panel > header { display: flex; align-items: center; gap: 6px; min-width: 0; min-height: 22px; }
+.quick-panel > header > strong { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 11px; font-weight: 650; letter-spacing: .05em; text-transform: uppercase; }
+.quick-panel > header > strong > span { margin-left: 8px; color: var(--fg-2); font-weight: 550; }
+.quick-panel > header > .lamp { width: 7px; height: 7px; margin: 0 3px; }
+.quick-tabs { display: flex; flex-wrap: wrap; gap: 1px; background: var(--seam); align-self: start; justify-self: start; }
+.quick-tabs > button { min-width: 30px; height: 24px; padding: 0 7px; background: var(--bg-3); color: var(--fg-2); font-size: 11px; font-weight: 600; }
+.quick-tabs > button:hover { background: var(--bg-4); color: var(--fg-1); }
+.quick-tabs > button[aria-selected=true] { background: var(--preview); color: var(--preview-ink); }
+.quick-words { width: 100%; min-height: 44px; max-height: 140px; padding: 6px 8px; resize: vertical; background: var(--bg-1); color: var(--fg-1); font: inherit; font-size: 13px; line-height: 1.4; }
+.quick-words[readonly] { color: var(--fg-2); }
+.quick-tools { display: flex; flex: none; gap: 1px; margin-left: auto; background: var(--seam); }
+.quick-tools > button { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 9px; background: var(--bg-4); color: var(--fg-2); font-size: 11px; }
+.quick-tools > button:hover { background: var(--bg-5); color: var(--fg-1); }
+.quick-tools .ui-icon { width: 12px; height: 12px; }
+.quick-panel.is-empty > header > strong { color: var(--fg-2); }
+.quick-note { margin: 0; color: var(--fg-3); font-size: 11px; }
+.quick-words-wrap { position: relative; display: grid; }
+.quick-state { position: absolute; right: 8px; bottom: 6px; padding: 0 5px; background: var(--bg-2); color: var(--fg-3); font-size: 10px; pointer-events: none; }
+.quick-state.is-saved { color: var(--preview); }

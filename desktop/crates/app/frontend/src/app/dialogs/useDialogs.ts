@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import type { Service, ServiceItem, Song } from '../../api/models';
-import type { PartEdit } from '../../modals/part-editor/PartEditor';
 import type { Theme } from '../../api/motion';
 import { invoke } from '../../api/tauri';
 import { headerItem } from '../../service/serviceItems';
@@ -8,14 +7,12 @@ import { overlayOpen } from '../../ui/overlayOpen';
 import type { Destination, Insertion, Operator } from '../operator';
 
 export type SongEditing = { song?: Song; destination?: Destination };
-export type PartEditing = PartEdit & { original: ServiceItem; serviceId: string };
 export type ItemEditing = { item: ServiceItem; serviceId: string; creating?: Destination };
 
 export function useDialogs({ live, serviceRef, catalog }: Operator) {
   const [settings, setSettings] = useState<{ tab?: string } | null>(null);
   const [library, setLibrary] = useState(false);
   const [songEditor, setSongEditor] = useState<SongEditing | null>(null);
-  const [partEditor, setPartEditor] = useState<PartEditing | null>(null);
   const [itemEditor, setItemEditor] = useState<ItemEditing | null>(null);
   const [details, setDetails] = useState<Service | null>(null);
   const [insertion, setInsertion] = useState<Insertion | null>(null);
@@ -49,18 +46,13 @@ export function useDialogs({ live, serviceRef, catalog }: Operator) {
     if (!service) return;
     setItemEditor({ item: headerItem('New section'), serviceId: service.id, creating: { serviceId: service.id, after } });
   }
-  function editPart(part: PartEdit) {
-    const service = serviceRef.current;
-    const item = service?.items.find(i => i.id === part.itemId);
-    if (service && item) setPartEditor({ ...part, original: structuredClone(item), serviceId: service.id });
-  }
   async function editLibrarySong(id: string) { setSongEditor({ song: await invoke<Song>('get_song', { id }) }); }
 
   return {
-    settings, setSettings, library, setLibrary, songEditor, setSongEditor, partEditor, setPartEditor, itemEditor, setItemEditor,
+    settings, setSettings, library, setLibrary, songEditor, setSongEditor, itemEditor, setItemEditor,
     details, setDetails, insertion, setInsertion, slides, setSlides, quickSearch, setQuickSearch, bible, setBible,
     themes, setThemes, themeEditor, setThemeEditor,
-    openLibrary, openQuickSearch, openService, openInsert, addSection, editPart, editLibrarySong,
+    openLibrary, openQuickSearch, openService, openInsert, addSection, editLibrarySong,
   };
 }
 

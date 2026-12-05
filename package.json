@@ -3,6 +3,13 @@
   "private": true,
   "scripts": {
     "dev": "bun run --cwd desktop/crates/app dev",
-    "dev:ui": "bun run --cwd desktop/crates/app/frontend dev --port 5175"
+    "dev:ui": "bun run --cwd desktop/crates/app/frontend dev --port 5175",
+    "mockup": "bun run --cwd mockup dev",
+    "check": "bun run check:ui && bun run check:rust && bun run check:web && bun run check:mockup",
+    "check:ui": "bun run --cwd desktop/crates/app/frontend check",
+    "check:rust": "cd desktop && cargo clippy --workspace --all-targets -- -D warnings && cd ../obs && cargo clippy --all-targets -- -D warnings",
+    "check:web": "bun run --cwd web typecheck && bun run --cwd web test",
+    "check:mockup": "bun run --cwd mockup check",
+    "test:rust": "cd desktop && cargo test --workspace"
   }
 }

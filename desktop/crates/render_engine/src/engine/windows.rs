@@ -22,6 +22,24 @@ impl RenderEngine {
         }
     }
 
+    pub fn set_canvas(&self, role: OutputRole, canvas: Option<(u32, u32)>) {
+        let mut canvases = self.canvases.lock().expect("canvases poisoned");
+        match canvas {
+            Some(canvas) => canvases.insert(role, canvas),
+            None => canvases.remove(&role),
+        };
+        drop(canvases);
+        self.resize_preview(role);
+        if let Some(worker) = self.outputs.get(&role) {
+            worker.set_canvas(canvas);
+        }
+    }
+
+    pub fn canvas_size(&self, role: OutputRole) -> Option<(u32, u32)> {
+        let placed = self.canvases.lock().expect("canvases poisoned").contains_key(&role);
+        placed.then(|| self.content_size(role))
+    }
+
     pub fn set_shown(&self, role: OutputRole, shown: bool) {
         if let Some(worker) = self.outputs.get(&role) {
             worker.set_shown(shown);

@@ -287,7 +287,7 @@ mod tests {
         let template = motion::presets::all().into_iter().next().expect("a preset");
         let fields = [("line".to_string(), "Amazing grace how sweet".to_string())].into_iter().collect();
         let started = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).expect("clock").as_millis() as i64 - 10_000;
-        let input = crate::scene::MotionSceneInput { template, region: motion::Region::In, region_started_ms: started, preview_time: None, fields, out_at_ms: None };
+        let input = crate::scene::MotionSceneInput { template, region: motion::Region::In, region_started_ms: started, preview_time: None, fields, out_at_ms: None, effects: Default::default() };
         previews.set_scene(PreviewTarget::Projection, Scene::Main(MainScene { motion: Some(input), ..Default::default() }));
         let (_, snapshot) = received.recv_timeout(Duration::from_secs(5)).expect("a preview");
         let image = image::load_from_memory(&snapshot.jpeg).expect("decodes").to_rgb8();

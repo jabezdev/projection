@@ -60,8 +60,8 @@ impl GlyphAtlas {
         let (width, height) = (image.placement.width, image.placement.height);
         let coverage: Vec<u8> = match image.content {
             SwashContent::Mask => image.data,
-            SwashContent::Color => image.data.chunks_exact(4).map(|p| p[3]).collect(),
-            SwashContent::SubpixelMask => image.data.chunks_exact(4).map(|p| p[1]).collect(),
+            SwashContent::Color => image.data.as_chunks::<4>().0.iter().map(|p| p[3]).collect(),
+            SwashContent::SubpixelMask => image.data.as_chunks::<4>().0.iter().map(|p| p[1]).collect(),
         };
         let allocation = self
             .allocator

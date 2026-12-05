@@ -54,10 +54,10 @@ function ServiceHeader({ service }: { service: Service }) {
     return (
       <div>
         <h1 className="text-2xl font-bold tracking-tight">{service.title}</h1>
-        <p className="text-sm text-muted">
-          {formatWhen(service.scheduledAtMs)}
-          {service.leaderName && ` · led by ${service.leaderName}`}
-          {past && " · past"}
+        <p className="meta-list text-sm text-muted">
+          <span>{formatWhen(service.scheduledAtMs)}</span>
+          {service.leaderName && <span>Led by {service.leaderName}</span>}
+          {past && <span>Past</span>}
         </p>
       </div>
     );
@@ -119,7 +119,7 @@ function Lyrics({ service }: { service: Service }) {
             <h2 className="text-lg font-semibold">{item.title}</h2>
             {item.key && <span className="text-sm text-muted">Key of {item.key}</span>}
             <span className="ml-auto text-xs text-muted">
-              {item.entries.map(sectionCode).join(" · ")}
+              {item.entries.map(sectionCode).join(" ")}
             </span>
           </header>
           {item.notes && <p className="text-sm text-muted italic">{item.notes}</p>}

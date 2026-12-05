@@ -50,13 +50,11 @@ impl<A: Assets, M: MediaBackend, S: ServiceStore> EngineLoop<A, M, S> {
     pub fn run(mut self) {
         let mut engine = Engine::with_session_seed(crate::now_ms().max(1) as u64);
         while !self.shutdown.load(Ordering::Acquire) {
-            let first = match self.inputs.recv_timeout(POLL_INTERVAL) {
-                Ok(input) => input,
-                Err(RecvTimeoutError::Timeout) => continue,
+            let batch = match self.inputs.recv_timeout(POLL_INTERVAL) {
+                Ok(first) => std::iter::once(first).chain(self.inputs.try_iter().take(MAX_BATCH - 1)).collect(),
+                Err(RecvTimeoutError::Timeout) => Vec::new(),
                 Err(RecvTimeoutError::Disconnected) => break,
             };
-            let mut batch = vec![first];
-            batch.extend(self.inputs.try_iter().take(MAX_BATCH - 1));
 
             let mut ports = Ports {
                 assets: &self.assets,
@@ -72,6 +70,7 @@ impl<A: Assets, M: MediaBackend, S: ServiceStore> EngineLoop<A, M, S> {
                 }
                 emitted.extend(engine.handle_input(input, &mut ports));
             }
+            emitted.extend(engine.tick(&mut ports));
             if !emitted.is_empty() {
                 *self.snapshot.write().expect("snapshot lock poisoned") = engine.snapshot().clone();
                 for event in emitted {

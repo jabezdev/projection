@@ -1,0 +1,26 @@
+.capture-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(190px, 240px); background: var(--bg-2); }
+.source-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 6px; padding: 8px; align-content: start; }
+.source-tile { display: grid; gap: 4px; padding: 0 0 6px; background: var(--bg-3); text-align: left; box-shadow: 0 0 0 1px var(--seam); }
+.source-tile:hover { background: var(--bg-4); }
+.source-art { display: grid; place-items: center; height: 54px; background: linear-gradient(160deg, #23262c, #121417); color: var(--fg-3); }
+.source-art .ui-icon { width: 26px; height: 26px; }
+.source-name, .source-status { padding: 0 8px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.source-name { color: var(--fg-1); font-size: 13px; font-weight: 600; }
+.source-status { color: var(--fg-3); font-size: 11px; }
+.source-status.is-problem { color: #ff8a70; }
+.source-tile.is-picked { box-shadow: 0 0 0 2px var(--preview); }
+.source-tile.is-live { box-shadow: 0 0 0 3px var(--live); }
+.source-tile.is-live.is-picked { box-shadow: 0 0 0 3px var(--live), 0 0 0 5px var(--preview); }
+.source-tile.is-live .source-status { color: var(--live); font-weight: 700; }
+.source-panel { display: grid; gap: 8px; align-content: start; padding: 10px; box-shadow: inset 1px 0 var(--seam); }
+.source-panel small { color: var(--fg-3); font-size: 11px; }
+.source-panel-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.source-panel-head b { flex: 1; min-width: 0; color: var(--fg-1); font-size: 13px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.take-live, .remove-source { min-height: 26px; padding: 0 10px; background: var(--bg-4); color: var(--fg-1); font-size: 12px; font-weight: 600; }
+.take-live:hover, .remove-source:hover { background: var(--bg-5); }
+.remove-source { justify-self: start; color: var(--fg-2); }
+.source-list { display: grid; gap: 1px; max-height: 220px; overflow: auto; background: var(--seam); }
+.source-list button { display: flex; align-items: baseline; gap: 8px; padding: 6px 8px; background: var(--bg-3); color: var(--fg-1); font-size: 12px; text-align: left; }
+.source-list button:hover { background: var(--bg-4); }
+.source-list button span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+@container (max-width: 520px) { .capture-card, .image-card { grid-template-columns: minmax(0, 1fr); } .source-panel { box-shadow: inset 0 1px var(--seam); } .line-row.has-lane { grid-template-columns: minmax(0, 1fr) 96px; } }

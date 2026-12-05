@@ -32,7 +32,7 @@ fn merged(template: &MotionTemplate, fields: Option<HashMap<String, String>>) ->
 }
 
 fn scene(template: &MotionTemplate, region: Region, time: f32, fields: &HashMap<String, String>) -> Scene {
-    let motion = MotionSceneInput { template: template.clone(), region, region_started_ms: 0, preview_time: Some(time.max(0.0)), fields: fields.clone(), out_at_ms: None };
+    let motion = MotionSceneInput { template: template.clone(), region, region_started_ms: 0, preview_time: Some(time.max(0.0)), fields: fields.clone(), out_at_ms: None, effects: Default::default() };
     Scene::Main(MainScene { display: Display::Live, motion: Some(motion), ..MainScene::default() })
 }
 

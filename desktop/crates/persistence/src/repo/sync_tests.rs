@@ -58,7 +58,7 @@ fn a_pull_updates_clean_records_keeps_device_fields_and_skips_records_with_unpus
     let repo = repo();
     let song = grace();
     repo.insert_song(&song, 0).unwrap();
-    let mut capture = item(ItemContent::Capture { options: CaptureOptions::default(), source: Some(CaptureSource { kind: CaptureKind::Screen, id: "screen:1".into(), name: "Main".into() }) });
+    let mut capture = item(ItemContent::Capture { options: CaptureOptions::default(), source: Some(CaptureSource { kind: CaptureKind::Screen, id: "screen:1".into(), name: "Main".into() }), inputs: vec![] });
     capture.title = Some("Laptop".into());
     let svc = service("Sunday", NOV_1, vec![song_item(&song), capture.clone()]);
     repo.save_service(&svc, 0).unwrap();
@@ -113,7 +113,7 @@ fn a_remote_delete_removes_clean_records_and_spares_edited_ones() {
 #[test]
 fn template_items_keep_this_computers_slides_while_the_shared_copy_leaves_them_out() {
     let repo = repo();
-    let slides = ServiceItem { id: new_id(), title: Some("Offering".into()), notes: None, background: None, content: ItemContent::Presentation { media_id: None, slides: vec!["/media/offering.png".into()] } };
+    let slides = ServiceItem { id: new_id(), title: Some("Offering".into()), notes: None, background: None, content: ItemContent::Presentation { media_id: None, slides: vec!["/media/offering.png".into()], sections: vec![] } };
     let mut template = ServiceTemplate::sunday();
     template.parts[3].items.push(slides.clone());
     repo.save_template(&template, 0).unwrap();

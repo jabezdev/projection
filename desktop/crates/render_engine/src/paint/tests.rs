@@ -11,10 +11,11 @@ fn parses_css_hex_colors() {
 #[test]
 fn cover_crops_and_contain_letterboxes() {
     let area = Rect::new(0.0, 0.0, 1920.0, 1080.0);
-    let (rect, uv) = fit((1080, 1080), area, true);
+    let (rect, uv) = fit((1080, 1080), area, crate::scene::Fit::Cover);
     assert_eq!(rect, area);
     assert!((uv[1] - (1.0 - 1080.0 / 1920.0) / 2.0).abs() < 1e-6);
-    let (rect, uv) = fit((1080, 1080), area, false);
+    let (rect, uv) = fit((1080, 1080), area, crate::scene::Fit::Contain);
     assert_eq!((rect.x, rect.w, rect.h), (420.0, 1080.0, 1080.0));
     assert_eq!(uv, [0.0, 0.0, 1.0, 1.0]);
+    assert_eq!(fit((1080, 1080), area, crate::scene::Fit::Stretch), (area, [0.0, 0.0, 1.0, 1.0]));
 }

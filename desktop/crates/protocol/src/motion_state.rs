@@ -19,6 +19,8 @@ pub struct MotionState {
     pub out_at_ms: Option<i64>,
     #[serde(default)]
     pub fields: BTreeMap<String, String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub effects: Option<crate::model::CueEffects>,
 }
 
 impl MotionState {

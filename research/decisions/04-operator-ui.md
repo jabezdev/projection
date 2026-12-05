@@ -100,8 +100,8 @@ Common panel set: **service list**, **library/resources** (tabs per content type
 
 | Decision | Options | Market leaning |
 |---|---|---|
-| Live model | click = live · preview → live · program desk · sequential next | Commercial US: click = live with clears; open-source/EU: preview → live; newer: line-up + tally |
-| Layout | fixed 3–4 panes · dockable panels · ribbon | Fixed panes with resizable splitters; dockable is rare |
-| Navigation | mouse · section letters · clicker continuous | All three, with rebindable keys |
-| Safety | none · tally colours · live-safety lock · readiness checks | Indies innovating here |
-| Theme | OS look · dark default · many themes | Dark default |
+| Live model | click = live, preview → live, program desk, sequential next | Commercial US: click = live with clears; open-source/EU: preview → live; newer: line-up + tally |
+| Layout | fixed 3–4 panes, dockable panels, ribbon | Fixed panes with resizable splitters; dockable is rare |
+| Navigation | mouse, section letters, clicker continuous | All three, with rebindable keys |
+| Safety | none, tally colours, live-safety lock, readiness checks | Indies innovating here |
+| Theme | OS look, dark default, many themes | Dark default |

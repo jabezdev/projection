@@ -1,4 +1,4 @@
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
 use std::time::{Duration, Instant};
@@ -92,7 +92,7 @@ pub(super) fn whole() -> Clip {
     Clip { start_us: 0, end_us: None, looping: false }
 }
 
-pub(super) fn open(path: &PathBuf, options: SessionOptions) -> (MediaSession, Arc<SessionAudio>, FakeDevice) {
+pub(super) fn open(path: &Path, options: SessionOptions) -> (MediaSession, Arc<SessionAudio>, FakeDevice) {
     let audio = Arc::new(SessionAudio::new(DEVICE_RATE, CHANNELS));
     let device = FakeDevice::start(audio.clone());
     let session = MediaSession::open(path.to_str().unwrap(), options, Some(audio.clone())).expect("open");

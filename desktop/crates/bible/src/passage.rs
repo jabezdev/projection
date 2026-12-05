@@ -9,6 +9,9 @@ pub struct Slide {
     pub text: String,
     pub parallel: String,
     pub caption: String,
+    pub book: u8,
+    pub chapter: u16,
+    pub verse: u16,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -46,7 +49,7 @@ pub fn passage(bibles: &Bibles, reference: &str, translation: &str, parallel: Op
     });
     let language = primary.info.language.clone();
     let names = match &second {
-        Some(s) => format!("{} · {}", primary.info.abbreviation, s.info.abbreviation),
+        Some(s) => format!("{}, {}", primary.info.abbreviation, s.info.abbreviation),
         None => primary.info.abbreviation.clone(),
     };
     let mut slides = Vec::new();
@@ -68,12 +71,12 @@ pub fn passage(bibles: &Bibles, reference: &str, translation: &str, parallel: Op
                     .and_then(|s| s.chapter(span.book, chapter).iter().find(|v| v.verse == verse.verse).map(|v| v.text.clone()))
                     .unwrap_or_default();
                 let place = if info.single_chapter() { format!("{}", verse.verse) } else { format!("{chapter}:{}", verse.verse) };
-                slides.push(Slide { text: verse.text.clone(), parallel, caption: format!("{} {place} · {names}", info.name(&language)) });
+                slides.push(Slide { text: verse.text.clone(), parallel, caption: format!("{} {place} ({names})", info.name(&language)), book: span.book, chapter, verse: verse.verse });
             }
         }
     }
     if slides.is_empty() && warnings.is_empty() {
         warnings.push(format!("{} has no verses for {}", primary.info.abbreviation, reference.trim()));
     }
-    Passage { title: format!("{} · {names}", format_reference(&spans, &language)), slides, warning: (!warnings.is_empty()).then(|| warnings.join(". ")) }
+    Passage { title: format!("{} ({names})", format_reference(&spans, &language)), slides, warning: (!warnings.is_empty()).then(|| warnings.join(". ")) }
 }

@@ -52,14 +52,14 @@ impl Monitors {
         let Some(main) = app.get_webview_window("main") else { return false };
         let Some(outputs) = app.try_state::<NativeOutputs>() else { return false };
         let mut windows = self.windows.lock().expect("monitors poisoned");
-        if !windows.contains_key(&role) {
+        if let std::collections::hash_map::Entry::Vacant(e) = windows.entry(role) {
             if rect.is_none() {
                 return true;
             }
             match create(&main, &outputs, role) {
                 Ok(window) => {
                     log::info!("Live {} monitor started", role.label());
-                    windows.insert(role, window);
+                    e.insert(window);
                 }
                 Err(e) => {
                     log::warn!("Live {} monitor unavailable, keeping still previews: {e:#}", role.label());

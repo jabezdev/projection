@@ -10,6 +10,7 @@ impl KeepAwake {
     pub fn start() -> anyhow::Result<Self> {
         let (requests, received) = channel::<bool>();
         std::thread::Builder::new().name("keep-awake".into()).spawn(move || {
+            #[allow(clippy::default_constructed_unit_structs)]
             let mut inhibitor = platform::Inhibitor::default();
             for awake in received {
                 inhibitor.set(awake);

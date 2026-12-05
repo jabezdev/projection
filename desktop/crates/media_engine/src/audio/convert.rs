@@ -7,6 +7,7 @@ where
     T: cpal::SizedSample + cpal::FromSample<f32>,
 {
     let mut scratch = vec![0f32; 16_384];
+    let mut mix = vec![0f32; 16_384];
     let mut converter = (session != device).then(|| Converter::new(session, device));
     move |data: &mut [T], info| {
         let stamp = info.timestamp();
@@ -16,10 +17,9 @@ where
             scratch.resize(data.len(), 0.0);
         }
         let block = &mut scratch[..data.len()];
-        match (slot.try_lock().ok().as_deref().and_then(|s| s.clone()), &mut converter) {
-            (Some(audio), Some(converter)) => converter.fill(block, |input| audio.render(input, heard_at)),
-            (Some(audio), None) => audio.render(block, heard_at),
-            (None, _) => block.fill(0.0),
+        match &mut converter {
+            Some(converter) => converter.fill(block, |input| slot.render(input, &mut mix, heard_at)),
+            None => slot.render(block, &mut mix, heard_at),
         }
         for (out, &sample) in data.iter_mut().zip(block.iter()) {
             *out = T::from_sample(sample);

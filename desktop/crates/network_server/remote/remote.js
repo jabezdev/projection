@@ -9,14 +9,8 @@ let retry = 0;
 
 const storage = {
   get(key) { try { return localStorage.getItem(key); } catch { return null; } },
-  set(key, value) { try { value ? localStorage.setItem(key, value) : localStorage.removeItem(key); } catch {  } },
+  set(key, value) { try { value ? localStorage.setItem(key, value) : localStorage.removeItem(key); } catch {} },
 };
-
-const SECTIONS = {
-  verse: ['V', '#4f91e8', 'Verse'], pre_chorus: ['PC', '#efa34a', 'Pre-chorus'], chorus: ['C', '#e76774', 'Chorus'], bridge: ['BR', '#aa84df', 'Bridge'],
-  intro: ['I', '#50c6d6', 'Intro'], outro: ['O', '#ddbd53', 'Outro'], tag: ['T', '#79c56b', 'Tag'], other: ['', '#a3a8b2', 'Part'],
-};
-const KINDS = { text: 'Text', image: 'Image', video: 'Video', audio: 'Audio', presentation: 'Slides', capture: 'Screen' };
 
 function el(tag, props = {}, ...children) {
   const node = document.createElement(tag);
@@ -40,7 +34,7 @@ async function check() {
   try {
     const response = await fetch(`/api/check?token=${encodeURIComponent(token)}`);
     if (response.status === 401) { storage.set(TOKEN, null); return show('pair'); }
-  } catch {  }
+  } catch {}
   show('remote');
   connect();
 }
@@ -73,7 +67,7 @@ function connect() {
 }
 
 async function keepAwake() {
-  try { await navigator.wakeLock?.request('screen'); } catch {  }
+  try { await navigator.wakeLock?.request('screen'); } catch {}
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && socket) keepAwake(); });
 
@@ -103,42 +97,6 @@ function flash(message) {
   setTimeout(() => { if ($('error').textContent === message) $('error').textContent = ''; }, 3000);
 }
 
-function splitSlides(lyrics) {
-  const slides = [];
-  let current = [];
-  for (const line of lyrics.replace(/\r\n?/g, '\n').split('\n')) {
-    if (!line.trim()) { if (current.length) { slides.push(current.join('\n')); current = []; } }
-    else current.push(line.trim());
-  }
-  if (current.length) slides.push(current.join('\n'));
-  return slides;
-}
-
-function sectionInfo(section) {
-  const [prefix, color, label] = SECTIONS[section.kind] || SECTIONS.other;
-  const code = (section.kind === 'other' ? (section.name || '').trim().charAt(0).toUpperCase() || 'P' : prefix) + (section.number ?? '');
-  const name = section.kind === 'other' ? (section.name || label) : `${label}${section.number != null ? ` ${section.number}` : ''}`;
-  return { code, color: section.color || color, name };
-}
-
-function slidesOf(item) {
-  const kind = item?.kind;
-  if (!kind) return [];
-  if (kind.kind === 'text') {
-    if (item.song?.sections?.length) {
-      return item.song.sections.flatMap(section => {
-        const info = sectionInfo(section);
-        return splitSlides(section.lyrics).map(text => ({ text, ...info }));
-      });
-    }
-    const captions = kind.data.captions ?? [];
-    if (captions.length) return kind.data.steps.map((text, i) => ({ text, code: captions[i]?.match(/(\d+(?::\d+)?) · /)?.[1] ?? String(i + 1), color: '#c9a24a', name: captions[i] ?? '' }));
-    return kind.data.steps.map((text, i) => ({ text, code: String(i + 1), color: null, name: '' }));
-  }
-  if (kind.kind === 'presentation') return (kind.data.slides ?? []).map((_, i) => ({ text: `Slide ${i + 1}`, code: String(i + 1), color: null, name: '' }));
-  return [];
-}
-
 const items = () => state.live?.items ?? [];
 const titleOf = item => item?.title || item?.song?.title || KINDS[item?.kind?.kind] || '';
 const cueable = item => item && item.kind.kind !== 'section';
@@ -155,8 +113,12 @@ function render() {
   document.querySelectorAll('button[data-layer]').forEach(b => b.setAttribute('aria-pressed', String(!!cleared[b.dataset.layer] || (b.dataset.layer === 'slide' && display === 'clear'))));
   $('freeze').setAttribute('aria-pressed', String(frozen));
   $('freeze').textContent = frozen ? 'Frozen' : 'Freeze';
-  $('restore-clears').disabled = !state.program?.can_restore;
-  const banner = frozen ? 'Outputs are frozen' : { black: 'Projector is black', clear: 'Words are cleared', logo: 'Projector shows the logo' }[display] ?? (cleared.slide ? 'Words are cleared' : '');
+  const text = !!cleared.slide || display === 'clear';
+  const black = display === 'black' || (!!cleared.background && text && !!cleared.graphics);
+  const clear = !black && !cleared.background && text && !!cleared.graphics;
+  $('black').setAttribute('aria-pressed', String(black));
+  $('clear-all').setAttribute('aria-pressed', String(clear));
+  const banner = frozen ? 'Outputs are frozen' : black ? 'Projector is black' : display === 'logo' ? 'Projector shows the logo' : text ? 'Text is cleared' : '';
   $('display-banner').hidden = !banner;
   $('display-banner').textContent = banner;
   renderLive();
@@ -201,21 +163,21 @@ function renderLive() {
   const step = state.program?.active_step_index ?? 0;
   const slides = slidesOf(item);
   const slide = slides[step];
-  setScreen('now', item ? [titleOf(item), slide?.name].filter(Boolean).join(' · ') : 'Now', slide?.color, item ? (state.program.active_text || slide?.text || titleOf(item)) : 'Nothing on screen', !item);
+  setScreen('now', item ? [titleOf(item), slide?.name].filter(Boolean).join(': ') : 'Now', slide?.color, item ? (state.program.active_text || slide?.text || titleOf(item)) : 'Nothing on screen', !item);
   $('now-count').textContent = slides.length > 1 ? `${step + 1} / ${slides.length}` : '';
   let nextLabel = 'Next';
   let nextText = '';
   let nextColor = null;
   if (item && step + 1 < slides.length) {
     const upcoming = slides[step + 1];
-    nextLabel = upcoming.name ? `Next · ${upcoming.name}` : 'Next';
+    nextLabel = upcoming.name ? `Next: ${upcoming.name}` : 'Next';
     nextText = upcoming.text;
     nextColor = upcoming.color;
   } else {
     const following = list.slice(index + 1).find(cueable);
     if (following) {
       const first = slidesOf(following)[0];
-      nextLabel = `Next · ${titleOf(following)}`;
+      nextLabel = `Next: ${titleOf(following)}`;
       nextText = first?.text || KINDS[following.kind.kind] || '';
       nextColor = first?.color;
     }
@@ -289,7 +251,7 @@ function renderMotion() {
   const up = graphicUp(motion);
   const onAir = up ? items().find(i => i.id === motion.item_id)?.song?.cues?.find(c => c.cue.id === motion.cue_id)?.cue : null;
   $('graphics').hidden = !cues.length && !up;
-  $('graphic-name').textContent = onAir ? `On air · ${cueLabel(onAir)}` : 'Graphics';
+  $('graphic-name').textContent = onAir ? `On air: ${cueLabel(onAir)}` : 'Graphics';
   $('graphic-out').disabled = !up;
   const step = state.program?.active_step_index ?? 0;
   const ordered = [...cues].sort((a, b) => Number(b.steps.includes(step)) - Number(a.steps.includes(step)));
@@ -337,7 +299,7 @@ document.querySelectorAll('button[data-layer]').forEach(button => button.addEven
   else send('clear_layer', { layer: button.dataset.layer });
 }));
 $('clear-all').addEventListener('click', () => send('clear_all'));
-$('restore-clears').addEventListener('click', () => send('restore_clears'));
+$('black').addEventListener('click', () => send('toggle_black'));
 $('freeze').addEventListener('click', () => send('set_frozen', { frozen: !state.program?.frozen }));
 $('graphic-out').addEventListener('click', () => send('hide_emphasis'));
 $('prev').addEventListener('click', () => send('prev'));

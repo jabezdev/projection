@@ -113,7 +113,7 @@ Taken from v0.8.0 source, pull-request descriptions and the documentation site (
 - Options: highlight current verse (steps through a passage with the others dimmed), reference footer ("Book Chapter:Verse"), verse numbers on/off.
 - 0.8.0 split-screen scripture: two translations or two passages side by side; any scripture theme gets an automatic split layout; verses over about 180 characters break into parts with ellipses; swap sides; stepping moves both sides.
 - Copy scripture in YouVersion style (0.7.13).
-- Strong's: 14,700 entries (8,857 Hebrew, 5,843 Greek); Dictionary view (search by number such as H430 or G26, or by word) and a KJV Reader with Strong's-tagged words; project a definition (long entries split into slides, "H430 · 1/3"); the Strong's tab can be hidden. 0.8.0 gives Strong's its own theme kind with a built-in "Lexicon" theme (Strong's word, part of speech, page text, page counter).
+- Strong's: 14,700 entries (8,857 Hebrew, 5,843 Greek); Dictionary view (search by number such as H430 or G26, or by word) and a KJV Reader with Strong's-tagged words; project a definition (long entries split into slides, "H430, 1/3"); the Strong's tab can be hidden. 0.8.0 gives Strong's its own theme kind with a built-in "Lexicon" theme (Strong's word, part of speech, page text, page counter).
 
 ### Slides and presentations
 - Presentations tab: sermon decks written inside Crater. Each slide has title, subtitle, picture (from Media), body, left/right column text and speaker notes. Slide designs from the deck's theme: Title slide, Section divider, Title + content (default), Two columns, Quote, Picture, Blank. Slide reorder by buttons; live slide preview in the editor.

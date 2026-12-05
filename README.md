@@ -18,7 +18,7 @@ bun run dev
 - Operator UI development with the real backend: use the desktop `bun run dev` command above. Vite hot-reloads React/CSS edits in the running desktop window; frontend edits do not require rebuilding Rust.
 - Stop development with Ctrl+C; the launcher stops Tauri, Vite and Cargo together so port 5174 is released. The same launcher runs from the root and from `desktop/crates/app`.
 - Browser UI sandbox: `bun run dev:ui` from the repository root (port 5175, separate from desktop development on 5174). This loads the same React UI with seeded demo data and a separate, localStorage-backed TypeScript simulation. It does not connect to the running desktop app or share its library/settings. Native GPU output/style previews are unavailable (the monitor areas stay blank), and media import, capture, system settings, Bible data, and cloud sync have limited or no simulation. Use desktop dev mode when checking output appearance or backend behavior.
-- Tests: `cargo test --workspace`, `bun run lint && bun run test` in `frontend/`
+- Checks: `bun run check` from the root (types, lints with warnings as errors, builds, UI and web tests). Rust tests: `bun run test:rust`.
 - Protocol fixtures: `UPDATE_PROTOCOL_FIXTURES=1 cargo test -p protocol --test typescript`
 - Windows installer: `tools/build-windows.sh`, then `tools/release.sh`. Updates are signed with `~/.tauri/palto-updater.key`.
 - Data: `%APPDATA%\com.magi.projection\`, or `PALTO_DATA_DIR`.

@@ -8,9 +8,9 @@ impl Engine {
     pub(super) fn item_background(&self, item: &SessionItem) -> Option<Background> {
         match &item.kind {
             SessionItemKind::Text { .. } | SessionItemKind::Audio { .. } | SessionItemKind::Capture { .. } | SessionItemKind::Section {} => self.song_background.clone(),
-            SessionItemKind::Image { path } => Some(Background { kind: BackgroundKind::Image, path: path.clone() }),
+            SessionItemKind::Image { path, .. } => Some(Background { kind: BackgroundKind::Image, path: path.clone() }),
             SessionItemKind::Video { path, .. } => Some(Background { kind: BackgroundKind::Video, path: path.clone() }),
-            SessionItemKind::Presentation { path, slides } => {
+            SessionItemKind::Presentation { path, slides, .. } => {
                 let index = self.state.program_state.active_step_index.unwrap_or(0) as usize;
                 Some(Background { kind: BackgroundKind::Image, path: slides.get(index).unwrap_or(path).clone() })
             }

@@ -55,6 +55,12 @@ impl OutputWorker {
         self.wake();
     }
 
+    pub fn set_canvas(&self, canvas: Option<(u32, u32)>) {
+        *self.pending.canvas.lock().expect("output canvas poisoned") = canvas;
+        self.pending.redraw.store(true, std::sync::atomic::Ordering::Release);
+        self.wake();
+    }
+
     pub(super) fn wake(&self) {
         match self.events.try_send(OutputEvent::Wake) {
             Ok(()) | Err(TrySendError::Full(_)) | Err(TrySendError::Disconnected(_)) => {}

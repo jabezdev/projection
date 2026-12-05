@@ -29,7 +29,7 @@ impl Repository {
                         let steps = sections.iter().flat_map(|s| split_slides(&s.lyrics)).collect();
                         background = version.background.clone();
                         let (title, credits) = library.map(|s| (s.title, s.credits)).unwrap_or_default();
-                        song = Some(LiveSong { song_id: song_item.song_id.clone(), version_id: version.id.clone(), sections, title, credits, cues });
+                        song = Some(LiveSong { song_id: song_item.song_id.clone(), version_id: version.id.clone(), sections, title, credits, cues, look: version.look.clone() });
                         SessionItemKind::text(steps)
                     }
                     None => SessionItemKind::text(Vec::new()),
@@ -42,22 +42,23 @@ impl Repository {
                 match media.map(|m| m.kind) {
                     Some(MediaKind::Video) => SessionItemKind::Video { path, options: options.clone() },
                     Some(MediaKind::Audio) => SessionItemKind::Audio { path, options: options.clone() },
-                    _ => SessionItemKind::Image { path },
+                    _ => SessionItemKind::Image { path, options: options.clone() },
                 }
             }
-            ItemContent::Presentation { media_id, slides } => {
+            ItemContent::Presentation { media_id, slides, sections } => {
                 let source = match media_id {
                     Some(id) => self.media_file(id)?.and_then(|m| m.path),
                     None => None,
                 };
                 let path = slides.first().cloned().or(source).unwrap_or_default();
-                SessionItemKind::Presentation { path, slides: slides.clone() }
+                SessionItemKind::Presentation { path, slides: slides.clone(), sections: sections.clone() }
             }
-            ItemContent::Capture { options, source } => match source {
-                Some(source) => SessionItemKind::Capture { source: source.clone(), options: options.clone() },
-                None => SessionItemKind::text(Vec::new()),
+            ItemContent::Capture { options, source, inputs } => match (inputs.first(), source) {
+                (Some(first), _) => SessionItemKind::Capture { source: first.source.clone(), options: first.options.clone(), inputs: inputs.clone() },
+                (None, Some(source)) => SessionItemKind::Capture { source: source.clone(), options: options.clone(), inputs: Vec::new() },
+                (None, None) => SessionItemKind::text(Vec::new()),
             },
-            ItemContent::Scripture { reference, translation, parallel } => {
+            ItemContent::Scripture { reference, translation, parallel, .. } => {
                 let found = bible::passage(&self.bibles, reference, translation, parallel.as_deref());
                 fallback_title = Some(match &found.warning {
                     Some(warning) => format!("{} — {warning}", found.title),

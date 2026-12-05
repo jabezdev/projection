@@ -86,7 +86,7 @@ for (const decoder of decoders) {
       return `| ${name} | ${(stage.count / elapsed).toFixed(1)} | ${stage.meanMs.toFixed(2)} | ${stage.maxMs.toFixed(2)} |`;
     });
     const report = [
-      `## ${basename(video)} · decoder setting: ${decoder}`,
+      `## ${basename(video)}, decoder setting: ${decoder}`,
       '',
       `- Machine: ${cpus()[0]?.model ?? 'unknown CPU'} (${cores} threads), ${(totalmem() / 2 ** 30).toFixed(1)} GB, ${process.platform}`,
       `- GPU: ${adapter}`,

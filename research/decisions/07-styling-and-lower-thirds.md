@@ -48,7 +48,7 @@
 | Shrink to fit box | Crater, ZionWorx (reflow when size changes), SoftProjector (renders text to image), EpicWorship, Praisenter (Reduce only / Best fit), FreeShow (shrinkToFit, growToFit) |
 | Uniform size across item vs per slide | Quelea option |
 | Max lines + minimum size | LyricDisplay (default 3 lines, 24 px floor; shrinks without changing slide breaks), SongBeamer (separate for NDI), FreeShow output styles |
-| Binary search fit | CEF Lyrics (7 steps, `em` = min(w, h·16/9)/100), OpenLP textFit.js, theopenpresenter column fit |
+| Binary search fit | CEF Lyrics (7 steps, `em` = min(w, h,16/9)/100), OpenLP textFit.js, theopenpresenter column fit |
 | Resolution independent | VideoPsalm (prepare 4:3, show 16:9), ZionWorx (scales with display height), Crater (positions in %), EpicWorship 1000-unit canvas |
 
 ## 7.4 Theme editors
@@ -91,8 +91,8 @@
 
 | Decision | Options | Market leaning |
 |---|---|---|
-| Style scope | global · themes by type · cascade · slide templates · per-output looks | Themes by type with per-output looks is where the market is going |
-| Editor | settings form · wizard · layered canvas | Canvas editor with auto-layout for lower thirds |
-| Fitting | fixed size · shrink-to-fit · max lines per output | Shrink-to-fit + per-output max lines |
-| Lower thirds | none · template · dedicated output · animated graphics | Template per stream output, with alpha |
-| Transitions | cut · fade · catalogue · text animation | Crossfade done well beats a large catalogue; reduce-motion option |
+| Style scope | global, themes by type, cascade, slide templates, per-output looks | Themes by type with per-output looks is where the market is going |
+| Editor | settings form, wizard, layered canvas | Canvas editor with auto-layout for lower thirds |
+| Fitting | fixed size, shrink-to-fit, max lines per output | Shrink-to-fit + per-output max lines |
+| Lower thirds | none, template, dedicated output, animated graphics | Template per stream output, with alpha |
+| Transitions | cut, fade, catalogue, text animation | Crossfade done well beats a large catalogue; reduce-motion option |

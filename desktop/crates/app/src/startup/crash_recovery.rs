@@ -6,11 +6,11 @@ use core_engine::EngineEvent;
 use tauri::Manager;
 use tokio::sync::broadcast::error::RecvError;
 
-use super::Channels;
+use super::{Channels, NoticeAction, StartupNotice};
 use crate::system::recovery::{restore_commands, Previous, Recovery};
 use crate::Db;
 
-pub(super) fn restore_last_service(app: &tauri::App, dir: &Path, db: &Db, channels: &Channels) -> std::io::Result<Vec<String>> {
+pub(super) fn restore_last_service(app: &tauri::App, dir: &Path, db: &Db, channels: &Channels) -> std::io::Result<Vec<StartupNotice>> {
     let (recovery, previous) = Recovery::start(dir);
     let warning = match previous {
         Previous::Clean => None,
@@ -20,15 +20,31 @@ pub(super) fn restore_last_service(app: &tauri::App, dir: &Path, db: &Db, channe
                 for command in restore_commands(&state, &service) {
                     let _ = channels.engine.command(command);
                 }
-                Some(format!("PALTO did not close normally. \"{}\" was reopened at its last cue with media paused. Outputs stay hidden until you show them.", service.service.title))
+                Some(StartupNotice::new(
+                    "PALTO closed unexpectedly",
+                    format!("\u{201c}{}\u{201d} was reopened at the cue that was on air. Media is paused and the screens stay hidden until you show them.", service.service.title),
+                    "Check the cue in the lyrics column, then show the screens and resume media when you are ready.",
+                ))
             }
-            _ => Some("PALTO did not close normally, and the last service could not be reopened.".into()),
+            _ => Some(StartupNotice::new(
+                "PALTO closed unexpectedly",
+                "The service that was on air could not be reopened, so no service is loaded.",
+                "Open the service from the service list at the top of the left column, then cue where you left off.",
+            )),
         },
         Previous::RepeatedCrash => {
             log::warn!("Previous run crashed right after a recovery; not restoring again");
-            Some("PALTO closed unexpectedly twice in a row, so the last service was not reopened automatically. Open it from the service list. The log folder (Settings) has details.".into())
+            Some(StartupNotice::new(
+                "PALTO closed unexpectedly twice in a row",
+                "The last service was not reopened automatically, in case something in it caused the crash.",
+                "Open the service from the service list at the top of the left column. If it happens again, send the log folder to whoever supports PALTO.",
+            ).with(NoticeAction::Logs))
         }
-        Previous::Crashed => Some("PALTO did not close normally last time.".into()),
+        Previous::Crashed => Some(StartupNotice::new(
+            "PALTO closed unexpectedly last time",
+            "No service was on air, so there was nothing to restore.",
+            "Nothing needs fixing. If this keeps happening, send the log folder to whoever supports PALTO.",
+        ).with(NoticeAction::Logs)),
     };
 
     let recovery = Arc::new(recovery);

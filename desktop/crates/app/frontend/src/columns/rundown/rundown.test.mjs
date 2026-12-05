@@ -55,8 +55,8 @@ beforeEach(() => {
     live, projectionShown: false, pending: false, serviceRef: { current: live.service }, services: [live.service],
     program: { display: 'live', active_item_id: 'i101', active_step_index: 0, next_item_id: 'i102' },
     run: work => work(), persist: mock(async () => {}),
-    actions: { history: {}, busy: false, notice: '', move: mock(async () => {}), duplicate: mock(async () => {}), remove: mock(async () => {}), removeEmpty: mock(async () => {}), step: mock(async () => {}), addPart: mock(async () => {}) },
-    onInsert: mock(), onAddSection: mock(), onOpenSettings: mock(), onOpenBible: mock(), onLoadService: mock(async () => true), onEditService: mock(), onOpenLibrary: mock(), onServicesChanged: mock(async () => {}), confirm: mock(async () => false), onError: mock(), onEditPart: mock(), onCue: mock(async () => {}),
+    actions: { history: {}, busy: false, notice: '', saveItem: mock(async () => {}), move: mock(async () => {}), duplicate: mock(async () => {}), remove: mock(async () => {}), removeEmpty: mock(async () => {}), step: mock(async () => {}), addPart: mock(async () => {}) },
+    onInsert: mock(), onAddSection: mock(), onOpenSettings: mock(), onOpenBible: mock(), onLoadService: mock(async () => true), onEditService: mock(), onOpenLibrary: mock(), onServicesChanged: mock(async () => {}), confirm: mock(async () => false), onError: mock(), onOpenSearch: mock(), onOpenThemes: mock(), media: demoMedia, onCue: mock(async () => {}),
   };
 });
 afterEach(async () => { await act(async () => root.unmount()); });
@@ -78,24 +78,32 @@ async function click(element) {
     element.click();
   });
 }
+async function show(element) {
+  await act(async () => { element.click(); element.click(); element.dispatchEvent(new MouseEvent('dblclick', { bubbles: true })); });
+}
+async function type(element, value) {
+  await act(() => {
+    Object.getOwnPropertyDescriptor(browser.HTMLTextAreaElement.prototype, 'value').set.call(element, value);
+    element.dispatchEvent(new browser.Event('input', { bubbles: true }));
+  });
+}
 async function drag(element, type, y = 0) {
   const event = new MouseEvent(type, { bubbles: true, cancelable: true, clientY: y });
   Object.defineProperty(event, 'dataTransfer', { value: new browser.DataTransfer() });
   await act(async () => element.dispatchEvent(event));
 }
 
-test('rundown starts expanded, counts cues without section headings, and omits secondary labels', async () => {
+test('rundown starts expanded, boxes sections, and summarises each item', async () => {
   await render();
-  expect(document.querySelector('.schedule-heading small').textContent).toBe('11');
   expect(document.querySelectorAll('.run-item')).toHaveLength(11);
+  expect(document.querySelector('[data-rundown-item="i112"]').textContent).not.toMatch(/\d/);
   expect(document.querySelectorAll('.run-item-details')).toHaveLength(document.querySelectorAll('.run-expand').length);
-  expect(row('i103').textContent).not.toContain('4 parts');
-  expect(row('i106').textContent).not.toContain('4 slides');
+  expect(row('i106').querySelector('.run-item-copy small').textContent).toBe('4 slides');
   expect(row('i102').querySelector('.run-state')).toBeNull();
   expect(row('i101').querySelector('.run-state')).toBeNull();
 });
 
-test('cue, inspect, edit, and part editing have separate hit targets', async () => {
+test('a click selects for the quick panel, a double-click or Enter cues, and menus never cue', async () => {
   await render();
   await click(button('Hide parts for Great Is Thy Faithfulness'));
   await click(button('Show parts for Great Is Thy Faithfulness'));
@@ -105,13 +113,24 @@ test('cue, inspect, edit, and part editing have separate hit targets', async () 
   await click(button('Edit for this service'));
   expect(props.onEditService).toHaveBeenCalledWith('i103');
   expect(props.onCue).not.toHaveBeenCalled();
-  await click(button('Cue Great Is Thy Faithfulness'));
+  await click(button('Open Great Is Thy Faithfulness'));
+  expect(props.onCue).not.toHaveBeenCalled();
+  expect(row('i103').classList.contains('is-selected')).toBe(true);
+  expect(document.querySelector('.quick-panel header').textContent).toContain('Great Is Thy Faithfulness');
+  await show(button('Open Great Is Thy Faithfulness'));
   expect(props.onCue).toHaveBeenLastCalledWith(props.live.items.find(item => item.id === 'i103'), 0);
-  const chorus = button('Cue C1, Great Is Thy Faithfulness, occurrence 2');
+  const chorus = button('C1, Great Is Thy Faithfulness, occurrence 2');
   await click(chorus);
+  expect(chorus.classList.contains('is-selected')).toBe(true);
+  expect(props.onCue).toHaveBeenCalledTimes(1);
+  await show(chorus);
   expect(props.onCue.mock.calls.at(-1)[1]).toBe(2);
-  await act(() => chorus.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })));
-  expect(props.onEditPart.mock.calls.at(-1)[0]).toMatchObject({ itemId: 'i103', occurrence: 1 });
+  await act(() => chorus.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })));
+  expect(props.onCue).toHaveBeenCalledTimes(3);
+  await click(button('Close'));
+  expect(document.querySelector('.quick-panel')).toBeNull();
+  await click(chorus);
+  expect(document.querySelector('.quick-panel header').textContent).toContain('Great Is Thy Faithfulness');
 });
 
 test('manual collapse persists when the current cue changes', async () => {
@@ -125,7 +144,7 @@ test('manual collapse persists when the current cue changes', async () => {
   expect(row('i103').querySelector('.run-item-details')).not.toBeNull();
   expect(row('i106').querySelectorAll('.slide-key')).toHaveLength(4);
   expect(props.onCue).not.toHaveBeenCalled();
-  await click(button('Cue slide 3 of Sermon slides (PDF)'));
+  await show(button('Slide 3 of Sermon slides (PDF)'));
   expect(props.onCue.mock.calls.at(-1)[1]).toBe(2);
 });
 
@@ -133,8 +152,44 @@ test('plain text exposes each slide with its own cue action', async () => {
   const source = { id: 'text', title: 'Announcements', content: { kind: 'text', steps: ['First', 'Second'] } };
   const live = resolveService({ ...props.live.service, items: [source] }, catalog(demoSongs, demoMedia));
   await render({ live, program: { ...props.program, active_item_id: 'text' } });
-  await click(button('Cue slide 2 of Announcements'));
+  await show(button('Slide 2 of Announcements'));
   expect(props.onCue.mock.calls.at(-1)[1]).toBe(1);
+});
+
+test('the quick panel follows the screen, pins while typing, and saves a fix for this service on its own', async () => {
+  const source = { id: 'text', title: 'Announcements', content: { kind: 'text', steps: ['Youth nite', 'Second'] } };
+  const live = resolveService({ ...props.live.service, items: [source] }, catalog(demoSongs, demoMedia));
+  await render({ live, program: { ...props.program, active_item_id: 'text', active_step_index: 0 } });
+  expect(document.querySelector('.quick-panel header').textContent).toContain('On screen now');
+  const words = document.querySelector('.quick-words');
+  expect(words.value).toBe('Youth nite');
+  await type(words, 'Youth night');
+  expect(document.querySelector('.quick-panel.is-picked')).not.toBeNull();
+  expect(props.actions.saveItem).not.toHaveBeenCalled();
+  await act(async () => { await new Promise(resolve => setTimeout(resolve, 500)); });
+  expect(document.querySelector('.quick-state').textContent).toBe('Saved');
+  expect(props.actions.saveItem).toHaveBeenCalledTimes(1);
+  expect(props.actions.saveItem).toHaveBeenCalledWith(live.service.id, { ...source, content: { kind: 'text', steps: ['Youth night', 'Second'] } }, source);
+  expect(props.onCue).not.toHaveBeenCalled();
+  await type(document.querySelector('.quick-words'), 'Youth night!');
+  await click(button('Slide 2 of Announcements'));
+  await act(async () => { await new Promise(resolve => setTimeout(resolve, 10)); });
+  expect(props.actions.saveItem).toHaveBeenCalledTimes(2);
+  expect(document.querySelector('.quick-words').value).toBe('Second');
+  expect(document.querySelector('.quick-tabs [aria-selected=true]').textContent).toBe('2');
+});
+
+test('a song thumbnail opens a background picker that saves for this service only', async () => {
+  await render();
+  await click(button('Background for Great Is Thy Faithfulness'));
+  const picker = document.querySelector('.run-background-popover');
+  expect(picker).not.toBeNull();
+  const none = [...picker.querySelectorAll('button')].find(node => node.textContent.includes('No background'));
+  await click(none);
+  const source = props.live.service.items.find(item => item.id === 'i103');
+  expect(props.actions.saveItem).toHaveBeenCalledWith(props.live.service.id, { ...source, background: '' }, source);
+  expect(document.querySelector('.run-background-popover')).toBeNull();
+  expect(props.onCue).not.toHaveBeenCalled();
 });
 
 test('on-air status requires the projection to be shown, loaded, and in live mode', async () => {
@@ -152,17 +207,34 @@ test('on-air status requires the projection to be shown, loaded, and in live mod
   expect(cueStatus(true, false, 'live', true).tone).toBe('ready');
 });
 
-test('section collapse and jump to current preserve the cue', async () => {
+test('a section collapses from its title or its right-hand chevron and never cues', async () => {
   await render({ program: { ...props.program, active_item_id: 'i103' } });
   const section = document.querySelector('[data-rundown-item="i112"]');
   await click(section.querySelector('.run-section-toggle'));
   expect(row('i103')).toBeNull();
   expect(section.textContent).not.toContain('Cued');
-  await act(() => intersections.at(-1).callback([{ isIntersecting: false, intersectionRatio: 0 }]));
-  await click(document.querySelector('.rundown-jump'));
-  await act(async () => { await new Promise(resolve => setTimeout(resolve, 5)); });
+  expect(section.lastElementChild.classList.contains('run-section-chevron')).toBe(true);
+  await click(button('Expand Praise & Worship'));
   expect(row('i103')).not.toBeNull();
-  expect(scrolled).toHaveBeenCalledWith({ block: 'center', behavior: 'smooth' });
+  expect(document.querySelector('.rundown-jump')).toBeNull();
+  expect(props.onCue).not.toHaveBeenCalled();
+});
+
+test('the item menu comes before the hover chevron and graphics have no count chip', async () => {
+  await render();
+  const controls = row('i103').querySelector('.run-row-actions');
+  expect([...controls.children].map(node => node.getAttribute('aria-label'))).toEqual(['Actions for Great Is Thy Faithfulness', 'Hide parts for Great Is Thy Faithfulness']);
+  expect(row('i103').querySelector('.run-theme-chip')).toBeNull();
+});
+
+test('gaps between items of a section only insert items; section edges also offer a new section', async () => {
+  await render();
+  const between = button('Insert after Great Is Thy Faithfulness').closest('.schedule-gap-actions');
+  expect(between.textContent).toBe('Insert item');
+  const edge = button('Insert after Be Thou My Vision').closest('.schedule-gap-actions');
+  expect(edge.textContent).toBe('Insert itemInsert section');
+  await click([...edge.querySelectorAll('button')].at(-1));
+  expect(props.onAddSection).toHaveBeenCalledWith('i104');
   expect(props.onCue).not.toHaveBeenCalled();
 });
 
@@ -255,7 +327,7 @@ test('busy state blocks changes while cue and inspection remain available', asyn
   await click(button('Hide parts for Great Is Thy Faithfulness'));
   await click(button('Show parts for Great Is Thy Faithfulness'));
   expect(row('i103').querySelector('.run-item-details')).not.toBeNull();
-  await click(button('Cue Great Is Thy Faithfulness'));
+  await show(button('Open Great Is Thy Faithfulness'));
   expect(props.onCue).toHaveBeenCalledTimes(1);
 });
 
@@ -345,16 +417,4 @@ test('grouping preserves loose cues and empty sections; metadata uses the source
   const groups = groupRundown([text, section('a'), section('b')]);
   expect(groups.map(group => [group.section?.id ?? null, group.items.length])).toEqual([[null, 1], ['a', 0], ['b', 0]]);
   expect(itemSummary(text, { id: 'text', content: { kind: 'scripture', reference: 'John 3:16', translation: 'KJV' } })).toEqual(['KJV', '1 slide']);
-});
-
-test('scrolling past the current cue toggles the jump button without scanning the schedule', async () => {
-  await render();
-  const search = spyOn(props.live.items, 'find');
-  try {
-    for (const visible of [false, true, false, true]) {
-      await act(() => intersections.at(-1).callback([{ isIntersecting: visible, intersectionRatio: Number(visible) }]));
-      expect(!!document.querySelector('.rundown-jump')).toBe(!visible);
-    }
-    expect(search.mock.calls.length).toBe(0);
-  } finally { search.mockRestore(); }
 });

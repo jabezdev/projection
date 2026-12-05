@@ -51,19 +51,22 @@ export function demoService(): Service {
     scheduledAtMs: at.getTime(),
     items: [
       item('i100', 'Welcome', { kind: 'header' }),
-      item('i101', 'Welcome slide', { kind: 'media', mediaId: 'm-welcome', options: defaultVideoOptions }),
+      item('i101', 'Welcome slide', { kind: 'media', mediaId: 'm-welcome', options: { ...defaultVideoOptions, advance_ms: 10_000 } }),
       item('i102', 'Countdown', { kind: 'media', mediaId: 'm-countdown', options: { ...defaultVideoOptions, confidence: true } }),
       item('i112', 'Praise & Worship', { kind: 'header' }),
       item('i103', undefined, { kind: 'song', songId: 's-faithfulness' }),
       item('i104', undefined, { kind: 'song', songId: 's-vision' }),
       item('i113', 'Message', { kind: 'header' }),
       item('i105', 'Scripture: Psalm 23', { kind: 'presentation', slides: scriptureSlides }),
-      item('i106', 'Sermon slides (PDF)', { kind: 'presentation', slides: sermonSlides }),
-      item('i107', 'Sermon notes window', { kind: 'capture', source: { kind: 'window', id: 'demo:window-1', name: 'Sermon notes — PowerPoint' }, options: { ...defaultCaptureOptions, confidence: true } }),
+      item('i106', 'Sermon slides (PDF)', { kind: 'presentation', slides: sermonSlides, sections: [{ name: 'Intro', start: 0 }, { name: 'Point 1', start: 1 }, { name: 'Point 2', start: 3 }] }),
+      item('i107', 'Sermon notes window', { kind: 'capture', source: { kind: 'window', id: 'demo:window-1', name: 'Sermon notes (PowerPoint)' }, options: { ...defaultCaptureOptions, confidence: true } }),
       item('i114', 'Response', { kind: 'header' }),
       item('i108', 'Offering music', { kind: 'media', mediaId: 'm-offering', options: { ...defaultVideoOptions, looping: true, volume: 80 } }),
       item('i109', undefined, { kind: 'song', songId: 's-amazing' }),
-      item('i110', 'Live stream feed', { kind: 'capture', source: { kind: 'screen', id: 'demo:screen-1', name: 'Display 1 (1920×1080)' }, options: { ...defaultCaptureOptions, projection_fit: 'fill' } }),
+      item('i110', 'Live stream feed', { kind: 'capture', source: { kind: 'screen', id: 'demo:screen-1', name: 'Display 1 (1920×1080)' }, options: { ...defaultCaptureOptions, projection_fit: 'fill' }, inputs: [
+        { source: { kind: 'screen', id: 'demo:screen-1', name: 'Display 1 (1920×1080)' }, options: { ...defaultCaptureOptions, projection_fit: 'fill' } },
+        { source: { kind: 'window', id: 'demo:window-1', name: 'Sermon notes (PowerPoint)' }, options: defaultCaptureOptions },
+      ] }),
       item('i111', 'Closing loop', { kind: 'media', mediaId: 'm-loop', options: { ...defaultVideoOptions, looping: true, volume: 0 } }),
     ],
   };
@@ -73,5 +76,5 @@ export const DEMO_LOGO = '/demo/church-logo.svg';
 
 export const DEMO_SOURCES: CaptureSource[] = [
   { kind: 'screen', id: 'demo:screen-1', name: 'Display 1 (1920×1080)' },
-  { kind: 'window', id: 'demo:window-1', name: 'Sermon notes — PowerPoint' },
+  { kind: 'window', id: 'demo:window-1', name: 'Sermon notes (PowerPoint)' },
 ];

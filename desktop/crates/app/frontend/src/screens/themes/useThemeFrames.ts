@@ -3,13 +3,13 @@ import type { MotionTemplate, Theme } from '../../api/motion';
 import { invoke, isTauri } from '../../api/tauri';
 import { hash, sampleFields } from './sample';
 
-type Frames = { frames: string[]; hold: number; fps: number };
+export type Frames = { frames: string[]; hold: number; fps: number };
 
 const HOLD_MS = 1400;
 const GAP_MS = 500;
 const cache = new Map<string, Promise<Frames>>();
 
-function load(key: string, template: MotionTemplate, fields: Record<string, string>) {
+export function load(key: string, template: MotionTemplate, fields: Record<string, string>) {
   let made = cache.get(key);
   if (!made) {
     made = invoke<Frames>('preview_motion_frames', { template, fields: sampleFields(fields) });

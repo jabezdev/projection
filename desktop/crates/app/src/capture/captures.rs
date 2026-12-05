@@ -15,10 +15,12 @@ pub struct CaptureStatus {
     pub error: Option<String>,
 }
 
+type Running = HashMap<String, (CaptureSource, Box<dyn CaptureStream>, FrameSlot)>;
+
 pub struct Captures {
     pub(super) backends: Vec<Arc<dyn Backend>>,
     pub(super) choice: Mutex<String>,
-    pub(super) running: Mutex<HashMap<String, (CaptureSource, Box<dyn CaptureStream>, FrameSlot)>>,
+    pub(super) running: Mutex<Running>,
     pub(super) failed: Mutex<HashMap<String, (CaptureSource, String, FrameSlot)>>,
 }
 

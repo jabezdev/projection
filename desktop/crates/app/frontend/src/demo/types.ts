@@ -15,6 +15,7 @@ export type UiOnlyEngineEvent =
   | { type: 'service_changed'; payload: { service: LiveService | null; version: number } }
   | { type: 'program_changed'; payload: { program_state: UiOnlyProgramState; version: number } }
   | { type: 'playback_changed'; payload: { playback: UiOnlyPlayback | null; revision: number } }
+  | { type: 'music_changed'; payload: { music: UiOnlyPlayback | null; revision: number } }
   | { type: 'error'; payload: { source: string; message: string; recoverable: boolean } };
 
 export type UiOnlyPlayback = {

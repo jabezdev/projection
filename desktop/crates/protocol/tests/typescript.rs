@@ -4,7 +4,8 @@ use motion::{Ease, Effect, FieldDef, Keyframe, Layer as MotionLayer, LayerKind, 
 use protocol::model::{EmphasisCue, Theme, Author, AuthorRole, Change, Credits, Entry, ItemContent, MediaFile, MediaKind, Section, SectionKind, SectionPatch, Service, ServiceItem, ServiceTemplate, Song, SongItem, SongVersion};
 use protocol::sync::{Conflict, Push, RecordKind, SyncState, SyncStatus};
 use protocol::{
-    CaptureFit, Cleared, Layer, LiveCue, LiveService, LiveSong, MotionState, CaptureKind, CaptureOptions, CaptureSource, EngineCommand, EngineEvent, InputBinding, InputBindings, InputTrigger, MediaAction, MediaDirective, MidiMessage, OutputConfig, PlaybackKind,
+    CaptureInput, MediaFit, SlideSection,
+    CaptureFit, Cleared, Layer, LiveCue, LiveService, LiveSong, MotionState, CaptureKind, CaptureOptions, CaptureSource, EngineCommand, EngineEvent, InputBinding, InputBindings, InputTrigger, MediaAction, MediaDirective, MidiMessage, MusicSource, OutputConfig, PlaybackKind,
     PlaybackPhase, PlaybackReport, PlaybackState, ProgramState, SessionItem, SessionItemKind, StageState, StageTimer, TimerAction, VideoOptions,
 };
 use serde::Serialize;
@@ -43,11 +44,11 @@ fn section(id: &str, kind: SectionKind, lyrics: &str) -> Section {
 }
 
 fn cue() -> EmphasisCue {
-    EmphasisCue { id: "cue1".into(), theme_id: "theme1".into(), fields: [("line".to_string(), "HOLY".to_string())].into(), auto_out_ms: Some(4_000), section_id: Some("v1".into()), slide: 1 }
+    EmphasisCue { id: "cue1".into(), theme_id: "theme1".into(), fields: [("line".to_string(), "HOLY".to_string())].into(), auto_out_ms: Some(4_000), section_id: Some("v1".into()), slide: 1, timing: Default::default() }
 }
 
 fn song() -> Song {
-    let current = SongVersion { id: "ver1".into(), number: 1, sections: vec![section("v1", SectionKind::Verse, "Line one\n\nLine two"), Section { name: Some("Vamp".into()), color: Some("#123456".into()), number: None, ..section("x", SectionKind::Other, "Oh") }], arrangement: vec!["v1".into(), "x".into()], background: Some("med1".into()), cues: vec![cue()] };
+    let current = SongVersion { id: "ver1".into(), number: 1, sections: vec![section("v1", SectionKind::Verse, "Line one\n\nLine two"), Section { name: Some("Vamp".into()), color: Some("#123456".into()), number: None, ..section("x", SectionKind::Other, "Oh") }], arrangement: vec!["v1".into(), "x".into()], background: Some("med1".into()), cues: vec![cue()], look: None };
     let credits = Credits { authors: vec![Author { name: "John Newton".into(), role: Some(AuthorRole::Words) }, Author { name: "Anon".into(), role: None }], copyright: Some("Public Domain".into()), ccli: Some("22025".into()), publisher: None, year: Some(1779) };
     Song { id: "song1".into(), title: "Amazing Grace".into(), archived: false, credits, key: Some("G".into()), tags: vec!["hymn".into()], current }
 }
@@ -62,9 +63,13 @@ fn service(options: VideoOptions) -> Service {
         ]), cues: Some(vec![EmphasisCue { auto_out_ms: None, section_id: None, slide: 0, ..cue() }]) }),
         ItemContent::Text { steps: vec!["Welcome".into()] },
         ItemContent::Media { media_id: "med1".into(), options },
-        ItemContent::Presentation { media_id: Some("med2".into()), slides: vec!["/media/p1.png".into()] },
-        ItemContent::Capture { options: CaptureOptions::default(), source: Some(CaptureSource { kind: CaptureKind::Screen, id: "screen:1".into(), name: "Main".into() }) },
-        ItemContent::Scripture { reference: "John 3:16-17".into(), translation: "kjv".into(), parallel: Some("adb1905".into()) },
+        ItemContent::Presentation { media_id: Some("med2".into()), slides: vec!["/media/p1.png".into()], sections: vec![SlideSection { name: "Intro".into(), start: 0 }] },
+        ItemContent::Capture {
+            options: CaptureOptions::default(),
+            source: Some(CaptureSource { kind: CaptureKind::Screen, id: "screen:1".into(), name: "Main".into() }),
+            inputs: vec![CaptureInput { source: CaptureSource { kind: CaptureKind::Window, id: "window:Zoom".into(), name: "Zoom".into() }, options: CaptureOptions::default() }],
+        },
+        ItemContent::Scripture { reference: "John 3:16-17".into(), translation: "kjv".into(), parallel: Some("adb1905".into()), look: Some("lower-third".into()) },
         ItemContent::Header,
     ];
     let items = content.into_iter().enumerate().map(|(i, content)| ServiceItem { id: format!("item{i}"), title: Some("Item".into()), notes: Some("Note".into()), background: Some("shader:aurora".into()), content }).collect();
@@ -85,7 +90,7 @@ fn sample(name: &str, ts_type: &str, value: impl Serialize) -> String {
 }
 
 fn generated() -> String {
-    let options = VideoOptions { confidence: true, looping: true, start_ms: 1_000, end_ms: Some(9_000), volume: 70, rate_percent: 125 };
+    let options = VideoOptions { confidence: true, looping: true, start_ms: 1_000, end_ms: Some(9_000), volume: 70, rate_percent: 125, fit: Some(MediaFit::Fill), advance_ms: Some(10_000) };
     let samples = [
         sample("videoPlayback", "PlaybackState", playback(PlaybackKind::Video)),
         sample("audioPlayback", "PlaybackState", playback(PlaybackKind::Audio)),
@@ -129,23 +134,38 @@ fn generated() -> String {
             EngineEvent::PlaybackChanged { playback: Some(playback(PlaybackKind::Video)), revision: 12 },
         ),
         sample(
+            "musicEvent",
+            "{ type: 'music_changed'; payload: { music: PlaybackState | null; revision: number } }",
+            EngineEvent::MusicChanged { music: Some(playback(PlaybackKind::Audio)), revision: 4 },
+        ),
+        sample(
+            "musicCommands",
+            "MusicCommand[]",
+            [
+                EngineCommand::PlayMusic { source: MusicSource::Item { item_id: "item1".into() } },
+                EngineCommand::PlayMusic { source: MusicSource::File { path: "/media/walk-in.mp3".into() } },
+                EngineCommand::CloseMusic,
+            ],
+        ),
+        sample(
             "items",
             "SessionItem[]",
             [
-                SessionItem { song: Some(LiveSong { song_id: "song1".into(), version_id: "ver1".into(), sections: song().current.sections, title: song().title, credits: song().credits, cues: vec![LiveCue { cue: cue(), steps: vec![1] }] }), ..item(1, SessionItemKind::text(vec!["Line one".into()])) },
-                item(2, SessionItemKind::Image { path: "/media/a.png".into() }),
+                SessionItem { song: Some(LiveSong { song_id: "song1".into(), version_id: "ver1".into(), sections: song().current.sections, title: song().title, credits: song().credits, cues: vec![LiveCue { cue: cue(), steps: vec![1] }], look: None }), ..item(1, SessionItemKind::text(vec!["Line one".into()])) },
+                item(2, SessionItemKind::Image { path: "/media/a.png".into(), options: options.clone() }),
                 item(3, SessionItemKind::Video { path: "/media/b.mp4".into(), options: options.clone() }),
                 item(4, SessionItemKind::Audio { path: "/media/c.mp3".into(), options }),
-                item(5, SessionItemKind::Presentation { path: "/media/d.png".into(), slides: vec!["/media/d.png".into()] }),
+                item(5, SessionItemKind::Presentation { path: "/media/d.png".into(), slides: vec!["/media/d.png".into()], sections: vec![SlideSection { name: "Point 1".into(), start: 0 }] }),
                 item(
                     6,
                     SessionItemKind::Capture {
                         source: CaptureSource { kind: CaptureKind::Window, id: "window:PowerPoint|Sermon".into(), name: "Sermon - PowerPoint".into() },
                         options: CaptureOptions { projection: true, confidence: true, projection_fit: CaptureFit::Fill, confidence_fit: CaptureFit::Fit },
+                        inputs: vec![CaptureInput { source: CaptureSource { kind: CaptureKind::Screen, id: "screen:2".into(), name: "Laptop".into() }, options: CaptureOptions::default() }],
                     },
                 ),
                 item(7, SessionItemKind::Section {}),
-                item(8, SessionItemKind::Text { steps: vec!["For God so loved".into()], parallel: vec!["Sapagka't".into()], captions: vec!["John 3:16 · KJV · ADB1905".into()] }),
+                item(8, SessionItemKind::Text { steps: vec!["For God so loved".into()], parallel: vec!["Sapagka't".into()], captions: vec!["John 3:16 (KJV, ADB1905)".into()] }),
             ],
         ),
         sample(
@@ -182,12 +202,12 @@ fn generated() -> String {
                 active_step_index: Some(0),
                 active_text: "For God so loved".into(),
                 active_parallel: "Sapagka't".into(),
-                active_caption: "John 3:16 · KJV · ADB1905".into(),
+                active_caption: "John 3:16 (KJV, ADB1905)".into(),
                 stage: StageState { message: "Wrap up".into(), timer: Some(StageTimer { duration_ms: 1_800_000, remaining_ms: 900_000, running_since_ms: Some(1_795_000_000_000) }) },
                 cleared: Cleared { background: true, slide: false, audio: true, messages: false, graphics: false },
                 frozen: true,
                 can_restore: true,
-                motion: MotionState { theme_id: Some("theme1".into()), cue_id: Some("cue1".into()), item_id: Some("8".into()), region: motion::Region::In, region_started_ms: 1_795_000_000_000, out_at_ms: Some(1_795_000_004_400), fields: [("line".to_string(), "HOLY".to_string())].into() },
+                motion: MotionState { theme_id: Some("theme1".into()), cue_id: Some("cue1".into()), item_id: Some("8".into()), region: motion::Region::In, region_started_ms: 1_795_000_000_000, out_at_ms: Some(1_795_000_004_400), fields: [("line".to_string(), "HOLY".to_string())].into(), effects: None },
                 ..ProgramState::default()
             },
         ),
@@ -204,8 +224,8 @@ fn generated() -> String {
         ),
         sample("song", "Song", song()),
         sample("media", "MediaFile[]", [
-            MediaFile { id: "med1".into(), title: "Loop".into(), kind: MediaKind::Video, hash: None, path: Some("/media/loop.mp4".into()) },
-            MediaFile { id: "med2".into(), title: "Slides".into(), kind: MediaKind::Presentation, hash: Some("abc".into()), path: None },
+            MediaFile { id: "med1".into(), title: "Loop".into(), kind: MediaKind::Video, hash: None, path: Some("/media/loop.mp4".into()), tags: Vec::new(), defaults: None },
+            MediaFile { id: "med2".into(), title: "Slides".into(), kind: MediaKind::Presentation, hash: Some("abc".into()), path: None, tags: Vec::new(), defaults: None },
         ]),
         sample("service", "Service", service(VideoOptions::default())),
         sample("serviceEvent", "{ type: 'service_changed'; payload: { service: LiveService | null; version: number } }", EngineEvent::ServiceChanged { service: Some(LiveService { service: service(VideoOptions::default()), items: vec![item(9, SessionItemKind::Section {})] }), version: 3 }),
@@ -237,7 +257,7 @@ fn generated() -> String {
     ];
     let mut text = String::from(
         "// Generated by `cargo test -p protocol --test typescript`; do not edit.\n\
-         import type { MediaAction, MediaDirective, PlaybackReport, PlaybackState } from './playback';\n\
+         import type { MediaAction, MediaDirective, MusicCommand, PlaybackReport, PlaybackState } from './playback';\n\
          import type { Conflict, LiveService, MediaFile, Service, ServiceTemplate, SessionItem, Song, SyncStatus } from './models';\n\
          import type { OutputConfig } from '../output/outputState';\n\
          import type { InputBindings } from './input';\n\

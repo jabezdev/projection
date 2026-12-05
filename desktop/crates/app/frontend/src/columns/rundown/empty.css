@@ -1,0 +1,10 @@
+.rundown-pane .rundown-empty { min-height: 100%; display: grid; justify-items: center; align-content: center; gap: 10px; flex: 1; padding: 40px 14px; color: var(--fg-3); text-align: center; }
+.rundown-pane .rundown-empty > .ui-icon { width: 26px; height: 26px; margin-bottom: 4px; color: var(--fg-3); }
+.rundown-pane .rundown-empty h3 { margin: 0; color: var(--fg-2); font-size: 15px; font-weight: 500; }
+.rundown-pane .rundown-empty p { max-width: 230px; margin: 0; font-size: 12px; line-height: 1.6; }
+.rundown-pane .rundown-empty > button { display: flex; align-items: center; gap: 6px; margin-top: 5px; padding: 8px; border-radius: var(--radius); color: var(--fg-1); font-size: 12px; }
+.rundown-pane .rundown-empty > button:hover { background: var(--bg-3); }
+.rundown-pane .rundown-empty > button > .ui-icon { width: 14px; height: 14px; }
+.rundown-pane .rundown-empty-section { display: flex; align-items: center; gap: 6px; margin: 0; padding: 8px 12px 10px 36px; color: var(--fg-3); font-size: 11px; }
+.rundown-pane .rundown-empty-section:hover { color: var(--fg-1); background: var(--bg-2); }
+.rundown-pane .rundown-empty-section > .ui-icon { width: 12px; height: 12px; }

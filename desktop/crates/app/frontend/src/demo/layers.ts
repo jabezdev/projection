@@ -1,11 +1,19 @@
 import type { Cleared, LayerCommand, ProgramState } from '../api/useEngine';
 
+type Visual = [boolean, boolean, boolean];
 const NONE: Cleared = { background: false, slide: false, audio: false, messages: false, graphics: false };
+const BLACK: Visual = [true, true, true];
+const CLEAR: Visual = [false, true, true];
 const any = (cleared: Cleared) => Object.values(cleared).some(Boolean);
 const same = (a: Cleared, b: Cleared) => (Object.keys(a) as (keyof Cleared)[]).every(key => a[key] === b[key]);
+const visual = (c: Cleared): Visual => [c.background, c.slide, c.graphics];
+const is = (c: Cleared, preset: Visual) => visual(c).every((v, i) => v === preset[i]);
+const isPreset = (c: Cleared) => is(c, BLACK) || is(c, CLEAR);
+const withVisual = (c: Cleared, [background, slide, graphics]: Visual): Cleared => ({ ...c, background, slide, graphics });
 
 export class DemoLayers {
   private restore: Cleared | null = null;
+  private presetFrom: Cleared | null = null;
 
   apply(program: ProgramState, command: LayerCommand) {
     const old = { ...NONE, ...program.cleared };
@@ -14,14 +22,31 @@ export class DemoLayers {
       if (this.restore) this.set(program, this.restore, null);
       return;
     }
-    const next = command.type === 'clear_all' ? { background: true, slide: true, audio: true, messages: old.messages, graphics: true }
-      : { ...old, [command.payload.layer]: !old[command.payload.layer] };
+    if (command.type === 'clear_all' || command.type === 'toggle_black') {
+      this.set(program, this.toggle(old, command.type === 'clear_all' ? CLEAR : BLACK), old);
+      return;
+    }
+    const next = { ...old, [command.payload.layer]: !old[command.payload.layer] };
+    if (!isPreset(next)) this.presetFrom = null;
+    else if (!isPreset(old)) this.presetFrom = old;
     if (!same(next, old)) this.set(program, next, any(next) ? old : null);
+  }
+
+  private toggle(now: Cleared, preset: Visual): Cleared {
+    if (is(now, preset)) {
+      const from = this.presetFrom && !isPreset(this.presetFrom) ? visual(this.presetFrom) : [false, false, false] as Visual;
+      this.presetFrom = null;
+      return withVisual(now, from);
+    }
+    if (!isPreset(now)) this.presetFrom = now;
+    return withVisual(now, preset);
   }
 
   navigated(program: ProgramState, itemChanged: boolean, stepChanged: boolean) {
     const old = { ...NONE, ...program.cleared };
+    if (is(old, BLACK)) return;
     const next = { ...old, slide: old.slide && !itemChanged && !stepChanged, background: old.background && !itemChanged, audio: old.audio && !itemChanged };
+    if (!isPreset(next)) this.presetFrom = null;
     if (!same(next, old)) this.set(program, next, null);
   }
 

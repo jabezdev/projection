@@ -96,9 +96,9 @@
 
 | Decision | Options | Market leaning |
 |---|---|---|
-| Sync | none · files for any sync tool · shared DB · peer · vendor cloud | Commercial = vendor cloud with seats/storage; indie = local files + optional free sync |
-| Collaboration | single operator · snapshot merge · real-time co-edit | Real-time co-edit only in cloud-native apps |
-| Migration | none · targeted EasyWorship/ProPresenter import · broad importers | EasyWorship import is the most requested migration path |
-| Licence | open source · free closed · freemium · subscription · perpetual | Subscription dominant commercially; perpetual still sold by MediaShout, SongBeamer, SongShow |
-| Pricing unit | seat · site · church group · attendance · PC | Unlimited installs per church is a selling point vs per-seat |
-| Regional pricing | flat · purchasing-power bands | Only ZionWorx does PPP bands (free for developing and persecuted regions) |
+| Sync | none, files for any sync tool, shared DB, peer, vendor cloud | Commercial = vendor cloud with seats/storage; indie = local files + optional free sync |
+| Collaboration | single operator, snapshot merge, real-time co-edit | Real-time co-edit only in cloud-native apps |
+| Migration | none, targeted EasyWorship/ProPresenter import, broad importers | EasyWorship import is the most requested migration path |
+| Licence | open source, free closed, freemium, subscription, perpetual | Subscription dominant commercially; perpetual still sold by MediaShout, SongBeamer, SongShow |
+| Pricing unit | seat, site, church group, attendance, PC | Unlimited installs per church is a selling point vs per-seat |
+| Regional pricing | flat, purchasing-power bands | Only ZionWorx does PPP bands (free for developing and persecuted regions) |

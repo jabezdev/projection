@@ -16,7 +16,7 @@ pub(super) fn grace() -> Song {
         number: 1,
         sections: vec![section("v", SectionKind::Verse, "line a\n\nline b"), section("c", SectionKind::Chorus, "how sweet")],
         arrangement: vec!["v".into(), "c".into(), "c".into()],
-        background: None, cues: Vec::new(),
+        background: None, cues: Vec::new(), look: None,
     };
     Song { id: new_id(), title: "Amazing Grace".into(), archived: false, credits: Default::default(), key: None, tags: vec![], current }
 }
@@ -71,13 +71,13 @@ fn library_fixes_reach_upcoming_services_but_not_past_ones() {
 
     let mut sections = song.current.sections.clone();
     sections[1].lyrics = "fixed typo".into();
-    let fixed = repo.edit_song_content(&song.id, sections.clone(), song.current.arrangement.clone(), None, Vec::new(), 2).unwrap();
+    let fixed = repo.edit_song_content(&song.id, SongVersion { sections: sections.clone(), ..song.current.clone() }, 2).unwrap();
     assert_eq!(fixed.number, 2, "version 1 is pinned by last week");
     assert_eq!(chorus_in(&repo, &past), "how sweet");
     assert_eq!(chorus_in(&repo, &upcoming), "fixed typo");
 
     sections[1].lyrics = "fixed twice".into();
-    let again = repo.edit_song_content(&song.id, sections, song.current.arrangement.clone(), None, Vec::new(), 3).unwrap();
+    let again = repo.edit_song_content(&song.id, SongVersion { sections, ..song.current.clone() }, 3).unwrap();
     assert_eq!((again.id.as_str(), again.number), (fixed.id.as_str(), 2), "unpinned versions change in place");
     assert_eq!(repo.freeze_past_services(NOV_1 + 7 * DAY).unwrap(), 0, "frozen once");
 }
@@ -110,7 +110,7 @@ fn services_resolve_variations_media_and_device_bindings() {
     let repo = Repository::new(":memory:").unwrap();
     let song = grace();
     repo.insert_song(&song, 1).unwrap();
-    let clip = MediaFile { id: new_id(), title: "Welcome".into(), kind: MediaKind::Video, hash: None, path: Some("/media/welcome.mp4".into()) };
+    let clip = MediaFile { id: new_id(), title: "Welcome".into(), kind: MediaKind::Video, hash: None, path: Some("/media/welcome.mp4".into()), tags: Vec::new(), defaults: None };
     repo.save_media_file(&clip).unwrap();
     let varied = item(ItemContent::Song(SongItem {
         song_id: song.id.clone(),
@@ -124,7 +124,7 @@ fn services_resolve_variations_media_and_device_bindings() {
     let capture = CaptureSource { kind: CaptureKind::Screen, id: "1".into(), name: "Main".into() };
     let mut video = item(ItemContent::Media { media_id: clip.id.clone(), options: Default::default() });
     video.background = Some("shader:aurora".into());
-    let sunday = service("Sunday", NOV_1, vec![varied, video, item(ItemContent::Capture { options: CaptureOptions::default(), source: Some(capture) }), item(ItemContent::Header)]);
+    let sunday = service("Sunday", NOV_1, vec![varied, video, item(ItemContent::Capture { options: CaptureOptions::default(), source: Some(capture), inputs: vec![] }), item(ItemContent::Header)]);
     repo.save_service(&sunday, 1).unwrap();
 
     let loaded = repo.service(&sunday.id).unwrap().unwrap();
@@ -142,7 +142,7 @@ fn services_resolve_variations_media_and_device_bindings() {
     assert_eq!(repo.relink_media_path("/media/welcome.mp4", "/new/welcome.mp4").unwrap(), 1);
     assert_eq!(repo.media_file_at("/new/welcome.mp4").unwrap().unwrap().id, clip.id);
     assert!(repo.delete_media_file(&clip.id).unwrap());
-    assert_eq!(repo.resolve_service(&loaded).unwrap().items[1].kind, SessionItemKind::Image { path: String::new() }, "a missing file shows nothing");
+    assert_eq!(repo.resolve_service(&loaded).unwrap().items[1].kind, SessionItemKind::Image { path: String::new(), options: Default::default() }, "a missing file shows nothing");
 }
 
 #[test]
@@ -167,14 +167,14 @@ fn an_old_database_starts_over_with_the_new_tables() {
 fn scripture_items_resolve_to_verse_slides_with_references() {
     use protocol::model::{ItemContent, Service, ServiceItem};
     let repo = Repository::new(":memory:").unwrap();
-    let item = |id: &str, reference: &str, translation: &str, parallel: Option<&str>| ServiceItem { id: id.into(), title: None, notes: None, background: None, content: ItemContent::Scripture { reference: reference.into(), translation: translation.into(), parallel: parallel.map(Into::into) } };
+    let item = |id: &str, reference: &str, translation: &str, parallel: Option<&str>| ServiceItem { id: id.into(), title: None, notes: None, background: None, content: ItemContent::Scripture { reference: reference.into(), translation: translation.into(), parallel: parallel.map(Into::into), look: None } };
     let service = Service { id: "s".into(), scheduled_at_ms: 0, title: "Sunday".into(), leader: None, notes: None, ended_at_ms: None, items: vec![item("a", "Ps 23:1-2", "kjv", Some("adb1905")), item("b", "Nowhere 1:1", "kjv", None)] };
     let live = repo.resolve_service(&service).unwrap();
     let SessionItemKind::Text { steps, parallel, captions } = &live.items[0].kind else { panic!("text slides") };
     assert_eq!(steps.len(), 2);
     assert!(steps[0].starts_with("The LORD is my shepherd"));
     assert!(parallel[0].contains("Panginoon"));
-    assert_eq!(captions[1], "Psalms 23:2 · KJV · ADB1905");
-    assert_eq!(live.items[0].title.as_deref(), Some("Psalms 23:1–2 · KJV · ADB1905"));
+    assert_eq!(captions[1], "Psalms 23:2 (KJV, ADB1905)");
+    assert_eq!(live.items[0].title.as_deref(), Some("Psalms 23:1–2 (KJV, ADB1905)"));
     assert!(live.items[1].title.as_deref().unwrap().contains("No book called"));
 }

@@ -15,9 +15,9 @@ export function ItemCard({ item, isFirst, isLast }: { item: Item; isFirst: boole
   const updateItem = useMutation(api.services.updateItem);
   const moveItem = useMutation(api.services.moveItem);
   const removeItem = useMutation(api.services.removeItem);
-  const insertEntry = useMutation(api.services.insertEntry);
-  const moveEntry = useMutation(api.services.moveEntry);
-  const resetSequence = useMutation(api.services.resetSequence);
+  const insertEntry = useMutation(api.serviceEntries.insertEntry);
+  const moveEntry = useMutation(api.serviceEntries.moveEntry);
+  const resetSequence = useMutation(api.serviceEntries.resetSequence);
   const [selected, setSelected] = useState<string | null>(null);
   const selectedEntry = item.entries.find((e) => e.entryId === selected);
   const itemId = item.id;
@@ -40,7 +40,7 @@ export function ItemCard({ item, isFirst, isLast }: { item: Item; isFirst: boole
             )}
           </h3>
           {(item.versionNumber !== null || changed) && (
-            <p className="text-xs text-faint">{item.versionNumber !== null ? `Past · version ${item.versionNumber}` : "Some words changed for this service"}</p>
+            <p className="text-xs text-faint">{item.versionNumber !== null ? `Version ${item.versionNumber}, kept from when this service ran` : "Some words changed for this service"}</p>
           )}
         </div>
         <EditableText className="w-14 shrink-0 px-1 py-1 text-center" placeholder="Key" value={item.key ?? ""} onSave={(key) => safe(updateItem)({ itemId, key })} />

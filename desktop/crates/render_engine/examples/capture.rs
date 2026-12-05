@@ -71,7 +71,7 @@ fn scene(name: &str) -> Scene {
         }),
         "proj-effects" => Scene::Main(MainScene {
             text,
-            background: Some(MediaLayer { source: MediaSource::Image(gradient_png()), cover: true }),
+            background: Some(MediaLayer { source: MediaSource::Image(gradient_png()), fit: render_engine::Fit::Cover }),
             transition_ms: 250.0,
             style: LyricStyle {
                 shadow: Some(Shadow { color: [0.0, 0.0, 0.0, 0.8], x: 0.0, y: 6.0, blur: 10.0 }),
@@ -83,15 +83,15 @@ fn scene(name: &str) -> Scene {
         }),
         shader if shader.starts_with("proj-shader-") => Scene::Main(MainScene {
             text,
-            background: Some(MediaLayer { source: MediaSource::Video(VideoKey::Shader(ShaderSpec::encode(&shader["proj-shader-".len()..], "#14213d", "#47c6bd", 1.0, false))), cover: true }),
+            background: Some(MediaLayer { source: MediaSource::Video(VideoKey::Shader(ShaderSpec::encode(&shader["proj-shader-".len()..], "#14213d", "#47c6bd", 1.0, false))), fit: render_engine::Fit::Cover }),
             transition_ms: 250.0,
             ..Default::default()
         }),
-        "proj-black" => Scene::Main(MainScene { text, display: Display::Black, background: Some(MediaLayer { source: MediaSource::Image(gradient_png()), cover: true }), transition_ms: 250.0, ..Default::default() }),
+        "proj-black" => Scene::Main(MainScene { text, display: Display::Black, background: Some(MediaLayer { source: MediaSource::Image(gradient_png()), fit: render_engine::Fit::Cover }), transition_ms: 250.0, ..Default::default() }),
         "proj-logo" => Scene::Main(MainScene { text, display: Display::Logo, logo: Some(MediaSource::Image(gradient_png())), transition_ms: 250.0, ..Default::default() }),
         "proj-logo-fallback" => Scene::Main(MainScene { text, display: Display::Logo, transition_ms: 250.0, ..Default::default() }),
-        "proj-video" => Scene::Main(MainScene { text, background: Some(MediaLayer { source: MediaSource::Video(VIDEO), cover: true }), transition_ms: 250.0, ..Default::default() }),
-        "conf-video" => Scene::Confidence(ConfidenceScene { size: 4.0, video: Some(VIDEO), transition_ms: 250.0, ..Default::default() }),
+        "proj-video" => Scene::Main(MainScene { text, background: Some(MediaLayer { source: MediaSource::Video(VIDEO), fit: render_engine::Fit::Cover }), transition_ms: 250.0, ..Default::default() }),
+        "conf-video" => Scene::Confidence(ConfidenceScene { size: 4.0, media: Some(MediaLayer { source: MediaSource::Video(VIDEO), fit: render_engine::Fit::Contain }), transition_ms: 250.0, ..Default::default() }),
         "conf-default" => Scene::Confidence(ConfidenceScene {
             groups: vec![
                 group("1-0", "V1", "Amazing Grace", "#4f91e8", &["Amazing grace how sweet the sound\nThat saved a wretch like me", "I once was lost but now am found\nWas blind but now I see"]),
@@ -103,8 +103,7 @@ fn scene(name: &str) -> Scene {
             ],
             active: Some((1, 1)),
             size: 4.0,
-            video: None,
-            video_cover: false,
+            media: None,
             transition_ms: 250.0,
             style: Default::default(),
             stage: Default::default(),
@@ -123,7 +122,7 @@ fn scene(name: &str) -> Scene {
         },
         "proj-scripture" => Scene::Main(MainScene {
             text: "For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.".into(),
-            caption: "John 3:16 · KJV".into(),
+            caption: "John 3:16 (KJV)".into(),
             transition_ms: 0.0,
             style: LyricStyle { vertical: Vertical::Center, ..LyricStyle::default() },
             ..Default::default()
@@ -131,7 +130,7 @@ fn scene(name: &str) -> Scene {
         "proj-parallel" => Scene::Main(MainScene {
             text: "For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.".into(),
             parallel: "Sapagka't gayon na lamang ang pagsinta ng Dios sa sanglibutan, na ibinigay niya ang kaniyang bugtong na Anak, upang ang sinomang sa kaniya'y sumampalataya ay huwag mapahamak, kundi magkaroon ng buhay na walang hanggan.".into(),
-            caption: "John 3:16 · KJV · ADB1905".into(),
+            caption: "John 3:16 (KJV, ADB1905)".into(),
             transition_ms: 0.0,
             style: LyricStyle { vertical: Vertical::Center, ..LyricStyle::default() },
             ..Default::default()

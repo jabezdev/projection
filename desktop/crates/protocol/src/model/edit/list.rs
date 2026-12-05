@@ -53,7 +53,7 @@ pub(super) fn diff<T: Keyed>(before: &[T], after: &[T]) -> Vec<ListChange<T>> {
     changes
 }
 
-fn stable<'a>(sequence: Vec<(&'a str, usize)>) -> HashSet<&'a str> {
+fn stable(sequence: Vec<(&str, usize)>) -> HashSet<&str> {
     let mut tails: Vec<usize> = Vec::new();
     let mut links: Vec<Option<usize>> = vec![None; sequence.len()];
     for (i, &(_, value)) in sequence.iter().enumerate() {

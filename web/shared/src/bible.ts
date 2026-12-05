@@ -163,5 +163,6 @@ export function scriptureTitle(reference: string, translation: string, parallel?
   const parsed = parseReference(reference);
   const language = BUNDLED_BIBLES.find((b) => b.id === translation)?.language ?? "en";
   const shown = parsed.ok ? formatReference(parsed.spans, language) : reference.trim() || "Bible passage";
-  return [shown, translation.toUpperCase(), parallel?.toUpperCase()].filter(Boolean).join(" · ");
+  const names = [translation, parallel ?? ""].filter(Boolean).map((name) => name.toUpperCase());
+  return names.length ? `${shown} (${names.join(", ")})` : shown;
 }

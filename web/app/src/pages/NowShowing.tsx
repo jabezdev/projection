@@ -7,10 +7,10 @@ export function NowShowing() {
   if (now === null) return <p className="text-muted">Nothing is on screen. This page follows PALTO during a service.</p>;
   return (
     <div className="space-y-6">
-      <p className="text-sm text-muted">
-        {now.serviceTitle}
-        {now.itemTitle && ` · ${now.itemTitle}`}
-        {now.section && ` · ${now.section}`}
+      <p className="meta-list text-sm text-muted">
+        <span>{now.serviceTitle}</span>
+        {now.itemTitle && <span>{now.itemTitle}</span>}
+        {now.section && <span>{now.section}</span>}
       </p>
       <p className={`text-3xl leading-snug font-semibold whitespace-pre-line md:text-5xl ${now.blank ? "text-muted" : ""}`}>
         {now.blank ? "Screen is blank" : now.text || " "}

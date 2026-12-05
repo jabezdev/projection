@@ -1,17 +1,19 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Icon } from '../../ui/Icons';
+import ActionMenu from '../../ui/ActionMenu';
 import { invoke, isTauri } from '../../api/tauri';
-import type { MediaFile, MediaKind, Service, Song } from '../../api/models';
-import { arranged, draftSteps, sectionCode } from '../../song/song';
-import { backgroundPath } from '../../api/resolve';
-import { MediaThumb } from '../../library/Thumbs';
-import { SlidePreview } from '../../song/SlidePreview';
+import type { MediaFile, Service, Song } from '../../api/models';
 import { searchLibrary, type SearchResult } from '../../library/search';
 import Modal from '../../ui/modal/Modal';
-import { key, kindName, type Entry } from './entries';
-import Details from './LibraryDetails';
+import { key, tagsOf, titleOf, usesOf, type Entry } from './entries';
+import { buildViews } from './views';
+import LibrarySidebar from './LibrarySidebar';
+import LibraryGrid from './LibraryGrid';
+import Inspector from './inspector/Inspector';
+import { Arrangement, Credits, Graphics, Slides } from './inspector/SongPages';
+import { Info, Playback, Player } from './inspector/MediaPages';
+import { Collections, UsedIn } from './inspector/SharedPages';
 
-type Filter = 'all' | 'song' | Exclude<MediaKind, 'presentation'>;
 type MissingMedia = { path: string; title: string | null; services: string[] };
 type Props = {
   songs: Song[];
@@ -26,14 +28,16 @@ type Props = {
 
 export default function LibraryScreen({ songs, media: allMedia, onClose, onCatalogChanged, onNewSong, onEditSong, onAdd, confirm }: Props) {
   const [query, setQuery] = useState('');
-  const [filter, setFilter] = useState<Filter>('all');
+  const [view, setView] = useState('all');
   const [selected, setSelected] = useState<string | null>(null);
+  const [tab, setTab] = useState('');
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   const [missing, setMissing] = useState<MissingMedia[]>([]);
   const [services, setServices] = useState<Service[]>([]);
   const media = useMemo(() => allMedia.filter(m => m.kind !== 'presentation'), [allMedia]);
+  const loadServices = async () => setServices(await invoke<Service[]>('list_services'));
   useEffect(() => { if (isTauri()) void invoke<MissingMedia[]>('list_missing_media').then(setMissing).catch(() => {}); }, []);
   useEffect(() => {
     let disposed = false;
@@ -42,19 +46,14 @@ export default function LibraryScreen({ songs, media: allMedia, onClose, onCatal
   }, []);
   async function run(work: () => Promise<void>) { setBusy(true); setError(''); setNotice(''); try { await work(); } catch (e) { setError(String(e)); } finally { setBusy(false); } }
 
-  const q = query.trim();
-  const entries: Entry[] = useMemo(() => searchLibrary(query, songs, media, Infinity).filter(e => filter === 'all' || (e.kind === 'song' ? filter === 'song' : e.media.kind === filter)), [songs, media, query, filter]);
-  const current = [...songs.map(song => ({ kind: 'song' as const, song })), ...media.map(m => ({ kind: 'media' as const, media: m }))].find(e => key(e) === selected) ?? null;
-  const counts: [Filter, string, number][] = [['all', 'All', songs.length + media.length], ['song', 'Songs', songs.length], ['video', 'Videos', media.filter(m => m.kind === 'video').length], ['image', 'Images', media.filter(m => m.kind === 'image').length], ['audio', 'Audio', media.filter(m => m.kind === 'audio').length]];
+  const missingPaths = useMemo(() => new Set(missing.map(m => m.path)), [missing]);
+  const all: Entry[] = useMemo(() => [...songs.map(song => ({ kind: 'song' as const, song })), ...media.map(m => ({ kind: 'media' as const, media: m }))], [songs, media]);
+  const views = useMemo(() => buildViews(all, services, missingPaths), [all, services, missingPaths]);
+  const active = views.find(v => v.id === view) ?? views[0];
+  const shown = useMemo(() => searchLibrary(query, songs, media, Infinity).map(r => all.find(e => key(e) === (r.kind === 'song' ? `s${r.song.id}` : `m${r.media.id}`))!).filter(active.test), [query, songs, media, all, active]);
+  const current = all.find(e => key(e) === selected) ?? null;
+  const collections = [...new Set(all.flatMap(tagsOf))].sort((a, b) => a.localeCompare(b));
 
-  function usedIn(entry: Entry, list = services) {
-    return list.filter(service => service.items.some(item => {
-      const content = item.content;
-      if (entry.kind === 'song') return content.kind === 'song' && content.songId === entry.song.id;
-      const id = entry.media.id;
-      return (content.kind === 'media' && content.mediaId === id) || (content.kind === 'presentation' && (content.mediaId === id || !!entry.media.path && content.slides.includes(entry.media.path))) || item.background === id;
-    })).map(s => s.title);
-  }
   async function importFiles() {
     const imported = await invoke<MediaFile[]>('import_media_files');
     if (!imported.length) return;
@@ -75,14 +74,22 @@ export default function LibraryScreen({ songs, media: allMedia, onClose, onCatal
     await onCatalogChanged();
     setNotice(result.found ? `Relinked ${result.found} file${result.found === 1 ? '' : 's'}.${result.missing ? ` ${result.missing} still missing.` : ''}` : 'No missing files were found in that folder.');
   }
+  const saveMedia = (m: MediaFile, patch: Partial<MediaFile>) => run(async () => {
+    const next = { ...m, ...patch };
+    await invoke('update_media', { id: m.id, title: next.title, tags: next.tags ?? [], defaults: next.defaults ?? null });
+    await onCatalogChanged();
+  });
+  const saveTags = (entry: Entry, tags: string[]) => entry.kind === 'song'
+    ? run(async () => { await invoke('update_song', { song: { ...entry.song, tags } }); await onCatalogChanged(); })
+    : saveMedia(entry.media, { tags });
   async function remove(entry: Entry) {
     if (busy) return;
     setBusy(true); setError(''); setNotice('');
     try {
       const latest = await invoke<Service[]>('list_services');
       setServices(latest);
-      const used = usedIn(entry, latest);
-      const name = entry.kind === 'song' ? entry.song.title : entry.media.title;
+      const used = usesOf(entry, latest).map(s => s.title);
+      const name = titleOf(entry);
       const message = entry.kind === 'song'
         ? `Delete “${name}” from the library?${used.length ? ` Services that use it (${used.join(', ')}) keep showing it.` : ''}`
         : `Remove “${name}” from the library?${used.length ? ` It is used in ${used.join(', ')}; remove its uses before deleting it.` : ''}`;
@@ -95,37 +102,45 @@ export default function LibraryScreen({ songs, media: allMedia, onClose, onCatal
     } catch (e) { setError(String(e)); } finally { setBusy(false); }
   }
 
+  function pagesFor(entry: Entry): Record<string, ReactNode> {
+    const shared = { 'Used in': <UsedIn services={usesOf(entry, services)}/>, Collections: <Collections tags={tagsOf(entry)} all={collections} busy={busy} onChange={tags => void saveTags(entry, tags)}/> };
+    if (entry.kind === 'song') return { Slides: <Slides song={entry.song} media={media}/>, Arrangement: <Arrangement song={entry.song}/>, Graphics: <Graphics song={entry.song}/>, Credits: <Credits song={entry.song}/>, ...shared };
+    const m = entry.media;
+    const lost = !!m.path && missingPaths.has(m.path);
+    const info = <Info key={m.id} media={m} missing={lost} busy={busy} onRename={title => void saveMedia(m, { title })}/>;
+    if (m.kind === 'image') return { Preview: <Player media={m} missing={lost}/>, Info: info, ...shared };
+    return { Player: <Player media={m} missing={lost}/>, Playback: <Playback key={m.id} media={m} busy={busy} onSave={defaults => void saveMedia(m, { defaults })}/>, Info: info, ...shared };
+  }
+
+  const open = (entry: Entry) => { if (entry.kind === 'song' && !busy) onEditSong(entry.song.id); };
+  const empty = query.trim() ? 'Nothing matches. Song lyrics are searched too.' : view === 'all' ? 'Your library is empty. Create a song or import files.' : 'Nothing here yet.';
   return <Modal onDismiss={() => { if (!busy) onClose(); }}>
     <section className="library-modal" role="dialog" aria-modal="true" aria-label="Library">
       <header className="library-modal-head">
         <h2>Library</h2>
         <div className="library-search-box"><Icon name="search"/><input autoFocus aria-label="Search the library" placeholder="Search titles and lyrics…" value={query} onChange={e => setQuery(e.target.value)}/></div>
         <span className="grow"/>
-        <button className="primary-action" disabled={busy} onClick={onNewSong}><Icon name="plus"/>New song</button>
-        <button disabled={busy || !isTauri()} title={isTauri() ? 'Images, videos and audio' : 'Needs the desktop app'} onClick={() => void run(importFiles)}><Icon name="import"/>Import files…</button>
-        {isTauri() && <button disabled={busy} onClick={() => void run(importOpenLyrics)}>Import OpenLyrics…</button>}
+        <ActionMenu label="Add to the library" className="primary-action" trigger={<><Icon name="plus"/>Add</>} disabled={busy}>
+          <button role="menuitem" onClick={onNewSong}><Icon name="edit"/>New song</button>
+          <button role="menuitem" disabled={!isTauri()} onClick={() => void run(importFiles)}><Icon name="import"/>Import files…</button>
+          <button role="menuitem" disabled={!isTauri()} onClick={() => void run(importOpenLyrics)}><Icon name="import"/>Import OpenLyrics…</button>
+        </ActionMenu>
         <button className="icon-button" aria-label="Close library" disabled={busy} onClick={onClose}><Icon name="close"/></button>
       </header>
-      <nav className="library-filters" aria-label="Type">{counts.map(([value, label, count]) => <button key={value} aria-pressed={filter === value} onClick={() => setFilter(value)}>{label}<span>{count}</span></button>)}</nav>
-      {missing.length > 0 && <div className="library-banner" role="status"><span>{missing.length} file{missing.length === 1 ? ' is' : 's are'} missing (moved, or on another computer).</span><button disabled={busy} onClick={() => void run(relink)}>{busy ? 'Searching…' : 'Find them in a folder…'}</button></div>}
       {error && <p className="ui-error" role="alert">{error}</p>}
       {notice && <p className="library-notice" role="status">{notice}</p>}
       <div className={`library-modal-body ${current ? 'has-detail' : ''}`}>
-        <div className="library-grid" role="list">
-          {entries.map(entry => { const k = key(entry); return <button key={k} role="listitem" className="library-tile" aria-pressed={selected === k} onClick={() => setSelected(selected === k ? null : k)} onDoubleClick={() => { if (entry.kind === 'song' && !busy) onEditSong(entry.song.id); }}>
-            {entry.kind === 'song' ? <div className="thumb"><SlidePreview text={draftSteps(entry.song.current)[0] || ''} background={backgroundPath(entry.song.current.background, media)}/></div> : <MediaThumb kind={entry.media.kind} path={entry.media.path ?? ''}/>}
-            <strong>{entry.kind === 'song' ? entry.song.title : entry.media.title}</strong>
-            <span>{entry.kind === 'song' ? `Song (${arranged(entry.song.current).map(sectionCode).join(' ')})` : kindName[entry.media.kind]}</span>
-          </button>; })}
-          {!entries.length && <p className="empty-panel">{q ? 'Nothing matches. Song lyrics are searched too.' : filter === 'song' || filter === 'all' ? 'Your library is empty. Create a song or import files.' : 'Nothing of this type yet. Import files to add some.'}</p>}
+        <LibrarySidebar views={views} entries={all} active={active.id} onPick={setView} canFile={!!current && !busy} onNewCollection={name => { if (current && !tagsOf(current).includes(name)) void saveTags(current, [...tagsOf(current), name]); }}/>
+        <div className="library-main">
+          <div className="library-main-head"><strong>{active.label}</strong><small>{shown.length} {shown.length === 1 ? 'item' : 'items'}</small></div>
+          {active.id === 'missing' && missing.length > 0 && <div className="library-banner" role="status"><span>{missing.length} file{missing.length === 1 ? ' is' : 's are'} missing (moved, or on another computer).</span><button disabled={busy} onClick={() => void run(relink)}>{busy ? 'Searching…' : 'Find them in a folder…'}</button></div>}
+          <LibraryGrid entries={shown} media={media} selected={selected} missing={missingPaths} empty={empty} onSelect={entry => setSelected(selected === key(entry) ? null : key(entry))} onOpen={open}/>
         </div>
-        {current && <Details key={key(current)} entry={current} usedIn={usedIn(current)} busy={busy} media={media}
-          onAdd={onAdd ? () => void run(async () => { await onAdd(current); setServices(await invoke<Service[]>('list_services')); setNotice('Added to the loaded service.'); }) : undefined}
-          onEdit={() => current.kind === 'song' && onEditSong(current.song.id)}
-          onRename={title => run(async () => { if (current.kind !== 'media') return; await invoke('rename_media', { id: current.media.id, title }); await onCatalogChanged(); })}
-          onDelete={() => void remove(current).catch(e => setError(String(e)))}/>}
+        {current && <Inspector key={key(current)} entry={current} pages={pagesFor(current)} tab={tab} onTab={setTab} busy={busy} onClose={() => setSelected(null)}
+          onAdd={onAdd ? () => void run(async () => { await onAdd(current.kind === 'song' ? { kind: 'song', song: current.song } : { kind: 'media', media: current.media }); await loadServices(); setNotice('Added to the loaded service.'); }) : undefined}
+          onEdit={current.kind === 'song' ? () => open(current) : undefined}
+          onDelete={() => void remove(current)}/>}
       </div>
     </section>
   </Modal>;
 }
-

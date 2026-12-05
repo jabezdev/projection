@@ -1,0 +1,14 @@
+.image-card { display: grid; grid-template-columns: minmax(140px, 240px) minmax(0, 1fr); gap: 14px; align-items: start; padding: 10px 14px 12px; background: var(--bg-2); }
+.media-thumb { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; background: #000; box-shadow: 0 0 0 1px var(--seam); }
+.media-thumb > .preview-bg, .media-thumb > .slide-preview { position: absolute; inset: 0; }
+.media-thumb:hover { box-shadow: 0 0 0 2px var(--fg-3); }
+.media-thumb.is-live, .stream-item[data-item-tone=live] .media-thumb { box-shadow: 0 0 0 3px var(--live); }
+.stream-item[data-item-tone=ready] .media-thumb { box-shadow: 0 0 0 2px var(--select); }
+.stream-item[data-item-tone=next] .media-thumb { outline: 1px dashed var(--next); outline-offset: 2px; }
+.card-options { display: grid; gap: 8px; align-content: start; min-width: 0; }
+.opt-row { display: flex; align-items: center; gap: 10px; color: var(--fg-2); font-size: 12px; }
+.opt-row > span:first-child { min-width: 52px; }
+.opt-row select { min-height: 28px; padding: 0 6px; background: var(--bg-0); color: var(--fg-1); border: 0; font-size: 12px; }
+.opt-check { gap: 8px; cursor: pointer; }
+.opt-check > span:first-child { min-width: 0; }
+.opt-check input { accent-color: var(--select); }

@@ -107,7 +107,7 @@ Common building blocks: black, logo, clear text but keep background, freeze, and
 
 | Decision | Options | Notes |
 |---|---|---|
-| Output count | fixed roles · numbered typed windows · unlimited with looks/profiles · any browser device | Market moved to unlimited + per-output look |
-| Per-output content | same · layer filter · language/translation · independent | Language/translation per screen is a growing ask |
-| Layers | none (black/logo only) · 4–8 fixed layers with clears | Fixed layers + per-layer clear keys + restore |
-| Broadcast | none/window capture · NDI · SDI key/fill · browser source · RTMP | NDI with true alpha is now table stakes; SDI in pro tier |
+| Output count | fixed roles, numbered typed windows, unlimited with looks/profiles, any browser device | Market moved to unlimited + per-output look |
+| Per-output content | same, layer filter, language/translation, independent | Language/translation per screen is a growing ask |
+| Layers | none (black/logo only), 4–8 fixed layers with clears | Fixed layers + per-layer clear keys + restore |
+| Broadcast | none/window capture, NDI, SDI key/fill, browser source, RTMP | NDI with true alpha is now table stakes; SDI in pro tier |
