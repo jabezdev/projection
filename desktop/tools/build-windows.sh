@@ -4,7 +4,7 @@ here=$(dirname "$(readlink -f "$0")")
 desktop=$(readlink -f "$here/..")
 tools=${PROJECTION_WIN_TOOLS:-$HOME/.local/share/projection-win}
 target=x86_64-pc-windows-msvc
-ffmpeg_build=ffmpeg-n9.0-latest-win64-lgpl-shared-9.0
+ffmpeg_build=ffmpeg-n9.1-latest-win64-lgpl-shared-9.1
 nsis_version=3.12-1
 nsis_snapshot=20260504T084255Z
 

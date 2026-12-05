@@ -8,11 +8,13 @@ use crate::scene::ConfidenceScene;
 use crate::text::TextLayout;
 
 mod layout;
+mod lyrics;
 mod metrics;
 mod palette;
 mod renderer;
 mod smooth;
 mod stage;
+mod tape;
 
 use layout::*;
 use metrics::*;

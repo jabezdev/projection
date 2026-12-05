@@ -1,7 +1,6 @@
 use crate::paint::{css_color, Rgba};
 
 pub(super) const UI_FONT: &str = "Geist";
-pub(super) const MONO_FONT: &str = "monospace";
 
 pub(super) fn rgb(hex: &str) -> Rgba {
     css_color(hex, [1.0, 0.0, 1.0, 1.0])
@@ -20,3 +19,12 @@ pub(super) fn saturate(c: Rgba, s: f32) -> Rgba {
 pub(super) fn mix(a: Rgba, p: f32, b: Rgba) -> Rgba {
     [a[0] * p + b[0] * (1.0 - p), a[1] * p + b[1] * (1.0 - p), a[2] * p + b[2] * (1.0 - p), 1.0]
 }
+
+pub(super) const BACKGROUND: &str = "#07090b";
+pub(super) const BAR: &str = "#11161b";
+pub(super) const SEAM: &str = "#232b33";
+pub(super) const ACTIVE_FILL: &str = "#18202a";
+pub(super) const PAST: &str = "#3a424a";
+pub(super) const UPCOMING: &str = "#8a96a1";
+pub(super) const NEXT: &str = "#d2d9df";
+pub(super) const INK: &str = "#0a0c0f";
