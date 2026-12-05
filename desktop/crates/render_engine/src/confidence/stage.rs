@@ -44,53 +44,49 @@ impl ConfidenceRenderer {
             return;
         }
         let top = m.footer_top();
-        list.fill(Rect::new(0.0, top, m.w, m.footer), rgb(BAR));
+        list.fill(Rect::new(0.0, top, m.w, m.footer), rgb("#10171d"));
+        list.fill(Rect::new(0.0, top, m.w, 1.0), rgb("#3d4d5b"));
         let mut timer_w = 0.0;
         if let Some(clock) = stage.timer {
             let remaining = clock.remaining(now_ms());
             let text = format_ms(remaining);
             if self.timer.as_ref().is_none_or(|(t, w, _)| *t != text || *w != size.0) {
-                let style = TextStyle { weight: 800, line_height: 8.0 * m.cq, ..TextStyle::new(UI_FONT, 7.2 * m.cq) };
+                let style = TextStyle { weight: 700, line_height: 0.0, ..TextStyle::new(MONO_FONT, 8.5 * m.cq) };
                 self.timer = Some((text.clone(), size.0, Arc::new(layout(fonts, &text, &style, None))));
             }
-            let warn = self.scene.style.timer_warn_ms;
             let (background, color) = if remaining <= 0 {
-                (rgb("#d7263d"), rgb("#ffffff"))
-            } else if remaining <= warn {
-                (rgb("#ff8a1f"), rgb(INK))
-            } else if clock.ends_at_ms.is_some() {
-                (rgb(BAR), rgb("#ffffff"))
+                (rgb("#7a1c1c"), rgb("#ffffff"))
+            } else if remaining <= 120_000 {
+                (rgb("#5a4210"), rgb("#ffd27a"))
             } else {
-                (rgb(BAR), rgb(UPCOMING))
+                (rgb("#172029"), if clock.ends_at_ms.is_some() { rgb("#ffffff") } else { rgb("#8e9ba7") })
             };
             let (_, _, laid) = self.timer.as_ref().expect("timer laid out");
             timer_w = m.timer_width(laid.width);
-            let rect = Rect::new(m.w - timer_w, top, timer_w, m.footer);
+            let rect = Rect::new(m.w - timer_w, top + 1.0, timer_w, m.footer - 1.0);
             list.fill(rect, background);
-            list.fill(Rect::new(rect.x, top, 1.0, m.footer), rgb(SEAM));
             list.set_clip(Some(rect));
-            list.text(laid, (rect.x + (rect.w - laid.width) / 2.0).round(), (rect.y + (rect.h - laid.height) / 2.0).round(), color);
+            list.text(laid, rect.x + (rect.w - laid.width) / 2.0, rect.y + (rect.h - laid.height) / 2.0, color);
             list.set_clip(None);
         } else {
             self.timer = None;
         }
-        list.fill(Rect::new(0.0, top, m.w - timer_w, 1.0), rgb(SEAM));
         if stage.message.is_empty() {
             self.message = None;
             return;
         }
         if self.message.as_ref().is_none_or(|t| t.key != stage.message || t.width != size.0) {
-            let style = TextStyle { weight: 800, line_height: 5.4 * m.cq, ..TextStyle::new(UI_FONT, 4.6 * m.cq) };
+            let style = TextStyle { weight: 700, line_height: 0.0, ..TextStyle::new(UI_FONT, 4.2 * m.cq) };
             let text = stage.message.split_whitespace().collect::<Vec<_>>().join(" ");
             let since = self.message.as_ref().filter(|t| t.key == stage.message).map_or(now, |t| t.since);
             self.message = Some(StageText { key: stage.message.clone(), width: size.0, laid: Arc::new(layout(fonts, &text, &style, None)), since, scrolls: false });
         }
-        let rect = Rect::new(0.0, top, m.w - timer_w, m.footer);
+        let rect = Rect::new(0.0, top + 1.0, m.w - timer_w, m.footer - 1.0);
         list.fill(rect, rgb("#ffd23f"));
         let message = self.message.as_mut().expect("message laid out");
-        let inset = 3.0 * m.cq;
+        let inset = 2.0 * m.cq;
         let y = rect.y + (rect.h - message.laid.height) / 2.0;
-        let ink = rgb(INK);
+        let ink = rgb("#121314");
         message.scrolls = message.laid.width > rect.w - 2.0 * inset;
         list.set_clip(Some(rect));
         if message.scrolls {

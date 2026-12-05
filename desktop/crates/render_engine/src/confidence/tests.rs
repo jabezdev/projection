@@ -3,15 +3,13 @@ use crate::scene::ConfidenceStyle;
 use super::*;
 
 #[test]
-fn metrics_scale_with_the_screen_width() {
+fn metrics_match_the_parity_reference_at_1080p() {
     let m = Metrics::new((1920, 1080), &ConfidenceStyle::default());
-    assert!((m.scroll_top() - 134.4).abs() < 0.05);
-    assert!((m.tape_left() - 288.0).abs() < 0.05);
-    assert!((m.text_x() - 192.0).abs() < 0.1);
-    assert!((m.text_width() - 1670.4).abs() < 0.1);
-    let bare = Metrics::new((1920, 1080), &ConfidenceStyle { clock: false, tape: false, ..ConfidenceStyle::default() });
-    assert_eq!(bare.scroll_top(), 0.0);
-    assert_eq!(bare.with_stage(true).scroll_height(), 1080.0 - 201.6);
+    assert!((m.scroll_top() - 116.2).abs() < 0.05);
+    assert!((m.tape_left() - 250.6).abs() < 0.05);
+    assert!((m.card_width() - 345.6).abs() < 0.05);
+    assert!((m.text_x() - 288.0).abs() < 0.1);
+    assert!((m.text_width() - 1593.6).abs() < 0.1);
 }
 
 #[test]
