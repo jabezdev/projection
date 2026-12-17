@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { invoke } from '../../../api/tauri';
 
 type Graphics = { choice: string; running: string; adapter: string | null; options: { name: string; label: string }[] };
@@ -6,8 +6,8 @@ type Graphics = { choice: string; running: string; adapter: string | null; optio
 export default function GraphicsSettings({ onError }: { onError: (message: string) => void }) {
   const [graphics, setGraphics] = useState<Graphics | null>(null);
   const [changed, setChanged] = useState(false);
-  const load = () => invoke<Graphics>('get_graphics').then(setGraphics).catch(e => onError(String(e)));
-  useEffect(() => { void load(); }, []);
+  const load = useCallback(() => invoke<Graphics>('get_graphics').then(setGraphics).catch(e => onError(String(e))), [onError]);
+  useEffect(() => { void load(); }, [load]);
   if (!graphics) return null;
   const choose = (choice: string) => void invoke('set_graphics', { choice }).then(() => { setChanged(true); return load(); }).catch(e => onError(String(e)));
   const reset = () => void invoke('reset_graphics').then(() => { setChanged(true); return load(); }).catch(e => onError(String(e)));

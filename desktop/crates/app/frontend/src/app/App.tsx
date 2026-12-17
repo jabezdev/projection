@@ -26,6 +26,7 @@ import { useDialogs } from './dialogs/useDialogs';
 import { useCatalog } from './useCatalog';
 import { useShortcuts } from './useShortcuts';
 import { useQuitGuard } from './useQuitGuard';
+import { useServiceCheck } from '../modals/service-check/useServiceCheck';
 import type { Operator } from './operator';
 
 export default function App() {
@@ -45,6 +46,7 @@ export default function App() {
   const dialogs = useDialogs(operator);
   const { streamRef, scrollToCue } = useLyricScroll();
   useQuitGuard(confirm, setError);
+  const [checkProblems, dismissCheck] = useServiceCheck(live?.service.id, outputsShown);
   useShortcuts({ run, quickSearch: dialogs.openQuickSearch, bible: () => dialogs.setBible(true) });
 
   const select = useCallback(async (item: SessionItem, index = 0) => { await invoke('cue', { itemId: item.id, index }); }, []);
@@ -75,7 +77,7 @@ export default function App() {
     <div ref={panesRef} className="operator-panes" style={panesStyle}>
       <RundownColumn live={live} pending={outputsLoading.projection} projectionShown={projectionShown} serviceRef={serviceRef} services={services} media={media} program={program} run={run} persist={persist} actions={actions}
         onInsert={(after, anchor) => void run(() => dialogs.openInsert(after, anchor))} onAddSection={dialogs.addSection}
-        onOpenSettings={tab => dialogs.setSettings({ tab })} onOpenSearch={() => void run(dialogs.openQuickSearch)} onOpenBible={() => dialogs.setBible(true)} onOpenThemes={() => dialogs.setThemes(true)}
+        onOpenSettings={tab => dialogs.setSettings({ tab })} onOpenSearch={() => void run(dialogs.openQuickSearch)} onOpenBible={() => dialogs.setBible(true)} onOpenThemes={() => dialogs.setThemes(true)} onCheckService={() => dialogs.setServiceCheck(true)}
         onLoadService={loadService} onEditService={itemId => void run(() => dialogs.openService(itemId))} onOpenLibrary={() => void run(dialogs.openLibrary)}
         onServicesChanged={catalog.refreshServices} confirm={confirm} onError={setError} onCue={cueFromRundown}/>
       <ColumnDivider index={0} columns={divider}/>
@@ -87,7 +89,7 @@ export default function App() {
     </div>
     <StartupNotices onSettings={tab => dialogs.setSettings({ tab })} onError={setError}/>
     <Dialogs operator={operator} dialogs={dialogs} config={outputConfig} onConfig={setOutputConfig} bindings={bindings}/>
-    <Toasts issue={issue} onDismissIssue={() => setError('')} onSettings={tab => dialogs.setSettings({ tab })}/>
+    <Toasts issue={issue} checkProblems={checkProblems} onDismissCheck={dismissCheck} onCheck={() => { dismissCheck(); dialogs.setServiceCheck(true); }} onDismissIssue={() => setError('')} onSettings={tab => dialogs.setSettings({ tab })}/>
     {confirmDialog}
   </div></MusicContext.Provider></OutputConfigContext.Provider>;
 }

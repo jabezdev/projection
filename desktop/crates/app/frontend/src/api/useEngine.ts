@@ -4,6 +4,7 @@ import { startOfToday, type LiveService, type MediaFile, type Service } from './
 import type { MotionState } from './motion';
 import { sameValue, ServiceSaves } from './serviceSave';
 import { describeIssue, type Issue } from './issues';
+import { recordNotice } from './noticeLog';
 
 export type DisplayMode = 'logo' | 'black' | 'clear' | 'live';
 export type Background = { kind: 'image' | 'video' | 'shader'; path: string };
@@ -46,7 +47,11 @@ export function useEngine() {
   const [program, setProgram] = useState<ProgramState | null>(null);
   const [media, setMedia] = useState<MediaFile[]>([]);
   const [issue, setIssue] = useState<Issue | null>(null);
-  const setError = useCallback((message: string) => setIssue(message ? describeIssue(message) : null), []);
+  const setError = useCallback((message: string) => {
+    const next = message ? describeIssue(message) : null;
+    if (next) recordNotice(next);
+    setIssue(next);
+  }, []);
   const saveQueue = useRef(Promise.resolve());
   const serviceRef = useRef<Service | null>(null);
   const pendingSaves = useRef(0);

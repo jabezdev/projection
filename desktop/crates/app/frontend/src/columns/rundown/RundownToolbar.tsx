@@ -17,9 +17,10 @@ type Props = {
   onStep: (redo: boolean) => void;
   onCollapse: (ids: string[], collapsed: boolean) => void;
   onRemoveEmpty: () => void;
+  onCheckService: () => void;
 };
 
-export default function RundownToolbar({ lastId, sections, templates, busy, history, onInsert, onAddSection, onLoadTemplates, onAddPart, onStep, onCollapse, onRemoveEmpty }: Props) {
+export default function RundownToolbar({ lastId, sections, templates, busy, history, onInsert, onAddSection, onLoadTemplates, onAddPart, onStep, onCollapse, onRemoveEmpty, onCheckService }: Props) {
   const present = new Set(sections.map(section => section.header.title));
   const missingParts = templates.flatMap(template => template.parts.filter(part => !present.has(part.title)).map(part => ({ template, part })));
   const sectionIds = sections.map(section => section.header.id);
@@ -35,6 +36,7 @@ export default function RundownToolbar({ lastId, sections, templates, busy, hist
         <button role="menuitem" disabled={!sections.length} onClick={() => onCollapse(sectionIds, true)}>Collapse all sections</button>
         <button role="menuitem" disabled={!sections.length} onClick={() => onCollapse(sectionIds, false)}>Expand all sections</button>
         <button role="menuitem" disabled={!sections.some(section => section.end === section.start + 1)} onClick={onRemoveEmpty}>Remove empty sections</button>
+        <button role="menuitem" onClick={onCheckService}>Check this service</button>
       </ActionMenu>
     </div>
   </div>;

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { invoke } from '../../../api/tauri';
 
 type Report = { id: string; summary: string; text: string; created_ms: number };
@@ -9,8 +9,8 @@ const CHOICES: [string, string][] = [['ask', 'Ask me after a crash'], ['always',
 export default function CrashSettings({ onError }: { onError: (message: string) => void }) {
   const [state, setState] = useState<CrashState | null>(null);
   const [status, setStatus] = useState('');
-  const load = () => invoke<CrashState>('get_crash_state').then(setState).catch(e => onError(String(e)));
-  useEffect(() => { void load(); }, []);
+  const load = useCallback(() => invoke<CrashState>('get_crash_state').then(setState).catch(e => onError(String(e))), [onError]);
+  useEffect(() => { void load(); }, [load]);
   if (!state) return null;
   const choose = (choice: string) => void invoke('set_crash_consent', { choice }).then(load).catch(e => onError(String(e)));
   const done = (message: string) => { setStatus(message); void load(); };

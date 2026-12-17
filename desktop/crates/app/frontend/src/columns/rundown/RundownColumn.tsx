@@ -39,6 +39,7 @@ type Props = {
   onOpenSearch: () => void;
   onOpenBible: () => void;
   onOpenThemes: () => void;
+  onCheckService: () => void;
   onLoadService: (serviceId: string) => Promise<boolean>;
   onEditService: (itemId?: string) => void;
   onOpenLibrary: () => void;
@@ -50,7 +51,7 @@ type Props = {
 
 const anchorFor = (root: HTMLElement | null, id: string | null | undefined) => [...(root?.querySelectorAll<HTMLElement>('[data-rundown-item]') ?? [])].find(element => element.dataset.rundownItem === id);
 
-export default function RundownColumn({ live, pending, projectionShown, serviceRef, services, media, program, run, persist, actions, onInsert, onAddSection, onOpenSettings, onOpenSearch, onOpenBible, onOpenThemes, onLoadService, onEditService, onOpenLibrary, onServicesChanged, confirm, onError, onCue }: Props) {
+export default function RundownColumn({ live, pending, projectionShown, serviceRef, services, media, program, run, persist, actions, onInsert, onAddSection, onOpenSettings, onOpenSearch, onOpenBible, onOpenThemes, onCheckService, onLoadService, onEditService, onOpenLibrary, onServicesChanged, confirm, onError, onCue }: Props) {
   const [collapsed, setCollapsed] = useCollapsed();
   const [removing, setRemoving] = useState<Removal | null>(null);
   const [templates, setTemplates] = useState<ServiceTemplate[]>([]);
@@ -133,7 +134,7 @@ export default function RundownColumn({ live, pending, projectionShown, serviceR
         actions={live && <RundownToolbar lastId={items.at(-1)?.id ?? null} sections={sections} templates={templates} busy={actions.busy} history={actions.history}
           onInsert={onInsert} onAddSection={onAddSection} onLoadTemplates={() => void run(async () => setTemplates(await invoke<ServiceTemplate[]>('list_templates')))}
           onAddPart={(template, partId) => void run(() => actions.addPart(template, partId))} onStep={redo => void run(() => actions.step(redo))}
-          onCollapse={setCollapsed} onRemoveEmpty={() => void run(actions.removeEmpty)}/>}/>
+          onCollapse={setCollapsed} onRemoveEmpty={() => void run(actions.removeEmpty)} onCheckService={onCheckService}/>}/>
     </header>
     <div className="rundown-scroll-frame">
       <div tabIndex={0} ref={list} className="pane-scroll run-list" aria-label="Service items"

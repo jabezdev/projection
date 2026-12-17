@@ -21,6 +21,7 @@ export function useDialogs({ live, serviceRef, catalog }: Operator) {
   const [bible, setBible] = useState(false);
   const [themes, setThemes] = useState(false);
   const [themeEditor, setThemeEditor] = useState<Theme | null>(null);
+  const [serviceCheck, setServiceCheck] = useState(false);
 
   async function openLibrary() { await catalog.refresh(); setLibrary(true); }
   async function openQuickSearch() { if (overlayOpen()) return; await catalog.refresh(); setQuickSearch(true); }
@@ -51,7 +52,7 @@ export function useDialogs({ live, serviceRef, catalog }: Operator) {
   return {
     settings, setSettings, library, setLibrary, songEditor, setSongEditor, itemEditor, setItemEditor,
     details, setDetails, insertion, setInsertion, slides, setSlides, quickSearch, setQuickSearch, bible, setBible,
-    themes, setThemes, themeEditor, setThemeEditor,
+    themes, setThemes, themeEditor, setThemeEditor, serviceCheck, setServiceCheck,
     openLibrary, openQuickSearch, openService, openInsert, addSection, editLibrarySong,
   };
 }

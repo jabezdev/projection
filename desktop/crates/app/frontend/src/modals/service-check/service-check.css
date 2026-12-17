@@ -1,0 +1,14 @@
+.service-check { width: min(640px, 100%); }
+.service-check h2 { font-size: 18px; font-weight: 600; }
+.service-check-summary { margin: 0; padding: 10px 12px; background: var(--bg-2); box-shadow: inset 3px 0 var(--warn); font-size: 14px; color: var(--fg-1); }
+.service-check-summary[data-ready=true] { box-shadow: inset 3px 0 var(--select); }
+.service-check-list { display: grid; gap: 1px; margin: 0; padding: 0; list-style: none; background: var(--seam); }
+.service-check-list li { display: grid; gap: 4px; padding: 12px 14px; background: var(--bg-2); box-shadow: inset 3px 0 var(--warn); }
+.service-check-list li[data-level=fail] { box-shadow: inset 3px 0 var(--live); }
+.service-check-list strong { font-size: 14px; color: var(--fg-1); }
+.service-check-list p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--fg-2); }
+.service-check-list p span { display: block; font-family: var(--font-label); font-size: 11px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--warn); }
+.service-check-area { font-family: var(--font-label); font-size: 11px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--fg-3); }
+.service-check summary { cursor: pointer; padding: 6px 0; font-size: 13px; font-weight: 600; color: var(--fg-2); }
+.service-check-passed { display: grid; gap: 4px; max-height: 200px; margin: 6px 0; padding-left: 18px; overflow: auto; font-size: 13px; color: var(--fg-2); list-style: square; overflow-wrap: anywhere; }
+.service-check-tools { display: flex; gap: 8px; }
