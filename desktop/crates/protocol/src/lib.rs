@@ -8,6 +8,7 @@ mod motion_state;
 mod output_config;
 mod playback;
 mod program;
+mod stage_feed;
 pub mod sync;
 
 pub use input::{InputAction, InputBinding, InputBindings, InputTrigger, MidiMessage, INPUT_BINDINGS_VERSION};
@@ -19,6 +20,7 @@ pub use library::*;
 pub use motion_state::*;
 pub use playback::*;
 pub use program::*;
+pub use stage_feed::*;
 
 #[cfg(test)]
 mod tests;

@@ -18,7 +18,12 @@ const FILES: &[(&str, &str, &[u8])] = &[
     ("/manifest.webmanifest", "application/manifest+json", include_bytes!("../remote/manifest.webmanifest")),
     ("/icon.svg", "image/svg+xml", include_bytes!("../remote/icon.svg")),
     ("/geist.woff2", "font/woff2", include_bytes!("../remote/geist.woff2")),
+    ("/stage", "text/html; charset=utf-8", include_bytes!("../remote/stage.html")),
+    ("/stage.js", "text/javascript; charset=utf-8", include_bytes!("../remote/stage.js")),
+    ("/stage.css", "text/css; charset=utf-8", include_bytes!("../remote/stage.css")),
 ];
+
+pub const STAGE_FILES: &[&str] = &["/stage", "/stage.js", "/stage.css", "/geist.woff2"];
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Request {

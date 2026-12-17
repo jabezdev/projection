@@ -20,7 +20,7 @@ async fn next(socket: &mut (impl StreamExt<Item = Result<tokio_tungstenite::tung
 #[tokio::test]
 async fn obs_reads_what_is_on_screen() {
     let port = std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port();
-    let (_listen, listen_rx) = watch::channel(Listen { lan: false, feed: false, port });
+    let (_listen, listen_rx) = watch::channel(Listen { lan: false, feed: false, stage: false, port });
     let (events, _) = broadcast::channel(16);
     let snapshot = EngineSnapshot { program_state: ProgramState { active_text: "Hello\nworld".into(), ..ProgramState::default() }, ..EngineSnapshot::default() };
     let (_shutdown, shutdown_rx) = watch::channel(false);

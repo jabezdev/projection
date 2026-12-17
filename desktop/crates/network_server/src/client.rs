@@ -9,7 +9,7 @@ use tokio::sync::broadcast;
 use tokio_tungstenite::tungstenite::Message;
 
 use crate::throttle::Throttle;
-use crate::{feed, http, mdns, now_ms, Listen, Shared};
+use crate::{feed, http, mdns, now_ms, stage, Listen, Shared};
 
 const COMMANDS_PER_SECOND: f64 = 15.0;
 const COMMAND_BURST: f64 = 30.0;
@@ -41,7 +41,7 @@ pub(crate) async fn refuse_websocket(stream: TcpStream, status: u16, message: &s
 pub(crate) async fn handle(stream: TcpStream, peer: SocketAddr, shared: std::sync::Arc<Shared>) -> anyhow::Result<()> {
     let request = http::peek_request(&stream).await?;
     let local = peer.ip().is_loopback();
-    let Listen { lan, feed, .. } = *shared.listen.borrow();
+    let Listen { lan, feed, stage, .. } = *shared.listen.borrow();
     if request.path == protocol::FEED_PATH && request.is_websocket() {
         if !local && !feed {
             refuse_websocket(stream, 403, "Lyrics sharing with OBS is off in PALTO").await;
@@ -49,7 +49,15 @@ pub(crate) async fn handle(stream: TcpStream, peer: SocketAddr, shared: std::syn
         }
         return feed::serve(stream, peer, shared).await;
     }
-    if !local && !lan && request.path != "/api/check" {
+    if request.path == protocol::STAGE_PATH && request.is_websocket() {
+        if !local && !stage {
+            refuse_websocket(stream, 403, "Stage on phones is off in PALTO").await;
+            return Ok(());
+        }
+        return stage::serve(stream, peer, shared).await;
+    }
+    let stage_page = stage && http::STAGE_FILES.contains(&request.path.as_str());
+    if !local && !lan && !stage_page && request.path != "/api/check" {
         return http::forbidden(stream).await;
     }
     if !request.is_websocket() {

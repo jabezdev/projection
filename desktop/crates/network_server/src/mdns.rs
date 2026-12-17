@@ -15,6 +15,7 @@ pub struct Advert {
     pub port: u16,
     pub remote: bool,
     pub feed: bool,
+    pub stage: bool,
 }
 
 #[derive(Default)]
@@ -66,7 +67,7 @@ impl Advertiser {
     }
 
     pub fn set(&self, advert: Option<Advert>) {
-        let advert = advert.filter(|a| a.remote || a.feed);
+        let advert = advert.filter(|a| a.remote || a.feed || a.stage);
         let mut running = self.running.lock().expect("mdns poisoned");
         if running.as_ref().map(|(_, _, a)| *a) == advert {
             return;

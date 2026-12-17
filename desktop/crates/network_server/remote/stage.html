@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>PALTO stage</title>
+  <link rel="stylesheet" href="/stage.css">
+</head>
+<body>
+  <main id="stage" data-view="words">
+    <header id="top">
+      <span id="title"></span>
+      <span id="timer"></span>
+      <span id="clock"></span>
+    </header>
+    <section id="now"><p id="text"></p></section>
+    <section id="next"><small>Next</small><p id="next-text"></p></section>
+    <section id="notes"><small>Notes</small><p id="notes-text"></p></section>
+    <footer id="message" hidden></footer>
+    <div id="state" role="status"></div>
+  </main>
+  <nav id="views" hidden aria-label="Stage view">
+    <button data-view="words">Words</button>
+    <button data-view="speaker">Speaker</button>
+    <button data-view="clock">Clock</button>
+    <button id="full">Full screen</button>
+  </nav>
+  <script src="/stage.js"></script>
+</body>
+</html>

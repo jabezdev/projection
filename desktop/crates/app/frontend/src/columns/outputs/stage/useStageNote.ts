@@ -37,6 +37,10 @@ export function useStageNote(stage: StageState | undefined, onError: (message: s
     setMessage(text);
     if (shown) publish(text);
   };
+  const say = (text: string) => {
+    setMessage(text);
+    publish(text);
+  };
   const toggle = () => {
     if (shown) publish('');
     else if (message.trim()) publish(message);
@@ -45,5 +49,5 @@ export function useStageNote(stage: StageState | undefined, onError: (message: s
     setMessage('');
     if (shown) publish('');
   };
-  return { message, shown, setEditing, edit, toggle, clear };
+  return { message, shown, setEditing, edit, toggle, clear, say };
 }

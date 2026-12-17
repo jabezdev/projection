@@ -1,5 +1,6 @@
 mod client;
 mod feed;
+mod stage;
 pub mod http;
 pub mod mdns;
 pub mod osc;
@@ -26,12 +27,13 @@ const REBIND: Duration = Duration::from_secs(5);
 pub struct Listen {
     pub lan: bool,
     pub feed: bool,
+    pub stage: bool,
     pub port: u16,
 }
 
 impl Listen {
     pub fn addr(&self) -> SocketAddr {
-        let ip = if self.lan || self.feed { IpAddr::V4(Ipv4Addr::UNSPECIFIED) } else { IpAddr::V4(Ipv4Addr::LOCALHOST) };
+        let ip = if self.lan || self.feed || self.stage { IpAddr::V4(Ipv4Addr::UNSPECIFIED) } else { IpAddr::V4(Ipv4Addr::LOCALHOST) };
         SocketAddr::new(ip, self.port)
     }
 }
@@ -42,6 +44,7 @@ pub struct ServerStatus {
     pub error: Option<String>,
     pub remote_clients: usize,
     pub feed_clients: Vec<SocketAddr>,
+    pub stage_clients: Vec<SocketAddr>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
