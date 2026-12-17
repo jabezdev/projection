@@ -67,7 +67,7 @@ impl Scaler {
         });
         let params = device.create_buffer(&wgpu::BufferDescriptor {
             label: Some("Monitor scale params"),
-            size: 16,
+            size: 80,
             usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
             mapped_at_creation: false,
         });
@@ -108,11 +108,53 @@ impl Scaler {
         self.source.as_ref().expect("monitor source").1.clone()
     }
 
+    #[cfg(test)]
     pub(crate) fn draw(&self, gpu: &Gpu, encoder: &mut wgpu::CommandEncoder, target: &wgpu::TextureView, area: [u32; 4]) {
+        self.draw_transformed(gpu, encoder, target, area, crate::scene::OutputTransform::default());
+    }
+
+    pub(crate) fn draw_transformed(
+        &self,
+        gpu: &Gpu,
+        encoder: &mut wgpu::CommandEncoder,
+        target: &wgpu::TextureView,
+        area: [u32; 4],
+        transform: crate::scene::OutputTransform,
+    ) {
         let Some((texture, _, group)) = &self.source else { return };
         let (w, h) = (area[2].max(1) as f32, area[3].max(1) as f32);
         let scale = (texture.width() as f32 / w).max(texture.height() as f32 / h);
-        gpu.queue.write_buffer(&self.params, 0, bytemuck::cast_slice(&[1.0 / w, 1.0 / h, taps(scale) as f32, 0.0]));
+        let inset = (transform.inset / 100.0).clamp(0.0, 0.3);
+        let (uv_rect, blend_edges, gamma) = transform.wall_uv_and_blend();
+        let mask_shape = match transform.mask.shape {
+            crate::scene::PostMaskShape::None => 0.0,
+            crate::scene::PostMaskShape::Rounded => 1.0,
+            crate::scene::PostMaskShape::Ellipse => 2.0,
+            crate::scene::PostMaskShape::Arch => 3.0,
+        };
+        let uniform: [f32; 20] = [
+            1.0 / w,
+            1.0 / h,
+            taps(scale) as f32,
+            inset,
+            uv_rect[0],
+            uv_rect[1],
+            uv_rect[2],
+            uv_rect[3],
+            blend_edges[0],
+            blend_edges[1],
+            blend_edges[2],
+            blend_edges[3],
+            gamma,
+            mask_shape,
+            transform.mask.feather.clamp(0.0, 0.5),
+            0.0,
+            transform.mask.top.clamp(0.0, 0.45),
+            transform.mask.right.clamp(0.0, 0.45),
+            transform.mask.bottom.clamp(0.0, 0.45),
+            transform.mask.left.clamp(0.0, 0.45),
+        ];
+        gpu.queue.write_buffer(&self.params, 0, bytemuck::cast_slice(&uniform));
         let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
             label: Some("Monitor scale"),
             color_attachments: &[Some(wgpu::RenderPassColorAttachment {

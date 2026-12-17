@@ -3,13 +3,14 @@ use std::time::Duration;
 
 use crossbeam::channel::{bounded, TrySendError};
 
-use crate::scene::Scene;
+use crate::scene::{OutputTransform, OverlayPattern, Scene};
 
 use super::*;
 
 impl OutputWorker {
     pub fn spawn(
         resources: Resources,
+        id: String,
         role: OutputRole,
         surface: wgpu::Surface<'static>,
         width: u32,
@@ -19,14 +20,14 @@ impl OutputWorker {
         let (events, receiver) = bounded(64);
         let stats = Arc::new(Mutex::new(OutputStats::default()));
         let pending = Arc::new(Pending::default());
-        let presenter = Presenter::new(&resources.gpu, role, surface, width, height)?;
+        let presenter = Presenter::new(&resources.gpu, id.clone(), role, surface, width, height)?;
         let thread = {
             let (stats, pending) = (stats.clone(), pending.clone());
             std::thread::Builder::new()
-                .name(format!("output-{}", role.label()))
+                .name(format!("output-{id}"))
                 .spawn(move || presenter.run(&resources, receiver, &pending, stats, stall))?
         };
-        Ok(Self { events, pending, stats, thread: Some(thread), role })
+        Ok(Self { events, pending, stats, thread: Some(thread), id })
     }
 
     pub fn resize(&self, width: u32, height: u32) {
@@ -36,6 +37,18 @@ impl OutputWorker {
 
     pub fn set_scene(&self, scene: Scene) {
         *self.pending.scene.lock().expect("output scene poisoned") = Some(scene);
+        self.wake();
+    }
+
+    pub fn set_transform(&self, transform: OutputTransform) {
+        *self.pending.transform.lock().expect("output transform poisoned") = transform;
+        self.pending.redraw.store(true, std::sync::atomic::Ordering::Release);
+        self.wake();
+    }
+
+    pub fn set_pattern(&self, pattern: OverlayPattern) {
+        *self.pending.pattern.lock().expect("output pattern poisoned") = pattern;
+        self.pending.redraw.store(true, std::sync::atomic::Ordering::Release);
         self.wake();
     }
 
@@ -78,7 +91,7 @@ impl OutputWorker {
     pub fn join(mut self) {
         if let Some(thread) = self.thread.take() {
             if thread.join().is_err() {
-                log::error!("{} output thread panicked", self.role.label());
+                log::error!("{} output thread panicked", self.id);
             }
         }
     }

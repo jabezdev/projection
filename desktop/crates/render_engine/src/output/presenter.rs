@@ -4,7 +4,8 @@ use std::time::{Duration, Instant};
 use crossbeam::channel::{Receiver, RecvTimeoutError};
 
 use crate::monitor::Scaler;
-use crate::paint::Painter;
+use crate::paint::{DrawList, Painter};
+use crate::patterns::draw_pattern;
 use crate::Gpu;
 
 use super::*;
@@ -24,7 +25,7 @@ impl DebugCapture {
         Some(Self { dir, since: None, count: 0 })
     }
 
-    pub(super) fn after_frame(&mut self, role: OutputRole, settled: bool, save: impl FnOnce() -> (Vec<u8>, (u32, u32))) {
+    pub(super) fn after_frame(&mut self, id: &str, settled: bool, save: impl FnOnce() -> (Vec<u8>, (u32, u32))) {
         let Some(since) = self.since else { return };
         if !settled && since.elapsed() < Duration::from_secs(5) {
             return;
@@ -32,7 +33,7 @@ impl DebugCapture {
         self.since = None;
         self.count += 1;
         let (pixels, (w, h)) = save();
-        let path = self.dir.join(format!("{}-{:03}.png", role.label(), self.count));
+        let path = self.dir.join(format!("{id}-{:03}.png", self.count));
         match image::save_buffer(&path, &pixels, w, h, image::ColorType::Rgba8) {
             Ok(()) => log::info!("Captured {}", path.display()),
             Err(e) => log::error!("Saving {}: {e}", path.display()),
@@ -41,6 +42,7 @@ impl DebugCapture {
 }
 
 pub(super) struct Presenter {
+    pub(super) id: String,
     pub(super) role: OutputRole,
     pub(super) surface: wgpu::Surface<'static>,
     pub(super) config: wgpu::SurfaceConfiguration,
@@ -51,9 +53,9 @@ pub(super) struct Presenter {
 }
 
 impl Presenter {
-    pub(super) fn new(gpu: &Gpu, role: OutputRole, surface: wgpu::Surface<'static>, width: u32, height: u32) -> anyhow::Result<Self> {
-        let (config, view_format) = surface_config(gpu, &surface, role.label(), width, height)?;
-        Ok(Self { role, surface, config, view_format, zero_size: width == 0 || height == 0, shown: false, configured: false })
+    pub(super) fn new(gpu: &Gpu, id: String, role: OutputRole, surface: wgpu::Surface<'static>, width: u32, height: u32) -> anyhow::Result<Self> {
+        let (config, view_format) = surface_config(gpu, &surface, &id, width, height)?;
+        Ok(Self { id, role, surface, config, view_format, zero_size: width == 0 || height == 0, shown: false, configured: false })
     }
 
     pub(super) fn hidden(&self) -> bool {
@@ -61,7 +63,7 @@ impl Presenter {
     }
 
     pub(super) fn configure(&mut self, gpu: &Gpu) -> bool {
-        self.configured = configure_surface(gpu, &self.surface, &self.config, self.role.label());
+        self.configured = configure_surface(gpu, &self.surface, &self.config, &self.id);
         self.configured
     }
 
@@ -74,7 +76,7 @@ impl Presenter {
         stall: Option<Duration>,
     ) {
         let gpu = &resources.gpu;
-        let label = self.role.label();
+        let label = self.id.clone();
         let mut renderer = Renderer::for_role(self.role);
         let mut painter = Painter::new(&gpu.device, self.view_format);
         let mut scaler: Option<Scaler> = None;
@@ -92,7 +94,7 @@ impl Presenter {
             if loading != reported_loading {
                 reported_loading = loading;
                 if let Some(sink) = resources.status.get() {
-                    sink(role, loading);
+                    sink(&label, loading);
                 }
             }
         };
@@ -191,29 +193,59 @@ impl Presenter {
             let drawing = now;
             let area = crate::fit_aspect((texture.texture.width(), texture.texture.height()), *pending.aspect.lock().expect("output aspect poisoned"));
             let stretch = stretched(area, *pending.canvas.lock().expect("output canvas poisoned"), *pending.aspect.lock().expect("output aspect poisoned"));
+            let transform = *pending.transform.lock().expect("output transform poisoned");
+            let pattern = pending.pattern.lock().expect("output pattern poisoned").clone();
             let size = stretch.unwrap_or((area[2], area[3]));
-            let list = renderer.frame(&resources.fonts, size, now);
+            let mut list = if pattern.replaces_scene() {
+                DrawList::new()
+            } else {
+                renderer.frame(&resources.fonts, size, now)
+            };
+            let mut pattern_overlay = DrawList::new();
+            if pattern != OverlayPattern::None {
+                if pattern.replaces_scene() {
+                    draw_pattern(&resources.fonts, &mut list, size, &pattern);
+                } else {
+                    draw_pattern(&resources.fonts, &mut pattern_overlay, size, &pattern);
+                }
+            }
             let activity = renderer.activity(now);
             report(activity.loading);
             shown_generation = activity.generation;
             dirty = false;
             if let Some(capture) = &mut debug_capture {
                 let format = self.view_format;
-                capture.after_frame(self.role, activity.settled, || {
+                capture.after_frame(&label, activity.settled, || {
                     (crate::capture::paint_to_rgba(gpu, &mut painter, &resources.fonts, &list, size, format, &mut |_, _, _| {}), size)
                 });
             }
             let view = texture.texture.create_view(&wgpu::TextureViewDescriptor { format: Some(self.view_format), ..Default::default() });
-            let mut encoder = gpu.device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: Some(label) });
-            if let Some(layout) = stretch {
+            let mut encoder = gpu.device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: Some(&label) });
+            let needs_post = stretch.is_some() || !transform.is_identity();
+            if needs_post {
+                let layout = stretch.unwrap_or((area[2].max(1), area[3].max(1)));
                 let scaler = scaler.get_or_insert_with(|| Scaler::new(&gpu.device, self.view_format, self.view_format));
                 let source = scaler.source(&gpu.device, layout);
                 painter.paint(&gpu.device, &gpu.queue, &resources.fonts, &list, &source, layout, &mut encoder);
-                renderer.paint_motion(gpu, &mut painter, &resources.fonts, &mut encoder, &source, self.view_format, [0, 0, layout.0, layout.1]);
-                scaler.draw(gpu, &mut encoder, &view, area);
+                if !pattern.replaces_scene() {
+                    renderer.paint_motion(gpu, &mut painter, &resources.fonts, &mut encoder, &source, self.view_format, [0, 0, layout.0, layout.1]);
+                }
+                scaler.draw_transformed(gpu, &mut encoder, &view, area, transform);
+                if !pattern_overlay.is_empty() {
+                    painter.clear = None;
+                    painter.paint_in(&gpu.device, &gpu.queue, &resources.fonts, &pattern_overlay, &view, area, &mut encoder);
+                    painter.clear = Some(wgpu::Color::BLACK);
+                }
             } else {
                 painter.paint_in(&gpu.device, &gpu.queue, &resources.fonts, &list, &view, area, &mut encoder);
-                renderer.paint_motion(gpu, &mut painter, &resources.fonts, &mut encoder, &view, self.view_format, area);
+                if !pattern.replaces_scene() {
+                    renderer.paint_motion(gpu, &mut painter, &resources.fonts, &mut encoder, &view, self.view_format, area);
+                }
+                if !pattern_overlay.is_empty() {
+                    painter.clear = None;
+                    painter.paint_in(&gpu.device, &gpu.queue, &resources.fonts, &pattern_overlay, &view, area, &mut encoder);
+                    painter.clear = Some(wgpu::Color::BLACK);
+                }
             }
             gpu.queue.submit(Some(encoder.finish()));
             let submitted = Instant::now();

@@ -8,15 +8,22 @@ use super::*;
 impl RenderEngine {
     pub fn start_previews(&self, sink: SnapshotSink) -> anyhow::Result<()> {
         let aspects = self.aspects.lock().expect("aspects poisoned").clone();
-        let sizes = self.sizes.lock().expect("sizes poisoned").iter()
-            .map(|(&role, &size)| {
-                let [_, _, width, height] = fit_aspect(size, aspects.get(&role).copied());
-                (role, (width, height))
+        let roles = self.roles.lock().expect("roles poisoned").clone();
+        let transforms = self.transforms.lock().expect("transforms poisoned").clone();
+        let patterns = self.patterns.lock().expect("patterns poisoned").clone();
+        let sizes = self
+            .sizes
+            .lock()
+            .expect("sizes poisoned")
+            .iter()
+            .map(|(id, &size)| {
+                let [_, _, width, height] = fit_aspect(size, aspects.get(id).copied());
+                (id.clone(), (width, height))
             })
             .collect();
-        let previews = Previews::start(self.resources.clone(), sizes, sink)?;
-        for (role, scene) in self.scenes.lock().expect("scenes poisoned").iter() {
-            previews.set_scene(preview_target(*role), scene.clone());
+        let previews = Previews::start(self.resources.clone(), roles, sizes, transforms, patterns, sink)?;
+        for (id, scene) in self.scenes.lock().expect("scenes poisoned").iter() {
+            previews.set_scene(preview_target(id), scene.clone());
         }
         *self.previews.lock().expect("previews poisoned") = Some(previews);
         Ok(())
@@ -27,42 +34,45 @@ impl RenderEngine {
     }
 
     pub fn add_monitor(&self, spec: MonitorSpec) -> anyhow::Result<()> {
+        let id = spec.id;
         let role = spec.role;
         let surface = self
             .gpu
             .instance
             .create_surface(wgpu::SurfaceTarget::DisplayAndWindow(spec.target))
-            .with_context(|| format!("Creating the {} monitor surface", role.label()))?;
+            .with_context(|| format!("Creating the {id} monitor surface"))?;
         anyhow::ensure!(self.gpu.adapter.is_surface_supported(&surface), "The operator display is not supported by the output GPU");
-        let scene = self.scenes.lock().expect("scenes poisoned").get(&role).cloned();
-        let worker = MonitorWorker::spawn(self.resources.clone(), role, surface, self.content_size(role), scene)?;
-        if let Some(old) = self.monitors.lock().expect("monitors poisoned").insert(role, worker) {
+        let scene = self.scenes.lock().expect("scenes poisoned").get(&id).cloned();
+        let transform = self.transforms.lock().expect("transforms poisoned").get(&id).copied().unwrap_or_default();
+        let pattern = self.patterns.lock().expect("patterns poisoned").get(&id).cloned().unwrap_or_default();
+        let worker = MonitorWorker::spawn(self.resources.clone(), id.clone(), role, surface, self.content_size(&id), scene, transform, pattern)?;
+        if let Some(old) = self.monitors.lock().expect("monitors poisoned").insert(id, worker) {
             old.signal_stop();
             old.join();
         }
         Ok(())
     }
 
-    pub fn set_monitor(&self, role: OutputRole, size: Option<(u32, u32)>) {
+    pub fn set_monitor(&self, id: &str, size: Option<(u32, u32)>) {
         let placed = {
             let monitors = self.monitors.lock().expect("monitors poisoned");
-            let Some(monitor) = monitors.get(&role) else { return };
+            let Some(monitor) = monitors.get(id) else { return };
             monitor.set_surface(size);
             size.is_some_and(|(width, height)| width > 0 && height > 0)
         };
         if let Some(previews) = self.previews.lock().expect("previews poisoned").as_ref() {
-            previews.set_monitor_live(role, placed);
+            previews.set_monitor_live(id.to_string(), placed);
         }
     }
 
-    pub fn has_monitor(&self, role: OutputRole) -> bool {
-        self.monitors.lock().expect("monitors poisoned").contains_key(&role)
+    pub fn has_monitor(&self, id: &str) -> bool {
+        self.monitors.lock().expect("monitors poisoned").contains_key(id)
     }
 
-    pub(super) fn content_size(&self, role: OutputRole) -> (u32, u32) {
-        let canvas = self.canvases.lock().expect("canvases poisoned").get(&role).copied();
-        let size = canvas.or_else(|| self.sizes.lock().expect("sizes poisoned").get(&role).copied()).unwrap_or((1920, 1080));
-        let aspect = self.aspects.lock().expect("aspects poisoned").get(&role).copied();
+    pub(super) fn content_size(&self, id: &str) -> (u32, u32) {
+        let canvas = self.canvases.lock().expect("canvases poisoned").get(id).copied();
+        let size = canvas.or_else(|| self.sizes.lock().expect("sizes poisoned").get(id).copied()).unwrap_or((1920, 1080));
+        let aspect = self.aspects.lock().expect("aspects poisoned").get(id).copied();
         let [_, _, width, height] = fit_aspect(size, aspect);
         (width, height)
     }
@@ -85,18 +95,21 @@ impl RenderEngine {
         &self.gpu
     }
 
-    pub fn set_scene(&self, role: OutputRole, scene: Scene) {
+    pub fn set_scene(&self, id: &str, scene: Scene) {
+        let role = OutputRole::for_scene(&scene);
+        self.roles.lock().expect("roles poisoned").insert(id.to_string(), role);
         let mut scenes = self.scenes.lock().expect("scenes poisoned");
-        scenes.insert(role, scene.clone());
+        scenes.insert(id.to_string(), scene.clone());
         self.retain_media(&scenes);
         drop(scenes);
         if let Some(previews) = self.previews.lock().expect("previews poisoned").as_ref() {
-            previews.set_scene(preview_target(role), scene.clone());
+            previews.set_role(id.to_string(), role);
+            previews.set_scene(preview_target(id), scene.clone());
         }
-        if let Some(monitor) = self.monitors.lock().expect("monitors poisoned").get(&role) {
+        if let Some(monitor) = self.monitors.lock().expect("monitors poisoned").get(id) {
             monitor.set_scene(scene.clone());
         }
-        if let Some(worker) = self.outputs.get(&role) {
+        if let Some(worker) = self.outputs.lock().expect("outputs poisoned").get(id) {
             worker.set_scene(scene);
         }
     }
@@ -116,7 +129,7 @@ impl RenderEngine {
         self.retain_media(&scenes);
     }
 
-    pub(super) fn retain_media(&self, scenes: &HashMap<OutputRole, Scene>) {
+    pub(super) fn retain_media(&self, scenes: &HashMap<String, Scene>) {
         let (mut videos, mut images) = (HashSet::new(), self.preloads.lock().expect("preloads poisoned").clone());
         for scene in scenes.values() {
             for source in scene_sources(scene) {

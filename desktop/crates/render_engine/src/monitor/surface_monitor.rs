@@ -4,7 +4,9 @@ use std::time::{Duration, Instant};
 use crossbeam::channel::{Receiver, RecvTimeoutError};
 
 use crate::output::{configure_surface, OutputRole, Renderer, Resources};
-use crate::paint::Painter;
+use crate::paint::{DrawList, Painter};
+use crate::patterns::draw_pattern;
+use crate::scene::OverlayPattern;
 use crate::Gpu;
 
 use super::*;
@@ -29,6 +31,7 @@ impl Monitor {
         let gpu = &resources.gpu;
         let mut renderer = Renderer::for_role(self.role);
         let mut painter = Painter::new(&gpu.device, FORMAT);
+        let mut overlay_painter = Painter::new(&gpu.device, self.view_format);
         let mut content = (1920, 1080);
         let mut shown: Option<(u32, u32)> = None;
         let mut dirty = true;
@@ -53,6 +56,9 @@ impl Monitor {
             if pending.stop.load(Ordering::Acquire) {
                 log::info!("{} stopped", self.label);
                 return;
+            }
+            if pending.dirty.swap(false, Ordering::AcqRel) {
+                dirty = true;
             }
             if let Some(size) = pending.content.lock().expect("monitor poisoned").take() {
                 content = size;
@@ -99,7 +105,21 @@ impl Monitor {
                 }
             };
             let layout = layout_size(content);
-            let list = renderer.frame(&resources.fonts, layout, now);
+            let transform = *pending.transform.lock().expect("monitor poisoned");
+            let pattern = pending.pattern.lock().expect("monitor poisoned").clone();
+            let mut list = if pattern.replaces_scene() {
+                DrawList::new()
+            } else {
+                renderer.frame(&resources.fonts, layout, now)
+            };
+            let mut pattern_overlay = DrawList::new();
+            if pattern != OverlayPattern::None {
+                if pattern.replaces_scene() {
+                    draw_pattern(&resources.fonts, &mut list, layout, &pattern);
+                } else {
+                    draw_pattern(&resources.fonts, &mut pattern_overlay, layout, &pattern);
+                }
+            }
             shown_generation = renderer.activity(now).generation;
             dirty = false;
             last_frame = Some(now);
@@ -108,9 +128,20 @@ impl Monitor {
             let area = crate::fit_aspect(target, Some(layout));
             let source = self.scaler.source(&gpu.device, layout);
             let mut encoder = gpu.device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: Some(&self.label) });
-            paint_content(gpu, &resources.fonts, &mut renderer, &mut painter, &list, &source, layout, &mut encoder);
+            if pattern.replaces_scene() {
+                painter.paint(&gpu.device, &gpu.queue, &resources.fonts, &list, &source, layout, &mut encoder);
+            } else {
+                paint_content(gpu, &resources.fonts, &mut renderer, &mut painter, &list, &source, layout, &mut encoder);
+            }
             let view = texture.texture.create_view(&wgpu::TextureViewDescriptor { format: Some(self.view_format), ..Default::default() });
-            self.scaler.draw(gpu, &mut encoder, &view, area);
+            self.scaler.draw_transformed(gpu, &mut encoder, &view, area, transform);
+            if !pattern_overlay.is_empty() {
+                overlay_painter.clear = None;
+                let mut scaled_overlay = DrawList::new();
+                draw_pattern(&resources.fonts, &mut scaled_overlay, (area[2], area[3]), &pattern);
+                overlay_painter.paint_in(&gpu.device, &gpu.queue, &resources.fonts, &scaled_overlay, &view, area, &mut encoder);
+                overlay_painter.clear = Some(wgpu::Color::BLACK);
+            }
             gpu.queue.submit(Some(encoder.finish()));
             gpu.queue.present(texture);
         }

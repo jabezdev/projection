@@ -100,6 +100,10 @@ impl DrawList {
         Self::default()
     }
 
+    pub fn is_empty(&self) -> bool {
+        self.entries.is_empty()
+    }
+
     pub fn set_clip(&mut self, rect: Option<Rect>) {
         self.clip = rect;
     }

@@ -296,3 +296,50 @@ fn the_render_benchmark_times_every_frame_and_names_its_adapter() {
     assert!(!bench.adapter.is_empty());
     assert!(bench.mean_ms > 0.0 && bench.worst_ms >= bench.mean_ms);
 }
+
+#[test]
+fn output_masks_video_walls_inset_and_test_patterns_render() {
+    use render_engine::{OutputTransform, OverlayPattern, PostMask, PostMaskShape, PostWall};
+    let Some(mut capture) = capture(OutputRole::Projection) else { return };
+    let t0 = Instant::now();
+    let size = (320, 180);
+    let px = |frame: &[u8], x: u32, y: u32| -> [u8; 4] {
+        let i = ((y * size.0 + x) * 4) as usize;
+        [frame[i], frame[i + 1], frame[i + 2], frame[i + 3]]
+    };
+
+    let white = capture.render_transformed(size, OutputTransform::default(), &OverlayPattern::White, t0);
+    assert!(px(&white, 160, 90)[0] > 240 && px(&white, 2, 2)[0] > 240);
+
+    let masked = capture.render_transformed(
+        size,
+        OutputTransform { mask: PostMask { shape: PostMaskShape::Ellipse, feather: 0.02, ..Default::default() }, ..Default::default() },
+        &OverlayPattern::White,
+        t0,
+    );
+    assert!(px(&masked, 160, 90)[0] > 240, "center stays visible inside ellipse mask");
+    assert!(px(&masked, 2, 2)[0] < 10, "corners are masked out");
+
+    let inset = capture.render_transformed(size, OutputTransform { inset: 15.0, ..Default::default() }, &OverlayPattern::White, t0);
+    assert!(px(&inset, 160, 90)[0] > 240 && px(&inset, 4, 4)[0] < 10);
+
+    let wall = capture.render_transformed(
+        size,
+        OutputTransform { wall: Some(PostWall { columns: 2, rows: 1, column: 0, row: 0, overlap: 0.25, gamma: 2.2 }), ..Default::default() },
+        &OverlayPattern::White,
+        t0,
+    );
+    assert!(px(&wall, 10, 90)[0] > 240, "outer left edge stays full brightness");
+    assert!(px(&wall, 315, 90)[0] < 100, "shared right edge ramps down for blending");
+
+    let bars = capture.render_transformed(size, OutputTransform::default(), &OverlayPattern::ColorBars, t0);
+    assert_ne!(px(&bars, 20, 40)[..3], px(&bars, 260, 40)[..3]);
+
+    let identify = capture.render_transformed(
+        size,
+        OutputTransform::default(),
+        &OverlayPattern::Identify { number: 2, name: "Screen 2".into(), resolution: "1920 x 1080".into() },
+        t0,
+    );
+    assert!(identify.as_chunks::<4>().0.iter().filter(|p| p[0] > 200 && p[1] > 120).count() > 100);
+}

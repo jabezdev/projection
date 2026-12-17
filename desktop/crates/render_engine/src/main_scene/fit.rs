@@ -103,17 +103,59 @@ pub fn fit(fonts: &Fonts, geometry: &LyricGeometry, caps: bool, slide: &SlideTex
 }
 
 pub fn split_to_fit(fonts: &Fonts, style: &LyricStyle, size: (u32, u32), slide: &SlideText) -> Vec<SlideText> {
+    split_to_fit_with_lines(fonts, style, size, 0, slide)
+}
+
+pub fn split_to_fit_with_lines(fonts: &Fonts, style: &LyricStyle, size: (u32, u32), max_lines: u32, slide: &SlideText) -> Vec<SlideText> {
     let geometry = LyricGeometry::new(style, size);
-    let fits = |text: &str, parallel: &str| fit(fonts, &geometry, style.caps, &SlideText { text: text.into(), parallel: parallel.into(), caption: slide.caption.clone() }).fits;
+    let max_lines = max_lines as usize;
+    let fits = |text: &str, parallel: &str| {
+        let fitted = fit(fonts, &geometry, style.caps, &SlideText { text: text.into(), parallel: parallel.into(), caption: slide.caption.clone() });
+        if !fitted.fits {
+            return false;
+        }
+        if max_lines > 0 {
+            if fitted.text.lines > max_lines {
+                return false;
+            }
+            if fitted.parallel.as_ref().is_some_and(|p| p.lines > max_lines) {
+                return false;
+            }
+        }
+        true
+    };
     if fits(&slide.text, &slide.parallel) {
         return vec![slide.clone()];
     }
     if slide.parallel.trim().is_empty() {
-        return pieces(&slide.text, &|t| fits(t, ""), 0).into_iter().map(|text| SlideText { text, ..slide.clone() }).collect();
+        let chunks = if max_lines > 0 { chunk_explicit_lines(&slide.text, max_lines) } else { vec![slide.text.clone()] };
+        return chunks
+            .into_iter()
+            .flat_map(|chunk| pieces(&chunk, &|t| fits(t, ""), 0))
+            .map(|text| SlideText { text, ..slide.clone() })
+            .collect();
     }
     let needed = pieces(&slide.text, &|t| fits(t, ""), 0).len().max(pieces(&slide.parallel, &|t| fits("", t), 0).len()).max(2);
     let (texts, parallels) = (split_even(&slide.text, needed), split_even(&slide.parallel, needed));
     texts.into_iter().zip(parallels).map(|(text, parallel)| SlideText { text, parallel, caption: slide.caption.clone() }).collect()
+}
+
+fn chunk_explicit_lines(text: &str, max_lines: usize) -> Vec<String> {
+    let lines: Vec<&str> = text.lines().filter(|l| !l.trim().is_empty()).collect();
+    if lines.len() <= max_lines {
+        return vec![text.to_string()];
+    }
+    let groups = lines.len().div_ceil(max_lines);
+    let base = lines.len() / groups;
+    let extra = lines.len() % groups;
+    let mut out = Vec::with_capacity(groups);
+    let mut offset = 0;
+    for g in 0..groups {
+        let count = base + usize::from(g < extra);
+        out.push(lines[offset..offset + count].join("\n"));
+        offset += count;
+    }
+    out
 }
 
 fn pieces(text: &str, fits: &dyn Fn(&str) -> bool, depth: usize) -> Vec<String> {

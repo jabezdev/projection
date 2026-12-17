@@ -81,6 +81,49 @@ impl Capture {
             renderer.paint_motion(gpu, painter, fonts, encoder, view, format, area)
         })
     }
+
+    pub fn render_transformed(&mut self, size: (u32, u32), transform: crate::scene::OutputTransform, pattern: &crate::scene::OverlayPattern, now: Instant) -> Vec<u8> {
+        let mut list = if pattern.replaces_scene() {
+            DrawList::new()
+        } else {
+            self.renderer.frame(&self.resources.fonts, size, now)
+        };
+        let mut overlay = DrawList::new();
+        if *pattern != crate::scene::OverlayPattern::None {
+            if pattern.replaces_scene() {
+                crate::patterns::draw_pattern(&self.resources.fonts, &mut list, size, pattern);
+            } else {
+                crate::patterns::draw_pattern(&self.resources.fonts, &mut overlay, size, pattern);
+            }
+        }
+        let gpu = &self.resources.gpu;
+        let mut scaler = crate::monitor::Scaler::new(&gpu.device, self.format, self.format);
+        let source = scaler.source(&gpu.device, size);
+        let target = gpu.device.create_texture(&wgpu::TextureDescriptor {
+            label: Some("Capture transformed"),
+            size: wgpu::Extent3d { width: size.0, height: size.1, depth_or_array_layers: 1 },
+            mip_level_count: 1,
+            sample_count: 1,
+            dimension: wgpu::TextureDimension::D2,
+            format: self.format,
+            usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
+            view_formats: &[],
+        });
+        let view = target.create_view(&wgpu::TextureViewDescriptor::default());
+        let mut encoder = gpu.device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: Some("Capture transformed") });
+        self.painter.paint(&gpu.device, &gpu.queue, &self.resources.fonts, &list, &source, size, &mut encoder);
+        if !pattern.replaces_scene() {
+            self.renderer.paint_motion(gpu, &mut self.painter, &self.resources.fonts, &mut encoder, &source, self.format, [0, 0, size.0, size.1]);
+        }
+        scaler.draw_transformed(gpu, &mut encoder, &view, [0, 0, size.0, size.1], transform);
+        if !overlay.is_empty() {
+            self.painter.clear = None;
+            self.painter.paint_in(&gpu.device, &gpu.queue, &self.resources.fonts, &overlay, &view, [0, 0, size.0, size.1], &mut encoder);
+            self.painter.clear = Some(wgpu::Color::BLACK);
+        }
+        gpu.queue.submit(Some(encoder.finish()));
+        read_texture(gpu, &target, size)
+    }
 }
 
 pub(crate) fn paint_to_rgba(
@@ -158,7 +201,6 @@ fn paint_area_to_rgba(
     }
 }
 
-#[cfg(test)]
 pub(crate) fn read_texture(gpu: &Gpu, texture: &wgpu::Texture, size: (u32, u32)) -> Vec<u8> {
     let (width, height) = size;
     let row = (width * 4).div_ceil(wgpu::COPY_BYTES_PER_ROW_ALIGNMENT) * wgpu::COPY_BYTES_PER_ROW_ALIGNMENT;

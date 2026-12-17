@@ -60,3 +60,23 @@ fn a_long_verse_splits_at_a_sentence_and_keeps_its_caption() {
     let two = split_to_fit(&fonts(), &style, (1920, 1080), &SlideText { text: verse.into(), parallel: verse.into(), caption: String::new() });
     assert!(two.len() >= 2 && two.iter().all(|p| !p.parallel.is_empty()));
 }
+
+#[test]
+fn per_output_max_lines_and_aspect_split_independently() {
+    let style = LyricStyle { font: "sans-serif".into(), ..LyricStyle::default() };
+    let stanza = "Line one\nLine two\nLine three\nLine four";
+    let two_lines = split_to_fit_with_lines(&fonts(), &style, (1920, 1080), 2, &slide(stanza));
+    assert_eq!(two_lines.len(), 2);
+    assert_eq!(two_lines[0].text, "Line one\nLine two");
+    assert_eq!(two_lines[1].text, "Line three\nLine four");
+
+    let five = "One\nTwo\nThree\nFour\nFive";
+    let balanced = split_to_fit_with_lines(&fonts(), &style, (1920, 1080), 3, &slide(five));
+    assert_eq!(balanced.len(), 2);
+    assert_eq!(balanced[0].text.lines().count(), 3);
+    assert_eq!(balanced[1].text.lines().count(), 2);
+
+    let wide = split_to_fit_with_lines(&fonts(), &style, (2560, 1080), 0, &slide("One\nTwo\nThree\nFour\nFive\nSix\nSeven\nEight"));
+    let tall = split_to_fit_with_lines(&fonts(), &style, (1080, 1920), 0, &slide("One\nTwo\nThree\nFour\nFive\nSix\nSeven\nEight"));
+    assert!(wide.len() > tall.len(), "wider aspect has less vertical room than portrait");
+}

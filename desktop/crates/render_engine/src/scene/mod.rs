@@ -1,9 +1,11 @@
 mod confidence;
 mod style;
+mod transform;
 mod transition;
 
 pub use confidence::{ConfidenceGroup, ConfidenceScene, ConfidenceStyle, StageClock, StageOverlay};
 pub use style::{LyricStyle, Shadow, Stroke, Vertical};
+pub use transform::{OutputTransform, OverlayPattern, PostMask, PostMaskShape, PostWall};
 pub(crate) use transition::{millis, Fade};
 pub use transition::{Direction, Easing, Transition, TransitionKind};
 

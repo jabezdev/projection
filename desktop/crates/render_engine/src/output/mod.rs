@@ -4,7 +4,7 @@ use std::thread::JoinHandle;
 use crossbeam::channel::Sender;
 
 use crate::media::MediaTextures;
-use crate::scene::Scene;
+use crate::scene::{OutputTransform, OverlayPattern, Scene};
 use crate::text::Fonts;
 use crate::Gpu;
 
@@ -54,7 +54,7 @@ pub(crate) struct Resources {
     pub status: Arc<std::sync::OnceLock<StatusSink>>,
 }
 
-pub type StatusSink = Box<dyn Fn(OutputRole, bool) + Send + Sync>;
+pub type StatusSink = Box<dyn Fn(&str, bool) + Send + Sync>;
 
 #[derive(Default)]
 struct Pending {
@@ -64,6 +64,8 @@ struct Pending {
     shown: std::sync::atomic::AtomicBool,
     aspect: Mutex<Option<(u32, u32)>>,
     canvas: Mutex<Option<(u32, u32)>>,
+    transform: Mutex<OutputTransform>,
+    pattern: Mutex<OverlayPattern>,
 }
 
 pub(crate) struct OutputWorker {
@@ -71,5 +73,5 @@ pub(crate) struct OutputWorker {
     pending: Arc<Pending>,
     stats: Arc<Mutex<OutputStats>>,
     thread: Option<JoinHandle<()>>,
-    role: OutputRole,
+    id: String,
 }

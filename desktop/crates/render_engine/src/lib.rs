@@ -14,6 +14,7 @@ mod media;
 mod monitor;
 mod output;
 mod paint;
+mod patterns;
 mod preview;
 pub mod profile;
 pub mod scene;
@@ -25,14 +26,14 @@ mod yuv;
 
 pub use capture::Capture;
 pub use frame::{FramePixels, PixelFrame, SharedFrame, VideoFrames, VideoKey};
-pub use main_scene::{split_to_fit, LyricGeometry, SlideText};
+pub use main_scene::{split_to_fit, split_to_fit_with_lines, LyricGeometry, SlideText};
 pub use media::MediaTextures;
 pub use monitor::MonitorSpec;
 pub use output::{OutputRole, OutputStats, StatusSink};
 pub use paint::{css_color, Rgba, TextEffects};
 pub use preview::{PreviewTarget, Snapshot, SnapshotSink};
 pub use scene::{
-    ConfidenceGroup, ConfidenceScene, ConfidenceStyle, Direction, Display, Easing, Fit, LyricStyle, MainScene, MediaLayer, MediaSource, MotionSceneInput, PhaseEffect, PhaseEffects, Scene, Shadow, StageClock, StageOverlay, Stroke,
+    ConfidenceGroup, ConfidenceScene, ConfidenceStyle, Direction, Display, Easing, Fit, LyricStyle, MainScene, MediaLayer, MediaSource, MotionSceneInput, OutputTransform, OverlayPattern, PhaseEffect, PhaseEffects, PostMask, PostMaskShape, PostWall, Scene, Shadow, StageClock, StageOverlay, Stroke,
     Transition, TransitionKind, Vertical,
 };
 pub use shader_bg::{ShaderSpec, SHADER_SIZE};
