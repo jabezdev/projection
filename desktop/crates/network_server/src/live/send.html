@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Send video to PALTO</title>
+<style>
+:root { color-scheme: dark; --bg: #111; --line: #333; --text: #eee; --dim: #999; --yellow: #f2c300; --orange: #ff6a00; --red: #ff5252; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100dvh; background: var(--bg); color: var(--text); font: 16px/1.4 system-ui, sans-serif; display: grid; grid-template-rows: auto 1fr auto; }
+header, footer { padding: 12px 16px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+footer { border-top: 1px solid var(--line); border-bottom: 0; color: var(--dim); font-size: 14px; }
+main { display: grid; align-content: start; gap: 12px; padding: 16px; max-width: 560px; width: 100%; margin: 0 auto; }
+h1 { font-size: 18px; margin: 0; font-weight: 600; }
+label { display: grid; gap: 4px; color: var(--dim); font-size: 14px; }
+input, button { font: inherit; color: var(--text); background: #1c1c1c; border: 1px solid var(--line); padding: 14px; border-radius: 0; }
+button { cursor: pointer; text-align: left; }
+button.pick { font-size: 18px; }
+button.pick small { display: block; color: var(--dim); font-size: 14px; }
+button.stop { border-color: var(--red); }
+#state { font-weight: 600; }
+#state.live { color: var(--orange); }
+#state.ready { color: var(--yellow); }
+#error { color: var(--red); min-height: 1.4em; }
+video { width: 100%; background: #000; border: 1px solid var(--line); aspect-ratio: 16 / 9; object-fit: contain; }
+[hidden] { display: none; }
+</style>
+</head>
+<body>
+<header><h1>Send video to PALTO</h1><span id="state">Not sending</span></header>
+<main>
+<label>Your name, shown to the operator<input id="name" maxlength="40" autocomplete="off" placeholder="Pastor's phone"></label>
+<div id="choose">
+<button class="pick" id="camera" type="button">Use the camera<small>Phone or laptop camera</small></button>
+<button class="pick" id="screen" type="button" hidden>Share the screen<small>Slides, a video call or any window</small></button>
+</div>
+<video id="preview" muted playsinline hidden></video>
+<button class="stop" id="stop" type="button" hidden>Stop sending</button>
+<div id="error" role="alert"></div>
+</main>
+<footer><span id="slot"></span><span>Keep this page open and the screen on.</span></footer>
+<script>
+const params = new URLSearchParams(location.search);
+const slot = params.get('slot') || '1';
+const key = params.get('key') || '';
+const $ = id => document.getElementById(id);
+const MAX_SIDE = 1280;
+const FPS = 15;
+const MAX_BUFFER = 1024 * 1024;
+let socket, stream, wanted = false, busy = false, kind = 'camera', timer, lock;
+$('slot').textContent = 'Slot ' + slot;
+$('name').value = localStorage.getItem('palto-name') || '';
+$('screen').hidden = !(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia) || /Android|iPhone|iPad/.test(navigator.userAgent);
+const show = (text, cls) => { $('state').textContent = text; $('state').className = cls || ''; };
+const fail = text => { $('error').textContent = text; };
+function connect() {
+  socket = new WebSocket('wss://' + location.host + '/ws?slot=' + encodeURIComponent(slot) + '&key=' + encodeURIComponent(key));
+  socket.onopen = () => socket.send(JSON.stringify({ hello: { name: $('name').value.trim() || 'Phone', screen: kind === 'screen' } }));
+  socket.onmessage = event => { try { wanted = !!JSON.parse(event.data).send; } catch { return; } update(); };
+  socket.onclose = () => { wanted = false; update(); if (stream) { show('Reconnecting', ''); setTimeout(connect, 2000); } };
+}
+function update() {
+  if (!stream) return show('Not sending', '');
+  show(wanted ? 'On air' : 'Ready, waiting for the operator', wanted ? 'live' : 'ready');
+}
+function frame() {
+  const video = $('preview');
+  if (wanted && !busy && socket.readyState === 1 && socket.bufferedAmount < MAX_BUFFER && video.videoWidth) {
+    const scale = Math.min(1, MAX_SIDE / Math.max(video.videoWidth, video.videoHeight));
+    const canvas = frame.canvas || (frame.canvas = document.createElement('canvas'));
+    canvas.width = Math.round(video.videoWidth * scale);
+    canvas.height = Math.round(video.videoHeight * scale);
+    canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+    busy = true;
+    canvas.toBlob(blob => { busy = false; if (blob && socket.readyState === 1) socket.send(blob); }, 'image/jpeg', 0.72);
+  }
+  timer = setTimeout(frame, 1000 / FPS);
+}
+async function start(which) {
+  fail('');
+  kind = which;
+  try {
+    stream = which === 'screen'
+      ? await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: FPS }, width: { max: 1920 } }, audio: false })
+      : await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: FPS } }, audio: false });
+  } catch (e) {
+    return fail(e && e.name === 'NotAllowedError' ? 'Allow the camera or screen when your browser asks, then try again.' : 'Could not start: ' + (e && e.message || e));
+  }
+  localStorage.setItem('palto-name', $('name').value.trim());
+  const video = $('preview');
+  video.srcObject = stream;
+  await video.play().catch(() => {});
+  video.hidden = false; $('choose').hidden = true; $('stop').hidden = false;
+  stream.getVideoTracks()[0].addEventListener('ended', stop);
+  try { lock = await navigator.wakeLock.request('screen'); } catch {}
+  connect(); frame(); update();
+}
+function stop() {
+  const old = stream; stream = null; wanted = false;
+  if (old) old.getTracks().forEach(t => t.stop());
+  clearTimeout(timer);
+  if (socket) socket.close();
+  if (lock) lock.release().catch(() => {});
+  $('preview').hidden = true; $('stop').hidden = true; $('choose').hidden = false;
+  update();
+}
+$('camera').onclick = () => start('camera');
+$('screen').onclick = () => start('screen');
+$('stop').onclick = stop;
+</script>
+</body>
+</html>

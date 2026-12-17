@@ -11,6 +11,7 @@ mod x11;
 mod test_pattern;
 
 mod camera;
+mod phone;
 pub mod ndi;
 pub mod web;
 
@@ -42,11 +43,11 @@ pub trait Backend: Send + Sync {
     fn start(&self, source: &CaptureSource, slot: FrameSlot) -> anyhow::Result<Box<dyn CaptureStream>>;
 }
 
-pub fn inputs(app: &tauri::AppHandle) -> Vec<Arc<dyn Input>> {
+pub fn inputs(app: &tauri::AppHandle, hub: Arc<network_server::live::Hub>) -> Vec<Arc<dyn Input>> {
     use tauri::Manager;
     let web = Arc::new(web::Web::new(Arc::new(web::TauriHost::new(app.clone()))));
     app.manage(web.clone());
-    vec![Arc::new(camera::Cameras), web, Arc::new(ndi::NdiInput::new())]
+    vec![Arc::new(camera::Cameras), web, Arc::new(phone::Phones::new(hub)), Arc::new(ndi::NdiInput::new())]
 }
 
 #[cfg_attr(not(target_os = "linux"), allow(unused_variables))]

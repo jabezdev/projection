@@ -57,6 +57,8 @@ pub fn handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static 
         crate::capture::list_input_sources,
         crate::capture::web_page_key,
         crate::capture::check_web_address,
+        crate::senders::get_senders,
+        crate::senders::set_senders_enabled,
         updates::get_update_status,
         updates::check_for_update,
         updates::install_update,

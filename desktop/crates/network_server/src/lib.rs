@@ -1,6 +1,7 @@
 mod client;
 mod feed;
 pub mod http;
+pub mod live;
 pub mod mdns;
 pub mod osc;
 pub mod pairing;

@@ -61,9 +61,6 @@ pub fn get_inputs(captures: tauri::State<'_, Arc<Captures>>) -> Vec<InputInfo> {
 #[tauri::command]
 pub async fn list_input_sources(captures: tauri::State<'_, Arc<Captures>>, kind: CaptureKind) -> Result<Vec<CaptureSource>, String> {
     let input = captures.input(kind).ok_or("This kind of source is not available on this computer")?;
-    if let Some(problem) = input.problem() {
-        return Err(problem);
-    }
     tauri::async_runtime::spawn_blocking(move || input.sources().map_err(|e| format!("{}: {e:#}", input.label()))).await.map_err(|e| e.to_string())?
 }
 
