@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { emptySong, slides } from '../../song/song';
 import { parseSheet, toSheet, type Parsed } from '../../song/sheet';
-import type { Credits, EmphasisCue, Song, SongLook } from '../../api/models';
+import type { Credits, EmphasisCue, Section, Song, SongLook } from '../../api/models';
 import { authorsText, parseAuthors, parseTags, tagsText } from '../../song/credits';
 import { editHistory, stepEdit, type History } from '../../api/history';
 
@@ -62,6 +62,7 @@ export function useSongState(song: Song | undefined, onStepped?: () => Promise<v
     history, dirty, busy, setBusy, error, setError, step, build,
     setSheet: (text: string) => { setSheet(text); setDirty(true); reparse(text, perSlide); },
     setPerSlide: (per: PerSlide) => { setPerSlide(per); setDirty(true); reparse(sheet, per); },
+    setDraft: (sections: Section[], arrangement: string[]) => { const text = toSheet(sections, arrangement); setSheet(text); setDirty(true); reparse(text, perSlide); },
     setOrder: (arrangement: string[]) => { const text = toSheet(parsed.sections, arrangement); setSheet(text); setDirty(true); reparse(text, perSlide); },
   };
 }

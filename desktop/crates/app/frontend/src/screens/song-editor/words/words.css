@@ -28,3 +28,9 @@
 .song-tidy-body { display: grid; gap: 10px; }
 .song-tidy-body .setting-check { display: flex; align-items: center; gap: 9px; font-size: 13px; }
 .song-tidy-body textarea { padding: 7px 9px; background: var(--bg-0); font-size: 13px; resize: vertical; }
+.song-view > span { display: flex; align-items: center; padding: 0 10px; background: var(--bg-3); color: var(--fg-3); font-size: 12px; }
+.song-view button { min-width: 52px; padding: 0 10px; background: var(--bg-4); color: var(--fg-2); font-size: 12px; font-weight: 600; }
+.song-view button[aria-pressed=true] { background: var(--select); color: var(--select-ink); }
+.song-cards { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.song-cards .add-parts { display: flex; flex-wrap: wrap; gap: 4px; padding: 10px 14px; background: var(--bg-3); box-shadow: 0 1px 0 var(--seam); }
+.song-cards-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 10px; padding: 14px; }
