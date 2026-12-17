@@ -38,6 +38,7 @@ impl ActionLog {
         entries.iter().rev().take(limit).cloned().collect::<Vec<_>>().into_iter().rev().collect()
     }
 
+    #[cfg(test)]
     pub fn len(&self) -> usize {
         self.entries.lock().expect("action log poisoned").len()
     }
