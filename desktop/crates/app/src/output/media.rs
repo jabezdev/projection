@@ -149,6 +149,7 @@ fn report_session(
 fn log_profile() {
     let [decode, transfer, convert] = media_engine::profile::take();
     let render = render_engine::profile::take();
+    crate::system::budget::observe(&render);
     let busy = [decode, transfer, convert].iter().any(|s| s.count > 0) || render.upload.count > 0 || render.draw.iter().any(|s| s.count > 0);
     if busy {
         log::info!(

@@ -1,6 +1,8 @@
 pub mod awake;
 pub mod backup;
+pub mod budget;
 pub mod check;
+pub mod service_check;
 pub mod crash;
 pub mod gpu_ladder;
 pub mod logging;

@@ -6,6 +6,7 @@ mod event_bridge;
 mod notices;
 mod operator_window;
 mod outputs;
+pub(crate) mod quit_guard;
 mod remote_server;
 mod settings_files;
 mod theme_store;
@@ -123,12 +124,19 @@ pub(crate) fn run(app: &mut tauri::App, channels: Channels) -> Result<(), Box<dy
     }
     crate::system::crash::note_graphics(&format!("{} ({})", used.name(), app.state::<crate::output::NativeOutputs>().adapter().unwrap_or_default()));
     app.manage(ladder.clone());
+    announce_slow_screens(app.handle().clone());
     settle_graphics(ladder);
     start_fitting(app, &fitter, &channels);
     start_engine_thread(channels, media, store)?;
     crate::sync::start(app.handle(), dir.clone())?;
     crate::system::check::start_if_due(app.handle(), &dir);
     Ok(())
+}
+
+fn announce_slow_screens(app: tauri::AppHandle) {
+    crate::system::budget::on_change(move |status| {
+        let _ = tauri::Emitter::emit_to(&app, "main", "system:performance", status);
+    });
 }
 
 fn settle_graphics(ladder: Arc<Ladder>) {

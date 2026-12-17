@@ -1,6 +1,7 @@
 use std::fmt::Write;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
+#[serde(rename_all = "lowercase")]
 pub enum Level {
     Ok,
     Info,
@@ -50,6 +51,10 @@ impl Report {
 
     pub fn fail(&mut self, text: impl Into<String>) {
         self.add(Level::Fail, text);
+    }
+
+    pub fn lines(&self) -> impl Iterator<Item = (&str, Level, &str)> {
+        self.sections.iter().flat_map(|(area, lines)| lines.iter().map(move |(level, text)| (area.as_str(), *level, text.as_str())))
     }
 
     pub fn problems(&self) -> Vec<&str> {

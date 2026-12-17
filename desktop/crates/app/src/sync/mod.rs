@@ -29,6 +29,12 @@ const MAX_BACKOFF: Duration = Duration::from_secs(300);
 
 pub struct SyncHandle(Arc<Shared>);
 
+impl SyncHandle {
+    pub fn conflicts(&self) -> usize {
+        self.0.status.read().map_or(0, |status| status.conflicts)
+    }
+}
+
 struct Shared {
     dir: PathBuf,
     credentials: Mutex<Credentials>,

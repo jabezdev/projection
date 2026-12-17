@@ -57,6 +57,7 @@ pub struct StorageWorker<W> {
 }
 
 impl<W: ServiceWriter + Sync> StorageWorker<W> {
+    #[cfg(test)]
     pub fn start(writer: W, events: broadcast::Sender<EngineEvent>) -> anyhow::Result<Self> {
         Self::start_keeping_copies(writer, events, None)
     }

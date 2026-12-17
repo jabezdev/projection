@@ -27,6 +27,12 @@ pub fn get_startup_warnings(warnings: tauri::State<StartupWarnings>) -> Vec<Star
 }
 
 #[tauri::command]
+pub fn quit_app(app: tauri::AppHandle) -> Result<(), String> {
+    app.state::<crate::startup::quit_guard::QuitGuard>().allow();
+    app.get_webview_window("main").ok_or("The control window is missing")?.close().map_err(|e| e.to_string())
+}
+
+#[tauri::command]
 pub fn open_logs_folder() -> Result<(), String> {
     let dir = logging::logs_dir();
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;

@@ -6,6 +6,7 @@ use crate::output::displays;
 use crate::system::updates;
 mod missing_media;
 mod pdf;
+mod service_check;
 mod services;
 mod songs;
 mod templates;
@@ -20,6 +21,7 @@ pub use history::*;
 pub use media::*;
 pub use missing_media::*;
 pub use pdf::*;
+pub use service_check::*;
 pub use services::*;
 pub use songs::*;
 pub use templates::*;
@@ -45,6 +47,8 @@ pub fn handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static 
         crate::library::bibles::import_bible,
         crate::library::bibles::remove_bible,
         open_logs_folder,
+        quit_app,
+        check_service,
         get_app_info,
         get_crash_state,
         set_crash_consent,

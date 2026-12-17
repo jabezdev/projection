@@ -21,6 +21,19 @@ const LOG_FILE: &str = "system-check.log";
 const PREVIOUS_LOG_FILE: &str = "system-check.previous.log";
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 
+pub fn quick(app: &tauri::AppHandle, data_dir: &Path) -> Report {
+    let mut report = Report::default();
+    machine::check(&mut report, data_dir);
+    if let Some(fonts) = app.state::<crate::output::NativeOutputs>().fonts() {
+        screens::check(&mut report, app, &fonts);
+    }
+    devices::audio(&mut report);
+    devices::network(&mut report, app);
+    report
+}
+
+pub use report::Level;
+
 pub fn start_if_due(app: &tauri::AppHandle, data_dir: &Path) {
     let forced = std::env::args().any(|a| a == FORCE_FLAG);
     let last = app.state::<ConfigStore>().get().system_check_version;

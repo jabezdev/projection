@@ -21,7 +21,7 @@ impl ServiceWriter for Arc<SlowDisk> {
             std::thread::sleep(Duration::from_millis(5));
         }
         anyhow::ensure!(!self.fail.load(Ordering::Acquire), "disk full");
-        anyhow::ensure!(self.flaky.fetch_update(Ordering::AcqRel, Ordering::Acquire, |left| left.checked_sub(1)).is_err(), "file locked");
+        anyhow::ensure!(self.flaky.try_update(Ordering::AcqRel, Ordering::Acquire, |left| left.checked_sub(1)).is_err(), "file locked");
         self.written.lock().unwrap().push((service.id.clone(), service.title.clone()));
         Ok(())
     }
