@@ -58,3 +58,15 @@
 .about-settings fieldset > button { justify-self: start; }
 .settings-look-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 8px 0; }
 .settings-base-style > summary { cursor: pointer; padding: 8px 0; color: var(--fg-2); font-size: 13px; font-weight: 600; }
+.control-mode { padding: 2px 4px; font-size: 12px; }
+.macro-steps { list-style: none; margin: 6px 0; padding: 0; display: grid; gap: 4px; }
+.macro-step { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; }
+.macro-step input { width: 110px; }
+.macro-step button { padding: 0 4px; color: var(--fg-3); }
+.macro-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+.macro-settings summary small { margin-left: 8px; color: var(--fg-3); }
+.action-log ol { list-style: none; margin: 0; padding: 0; display: grid; font-size: 12px; font-variant-numeric: tabular-nums; }
+.action-log li { display: grid; grid-template-columns: 70px minmax(0, 1fr) minmax(0, 1.2fr); gap: 8px; padding: 3px 0; border-bottom: 1px solid var(--seam); }
+.action-log li small { grid-column: 2 / -1; color: var(--fg-3); }
+.action-log li.is-refused span:last-of-type { color: var(--warn); }
+.remote-devices select, .remote-settings select { padding: 2px 4px; font-size: 12px; }

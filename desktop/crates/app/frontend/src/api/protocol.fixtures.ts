@@ -2,7 +2,8 @@
 import type { MediaAction, MediaDirective, MusicCommand, PlaybackReport, PlaybackState } from './playback';
 import type { Conflict, LiveService, MediaFile, Service, ServiceTemplate, SessionItem, Song, SyncStatus } from './models';
 import type { OutputConfig } from '../output/outputState';
-import type { InputBindings } from './input';
+import type { ActionInfo, InputBindings, StateDigest } from './input';
+import type { Macro } from './macros';
 import type { MotionCommand, Theme } from './motion';
 import type { LayerCommand, ProgramState, TimerAction } from './useEngine';
 
@@ -1386,7 +1387,7 @@ export const outputConfig = {
   "defaultLook": "standard"
 } satisfies OutputConfig;
 export const inputBindings = {
-  "version": 3,
+  "version": 4,
   "bindings": [
     {
       "trigger": {
@@ -1496,7 +1497,7 @@ export const inputBindings = {
         "alt": false,
         "shift": false
       },
-      "action": "clear"
+      "action": "clear_slide"
     },
     {
       "trigger": {
@@ -1612,7 +1613,17 @@ export const inputBindings = {
         "device": "stream_deck",
         "button": 3
       },
-      "action": "logo"
+      "action": "logo",
+      "on": true
+    },
+    {
+      "trigger": {
+        "device": "hid",
+        "name": "Pedal",
+        "report": "00 04"
+      },
+      "action": "go_to_item",
+      "item_id": "3"
     },
     {
       "trigger": {
@@ -1622,10 +1633,381 @@ export const inputBindings = {
         "alt": false,
         "shift": true
       },
-      "action": "clear"
+      "action": "clear_slide"
     }
   ]
 } satisfies InputBindings;
+export const macros = [
+  {
+    "id": "m1",
+    "name": "Start of service",
+    "on_start": false,
+    "steps": [
+      {
+        "step": "do",
+        "action": {
+          "action": "black",
+          "on": true
+        }
+      },
+      {
+        "step": "wait",
+        "ms": 2000
+      },
+      {
+        "step": "do",
+        "action": {
+          "action": "stage_message",
+          "text": "Welcome"
+        }
+      }
+    ]
+  }
+] satisfies Macro[];
+export const actionCatalog = [
+  {
+    "id": "next",
+    "label": "Next slide",
+    "group": "go",
+    "access": "navigate",
+    "stateful": false,
+    "params": []
+  },
+  {
+    "id": "previous",
+    "label": "Previous slide",
+    "group": "go",
+    "access": "navigate",
+    "stateful": false,
+    "params": []
+  },
+  {
+    "id": "next_item",
+    "label": "Next item",
+    "group": "go",
+    "access": "navigate",
+    "stateful": false,
+    "params": []
+  },
+  {
+    "id": "previous_item",
+    "label": "Previous item",
+    "group": "go",
+    "access": "navigate",
+    "stateful": false,
+    "params": []
+  },
+  {
+    "id": "go_to_item",
+    "label": "Go to item",
+    "group": "go",
+    "access": "navigate",
+    "stateful": false,
+    "params": [
+      {
+        "name": "item_id",
+        "number": false
+      }
+    ]
+  },
+  {
+    "id": "go_to_step",
+    "label": "Go to slide number",
+    "group": "go",
+    "access": "navigate",
+    "stateful": false,
+    "params": [
+      {
+        "name": "index",
+        "number": true
+      }
+    ]
+  },
+  {
+    "id": "cue",
+    "label": "Show a slide of an item",
+    "group": "go",
+    "access": "navigate",
+    "stateful": false,
+    "params": [
+      {
+        "name": "item_id",
+        "number": false
+      },
+      {
+        "name": "index",
+        "number": true
+      }
+    ]
+  },
+  {
+    "id": "live",
+    "label": "Back to live",
+    "group": "screen",
+    "access": "operate",
+    "stateful": false,
+    "params": []
+  },
+  {
+    "id": "black",
+    "label": "Black",
+    "group": "screen",
+    "access": "operate",
+    "stateful": true,
+    "params": []
+  },
+  {
+    "id": "logo",
+    "label": "Logo",
+    "group": "screen",
+    "access": "operate",
+    "stateful": true,
+    "params": []
+  },
+  {
+    "id": "freeze",
+    "label": "Freeze outputs",
+    "group": "screen",
+    "access": "operate",
+    "stateful": true,
+    "params": []
+  },
+  {
+    "id": "clear_all",
+    "label": "Clear text and graphics",
+    "group": "screen",
+    "access": "operate",
+    "stateful": true,
+    "params": []
+  },
+  {
+    "id": "clear_slide",
+    "label": "Clear text",
+    "group": "screen",
+    "access": "operate",
+    "stateful": true,
+    "params": []
+  },
+  {
+    "id": "clear_background",
+    "label": "Clear background",
+    "group": "screen",
+    "access": "operate",
+    "stateful": true,
+    "params": []
+  },
+  {
+    "id": "clear_audio",
+    "label": "Clear audio",
+    "group": "screen",
+    "access": "operate",
+    "stateful": true,
+    "params": []
+  },
+  {
+    "id": "clear_messages",
+    "label": "Clear messages",
+    "group": "screen",
+    "access": "operate",
+    "stateful": true,
+    "params": []
+  },
+  {
+    "id": "clear_graphics",
+    "label": "Clear graphics",
+    "group": "screen",
+    "access": "operate",
+    "stateful": true,
+    "params": []
+  },
+  {
+    "id": "restore_clears",
+    "label": "Restore last clear",
+    "group": "screen",
+    "access": "operate",
+    "stateful": false,
+    "params": []
+  },
+  {
+    "id": "play",
+    "label": "Play media",
+    "group": "media",
+    "access": "navigate",
+    "stateful": false,
+    "params": []
+  },
+  {
+    "id": "pause",
+    "label": "Pause media",
+    "group": "media",
+    "access": "navigate",
+    "stateful": false,
+    "params": []
+  },
+  {
+    "id": "play_pause",
+    "label": "Play or pause media",
+    "group": "media",
+    "access": "navigate",
+    "stateful": false,
+    "params": []
+  },
+  {
+    "id": "stop",
+    "label": "Stop media",
+    "group": "media",
+    "access": "navigate",
+    "stateful": false,
+    "params": []
+  },
+  {
+    "id": "stop_music",
+    "label": "Stop the music",
+    "group": "media",
+    "access": "operate",
+    "stateful": false,
+    "params": []
+  },
+  {
+    "id": "stage_message",
+    "label": "Show a stage message",
+    "group": "stage",
+    "access": "operate",
+    "stateful": false,
+    "params": [
+      {
+        "name": "text",
+        "number": false
+      }
+    ]
+  },
+  {
+    "id": "clear_stage_message",
+    "label": "Clear the stage message",
+    "group": "stage",
+    "access": "operate",
+    "stateful": false,
+    "params": []
+  },
+  {
+    "id": "timer_start",
+    "label": "Start the stage timer",
+    "group": "stage",
+    "access": "operate",
+    "stateful": false,
+    "params": [
+      {
+        "name": "seconds",
+        "number": true
+      }
+    ]
+  },
+  {
+    "id": "timer_pause",
+    "label": "Pause the stage timer",
+    "group": "stage",
+    "access": "operate",
+    "stateful": false,
+    "params": []
+  },
+  {
+    "id": "timer_resume",
+    "label": "Resume the stage timer",
+    "group": "stage",
+    "access": "operate",
+    "stateful": false,
+    "params": []
+  },
+  {
+    "id": "timer_adjust",
+    "label": "Adjust the stage timer",
+    "group": "stage",
+    "access": "operate",
+    "stateful": false,
+    "params": [
+      {
+        "name": "seconds",
+        "number": true
+      }
+    ]
+  },
+  {
+    "id": "timer_clear",
+    "label": "Clear the stage timer",
+    "group": "stage",
+    "access": "operate",
+    "stateful": false,
+    "params": []
+  },
+  {
+    "id": "show_emphasis",
+    "label": "Show a graphic",
+    "group": "graphics",
+    "access": "operate",
+    "stateful": false,
+    "params": [
+      {
+        "name": "item_id",
+        "number": false
+      },
+      {
+        "name": "cue_id",
+        "number": false
+      }
+    ]
+  },
+  {
+    "id": "hide_emphasis",
+    "label": "Hide the graphic",
+    "group": "graphics",
+    "access": "operate",
+    "stateful": false,
+    "params": []
+  },
+  {
+    "id": "run_macro",
+    "label": "Run a macro",
+    "group": "macros",
+    "access": "operate",
+    "stateful": false,
+    "params": [
+      {
+        "name": "macro_id",
+        "number": false
+      }
+    ]
+  },
+  {
+    "id": "stop_macros",
+    "label": "Stop running macros",
+    "group": "macros",
+    "access": "operate",
+    "stateful": false,
+    "params": []
+  }
+] satisfies ActionInfo[];
+export const stateDigest = {
+  "service": null,
+  "item_id": null,
+  "item": null,
+  "next_item": null,
+  "text": "",
+  "black": false,
+  "logo": false,
+  "frozen": false,
+  "cleared": {
+    "background": false,
+    "slide": false,
+    "audio": false,
+    "messages": false,
+    "graphics": false
+  },
+  "media": null,
+  "music": false,
+  "stage_message": "",
+  "timer_ms": null,
+  "version": 0
+} satisfies StateDigest;
 export const templates = [
   {
     "id": "sunday",
