@@ -76,3 +76,4 @@
 .library-playback input, .library-playback select { width: 100%; min-width: 0; box-sizing: border-box; }
 .library-playback input[type=checkbox] { width: auto; }
 .library-playback .seam-row label { flex: 1 1 0; min-width: 0; padding: 6px; background: var(--bg-3); }
+.library-slides .thumb.is-hit { box-shadow: 0 0 0 2px var(--select); }

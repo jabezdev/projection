@@ -1,16 +1,18 @@
 import { useRef, useState } from 'react';
 import type { MediaFile } from '../../../api/models';
 import { backgroundPath } from '../../../api/resolve';
+import type { Landing } from '../../../song/landing';
 import { sectionCode, slides } from '../../../song/song';
 import { SlidePreview } from '../../../song/SlidePreview';
 import BackgroundButton from '../BackgroundButton';
 import OrderBar from './OrderBar';
 import PartsList from './PartsList';
+import { useLanding } from './useLanding';
 import type { SongState } from '../useSongState';
 
 const perOptions: [string, number | null][] = [['As typed', null], ['1', 1], ['2', 2], ['3', 3], ['4', 4]];
 
-export default function WordsPage({ s, backgrounds }: { s: SongState; backgrounds: MediaFile[] }) {
+export default function WordsPage({ s, backgrounds, land }: { s: SongState; backgrounds: MediaFile[]; land?: Landing }) {
   const area = useRef<HTMLTextAreaElement>(null);
   const [line, setLine] = useState(0);
   const at = s.parsed.at(line);
@@ -25,6 +27,7 @@ export default function WordsPage({ s, backgrounds }: { s: SongState; background
     t.focus(); t.setSelectionRange(offset, offset); setLine(target);
     t.scrollTop = Math.max(0, target * 24 - 60);
   };
+  useLanding(land, s.sheet, s.parsed.found, jumpTo);
   const jumpToSection = (id: string) => { const part = s.parsed.found.find(f => f.id === id); if (part) jumpTo(part.line); };
   return <div className="song-page song-words">
     <OrderBar sections={s.parsed.sections} arrangement={s.parsed.arrangement} active={section?.id} onJump={jumpToSection} onOrder={s.setOrder}/>

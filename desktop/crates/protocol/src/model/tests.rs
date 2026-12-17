@@ -84,3 +84,15 @@ fn shared_section_fixtures_match() {
         assert_eq!((section.code(), section.color()), (case["code"].as_str().unwrap().to_string(), case["color"].as_str().unwrap()), "{}", case["section"]);
     }
 }
+
+#[test]
+fn credits_gain_a_songbook_number_and_tempo_without_breaking_older_songs() {
+    let old: Credits = serde_json::from_str(r#"{"ccli":"22025","year":1779}"#).unwrap();
+    assert_eq!(old.number, None);
+    let credits = Credits { songbook: Some("Hymnal".into()), number: Some("012a".into()), tempo: Some(72), alternate_title: Some("Newton's hymn".into()), ..old };
+    let json = serde_json::to_value(&credits).unwrap();
+    assert_eq!(json["alternateTitle"], "Newton's hymn");
+    assert_eq!(json["number"], "012a");
+    assert_eq!(serde_json::from_value::<Credits>(json).unwrap(), credits);
+    assert!(!serde_json::to_string(&Credits::default()).unwrap().contains("number"));
+}

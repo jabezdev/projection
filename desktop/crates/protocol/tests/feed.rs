@@ -13,7 +13,7 @@ fn snapshot(display: DisplayMode, item: Option<&str>, step: Option<u32>) -> Engi
         Section { name: Some("Ending".into()), ..section("t", SectionKind::Tag, None, "Amen") },
     ];
     let steps = sections.iter().flat_map(Section::slides).collect();
-    let credits = Credits { authors: vec![Author { name: "John Newton".into(), role: Some(AuthorRole::Words) }], copyright: Some("Public Domain".into()), ccli: Some("22025".into()), publisher: None, year: Some(1779) };
+    let credits = Credits { authors: vec![Author { name: "John Newton".into(), role: Some(AuthorRole::Words) }], copyright: Some("Public Domain".into()), ccli: Some("22025".into()), publisher: None, year: Some(1779), ..Credits::default() };
     let song = SessionItem {
         id: "i1".into(),
         title: None,

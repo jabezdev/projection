@@ -49,7 +49,7 @@ fn cue() -> EmphasisCue {
 
 fn song() -> Song {
     let current = SongVersion { id: "ver1".into(), number: 1, sections: vec![section("v1", SectionKind::Verse, "Line one\n\nLine two"), Section { name: Some("Vamp".into()), color: Some("#123456".into()), number: None, ..section("x", SectionKind::Other, "Oh") }], arrangement: vec!["v1".into(), "x".into()], background: Some("med1".into()), cues: vec![cue()], look: None };
-    let credits = Credits { authors: vec![Author { name: "John Newton".into(), role: Some(AuthorRole::Words) }, Author { name: "Anon".into(), role: None }], copyright: Some("Public Domain".into()), ccli: Some("22025".into()), publisher: None, year: Some(1779) };
+    let credits = Credits { authors: vec![Author { name: "John Newton".into(), role: Some(AuthorRole::Words) }, Author { name: "Anon".into(), role: None }], copyright: Some("Public Domain".into()), ccli: Some("22025".into()), publisher: None, year: Some(1779), ..Credits::default() };
     Song { id: "song1".into(), title: "Amazing Grace".into(), archived: false, credits, key: Some("G".into()), tags: vec!["hymn".into()], current }
 }
 

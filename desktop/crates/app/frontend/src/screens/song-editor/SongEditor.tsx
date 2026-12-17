@@ -3,17 +3,18 @@ import type { MediaFile, Song } from '../../api/models';
 import { historyKey } from '../../api/history';
 import HistoryButtons from '../../ui/HistoryButtons';
 import Modal from '../../ui/modal/Modal';
+import type { Landing } from '../../song/landing';
 import { useSongState } from './useSongState';
 import CreditsPopover from './CreditsPopover';
 import WordsPage from './words/WordsPage';
 import GraphicsPage from './graphics/GraphicsPage';
 import LookPage from './look/LookPage';
 
-type Props = { song?: Song; backgrounds?: MediaFile[]; heading?: string; onClose: () => void; onSave: (song: Song) => Promise<void>; onStepped?: () => Promise<void> };
+type Props = { song?: Song; land?: Landing; backgrounds?: MediaFile[]; heading?: string; onClose: () => void; onSave: (song: Song) => Promise<void>; onStepped?: () => Promise<void> };
 type Page = 'Words' | 'Look' | 'Graphics';
 const pages: Page[] = ['Words', 'Look', 'Graphics'];
 
-export default function SongEditor({ song, backgrounds = [], heading = 'Library song', onClose, onSave, onStepped }: Props) {
+export default function SongEditor({ song, land, backgrounds = [], heading = 'Library song', onClose, onSave, onStepped }: Props) {
   const s = useSongState(song, onStepped);
   const [page, setPage] = useState<Page>('Words');
   useEffect(() => {
@@ -42,7 +43,7 @@ export default function SongEditor({ song, backgrounds = [], heading = 'Library 
         <button className="primary-action" disabled={s.busy} onClick={() => void save()}>{s.busy ? 'Saving…' : 'Save song'}</button>
       </header>
       {s.error && <p className="ui-error" role="alert">{s.error}</p>}
-      {page === 'Words' && <WordsPage s={s} backgrounds={backgrounds}/>}
+      {page === 'Words' && <WordsPage s={s} backgrounds={backgrounds} land={land}/>}
       {page === 'Look' && <LookPage s={s} backgrounds={backgrounds}/>}
       {page === 'Graphics' && <GraphicsPage s={s} backgrounds={backgrounds}/>}
     </div>

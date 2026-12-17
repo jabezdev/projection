@@ -2,11 +2,12 @@ import { useState } from 'react';
 import type { Service, ServiceItem, Song } from '../../api/models';
 import type { Theme } from '../../api/motion';
 import { invoke } from '../../api/tauri';
+import type { Landing } from '../../song/landing';
 import { headerItem } from '../../service/serviceItems';
 import { overlayOpen } from '../../ui/overlayOpen';
 import type { Destination, Insertion, Operator } from '../operator';
 
-export type SongEditing = { song?: Song; destination?: Destination };
+export type SongEditing = { song?: Song; destination?: Destination; land?: Landing };
 export type ItemEditing = { item: ServiceItem; serviceId: string; creating?: Destination };
 
 export function useDialogs({ live, serviceRef, catalog }: Operator) {
@@ -46,7 +47,7 @@ export function useDialogs({ live, serviceRef, catalog }: Operator) {
     if (!service) return;
     setItemEditor({ item: headerItem('New section'), serviceId: service.id, creating: { serviceId: service.id, after } });
   }
-  async function editLibrarySong(id: string) { setSongEditor({ song: await invoke<Song>('get_song', { id }) }); }
+  async function editLibrarySong(id: string, land?: Landing) { setSongEditor({ song: await invoke<Song>('get_song', { id }), land }); }
 
   return {
     settings, setSettings, library, setLibrary, songEditor, setSongEditor, itemEditor, setItemEditor,

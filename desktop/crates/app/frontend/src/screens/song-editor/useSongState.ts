@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { emptySong, slides } from '../../song/song';
 import { parseSheet, toSheet, type Parsed } from '../../song/sheet';
 import type { Credits, EmphasisCue, Song, SongLook } from '../../api/models';
-import { authorsText, parseAuthors } from '../../song/credits';
+import { authorsText, parseAuthors, parseTags, tagsText } from '../../song/credits';
 import { editHistory, stepEdit, type History } from '../../api/history';
 
 export type PerSlide = number | null;
@@ -20,6 +20,7 @@ export function useSongState(song: Song | undefined, onStepped?: () => Promise<v
   const [credits, setCredits] = useState<Credits>(initial.credits);
   const [authors, setAuthors] = useState(authorsText(initial.credits.authors));
   const [key, setKey] = useState(initial.key ?? '');
+  const [tags, setTags] = useState(tagsText(initial.tags));
   const [history, setHistory] = useState<History>({});
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -32,7 +33,7 @@ export function useSongState(song: Song | undefined, onStepped?: () => Promise<v
   function load(next: Song) {
     const text = toSheet(next.current.sections, next.current.arrangement);
     setInitial(next); setName(next.title); setSheet(text); last.current = parseSheet(text, next.current.sections); setParsed(last.current);
-    setBackground(next.current.background ?? ''); setCues(next.current.cues ?? []); setLook(next.current.look ?? {}); setCredits(next.credits); setAuthors(authorsText(next.credits.authors)); setKey(next.key ?? '');
+    setBackground(next.current.background ?? ''); setCues(next.current.cues ?? []); setLook(next.current.look ?? {}); setCredits(next.credits); setAuthors(authorsText(next.credits.authors)); setKey(next.key ?? ''); setTags(tagsText(next.tags));
   }
 
   async function step(redo: boolean) {
@@ -51,13 +52,13 @@ export function useSongState(song: Song | undefined, onStepped?: () => Promise<v
     const people = parseAuthors(authors);
     const kept = cues.filter(c => !c.sectionId || sections.some(s => s.id === c.sectionId));
     const lookKept = look.id || Object.keys(look.changes ?? {}).length ? { ...(look.id ? { id: look.id } : {}), ...(Object.keys(look.changes ?? {}).length ? { changes: look.changes } : {}) } : undefined;
-    return { ...initial, title: name.trim(), key: key.trim() || undefined, credits: { ...credits, authors: people.length ? people : undefined },
+    return { ...initial, title: name.trim(), key: key.trim() || undefined, tags: parseTags(tags), credits: { ...credits, authors: people.length ? people : undefined },
       current: { ...initial.current, sections, arrangement, background: background || undefined, cues: kept.length ? kept : undefined, look: lookKept } };
   }
 
   return {
     song, initial, name, setName: touch(setName), sheet, perSlide, parsed, background, setBackground: touch(setBackground), cues, setCues: touch(setCues), look, setLook: touch(setLook),
-    credits, setCredits: touch(setCredits), authors, setAuthors: touch(setAuthors), key, setKey: touch(setKey),
+    credits, setCredits: touch(setCredits), authors, setAuthors: touch(setAuthors), key, setKey: touch(setKey), tags, setTags: touch(setTags),
     history, dirty, busy, setBusy, error, setError, step, build,
     setSheet: (text: string) => { setSheet(text); setDirty(true); reparse(text, perSlide); },
     setPerSlide: (per: PerSlide) => { setPerSlide(per); setDirty(true); reparse(sheet, per); },

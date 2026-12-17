@@ -4,13 +4,13 @@ import type { Group, View } from './views';
 
 type Props = { views: View[]; entries: Entry[]; active: string; onPick: (id: string) => void; canFile: boolean; onNewCollection: (name: string) => void };
 
-const groups: [Group, string][] = [['library', 'Library'], ['smart', 'Smart lists'], ['collections', 'Collections']];
+const groups: [Group, string][] = [['library', 'Library'], ['smart', 'Smart lists'], ['songbooks', 'Songbooks'], ['collections', 'Collections']];
 
 export default function LibrarySidebar({ views, entries, active, onPick, canFile, onNewCollection }: Props) {
   const [naming, setNaming] = useState<string | null>(null);
   const save = () => { const name = naming?.trim(); if (name) onNewCollection(name); setNaming(null); };
   return <nav className="library-sidebar" aria-label="Library lists">
-    {groups.map(([group, label]) => <section key={group}>
+    {groups.filter(([group]) => group !== 'songbooks' || views.some(v => v.group === group)).map(([group, label]) => <section key={group}>
       <h3>{label}</h3>
       {views.filter(v => v.group === group).map(view => <button key={view.id} aria-pressed={active === view.id} onClick={() => onPick(view.id)}>
         <span>{view.label}</span><small>{entries.filter(view.test).length}</small>

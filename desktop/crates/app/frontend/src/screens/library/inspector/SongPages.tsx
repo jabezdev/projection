@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import type { MediaFile, Song } from '../../../api/models';
+import type { Hit } from '../../../library/search';
 import { arranged, sectionCode, sectionColor, sectionLabel, slides } from '../../../song/song';
 import { backgroundPath } from '../../../api/resolve';
 import { authorsText } from '../../../song/credits';
@@ -7,13 +8,13 @@ import { SlidePreview } from '../../../song/SlidePreview';
 import { anchorLabel, anchorOptions } from '../../cues/anchors';
 import { useThemeList } from '../../themes/useThemeList';
 
-export function Slides({ song, media }: { song: Song; media: MediaFile[] }) {
+export function Slides({ song, media, hit }: { song: Song; media: MediaFile[]; hit?: Hit }) {
   const background = backgroundPath(song.current.background, media);
   const parts = arranged(song.current);
   if (!parts.length) return <p className="empty-panel">No lyrics yet.</p>;
   return <div className="library-slides">{parts.map((part, i) => <section key={`${part.id}-${i}`}>
     <span className="part-code-badge" style={{ '--part-color': sectionColor(part) } as CSSProperties}>{sectionCode(part)}</span>
-    <div>{slides(part).map((text, j) => <div key={j} className="thumb"><SlidePreview text={text} background={background}/></div>)}</div>
+    <div>{slides(part).map((text, j) => <div key={j} className={`thumb${hit?.sectionId === part.id && hit.slide === j ? ' is-hit' : ''}`}><SlidePreview text={text} background={background}/></div>)}</div>
   </section>)}</div>;
 }
 
@@ -40,6 +41,6 @@ export function Graphics({ song }: { song: Song }) {
 
 export function Credits({ song }: { song: Song }) {
   const c = song.credits;
-  const rows: [string, string | undefined][] = [['Authors', authorsText(c.authors)], ['CCLI', c.ccli], ['Key', song.key], ['Copyright', c.copyright], ['Publisher', c.publisher], ['Year', c.year?.toString()]];
+  const rows: [string, string | undefined][] = [['Songbook', c.songbook], ['Number', c.number], ['Also known as', c.alternateTitle], ['Authors', authorsText(c.authors)], ['CCLI', c.ccli], ['Key', song.key], ['Tempo', c.tempo?.toString()], ['Copyright', c.copyright], ['Publisher', c.publisher], ['Year', c.year?.toString()]];
   return <dl className="library-facts">{rows.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value || 'Not set'}</dd></div>)}</dl>;
 }

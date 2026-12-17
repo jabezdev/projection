@@ -45,6 +45,10 @@ export const credits = v.object({
   ccli: v.optional(v.string()),
   publisher: v.optional(v.string()),
   year: v.optional(v.number()),
+  songbook: v.optional(v.string()),
+  number: v.optional(v.string()),
+  tempo: v.optional(v.number()),
+  alternateTitle: v.optional(v.string()),
 });
 
 export const videoOptions = v.object({

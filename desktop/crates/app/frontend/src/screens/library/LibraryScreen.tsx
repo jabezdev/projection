@@ -3,7 +3,7 @@ import { Icon } from '../../ui/Icons';
 import ActionMenu from '../../ui/ActionMenu';
 import { invoke, isTauri } from '../../api/tauri';
 import type { MediaFile, Service, Song } from '../../api/models';
-import { searchLibrary, type SearchResult } from '../../library/search';
+import { searchLibrary, type Hit, type SearchResult } from '../../library/search';
 import Modal from '../../ui/modal/Modal';
 import { key, tagsOf, titleOf, usesOf, type Entry } from './entries';
 import { buildViews } from './views';
@@ -21,7 +21,7 @@ type Props = {
   onClose: () => void;
   onCatalogChanged: () => Promise<void>;
   onNewSong: () => void;
-  onEditSong: (id: string) => void;
+  onEditSong: (id: string, land?: Hit) => void;
   onAdd?: (entry: SearchResult) => Promise<void>;
   confirm: (message: string, action: string) => Promise<boolean>;
 };
@@ -50,7 +50,14 @@ export default function LibraryScreen({ songs, media: allMedia, onClose, onCatal
   const all: Entry[] = useMemo(() => [...songs.map(song => ({ kind: 'song' as const, song })), ...media.map(m => ({ kind: 'media' as const, media: m }))], [songs, media]);
   const views = useMemo(() => buildViews(all, services, missingPaths), [all, services, missingPaths]);
   const active = views.find(v => v.id === view) ?? views[0];
-  const shown = useMemo(() => searchLibrary(query, songs, media, Infinity).map(r => all.find(e => key(e) === (r.kind === 'song' ? `s${r.song.id}` : `m${r.media.id}`))!).filter(active.test), [query, songs, media, all, active]);
+  const { shown, hits } = useMemo(() => {
+    const byKey = new Map(all.map(e => [key(e), e]));
+    const found = searchLibrary(query, songs, media, Infinity);
+    return {
+      shown: found.map(r => byKey.get(r.kind === 'song' ? `s${r.song.id}` : `m${r.media.id}`)!).filter(active.test),
+      hits: new Map<string, Hit>(found.flatMap(r => r.kind === 'song' && r.hit ? [[`s${r.song.id}` as string, r.hit] as const] : [])),
+    };
+  }, [query, songs, media, all, active]);
   const current = all.find(e => key(e) === selected) ?? null;
   const collections = [...new Set(all.flatMap(tagsOf))].sort((a, b) => a.localeCompare(b));
 
@@ -104,7 +111,7 @@ export default function LibraryScreen({ songs, media: allMedia, onClose, onCatal
 
   function pagesFor(entry: Entry): Record<string, ReactNode> {
     const shared = { 'Used in': <UsedIn services={usesOf(entry, services)}/>, Collections: <Collections tags={tagsOf(entry)} all={collections} busy={busy} onChange={tags => void saveTags(entry, tags)}/> };
-    if (entry.kind === 'song') return { Slides: <Slides song={entry.song} media={media}/>, Arrangement: <Arrangement song={entry.song}/>, Graphics: <Graphics song={entry.song}/>, Credits: <Credits song={entry.song}/>, ...shared };
+    if (entry.kind === 'song') return { Slides: <Slides song={entry.song} media={media} hit={hits.get(key(entry))}/>, Arrangement: <Arrangement song={entry.song}/>, Graphics: <Graphics song={entry.song}/>, Credits: <Credits song={entry.song}/>, ...shared };
     const m = entry.media;
     const lost = !!m.path && missingPaths.has(m.path);
     const info = <Info key={m.id} media={m} missing={lost} busy={busy} onRename={title => void saveMedia(m, { title })}/>;
@@ -112,7 +119,7 @@ export default function LibraryScreen({ songs, media: allMedia, onClose, onCatal
     return { Player: <Player media={m} missing={lost}/>, Playback: <Playback key={m.id} media={m} busy={busy} onSave={defaults => void saveMedia(m, { defaults })}/>, Info: info, ...shared };
   }
 
-  const open = (entry: Entry) => { if (entry.kind === 'song' && !busy) onEditSong(entry.song.id); };
+  const open = (entry: Entry) => { if (entry.kind === 'song' && !busy) onEditSong(entry.song.id, hits.get(key(entry))); };
   const empty = query.trim() ? 'Nothing matches. Song lyrics are searched too.' : view === 'all' ? 'Your library is empty. Create a song or import files.' : 'Nothing here yet.';
   return <Modal onDismiss={() => { if (!busy) onClose(); }}>
     <section className="library-modal" role="dialog" aria-modal="true" aria-label="Library">
