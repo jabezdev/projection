@@ -53,7 +53,7 @@ export const defaultOutputConfig: OutputConfig = {
   ],
   defaultLook: 'standard',
 };
-export const shaderPresets = [{ name: 'gradient', title: 'Gradient (animated)' }, { name: 'aurora', title: 'Aurora (animated)' }, { name: 'bokeh', title: 'Bokeh lights (animated)' }] as const;
+export const shaderPresets = [{ name: 'gradient', title: 'Gradient (animated)' }, { name: 'aurora', title: 'Aurora (animated)' }, { name: 'bokeh', title: 'Bokeh lights (animated)' }, { name: 'waves', title: 'Waves (animated)' }, { name: 'rays', title: 'Light rays (animated)' }, { name: 'fog', title: 'Fog (animated)' }, { name: 'embers', title: 'Embers (animated)' }] as const;
 const prefix = 'magi.output.';
 export function useOutputState<T extends object>(domain: 'config', defaults: T): [T, (value: T) => Promise<void>] {
   const [value, setValue] = useState<T>(() => {

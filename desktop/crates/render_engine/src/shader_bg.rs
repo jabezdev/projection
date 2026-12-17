@@ -10,7 +10,7 @@ use crate::Gpu;
 pub const SHADER_SIZE: (u32, u32) = (960, 540);
 const FRAME_INTERVAL: Duration = Duration::from_millis(33);
 const BUDGET_WINDOW: Duration = Duration::from_secs(5);
-const PRESETS: [&str; 3] = ["gradient", "aurora", "bokeh"];
+const PRESETS: [&str; 7] = ["gradient", "aurora", "bokeh", "waves", "rays", "fog", "embers"];
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct ShaderSpec {

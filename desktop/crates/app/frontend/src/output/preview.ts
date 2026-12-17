@@ -18,6 +18,10 @@ export function shaderStyle(name: string, config: OutputConfig): CSSProperties {
   const a = config.shaderColorA, b = config.shaderColorB;
   if (name === 'aurora') return { background: `radial-gradient(120% 90% at 20% 110%, ${b}88, transparent 60%), radial-gradient(90% 80% at 85% -10%, ${b}55, transparent 60%), ${a}` };
   if (name === 'bokeh') return { background: `radial-gradient(circle at 25% 35%, ${b}66 0 6%, transparent 7%), radial-gradient(circle at 70% 60%, ${b}44 0 9%, transparent 10%), radial-gradient(circle at 45% 80%, ${b}33 0 5%, transparent 6%), ${a}` };
+  if (name === 'waves') return { background: `linear-gradient(180deg, transparent 55%, ${b}55 56%, ${b}33 75%, ${b}66 76%), ${a}` };
+  if (name === 'rays') return { background: `repeating-conic-gradient(from 160deg at 50% 120%, ${b}55 0 4deg, transparent 4deg 10deg), ${a}` };
+  if (name === 'fog') return { background: `radial-gradient(70% 50% at 30% 40%, ${b}77, transparent 70%), radial-gradient(60% 50% at 75% 65%, ${b}55, transparent 70%), ${a}` };
+  if (name === 'embers') return { background: `radial-gradient(circle at 20% 80%, ${b}aa 0 1.5%, transparent 2%), radial-gradient(circle at 55% 60%, ${b}88 0 1.5%, transparent 2%), radial-gradient(circle at 80% 30%, ${b}99 0 1.5%, transparent 2%), ${a}` };
   return { background: `linear-gradient(135deg, ${a}, ${b})` };
 }
 

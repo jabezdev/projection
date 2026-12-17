@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 
 pub const OUTPUT_CONFIG_VERSION: u32 = 2;
 
-pub const SHADER_PRESETS: [&str; 3] = ["gradient", "aurora", "bokeh"];
+pub const SHADER_PRESETS: [&str; 7] = ["gradient", "aurora", "bokeh", "waves", "rays", "fog", "embers"];
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Default)]
 #[serde(rename_all = "snake_case")]
