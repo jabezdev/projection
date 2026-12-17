@@ -1,11 +1,13 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Icon } from '../../../ui/Icons';
+import { isTauri } from '../../../api/tauri';
 import ActionMenu from '../../../ui/ActionMenu';
 import { isPast, type LiveService, type Service } from '../../../api/models';
 import { useTemplateFlows } from '../../../modals/templates/useTemplateFlows';
 import ServicePopover from './ServicePopover';
 import { day } from './serviceDates';
 import { useServiceCommands } from './useServiceCommands';
+import { useServicePackages } from './useServicePackages';
 
 type Props = {
   live: LiveService | null;
@@ -33,6 +35,7 @@ export default function ServiceMenu({ live, services, persist, onLoad, onEdit, o
   const commands = useServiceCommands({ project, persist, onLoad, onListChanged, confirm, onError, onLoaded: close });
   const { working, act } = commands;
   const flows = useTemplateFlows({ onError, onCreated: async created => { await onListChanged(); await commands.load(created.id); } });
+  const packages = useServicePackages({ serviceId: project?.id, onImported: onListChanged, onOpen: commands.load, onError });
   useLayoutEffect(() => { if (open) search.current?.focus({ preventScroll: true }); }, [open]);
   useEffect(() => {
     if (!open) return;
@@ -70,6 +73,9 @@ export default function ServiceMenu({ live, services, persist, onLoad, onEdit, o
           <button role="menuitem" onClick={() => void act(() => commands.duplicate(project, true))}><Icon name="copy"/>Duplicate service</button>
           <button role="menuitem" onClick={() => saveAsTemplate(project)}><Icon name="template"/>Save as template…</button>
           <button role="menuitem" onClick={editTemplates}><Icon name="template"/>Manage templates…</button>
+          <button role="menuitem" disabled={!isTauri() || packages.busy} onClick={() => { close(); void packages.exportPackage(true); }}><Icon name="export"/>Export package…</button>
+          <button role="menuitem" disabled={!isTauri() || packages.busy} onClick={() => { close(); void packages.exportPackage(false); }}><Icon name="export"/>Export package without media…</button>
+          <button role="menuitem" disabled={!isTauri() || packages.busy} onClick={() => { close(); void packages.importPackage(); }}><Icon name="import"/>Import package…</button>
           {!isPast(project) && <button role="menuitem" onClick={() => void act(() => commands.end(project))}>End service…</button>}
         </ActionMenu>}
         </div>
@@ -77,8 +83,9 @@ export default function ServiceMenu({ live, services, persist, onLoad, onEdit, o
         {tools && <div className="service-status">{tools}</div>}
       </div>
       {open && <ServicePopover id={popoverId} search={search} services={services} currentId={project?.id} query={query} renaming={renaming} commands={commands}
-        onQuery={setQuery} onRenaming={setRenaming} onClose={close} onNewService={newService} onTemplates={editTemplates} onSaveAsTemplate={saveAsTemplate}/>}
+        onQuery={setQuery} onRenaming={setRenaming} onClose={close} onNewService={newService} onTemplates={editTemplates} onSaveAsTemplate={saveAsTemplate} onImportPackage={() => { close(); void packages.importPackage(); }}/>}
     </div>
     {flows.dialogs}
+    {packages.dialog}
   </>;
 }

@@ -5,6 +5,8 @@ import { invoke, isTauri } from '../../api/tauri';
 import type { MediaFile, Service, Song } from '../../api/models';
 import { searchLibrary, type SearchResult } from '../../library/search';
 import Modal from '../../ui/modal/Modal';
+import ImportReportDialog from '../../data/ImportReportDialog';
+import { count, exportSongs, importSongs, type ImportReport, type SongFormat } from '../../data/api';
 import { key, tagsOf, titleOf, usesOf, type Entry } from './entries';
 import { buildViews } from './views';
 import LibrarySidebar from './LibrarySidebar';
@@ -34,6 +36,7 @@ export default function LibraryScreen({ songs, media: allMedia, onClose, onCatal
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
+  const [report, setReport] = useState<ImportReport | null>(null);
   const [missing, setMissing] = useState<MissingMedia[]>([]);
   const [services, setServices] = useState<Service[]>([]);
   const media = useMemo(() => allMedia.filter(m => m.kind !== 'presentation'), [allMedia]);
@@ -61,11 +64,15 @@ export default function LibraryScreen({ songs, media: allMedia, onClose, onCatal
     setNotice(`Imported ${imported.length} file${imported.length === 1 ? '' : 's'}.`);
     setSelected(`m${imported[0].id}`);
   }
-  async function importOpenLyrics() {
-    const result = await invoke<{ imported: Song[]; failed: string[] }>('import_openlyrics');
+  async function importSongList() {
+    const result = await importSongs();
+    if (!result) return;
     if (result.imported.length) await onCatalogChanged();
-    setNotice(result.imported.length ? `Imported ${result.imported.length} song${result.imported.length === 1 ? '' : 's'}.` : '');
-    if (result.failed.length) setError(`Not imported: ${result.failed.join('; ')}`);
+    setReport(result);
+  }
+  async function exportList(ids: string[], format: SongFormat) {
+    const done = await exportSongs(ids, format);
+    if (done) setNotice(`Exported ${count(done.songs, 'song')} to ${done.path}.`);
   }
   async function relink() {
     const result = await invoke<{ found: number; missing: number } | null>('relink_media');
@@ -123,7 +130,12 @@ export default function LibraryScreen({ songs, media: allMedia, onClose, onCatal
         <ActionMenu label="Add to the library" className="primary-action" trigger={<><Icon name="plus"/>Add</>} disabled={busy}>
           <button role="menuitem" onClick={onNewSong}><Icon name="edit"/>New song</button>
           <button role="menuitem" disabled={!isTauri()} onClick={() => void run(importFiles)}><Icon name="import"/>Import files…</button>
-          <button role="menuitem" disabled={!isTauri()} onClick={() => void run(importOpenLyrics)}><Icon name="import"/>Import OpenLyrics…</button>
+          <button role="menuitem" disabled={!isTauri()} onClick={() => void run(importSongList)}><Icon name="import"/>Import songs…</button>
+        </ActionMenu>
+        <ActionMenu label="Export songs" className="" trigger={<><Icon name="export"/>Export</>} disabled={busy || !songs.length}>
+          <button role="menuitem" disabled={!isTauri()} onClick={() => void run(() => exportList([], 'openlyrics'))}><Icon name="export"/>All songs as OpenLyrics…</button>
+          <button role="menuitem" disabled={!isTauri()} onClick={() => void run(() => exportList([], 'chordpro'))}><Icon name="export"/>All songs as ChordPro…</button>
+          <button role="menuitem" disabled={!isTauri()} onClick={() => void run(() => exportList([], 'text'))}><Icon name="export"/>All songs as text…</button>
         </ActionMenu>
         <button className="icon-button" aria-label="Close library" disabled={busy} onClick={onClose}><Icon name="close"/></button>
       </header>
@@ -139,8 +151,10 @@ export default function LibraryScreen({ songs, media: allMedia, onClose, onCatal
         {current && <Inspector key={key(current)} entry={current} pages={pagesFor(current)} tab={tab} onTab={setTab} busy={busy} onClose={() => setSelected(null)}
           onAdd={onAdd ? () => void run(async () => { await onAdd(current.kind === 'song' ? { kind: 'song', song: current.song } : { kind: 'media', media: current.media }); await loadServices(); setNotice('Added to the loaded service.'); }) : undefined}
           onEdit={current.kind === 'song' ? () => open(current) : undefined}
+          onExport={current.kind === 'song' && isTauri() ? format => void run(() => exportList([current.song.id], format)) : undefined}
           onDelete={() => void remove(current)}/>}
       </div>
     </section>
+    {report && <ImportReportDialog report={report} onClose={() => setReport(null)}/>}
   </Modal>;
 }

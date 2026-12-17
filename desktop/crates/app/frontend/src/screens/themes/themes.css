@@ -26,3 +26,4 @@
 .themes-foot { display: flex; gap: 1px; background: var(--seam); }
 .themes-foot button { flex: 1; justify-content: flex-start; }
 .themes-hint { padding: 8px 16px; background: var(--bg-3); color: var(--fg-3); font-size: 12px; }
+.themes-notice { margin: 0; padding: 8px 16px; background: var(--bg-3); color: var(--fg-2); font-size: 13px; }

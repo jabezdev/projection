@@ -7,12 +7,14 @@ import BackgroundButton from '../BackgroundButton';
 import OrderBar from './OrderBar';
 import PartsList from './PartsList';
 import type { SongState } from '../useSongState';
+import { useSmartPaste } from './smartPaste';
 
 const perOptions: [string, number | null][] = [['As typed', null], ['1', 1], ['2', 2], ['3', 3], ['4', 4]];
 
 export default function WordsPage({ s, backgrounds }: { s: SongState; backgrounds: MediaFile[] }) {
   const area = useRef<HTMLTextAreaElement>(null);
   const [line, setLine] = useState(0);
+  const paste = useSmartPaste(s);
   const at = s.parsed.at(line);
   const section = s.parsed.sections.find(x => x.id === at?.sectionId) ?? s.parsed.sections[0];
   const shown = section ? slides(section) : [];
@@ -35,8 +37,9 @@ export default function WordsPage({ s, backgrounds }: { s: SongState; background
           <span className="label-text">Lyrics<small>Paste anything. A blank line starts a new part; [Heading] names a part and keeps blank lines inside it as new slides.</small></span>
           <div className="seam-row song-per-slide" role="group" aria-label="Lines per slide"><span>Lines per slide</span>{perOptions.map(([label, value]) => <button key={label} aria-pressed={s.perSlide === value} onClick={() => s.setPerSlide(value)}>{label}</button>)}</div>
         </div>
+        {paste.note && <p className="paste-note" role="status"><span>{paste.note.text}</span><button onClick={paste.note.undo}>Undo</button><button onClick={paste.dismiss}>Keep</button></p>}
         <textarea ref={area} aria-label="Song lyrics" spellCheck value={s.sheet} placeholder={'Paste the lyrics here.\n\nVerses, choruses and the order are found for you.'}
-          onChange={e => { s.setSheet(e.target.value); caret(); }} onSelect={caret} onClick={caret} onKeyUp={caret}/>
+          onPaste={e => void paste.onPaste(e)} onChange={e => { s.setSheet(e.target.value); caret(); }} onSelect={caret} onClick={caret} onKeyUp={caret}/>
       </section>
       <aside className="song-words-side">
         <div className="song-preview">

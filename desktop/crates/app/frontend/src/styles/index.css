@@ -35,6 +35,7 @@
 @import "../columns/outputs/stage/stage.css";
 @import "../columns/outputs/audio/audio.css";
 @import "../screens/library/library.css";
+@import "../data/data.css";
 @import "../screens/themes/themes.css";
 @import "../screens/looks/looks.css";
 @import "../screens/cues/cues.css";

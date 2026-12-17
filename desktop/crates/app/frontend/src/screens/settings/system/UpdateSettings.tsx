@@ -5,7 +5,7 @@ export type UpdateState =
   | { state: 'idle' } | { state: 'checking' } | { state: 'up_to_date'; checked_ms: number }
   | { state: 'downloading'; version: string; received: number; total: number | null }
   | { state: 'ready'; version: string; notes: string } | { state: 'failed'; message: string } | { state: 'unsupported' };
-type UpdateStatus = UpdateState & { current_version: string; earlier: string[]; can_install: boolean };
+type UpdateStatus = UpdateState & { current_version: string; earlier: string[]; can_install: boolean; portable?: boolean };
 
 const mb = (bytes: number) => `${(bytes / 2 ** 20).toFixed(0)} MB`;
 
@@ -38,7 +38,7 @@ export default function UpdateSettings({ onError }: { onError: (message: string)
     {status.state === 'ready' && <>
       {status.notes && <pre className="update-notes">{status.notes}</pre>}
       <button className="primary-action" disabled={!status.can_install} onClick={() => void invoke('install_update').catch(e => onError(String(e)))}>Install and restart</button>
-      {!status.can_install && <small>Hide the outputs first: updates never install during a service.</small>}
+      {!status.can_install && <small>{status.portable ? 'This is a portable copy: download the new portable zip from the releases page and unpack it over this folder.' : 'Hide the outputs first: updates never install during a service.'}</small>}
     </>}
     {status.state !== 'unsupported' && status.state !== 'ready' && <button disabled={busy} onClick={() => void invoke('check_for_update').then(load).catch(e => onError(String(e)))}>Check for updates</button>}
     {status.earlier.length > 0 && <>

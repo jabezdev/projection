@@ -4,6 +4,8 @@ import UpdateSettings from './UpdateSettings';
 import PlaybackSettings from './PlaybackSettings';
 import VideoDecodingSettings from './VideoDecodingSettings';
 import CaptureMethodSettings from './CaptureMethodSettings';
+import DataFolderSettings from './DataFolderSettings';
+import RestoreBackup from './RestoreBackup';
 
 type AppInfo = { version: string; data_dir: string; last_backup_ms: number | null };
 
@@ -22,9 +24,11 @@ export default function SystemSettings({ onError }: { onError: (message: string)
     <fieldset><legend>About</legend><small>PALTO {info?.version}</small><small>Data folder: {info?.data_dir}</small></fieldset>
     <fieldset><legend>Backups</legend>
       <button disabled={busy} onClick={() => void exportBackup()}>{busy ? 'Exporting…' : 'Export backup…'}</button>
+      <RestoreBackup onError={onError}/>
       <button onClick={() => void invoke('open_backups_folder').catch(e => onError(String(e)))}>Open backups folder</button>
       <small>{status || `A backup holds the library, services and settings, plus a list of the media files they use (not the files themselves). One is also made automatically each week${info?.last_backup_ms ? `; the last was ${new Date(info.last_backup_ms).toLocaleString()}` : ''}.`}</small>
     </fieldset>
+    <DataFolderSettings onError={onError}/>
     <UpdateSettings onError={onError}/>
     <PlaybackSettings onError={onError}/>
     <VideoDecodingSettings onError={onError}/>

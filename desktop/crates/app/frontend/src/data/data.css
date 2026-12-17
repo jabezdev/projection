@@ -1,0 +1,10 @@
+.data-dialog { width: min(560px, 100%); }
+.data-dialog header h2 { margin: 0; font-size: 18px; font-weight: 600; }
+.data-lead { margin: 0; font-size: 14px; line-height: 1.5; color: var(--fg-2); }
+.data-group { display: grid; gap: 6px; }
+.data-group h3 { margin: 0; color: var(--fg-3); font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.data-group ul { margin: 0; padding: 0; list-style: none; max-height: 180px; overflow-y: auto; background: var(--bg-0); }
+.data-group li { padding: 5px 10px; font-size: 13px; color: var(--fg-2); box-shadow: 0 1px 0 var(--seam); overflow-wrap: anywhere; }
+.data-group small { color: var(--fg-3); font-size: 12px; }
+.paste-note { display: flex; align-items: center; gap: 10px; margin: 0; padding: 6px 12px; background: var(--bg-3); color: var(--fg-2); font-size: 12px; box-shadow: 0 1px 0 var(--seam); }
+.paste-note span { flex: 1; min-width: 0; }
