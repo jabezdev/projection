@@ -54,7 +54,7 @@ fn read_footer(lines: &[String], credits: &mut Credits) {
             credits.year = credits.year.or_else(|| year_in(&copyright));
             credits.copyright = non_empty(&copyright);
         } else if credits.authors.is_empty() && !lower.is_empty() {
-            credits.authors = line.split('|').filter_map(|name| non_empty(name)).map(|name| Author { name, role: None }).collect();
+            credits.authors = line.split('|').filter_map(non_empty).map(|name| Author { name, role: None }).collect();
         }
     }
 }
@@ -211,7 +211,7 @@ pub fn clean(text: &str) -> Cleaned {
             "key" => result.key = Some(value),
             "ccli" => result.credits.ccli = non_empty(&value),
             "copyright" => result.credits.copyright = Some(value),
-            _ => result.credits.authors.extend(value.split(['|', ',']).filter_map(|n| non_empty(n)).map(|name| Author { name, role: None })),
+            _ => result.credits.authors.extend(value.split(['|', ',']).filter_map(non_empty).map(|name| Author { name, role: None })),
         }
     }
     let mut footer = false;

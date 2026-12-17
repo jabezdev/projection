@@ -16,7 +16,7 @@ pub fn decode(bytes: &[u8]) -> String {
     }
     for (prefix, little) in [([0xFF, 0xFE], true), ([0xFE, 0xFF], false)] {
         if let Some(rest) = bytes.strip_prefix(&prefix) {
-            let units: Vec<u16> = rest.chunks_exact(2).map(|c| if little { u16::from_le_bytes([c[0], c[1]]) } else { u16::from_be_bytes([c[0], c[1]]) }).collect();
+            let units: Vec<u16> = rest.as_chunks::<2>().0.iter().map(|c| if little { u16::from_le_bytes(*c) } else { u16::from_be_bytes(*c) }).collect();
             return String::from_utf16_lossy(&units);
         }
     }

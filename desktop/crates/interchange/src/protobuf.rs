@@ -49,11 +49,11 @@ pub fn fields(buf: &[u8]) -> anyhow::Result<Vec<(u32, Value<'_>)>> {
     Ok(out)
 }
 
-pub fn all<'a>(buf: &'a [u8], number: u32) -> Vec<&'a [u8]> {
+pub fn all(buf: &[u8], number: u32) -> Vec<&[u8]> {
     fields(buf).unwrap_or_default().into_iter().filter(|(n, _)| *n == number).filter_map(|(_, v)| if let Value::Bytes(b) = v { Some(b) } else { None }).collect()
 }
 
-pub fn first<'a>(buf: &'a [u8], number: u32) -> Option<&'a [u8]> {
+pub fn first(buf: &[u8], number: u32) -> Option<&[u8]> {
     all(buf, number).into_iter().next()
 }
 
