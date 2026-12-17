@@ -1,5 +1,6 @@
 mod automatic_backups;
 mod crash_recovery;
+mod database;
 pub(crate) mod demo;
 mod event_bridge;
 mod notices;
@@ -18,14 +19,13 @@ use std::thread;
 
 use core_engine::{EngineEvent, EngineInput, EngineSnapshot, Files};
 use crossbeam::channel::Receiver;
-use persistence::Repository;
 use tauri::Manager;
 use tokio::sync::{broadcast, watch};
 
 use crate::commands::{ChosenPdf, DataDir, StartupWarnings};
 use crate::engine_host::{EngineHandle, EngineLoop};
 use crate::output::media::{NativeMedia, NativeMediaBackend};
-use crate::settings::{data_dir, DB_FILENAME};
+use crate::settings::data_dir;
 use crate::{AppState, Db, Storage};
 use crate::input::midi;
 use crate::input::streamdeck;
@@ -68,7 +68,8 @@ pub(crate) fn run(app: &mut tauri::App, channels: Channels) -> Result<(), Box<dy
 
     let mut warnings = settings_files::load_output_and_input_settings(app, &dir);
     let (config, config_path) = settings_files::load_app_config(app, &dir, &channels.engine);
-    let mut repo = Repository::new(dir.join(DB_FILENAME))?;
+    let (mut repo, database_notice) = database::open(&dir, crate::now_ms())?;
+    warnings.extend(database_notice);
     let bundled_demo = match demo::install(&repo, &dir, crate::now_ms()) {
         Ok(id) => id,
         Err(error) => {
@@ -109,7 +110,7 @@ pub(crate) fn run(app: &mut tauri::App, channels: Channels) -> Result<(), Box<dy
 
     app.manage(AppState { engine: channels.engine.clone(), snapshot: channels.snapshot.clone(), db: db.clone() });
     let fitter = db.fitter.clone();
-    let store = Storage::start(db, channels.events.clone())?;
+    let store = Storage::start_keeping_copies(db, channels.events.clone(), Some(dir.join("not-saved")))?;
     app.manage(store.clone());
 
     operator_window::exit_app_on_close(app, &channels, config.clone(), config_path);

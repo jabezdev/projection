@@ -1,11 +1,12 @@
 use super::*;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
 #[derive(Default)]
 struct SlowDisk {
     written: Mutex<Vec<(String, String)>>,
     blocked: AtomicBool,
     fail: AtomicBool,
+    flaky: AtomicUsize,
 }
 
 impl ServiceWriter for Arc<SlowDisk> {
@@ -20,6 +21,7 @@ impl ServiceWriter for Arc<SlowDisk> {
             std::thread::sleep(Duration::from_millis(5));
         }
         anyhow::ensure!(!self.fail.load(Ordering::Acquire), "disk full");
+        anyhow::ensure!(self.flaky.fetch_update(Ordering::AcqRel, Ordering::Acquire, |left| left.checked_sub(1)).is_err(), "file locked");
         self.written.lock().unwrap().push((service.id.clone(), service.title.clone()));
         Ok(())
     }
@@ -214,4 +216,32 @@ fn a_failed_save_is_reported_as_an_engine_error() {
         }
         other => panic!("expected a save error, got {other:?}"),
     }
+}
+
+#[test]
+fn a_save_that_fails_briefly_is_tried_again_and_succeeds() {
+    let disk = Arc::new(SlowDisk::default());
+    disk.flaky.store(2, Ordering::Release);
+    let (events, mut errors) = broadcast::channel(8);
+    let store = StorageWorker::start(disk.clone(), events).unwrap();
+    store.save_service(&service("5", "kept")).unwrap();
+    assert!(store.flush(Duration::from_secs(5)));
+    assert_eq!(disk.written.lock().unwrap().last(), Some(&("5".to_string(), "kept".to_string())));
+    assert!(errors.try_recv().is_err());
+}
+
+#[test]
+fn a_save_that_keeps_failing_leaves_a_copy_of_the_changes() {
+    let dir = std::env::temp_dir().join(format!("magi-notsaved-{}", uuid::Uuid::new_v4()));
+    let disk = Arc::new(SlowDisk::default());
+    disk.fail.store(true, Ordering::Release);
+    let (events, mut errors) = broadcast::channel(8);
+    let store = StorageWorker::start_keeping_copies(disk, events, Some(dir.clone())).unwrap();
+    store.save_service(&service("6", "precious")).unwrap();
+    assert!(store.flush(Duration::from_secs(5)));
+    let Ok(EngineEvent::Error { message, .. }) = errors.try_recv() else { panic!("expected a save error") };
+    assert!(message.contains("A copy of your changes was kept at"), "{message}");
+    let copy = std::fs::read_dir(&dir).unwrap().next().unwrap().unwrap().path();
+    assert!(std::fs::read_to_string(copy).unwrap().contains("precious"));
+    std::fs::remove_dir_all(dir).unwrap();
 }

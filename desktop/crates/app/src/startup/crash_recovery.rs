@@ -13,6 +13,12 @@ use crate::Db;
 pub(super) fn restore_last_service(app: &tauri::App, dir: &Path, db: &Db, channels: &Channels, consent: &str) -> std::io::Result<Vec<StartupNotice>> {
     let (recovery, previous) = Recovery::start(dir);
     let unclean = !matches!(previous, Previous::Clean);
+    if unclean {
+        match crate::system::backup::snapshot_after_crash(&*db.lock().map_err(std::io::Error::other)?, dir) {
+            Ok(path) => log::info!("Kept a copy of the library after the crash at {}", path.display()),
+            Err(e) => log::warn!("Copying the library after the crash: {e:#}"),
+        }
+    }
     let warning = match previous {
         Previous::Clean => None,
         Previous::Restore(state) => match state.service_id.as_deref().map(|id| load_live(db, id)) {

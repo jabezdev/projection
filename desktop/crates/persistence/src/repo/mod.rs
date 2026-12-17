@@ -39,6 +39,10 @@ impl Repository {
         Ok(repo)
     }
 
+    pub fn is_sound(&self) -> bool {
+        self.conn.query_row("PRAGMA quick_check", [], |row| row.get::<_, String>(0)).is_ok_and(|answer| answer == "ok")
+    }
+
     pub fn set_bibles(&mut self, bibles: std::sync::Arc<bible::Bibles>) {
         self.bibles = bibles;
     }

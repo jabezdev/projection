@@ -1,4 +1,5 @@
 use std::collections::HashMap;
+use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::Duration;
@@ -16,6 +17,8 @@ pub trait ServiceWriter: Send + 'static {
     fn resolve(&self, service: &Service) -> anyhow::Result<LiveService>;
     fn step(&self, service_id: &str, redo: bool) -> anyhow::Result<Option<Service>>;
 }
+
+mod retry;
 
 pub type StepReply = Result<Option<Service>, String>;
 pub type SaveReply = Result<(), String>;
@@ -55,6 +58,10 @@ pub struct StorageWorker<W> {
 
 impl<W: ServiceWriter + Sync> StorageWorker<W> {
     pub fn start(writer: W, events: broadcast::Sender<EngineEvent>) -> anyhow::Result<Self> {
+        Self::start_keeping_copies(writer, events, None)
+    }
+
+    pub fn start_keeping_copies(writer: W, events: broadcast::Sender<EngineEvent>, copies: Option<PathBuf>) -> anyhow::Result<Self> {
         let writer = Arc::new(writer);
         let queued = Arc::new(Queued::default());
         let waiters = Arc::new(Saves::default());
@@ -63,7 +70,7 @@ impl<W: ServiceWriter + Sync> StorageWorker<W> {
             let (writer, queued, waiters) = (writer.clone(), queued.clone(), waiters.clone());
             std::thread::Builder::new()
                 .name("storage".into())
-                .spawn(move || run(&*writer, &received, &queued, &waiters, &events))?;
+                .spawn(move || run(&*writer, &received, &queued, &waiters, &events, copies.as_deref()))?;
         }
         Ok(Self { writer, saves, queued, replies: Arc::default(), waiters })
     }
@@ -170,7 +177,7 @@ fn settle(saves: &Saves, id: &str, written: u64, result: &SaveReply) {
     }
 }
 
-fn run<W: ServiceWriter>(writer: &W, saves: &Receiver<(u64, Service)>, queued: &Queued, waiters: &Saves, events: &broadcast::Sender<EngineEvent>) {
+fn run<W: ServiceWriter>(writer: &W, saves: &Receiver<(u64, Service)>, queued: &Queued, waiters: &Saves, events: &broadcast::Sender<EngineEvent>, copies: Option<&std::path::Path>) {
     while let Ok(first) = saves.recv() {
         let mut batch = vec![first];
         batch.extend(saves.try_iter());
@@ -183,7 +190,11 @@ fn run<W: ServiceWriter>(writer: &W, saves: &Receiver<(u64, Service)>, queued: &
             }
         }
         for (sequence, service) in latest {
-            let result = writer.save(&service).map_err(|e| format!("Failed to save service {}: {e:#}", service.id));
+            let result = retry::save_with_retry(writer, &service).map_err(|e| {
+                let kept = copies.and_then(|dir| retry::keep_copy(dir, &service, crate::now_ms()));
+                let note = kept.map(|path| format!(" A copy of your changes was kept at {}.", path.display())).unwrap_or_default();
+                format!("Failed to save service {}: {e:#}.{note}", service.id)
+            });
             if let Err(message) = &result {
                 log::error!("{message}");
                 let _ = events.send(EngineEvent::Error { source: "service".into(), message: message.clone(), recoverable: true });

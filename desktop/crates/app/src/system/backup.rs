@@ -14,6 +14,8 @@ pub const FOLDER: &str = "backups";
 const AUTO_PREFIX: &str = "auto-";
 const AUTO_EVERY: Duration = Duration::from_secs(7 * 24 * 60 * 60);
 const AUTO_KEEP: usize = 5;
+const CRASH_PREFIX: &str = "after-crash-";
+const CRASH_KEEP: usize = 3;
 
 #[derive(Debug, Serialize, PartialEq)]
 pub struct MediaEntry {
@@ -117,6 +119,37 @@ fn automatic(dir: &Path) -> Vec<(PathBuf, SystemTime)> {
     found
 }
 
+pub fn restore_latest(data_dir: &Path, dest: &Path) -> anyhow::Result<Option<SystemTime>> {
+    for (path, at) in automatic(&data_dir.join(FOLDER)) {
+        let extracted = (|| -> anyhow::Result<()> {
+            let mut zip = zip::ZipArchive::new(std::fs::File::open(&path)?)?;
+            let mut database = zip.by_name("app.db")?;
+            let mut out = std::fs::File::create(dest)?;
+            std::io::copy(&mut database, &mut out)?;
+            Ok(())
+        })();
+        match extracted {
+            Ok(()) => return Ok(Some(at)),
+            Err(e) => log::warn!("Reading backup {}: {e:#}", path.display()),
+        }
+    }
+    Ok(None)
+}
+
+pub fn snapshot_after_crash(db: &Repository, data_dir: &Path) -> anyhow::Result<PathBuf> {
+    let dir = data_dir.join(FOLDER);
+    std::fs::create_dir_all(&dir)?;
+    let path = dir.join(format!("{CRASH_PREFIX}{}.db", chrono::Local::now().format("%Y-%m-%d-%H%M%S")));
+    db.backup_to(&path)?;
+    let mut old: Vec<PathBuf> = std::fs::read_dir(&dir)?.flatten().map(|e| e.path()).filter(|p| p.file_name().and_then(|n| n.to_str()).is_some_and(|n| n.starts_with(CRASH_PREFIX))).collect();
+    old.sort();
+    let excess = old.len().saturating_sub(CRASH_KEEP);
+    for stale in old.into_iter().take(excess) {
+        let _ = std::fs::remove_file(stale);
+    }
+    Ok(path)
+}
+
 pub fn last_automatic(data_dir: &Path) -> Option<SystemTime> {
     automatic(&data_dir.join(FOLDER)).first().map(|(_, at)| *at)
 }
@@ -177,6 +210,36 @@ mod tests {
         let gone = entries.iter().find(|e| e["path"] == "/gone/clip.mp4").unwrap();
         assert_eq!(gone["exists"], false);
         assert_eq!(std::fs::read_dir(dir.join(FOLDER)).unwrap().count(), 0);
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn the_newest_readable_backup_is_restored() {
+        let dir = temp_dir();
+        let db = Repository::new(dir.join("app.db")).unwrap();
+        db.save_service(&Service { id: new_id(), scheduled_at_ms: 1, title: "Kept".into(), leader: None, notes: None, ended_at_ms: None, items: Vec::new() }, 2).unwrap();
+        let now = SystemTime::now();
+        automatic_if_due(&db, &dir, "", now).unwrap().unwrap();
+        std::fs::write(dir.join(FOLDER).join("auto-9999-broken.zip"), b"not a zip").unwrap();
+        let restored = dir.join("restored.db");
+        assert!(restore_latest(&dir, &restored).unwrap().is_some());
+        let titles: Vec<String> = Repository::new(&restored).unwrap().list_services().unwrap().into_iter().map(|s| s.title).collect();
+        assert_eq!(titles, ["Kept"]);
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn crash_snapshots_keep_only_the_last_few() {
+        let dir = temp_dir();
+        let db = Repository::new(dir.join("app.db")).unwrap();
+        for index in 0..CRASH_KEEP + 2 {
+            std::fs::create_dir_all(dir.join(FOLDER)).unwrap();
+            std::fs::write(dir.join(FOLDER).join(format!("{CRASH_PREFIX}2020-01-0{index}.db")), b"").unwrap();
+        }
+        let path = snapshot_after_crash(&db, &dir).unwrap();
+        assert!(path.exists());
+        let count = std::fs::read_dir(dir.join(FOLDER)).unwrap().count();
+        assert_eq!(count, CRASH_KEEP);
         std::fs::remove_dir_all(dir).unwrap();
     }
 

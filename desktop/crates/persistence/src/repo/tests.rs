@@ -59,6 +59,18 @@ fn backups_hold_every_service_and_song() {
 }
 
 #[test]
+fn a_healthy_database_is_sound_and_a_garbled_one_is_not() {
+    let dir = std::env::temp_dir().join(format!("palto-sound-{}", new_id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let repo = Repository::new(dir.join("app.db")).unwrap();
+    assert!(repo.is_sound());
+    drop(repo);
+    std::fs::write(dir.join("garbled.db"), vec![7u8; 4096]).unwrap();
+    assert!(Repository::new(dir.join("garbled.db")).map_or(true, |repo| !repo.is_sound()));
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
 fn library_fixes_reach_upcoming_services_but_not_past_ones() {
     let repo = Repository::new(":memory:").unwrap();
     let song = grace();
