@@ -29,7 +29,19 @@ export type UiOnlyPlayback = {
 export type UiOnlyListener = (evt: TauriEvent<UiOnlyEngineEvent>) => void;
 
 export type UiOnlyPair = [number, number];
-export type UiOnlyOutput = { monitor: number | null; shown: boolean; fullscreen: boolean; size: UiOnlyPair | null; aspect: UiOnlyPair | null };
+export type UiOnlyOutput = {
+  monitor: number | null;
+  shown: boolean;
+  suspended?: boolean;
+  fullscreen: boolean;
+  size: UiOnlyPair | null;
+  aspect: UiOnlyPair | null;
+  geometry?: { x: number; y: number; width: number; height: number } | null;
+  decorations?: boolean;
+  allowOperatorFullscreen?: boolean;
+  singleMonitorFallback?: boolean;
+  pattern?: string;
+};
 
 export type UiOnlyStore = {
   media: MediaFile[];

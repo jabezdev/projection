@@ -7,6 +7,7 @@ import { defaultOutputConfig, type OutputConfig } from '../../output/outputState
 import ProjectionTab from './output/ProjectionTab';
 import ConfidenceTab from './output/ConfidenceTab';
 import BackgroundsTab from './output/BackgroundsTab';
+import OutputsTab from './output/OutputsTab';
 import SystemSettings from './system/SystemSettings';
 import ControlsSettings from './ControlsSettings';
 import RemoteSettings from './RemoteSettings';
@@ -14,7 +15,7 @@ import BibleSettings from './BibleSettings';
 import SyncSettings from './sync/SyncSettings';
 import AboutSettings from './AboutSettings';
 
-const TABS: [string, string][] = [['projection', 'Projection'], ['confidence', 'Confidence'], ['backgrounds', 'Logo & backgrounds'], ['system', 'System'], ['controls', 'Controls'], ['remote', 'Remote'], ['bible', 'Bible'], ['sync', 'Cloud sync'], ['about', 'About']];
+const TABS: [string, string][] = [['outputs', 'Outputs'], ['projection', 'Projection'], ['confidence', 'Confidence'], ['backgrounds', 'Logo & backgrounds'], ['system', 'System'], ['controls', 'Controls'], ['remote', 'Remote'], ['bible', 'Bible'], ['sync', 'Cloud sync'], ['about', 'About']];
 const FONTS = ['Geist', 'Arial', 'Verdana', 'Tahoma', 'Segoe UI', 'Georgia', 'Times New Roman', 'Trebuchet MS', 'Impact', 'sans-serif', 'serif', 'monospace'];
 
 type Props = { config: OutputConfig; onChange: (config: OutputConfig) => Promise<void>; bindings: InputBindings | null; initialTab?: string; onClose: () => void };
@@ -30,6 +31,7 @@ export default function SettingsScreen({ config, onChange, bindings, initialTab,
     <nav className="settings-tabs" role="tablist" aria-label="Settings sections">{TABS.map(([id, label]) => <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)}>{label}</button>)}</nav>
     {error && <p role="alert" className="ui-error">{error}</p>}
     <datalist id="projection-fonts">{FONTS.map(font => <option key={font}>{font}</option>)}</datalist>
+    {tab === 'outputs' && <OutputsTab config={config} onError={setError}/>}
     {tab === 'projection' && <ProjectionTab config={config} update={update} onReset={reset}/>}
     {tab === 'confidence' && <ConfidenceTab config={config} update={update} onReset={reset}/>}
     {tab === 'backgrounds' && <BackgroundsTab config={config} update={update} onReset={reset} onError={setError}/>}

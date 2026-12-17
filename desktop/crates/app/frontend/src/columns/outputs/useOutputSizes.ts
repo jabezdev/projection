@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { invoke, listen, isTauri } from '../../api/tauri';
 type Size = { width: number; height: number };
 export function useOutputSizes(enabled: boolean) {
-  const [sizes, setSizes] = useState({ projection: 16 / 9, confidence: 1.5 });
+  const [sizes, setSizes] = useState<Record<string, number>>({ projection: 16 / 9, confidence: 1.5 });
   useEffect(() => {
     if (!enabled || !isTauri()) return;
     let disposed = false;

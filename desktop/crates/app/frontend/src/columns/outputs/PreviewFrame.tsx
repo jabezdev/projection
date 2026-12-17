@@ -1,10 +1,12 @@
 import type { CSSProperties } from 'react';
-import { LiveMonitor } from '../../output/NativePreview';
+import { LiveMonitor, NativePreview } from '../../output/NativePreview';
 
-type Props = { target: 'projection' | 'confidence'; label: string; aspect: number; className?: string };
+type Props = { target: string; label: string; aspect: number; className?: string; live?: boolean };
 
-export default function PreviewFrame({ target, label, aspect, className }: Props) {
+export default function PreviewFrame({ target, label, aspect, className, live = true }: Props) {
   return <div className="preview-viewport">
-    <div className={className ? `output-preview-frame ${className}` : 'output-preview-frame'} style={{ '--output-aspect': aspect } as CSSProperties}><LiveMonitor target={target} label={label}/></div>
+    <div className={className ? `output-preview-frame ${className}` : 'output-preview-frame'} style={{ '--output-aspect': aspect } as CSSProperties}>
+      {live ? <LiveMonitor target={target} label={label}/> : <NativePreview target={target} label={label}/>}
+    </div>
   </div>;
 }

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { invoke, isTauri, listen } from '../api/tauri';
 
-export function useOutputsShown(output?: 'projection' | 'confidence'): boolean {
+export function useOutputsShown(output?: string): boolean {
   const [shown, setShown] = useState(false);
   useEffect(() => {
     let disposed = false;
@@ -31,4 +31,17 @@ export function useOutputsLoading(): Record<string, boolean> {
     return () => { disposed = true; cleanup?.(); };
   }, []);
   return loading;
+}
+
+export function useSubSteps(): number {
+  const [count, setCount] = useState(1);
+  useEffect(() => {
+    if (!isTauri()) return;
+    let disposed = false;
+    let cleanup: (() => void) | undefined;
+    void listen<{ count: number }>('output:sub-steps', ({ payload }) => { if (!disposed) setCount(Math.max(1, payload.count || 1)); })
+      .then(unlisten => { if (disposed) unlisten(); else cleanup = unlisten; });
+    return () => { disposed = true; cleanup?.(); };
+  }, []);
+  return count;
 }

@@ -1,4 +1,4 @@
-import type { UiOnlyPair, UiOnlyProgramState } from './types';
+import type { UiOnlyOutput, UiOnlyPair, UiOnlyProgramState } from './types';
 import { saveUiOnlyStore } from './store';
 import { emitUiOnly } from './events';
 import { UI_ONLY_MONITORS, UiOnlyEngine } from './engine';
@@ -69,17 +69,68 @@ export async function runDemoCommand<T = unknown>(engine: UiOnlyEngine, command:
       }
 
       case 'get_output_displays': return engine.displays() as T;
+      case 'get_outputs': return structuredClone(engine.outputsConfig) as T;
+      case 'add_output': {
+        const next = engine.addDemoOutput(args?.kind as 'audience' | 'stage' | 'lowerThird');
+        emitUiOnly('output:list-changed', next);
+        emitUiOnly('output:displays-changed', null);
+        return next as T;
+      }
+      case 'update_output': {
+        const updated = args?.output as { id: string };
+        engine.outputsConfig = {
+          ...engine.outputsConfig,
+          outputs: engine.outputsConfig.outputs.map(o => o.id === updated.id ? { ...o, ...updated } : o),
+        };
+        const next = structuredClone(engine.outputsConfig);
+        emitUiOnly('output:list-changed', next);
+        return next as T;
+      }
+      case 'remove_output': {
+        const id = String(args?.id);
+        engine.outputsConfig = {
+          ...engine.outputsConfig,
+          outputs: engine.outputsConfig.outputs.filter(o => o.id !== id),
+        };
+        delete engine.screens[id];
+        const next = structuredClone(engine.outputsConfig);
+        emitUiOnly('output:list-changed', next);
+        emitUiOnly('output:displays-changed', null);
+        return next as T;
+      }
+      case 'get_output_patterns': {
+        const map: Record<string, string> = {};
+        for (const [id, screen] of Object.entries(engine.screens)) {
+          if (screen.pattern && screen.pattern !== 'none') map[id] = screen.pattern;
+        }
+        return map as T;
+      }
+      case 'set_output_pattern': {
+        const output = String(args?.output);
+        if (engine.screens[output]) engine.screens[output].pattern = String(args?.pattern ?? 'none');
+        emitUiOnly('output:displays-changed', null);
+        const map: Record<string, string> = {};
+        for (const [id, screen] of Object.entries(engine.screens)) {
+          if (screen.pattern && screen.pattern !== 'none') map[id] = screen.pattern;
+        }
+        return map as T;
+      }
+      case 'identify_outputs': return undefined as T;
       case 'set_output_display': {
         const output = String(args?.output);
         if (!(output in engine.screens)) throw new Error('Unknown output');
         const monitor = Number(args?.monitor);
         if (UI_ONLY_MONITORS[monitor]?.key !== args?.key) throw new Error('The connected displays changed. Choose the display again.');
         engine.screens[output] = {
+          ...engine.screens[output],
           monitor,
           shown: engine.screens[output].shown,
           fullscreen: Boolean(args?.fullscreen),
           size: (args?.size as UiOnlyPair | null) ?? null,
           aspect: (args?.aspect as UiOnlyPair | null) ?? null,
+          geometry: (args?.geometry as UiOnlyOutput['geometry']) ?? null,
+          decorations: Boolean(args?.decorations),
+          allowOperatorFullscreen: Boolean(args?.allowOperatorFullscreen),
         };
         return engine.displays() as T;
       }

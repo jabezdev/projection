@@ -3,8 +3,7 @@ import { invoke, isTauri, listen } from '../api/tauri';
 import { useVideoPoster } from '../library/useVideoPoster';
 import { coverChanged, monitorOverlays, visibleMonitorRect, type MonitorRect } from './monitorVisibility';
 
-type Target = 'projection' | 'confidence' | 'style' | 'confidence-style';
-export function NativePreview({ target, label }: { target: Target; label: string }) {
+export function NativePreview({ target, label }: { target: string; label: string }) {
   const [url, setUrl] = useState('');
   useEffect(() => {
     let disposed = false;
@@ -35,7 +34,7 @@ export function VideoPosterPreview({ path }: { path: string }) {
   return poster ? <img className="native-preview" src={poster} alt="Confidence video" draggable={false}/> : <div className="native-preview is-empty" role="img" aria-label="Confidence video"/>;
 }
 
-export function LiveMonitor({ target, label }: { target: 'projection' | 'confidence'; label: string }) {
+export function LiveMonitor({ target, label }: { target: string; label: string }) {
   const element = useRef<HTMLDivElement>(null);
   const [live, setLive] = useState(isTauri);
   useEffect(() => {

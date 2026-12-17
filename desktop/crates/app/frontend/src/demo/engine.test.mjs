@@ -39,3 +39,19 @@ test('selection updates scripture captions and clears them on other items', asyn
   expect(e.store.program_state.active_caption).toBe('');
   expect(e.store.program_state.active_parallel).toBe('');
 });
+
+test('demo engine supports adding, updating, and removing outputs', async () => {
+  const e = engine();
+  const initial = await e.invoke('get_outputs');
+  expect(initial.outputs.map(o => o.id)).toEqual(['projection', 'confidence']);
+  const afterAdd = await e.invoke('add_output', { kind: 'lowerThird' });
+  expect(afterAdd.outputs.length).toBe(3);
+  const lt = afterAdd.outputs[2];
+  expect(lt.maxLines).toBe(2);
+  expect(lt.look).toBe('lower-third');
+  const afterUpdate = await e.invoke('update_output', { output: { ...lt, name: 'Stream LT', maxLines: 3 } });
+  expect(afterUpdate.outputs[2].name).toBe('Stream LT');
+  expect(afterUpdate.outputs[2].maxLines).toBe(3);
+  const afterRemove = await e.invoke('remove_output', { id: lt.id });
+  expect(afterRemove.outputs.length).toBe(2);
+});

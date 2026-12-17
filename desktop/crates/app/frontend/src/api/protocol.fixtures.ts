@@ -2,6 +2,7 @@
 import type { MediaAction, MediaDirective, MusicCommand, PlaybackReport, PlaybackState } from './playback';
 import type { Conflict, LiveService, MediaFile, Service, ServiceTemplate, SessionItem, Song, SyncStatus } from './models';
 import type { OutputConfig } from '../output/outputState';
+import type { OutputsConfig } from '../output/outputs';
 import type { InputBindings } from './input';
 import type { MotionCommand, Theme } from './motion';
 import type { LayerCommand, ProgramState, TimerAction } from './useEngine';
@@ -535,6 +536,18 @@ export const layerCommands = [
     }
   },
   {
+    "type": "clear_layer",
+    "payload": {
+      "layer": "lower_third"
+    }
+  },
+  {
+    "type": "clear_layer",
+    "payload": {
+      "layer": "overlays"
+    }
+  },
+  {
     "type": "clear_all"
   },
   {
@@ -570,7 +583,9 @@ export const program = {
     "slide": false,
     "audio": true,
     "messages": false,
-    "graphics": false
+    "graphics": false,
+    "lower_third": false,
+    "overlays": false
   },
   "frozen": true,
   "can_restore": true,
@@ -1385,8 +1400,86 @@ export const outputConfig = {
   ],
   "defaultLook": "standard"
 } satisfies OutputConfig;
+export const outputsConfig = {
+  "version": 1,
+  "outputs": [
+    {
+      "id": "projection",
+      "name": "Projection",
+      "kind": "audience",
+      "layers": {
+        "background": true,
+        "words": true,
+        "graphics": true,
+        "lowerThird": true,
+        "overlays": true
+      },
+      "maxLines": 0,
+      "inset": 0.0,
+      "mirror": false,
+      "mask": {
+        "shape": "none",
+        "feather": 0.0,
+        "top": 0.0,
+        "right": 0.0,
+        "bottom": 0.0,
+        "left": 0.0
+      },
+      "hideCursor": true
+    },
+    {
+      "id": "confidence",
+      "name": "Confidence",
+      "kind": "stage",
+      "layers": {
+        "background": true,
+        "words": true,
+        "graphics": true,
+        "lowerThird": true,
+        "overlays": true
+      },
+      "maxLines": 0,
+      "inset": 0.0,
+      "mirror": false,
+      "mask": {
+        "shape": "none",
+        "feather": 0.0,
+        "top": 0.0,
+        "right": 0.0,
+        "bottom": 0.0,
+        "left": 0.0
+      },
+      "hideCursor": true
+    },
+    {
+      "id": "output-3",
+      "name": "Lower third",
+      "kind": "lowerThird",
+      "look": "lower-third",
+      "layers": {
+        "background": false,
+        "words": true,
+        "graphics": false,
+        "lowerThird": true,
+        "overlays": true
+      },
+      "maxLines": 2,
+      "inset": 0.0,
+      "mirror": false,
+      "mask": {
+        "shape": "none",
+        "feather": 0.0,
+        "top": 0.0,
+        "right": 0.0,
+        "bottom": 0.0,
+        "left": 0.0
+      },
+      "hideCursor": true
+    }
+  ]
+} satisfies OutputsConfig;
 export const inputBindings = {
-  "version": 3,
+  "version": 4,
   "bindings": [
     {
       "trigger": {
@@ -1591,12 +1684,32 @@ export const inputBindings = {
     {
       "trigger": {
         "device": "key",
+        "key": "F7",
+        "ctrl": false,
+        "alt": false,
+        "shift": false
+      },
+      "action": "clear_lower_third"
+    },
+    {
+      "trigger": {
+        "device": "key",
         "key": "F8",
         "ctrl": false,
         "alt": false,
         "shift": false
       },
       "action": "freeze"
+    },
+    {
+      "trigger": {
+        "device": "key",
+        "key": "F9",
+        "ctrl": false,
+        "alt": false,
+        "shift": false
+      },
+      "action": "clear_overlays"
     },
     {
       "trigger": {

@@ -1,5 +1,5 @@
-import { useCallback, useLayoutEffect, useRef } from 'react';
-import { invoke } from '../api/tauri';
+import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
+import { invoke, isTauri, listen } from '../api/tauri';
 import { historyKey } from '../api/history';
 import { useInputBindings, useKeyboardInput } from '../api/input';
 import { useMusic } from '../api/playback';
@@ -8,8 +8,10 @@ import { useEngine, type DisplayMode, type LayerCommand } from '../api/useEngine
 import { layerCommand } from '../columns/outputs/layerCommand';
 import type { ServiceItem, SessionItem } from '../api/models';
 import { defaultOutputConfig, useOutputState } from '../output/outputState';
+import { useOutputsConfig } from '../output/outputs';
 import { OutputConfigContext } from '../output/preview';
-import { useOutputsLoading, useOutputsShown } from '../output/useOutputs';
+import { useOutputsLoading, useOutputsShown, useSubSteps } from '../output/useOutputs';
+import { useScreens } from '../columns/outputs/screens/useScreens';
 import { useServiceActions } from '../service/useServiceActions';
 import { useConfirm } from '../modals/confirm/ConfirmDialog';
 import { overlayOpen } from '../ui/overlayOpen';
@@ -37,6 +39,22 @@ export default function App() {
   const outputsShown = useOutputsShown();
   const projectionShown = useOutputsShown('projection');
   const outputsLoading = useOutputsLoading();
+  const subSteps = useSubSteps();
+  const { config: outputsConfig } = useOutputsConfig(setError);
+  const screens = useScreens(setError);
+  useEffect(() => {
+    if (!isTauri()) return;
+    let disposed = false;
+    let cleanup: (() => void) | undefined;
+    void listen<{ kind: string; outputName: string }>('output:hotplug', ({ payload }) => {
+      if (disposed) return;
+      if (payload.kind === 'disconnected') setError(`${payload.outputName} display disconnected. The output is paused and will return when the cable is plugged back in.`);
+    }).then(unlisten => {
+      if (disposed) unlisten();
+      else cleanup = unlisten;
+    });
+    return () => { disposed = true; cleanup?.(); };
+  }, [setError]);
   const [confirmDialog, confirm] = useConfirm();
   const catalog = useCatalog(setMedia, setServices);
   const actions = useServiceActions({ live, serviceRef, saveQueue, persist, adopt, activeItemId: program?.active_item_id, outputsShown, confirm });
@@ -59,6 +77,7 @@ export default function App() {
   const editItem = useCallback((itemId: string, change: (source: ServiceItem) => ServiceItem) => editRef.current(itemId, change), []);
   const setDisplay = useCallback((value: DisplayMode) => void run(() => invoke('set_display', { display: value })), [run]);
   const sendLayer = useCallback((command: LayerCommand) => void run(() => layerCommand(command)), [run]);
+  const stepSubSlide = useCallback((delta: number) => void run(() => invoke('engine_command', { command: { type: 'step_sub_slide', payload: { delta } } })), [run]);
   async function loadService(serviceId: string) {
     if (outputsShown && live && live.service.id !== serviceId && !(await confirm('The outputs are shown. Load another service? Its first item goes on air.', 'Load service'))) return false;
     await saveQueue.current; dialogs.setInsertion(null); await invoke('load_service', { serviceId });
@@ -81,10 +100,12 @@ export default function App() {
       <ColumnDivider index={1} columns={divider}/>
       <OutputsColumn display={program?.display || 'live'} cleared={program?.cleared} frozen={program?.frozen}
         stage={program?.stage} loading={outputsLoading} items={live?.items} media={media}
-        onDisplay={setDisplay} onLayer={sendLayer} onError={setError}/>
+        screens={screens} outputCount={outputsConfig.outputs.length} subStep={program?.output_sub_step ?? 0} subSteps={subSteps}
+        onDisplay={setDisplay} onLayer={sendLayer} onOpenMultiview={() => dialogs.setMultiview(true)} onStepSubSlide={stepSubSlide} onError={setError}/>
     </div>
     <StartupNotices onSettings={tab => dialogs.setSettings({ tab })} onError={setError}/>
-    <Dialogs operator={operator} dialogs={dialogs} config={outputConfig} onConfig={setOutputConfig} bindings={bindings}/>
+    <Dialogs operator={operator} dialogs={dialogs} config={outputConfig} onConfig={setOutputConfig} bindings={bindings}
+      outputs={outputsConfig} screens={screens} subStep={program?.output_sub_step ?? 0} subSteps={subSteps} onStepSubSlide={stepSubSlide}/>
     <Toasts issue={issue} onDismissIssue={() => setError('')} onSettings={tab => dialogs.setSettings({ tab })}/>
     {confirmDialog}
   </div></MusicContext.Provider></OutputConfigContext.Provider>;

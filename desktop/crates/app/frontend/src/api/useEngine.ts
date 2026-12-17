@@ -13,6 +13,7 @@ export type ProgramState = {
   active_item_id: string | null;
   next_item_id: string | null;
   active_step_index: number | null;
+  output_sub_step?: number;
   active_text: string;
   active_parallel?: string;
   active_caption?: string;
@@ -25,7 +26,7 @@ export type ProgramState = {
   layered?: MotionState[];
   advance_at_ms?: number;
 };
-export type Layer = 'background' | 'slide' | 'audio' | 'messages' | 'graphics';
+export type Layer = 'background' | 'slide' | 'audio' | 'messages' | 'graphics' | 'lower_third' | 'overlays';
 export type Cleared = Record<Layer, boolean>;
 export type LayerCommand = { type: 'clear_layer'; payload: { layer: Layer } } | { type: 'clear_all' } | { type: 'toggle_black' } | { type: 'restore_clears' } | { type: 'set_frozen'; payload: { frozen: boolean } };
 export type StageTimer = { duration_ms: number; remaining_ms: number; running_since_ms: number | null };

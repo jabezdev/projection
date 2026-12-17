@@ -15,8 +15,17 @@
 .screen-switch-more[aria-expanded=true] .ui-icon { transform: rotate(180deg); }
 .screen-switch.is-shown .screen-switch-show { color: var(--fg-1); background: var(--live-wash); }
 .screen-switch.is-shown .screen-switch-show::before { background: var(--live); box-shadow: 0 0 0 2px #ff5a3633, 0 0 8px var(--live); }
+.screen-switch.is-suspended .screen-switch-show { color: var(--warn); background: var(--warn-wash); }
+.screen-switch.is-suspended .screen-switch-show::before { background: var(--warn); }
 .screen-switch > button:focus-visible { outline-offset: -3px; }
-.screen-popover { position: absolute; top: calc(100% + 6px); right: 0; z-index: 40; display: grid; gap: 12px; width: min(280px, calc(100vw - 24px)); padding: 14px; border-radius: var(--radius); background: var(--bg-3); box-shadow: 0 16px 40px #000d, 0 0 0 1px var(--seam), inset 0 1px 0 var(--sheen); transform-origin: top right; animation: pop-in var(--med) var(--ease); }
+.screen-popover { position: absolute; top: calc(100% + 6px); right: 0; z-index: 40; display: grid; gap: 10px; width: min(296px, calc(100vw - 24px)); padding: 14px; border-radius: var(--radius); background: var(--bg-3); box-shadow: 0 16px 40px #000d, 0 0 0 1px var(--seam), inset 0 1px 0 var(--sheen); transform-origin: top right; animation: pop-in var(--med) var(--ease); }
 @keyframes pop-in { from { opacity: 0; transform: translateY(-4px) scale(.97); } }
 .screen-popover label { display: grid; gap: 5px; font-size: 12px; color: var(--fg-3); }
-.screen-popover select { width: 100%; padding: 7px 8px; border-radius: var(--radius); background: var(--bg-0); color: var(--fg-1); font-family: var(--font); font-size: 13px; font-weight: 400; text-transform: none; letter-spacing: 0; }
+.screen-popover select, .screen-popover input[type=number] { width: 100%; padding: 6px 8px; border-radius: var(--radius); background: var(--bg-0); color: var(--fg-1); font-family: var(--font); font-size: 13px; font-weight: 400; text-transform: none; letter-spacing: 0; border: 1px solid var(--seam); }
+.screen-geometry { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 8px; background: var(--bg-2); border: 1px solid var(--seam); }
+.screen-geometry > button { grid-column: 1 / -1; }
+.screen-popover label.screen-check { display: flex; align-items: center; gap: 8px; font-family: var(--font); font-size: 12px; font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--fg-2); }
+.screen-popover label.screen-check input { width: auto; margin: 0; }
+.screen-note { display: grid; gap: 6px; padding: 8px; background: var(--bg-2); border-left: 2px solid var(--warn); font-size: 12px; color: var(--fg-2); }
+.screen-popover-action { padding: 7px 10px; border-radius: var(--radius); background: var(--bg-4); color: var(--fg-1); font-size: 12px; font-weight: 600; text-align: center; }
+.screen-popover-action:hover { background: var(--bg-5); }

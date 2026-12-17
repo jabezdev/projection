@@ -23,13 +23,24 @@ export function ScreenSwitch({ output, name, screens }: { output: Output; name: 
   const current = state?.outputs[output];
   const monitor = current?.monitor == null ? null : state?.monitors[current.monitor] ?? null;
   const shown = Boolean(current?.shown);
-  const disconnected = Boolean(state && !monitor);
+  const suspended = Boolean(current?.suspended);
+  const disconnected = Boolean(state && !monitor && !current?.geometry);
   const lower = name.toLowerCase();
-  return <div className={`screen-switch${shown ? ' is-shown' : ''}`} ref={root}>
+  const statusLabel = suspended ? 'Paused' : disconnected ? 'No display' : shown ? (current?.singleMonitorFallback ? 'Window' : 'On') : 'Off';
+  const title = suspended
+    ? `The ${lower} display disconnected; it will return automatically when plugged back in`
+    : disconnected
+      ? `The ${lower} screen's display is disconnected`
+      : current?.singleMonitorFallback && shown
+        ? `Showing as a window on ${monitor?.name ?? 'this screen'} so it does not cover the controls`
+        : monitor
+          ? `${shown ? 'Showing' : 'Show'} on ${monitor.name}`
+          : undefined;
+  return <div className={`screen-switch${shown ? ' is-shown' : ''}${suspended ? ' is-suspended' : ''}`} ref={root}>
     <button className="screen-switch-show" role="switch" aria-checked={shown} aria-label={`Show the ${lower} screen`} disabled={!state || disconnected}
-      title={disconnected ? `The ${lower} screen's display is disconnected` : monitor ? `${shown ? 'Showing' : 'Show'} on ${monitor.name}` : undefined}
+      title={title}
       onClick={() => screens.show(output, !shown)}>
-      <Icon name={shown ? 'screen' : 'screen-off'}/><span>{disconnected ? 'No display' : shown ? 'On' : 'Off'}</span>
+      <Icon name={shown ? 'screen' : 'screen-off'}/><span>{statusLabel}</span>
     </button>
     <button className="screen-switch-more" aria-label={`${name} screen settings`} aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? popoverId : undefined} disabled={!state}
       onClick={() => { if (!open) screens.reload(); setOpen(!open); }}>

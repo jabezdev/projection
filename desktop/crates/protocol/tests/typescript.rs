@@ -4,9 +4,7 @@ use motion::{Ease, Effect, FieldDef, Keyframe, Layer as MotionLayer, LayerKind, 
 use protocol::model::{EmphasisCue, Theme, Author, AuthorRole, Change, Credits, Entry, ItemContent, MediaFile, MediaKind, Section, SectionKind, SectionPatch, Service, ServiceItem, ServiceTemplate, Song, SongItem, SongVersion};
 use protocol::sync::{Conflict, Push, RecordKind, SyncState, SyncStatus};
 use protocol::{
-    CaptureInput, MediaFit, SlideSection,
-    CaptureFit, Cleared, Layer, LiveCue, LiveService, LiveSong, MotionState, CaptureKind, CaptureOptions, CaptureSource, EngineCommand, EngineEvent, InputBinding, InputBindings, InputTrigger, MediaAction, MediaDirective, MidiMessage, MusicSource, OutputConfig, PlaybackKind,
-    PlaybackPhase, PlaybackReport, PlaybackState, ProgramState, SessionItem, SessionItemKind, StageState, StageTimer, TimerAction, VideoOptions,
+    CaptureFit, CaptureInput, CaptureKind, CaptureOptions, CaptureSource, Cleared, EngineCommand, EngineEvent, InputBinding, InputBindings, InputTrigger, Layer, LiveCue, LiveService, LiveSong, MediaAction, MediaDirective, MediaFit, MidiMessage, MotionState, MusicSource, OutputConfig, OutputKind, OutputsConfig, PlaybackKind, PlaybackPhase, PlaybackReport, PlaybackState, ProgramState, SessionItem, SessionItemKind, SlideSection, StageState, StageTimer, TimerAction, VideoOptions,
 };
 use serde::Serialize;
 
@@ -189,6 +187,8 @@ fn generated() -> String {
                 EngineCommand::ClearLayer { layer: Layer::Audio },
                 EngineCommand::ClearLayer { layer: Layer::Messages },
                 EngineCommand::ClearLayer { layer: Layer::Graphics },
+                EngineCommand::ClearLayer { layer: Layer::LowerThird },
+                EngineCommand::ClearLayer { layer: Layer::Overlays },
                 EngineCommand::ClearAll,
                 EngineCommand::RestoreClears,
                 EngineCommand::SetFrozen { frozen: true },
@@ -204,7 +204,7 @@ fn generated() -> String {
                 active_parallel: "Sapagka't".into(),
                 active_caption: "John 3:16 (KJV, ADB1905)".into(),
                 stage: StageState { message: "Wrap up".into(), timer: Some(StageTimer { duration_ms: 1_800_000, remaining_ms: 900_000, running_since_ms: Some(1_795_000_000_000) }) },
-                cleared: Cleared { background: true, slide: false, audio: true, messages: false, graphics: false },
+                cleared: Cleared { background: true, slide: false, audio: true, messages: false, graphics: false, lower_third: false, overlays: false },
                 frozen: true,
                 can_restore: true,
                 motion: MotionState { theme_id: Some("theme1".into()), cue_id: Some("cue1".into()), item_id: Some("8".into()), region: motion::Region::In, region_started_ms: 1_795_000_000_000, out_at_ms: Some(1_795_000_004_400), fields: [("line".to_string(), "HOLY".to_string())].into(), effects: None },
@@ -230,6 +230,11 @@ fn generated() -> String {
         sample("service", "Service", service(VideoOptions::default())),
         sample("serviceEvent", "{ type: 'service_changed'; payload: { service: LiveService | null; version: number } }", EngineEvent::ServiceChanged { service: Some(LiveService { service: service(VideoOptions::default()), items: vec![item(9, SessionItemKind::Section {})] }), version: 3 }),
         sample("outputConfig", "OutputConfig", OutputConfig::default()),
+        sample("outputsConfig", "OutputsConfig", {
+            let mut outputs = OutputsConfig::default();
+            outputs.add(OutputKind::LowerThird).unwrap();
+            outputs
+        }),
         sample("inputBindings", "InputBindings", {
             let mut map = InputBindings::default();
             map.bindings.push(InputBinding { trigger: InputTrigger::Midi { message: MidiMessage::Control, channel: 2, number: 64 }, action: protocol::InputAction::Stop });
@@ -260,6 +265,7 @@ fn generated() -> String {
          import type { MediaAction, MediaDirective, MusicCommand, PlaybackReport, PlaybackState } from './playback';\n\
          import type { Conflict, LiveService, MediaFile, Service, ServiceTemplate, SessionItem, Song, SyncStatus } from './models';\n\
          import type { OutputConfig } from '../output/outputState';\n\
+         import type { OutputsConfig } from '../output/outputs';\n\
          import type { InputBindings } from './input';\n\
          import type { MotionCommand, Theme } from './motion';\n\
          import type { LayerCommand, ProgramState, TimerAction } from './useEngine';\n\n",

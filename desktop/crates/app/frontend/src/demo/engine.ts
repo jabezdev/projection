@@ -7,6 +7,7 @@ import { demoScripture } from './bible';
 import type { UnlistenFn } from '../api/tauri';
 import { DemoLayers } from './layers';
 import { DemoMusic } from './music';
+import { defaultOutputLayers, defaultOutputMask, defaultOutputsConfig, type OutputDef, type OutputKind, type OutputsConfig } from '../output/outputs';
 
 export const UI_ONLY_DURATIONS: Record<string, number> = { '/demo/countdown.mp4': 10_000, '/demo/worship-loop.mp4': 8_000, '/demo/offering-music.mp3': 20_000 };
 
@@ -21,10 +22,30 @@ export class UiOnlyEngine {
   listeners: Set<UiOnlyListener> = new Set();
   layers = new DemoLayers();
   advanceTimer: ReturnType<typeof setTimeout> | undefined;
+  outputsConfig: OutputsConfig = structuredClone(defaultOutputsConfig);
   screens: Record<string, UiOnlyOutput> = {
-    projection: { monitor: 1, shown: false, fullscreen: true, size: null, aspect: null },
-    confidence: { monitor: 2, shown: false, fullscreen: true, size: null, aspect: null },
+    projection: { monitor: 1, shown: false, fullscreen: true, size: null, aspect: null, pattern: 'none' },
+    confidence: { monitor: 2, shown: false, fullscreen: true, size: null, aspect: null, pattern: 'none' },
   };
+
+  addDemoOutput(kind: OutputKind): OutputsConfig {
+    let n = 3;
+    while (this.outputsConfig.outputs.some(o => o.id === `output-${n}`)) n++;
+    const id = `output-${n}`;
+    const label = kind === 'stage' ? 'Stage' : kind === 'lowerThird' ? 'Lower third' : 'Screen';
+    const count = this.outputsConfig.outputs.filter(o => o.kind === kind).length;
+    const name = count === 0 ? label : `${label} ${count + 1}`;
+    const def: OutputDef = {
+      id, name, kind,
+      look: kind === 'lowerThird' ? 'lower-third' : undefined,
+      layers: kind === 'lowerThird' ? { ...defaultOutputLayers, background: false, graphics: false } : { ...defaultOutputLayers },
+      maxLines: kind === 'lowerThird' ? 2 : 0,
+      inset: 0, mirror: false, mask: { ...defaultOutputMask }, hideCursor: true,
+    };
+    this.outputsConfig = { ...this.outputsConfig, outputs: [...this.outputsConfig.outputs, def] };
+    this.screens[id] = { monitor: 0, shown: false, fullscreen: false, size: [960, 540], aspect: null, pattern: 'none' };
+    return structuredClone(this.outputsConfig);
+  }
 
   constructor() {
     this.store = loadUiOnlyStore();

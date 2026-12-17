@@ -1,0 +1,15 @@
+.multiview-modal { width: min(1120px, 96vw); max-height: 90dvh; display: flex; flex-direction: column; border-radius: var(--radius); background: var(--bg-2); box-shadow: 0 24px 60px #000c; overflow: hidden; }
+.multiview-header-actions { display: flex; align-items: center; gap: 8px; }
+.multiview-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 10px; border-radius: var(--radius); background: var(--bg-4); color: var(--fg-1); font-size: 12px; font-weight: 600; }
+.multiview-btn:hover { background: var(--bg-5); }
+.multiview-btn .ui-icon { width: 14px; height: 14px; }
+.multiview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1px; background: var(--seam); overflow: auto; flex: 1; }
+.multiview-card { display: flex; flex-direction: column; background: var(--bg-1); min-width: 0; }
+.multiview-card.is-live { box-shadow: inset 0 2px 0 var(--live); }
+.multiview-card-head { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 0 0 10px; background: var(--bg-3); border-bottom: 1px solid var(--seam); }
+.multiview-card-head h3 { margin: 0; font-size: 13px; font-weight: 600; color: var(--fg-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.multiview-role { font-family: var(--font-label); font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; padding: 2px 6px; background: var(--bg-5); color: var(--fg-2); flex-shrink: 0; }
+.multiview-card-head .screen-switch { align-self: stretch; }
+.multiview-card-preview { aspect-ratio: 16 / 9; display: flex; background: var(--bg-0); }
+.multiview-card-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; padding: 7px 10px; font-size: 11.5px; color: var(--fg-3); background: var(--bg-2); border-top: 1px solid var(--seam); }
+.multiview-warn { color: var(--warn); font-weight: 600; }

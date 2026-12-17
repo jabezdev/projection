@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import type { Cleared, DisplayMode, LayerCommand, StageState } from '../../api/useEngine';
 import type { MediaFile, SessionItem } from '../../api/models';
-import { useScreens } from './screens/useScreens';
+import type { Screens } from './screens/useScreens';
 import { useMotionKeys } from './useMotionKeys';
 import { useOutputSizes } from './useOutputSizes';
 import { useProjectionSplit } from './useProjectionSplit';
@@ -12,23 +12,27 @@ import SplitDivider from './SplitDivider';
 
 type Props = {
   display: DisplayMode; cleared?: Cleared; frozen?: boolean; stage?: StageState; loading: Record<string, boolean>;
-  items?: SessionItem[]; media: MediaFile[];
-  onDisplay: (display: DisplayMode) => void; onLayer: (command: LayerCommand) => void; onError: (message: string) => void;
+  items?: SessionItem[]; media: MediaFile[]; screens: Screens; outputCount: number; subStep: number; subSteps: number;
+  onDisplay: (display: DisplayMode) => void; onLayer: (command: LayerCommand) => void;
+  onOpenMultiview: () => void; onStepSubSlide: (delta: number) => void; onError: (message: string) => void;
 };
 
-export default memo(function OutputsColumn({ display, cleared, frozen = false, stage, loading, items, media, onDisplay, onLayer, onError }: Props) {
+export default memo(function OutputsColumn({
+  display, cleared, frozen = false, stage, loading, items, media, screens, outputCount, subStep, subSteps,
+  onDisplay, onLayer, onOpenMultiview, onStepSubSlide, onError,
+}: Props) {
   const outputSizes = useOutputSizes(true);
-  const screens = useScreens(onError);
-  const split = useProjectionSplit(outputSizes.projection);
+  const split = useProjectionSplit(outputSizes.projection ?? 16 / 9);
   useMotionKeys(onError);
   return <aside className="operator-controls" aria-label="Output controls and previews">
     <div ref={split.splitRef} className="output-split">
-      <ProjectionPanel panelRef={split.panelRef} stageRef={split.stageRef} height={split.height} aspect={outputSizes.projection}
+      <ProjectionPanel panelRef={split.panelRef} stageRef={split.stageRef} height={split.height} aspect={outputSizes.projection ?? 16 / 9}
         display={display} cleared={cleared} frozen={frozen} loading={loading.projection} screens={screens}
-        onDisplay={onDisplay} onLayer={onLayer}/>
+        outputCount={outputCount} subStep={subStep} subSteps={subSteps}
+        onDisplay={onDisplay} onLayer={onLayer} onOpenMultiview={onOpenMultiview} onStepSubSlide={onStepSubSlide}/>
       <SplitDivider split={split}/>
       <div className="output-lower">
-        <ConfidencePanel aspect={outputSizes.confidence} loading={loading.confidence} screens={screens} stage={stage} onError={onError}/>
+        <ConfidencePanel aspect={outputSizes.confidence ?? 1.5} loading={loading.confidence} screens={screens} stage={stage} onError={onError}/>
         <AudioPanel items={items} media={media} cleared={cleared} onLayer={onLayer} onError={onError}/>
       </div>
     </div>

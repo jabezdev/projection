@@ -6,12 +6,14 @@ const LAYERS: [Layer, string, string][] = [
   ['background', 'Background', 'F3'],
   ['slide', 'Text', 'F2'],
   ['graphics', 'Graphics', 'F6'],
+  ['lower_third', 'Lower 3rd', 'F7'],
+  ['overlays', 'Overlays', 'F9'],
 ];
 
 type Props = { cleared?: Cleared; display: DisplayMode; onDisplay: (display: DisplayMode) => void; onCommand: (command: LayerCommand) => void };
 
 export default function LayerControls({ cleared = NOTHING_CLEARED, display, onDisplay, onCommand }: Props) {
-  const hiddenBy = (layer: Layer) => display === 'black' || (layer === 'slide' && display === 'clear');
+  const hiddenBy = (layer: Layer) => display === 'black' || ((layer === 'slide' || layer === 'lower_third') && display === 'clear');
   const isOn = (layer: Layer) => !(hiddenBy(layer) || cleared[layer]);
   const toggle = (layer: Layer) => {
     if (hiddenBy(layer)) onDisplay('live');
