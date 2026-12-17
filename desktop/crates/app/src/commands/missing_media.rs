@@ -8,7 +8,7 @@ use crate::{now_ms, AppState};
 use crate::system::backup;
 
 #[derive(serde::Serialize)]
-pub struct MissingMedia { path: String, title: Option<String>, services: Vec<String> }
+pub struct MissingMedia { pub path: String, title: Option<String>, services: Vec<String> }
 
 #[tauri::command]
 pub fn list_missing_media(state: tauri::State<AppState>, output: tauri::State<crate::settings::OutputState>) -> Result<Vec<MissingMedia>, String> {

@@ -11,6 +11,7 @@ mod themes;
 mod motion_preview;
 mod system;
 mod transport;
+mod watch_folders;
 
 pub use history::*;
 pub use media::*;
@@ -23,6 +24,7 @@ pub use themes::*;
 pub use motion_preview::*;
 pub use system::*;
 pub use transport::*;
+pub use watch_folders::*;
 
 pub fn handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static {
     tauri::generate_handler![
@@ -135,6 +137,10 @@ pub fn handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static 
         rename_media,
         update_media,
         import_media_files,
+        get_watch_folders,
+        add_watch_folder,
+        remove_watch_folder,
+        scan_watch_folders,
         list_media,
         create_media,
         choose_media_file

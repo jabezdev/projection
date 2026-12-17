@@ -1,6 +1,7 @@
 pub mod bibles;
 pub mod fit;
 pub mod storage;
+pub mod watch;
 
 use std::collections::{BTreeMap, HashMap};
 use std::io::Read;
