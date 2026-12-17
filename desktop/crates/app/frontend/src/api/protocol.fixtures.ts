@@ -467,6 +467,23 @@ export const stageCommands = [
     "type": "stage_timer",
     "payload": {
       "action": {
+        "type": "start_up"
+      }
+    }
+  },
+  {
+    "type": "stage_timer",
+    "payload": {
+      "action": {
+        "type": "start_to",
+        "target_ms": 1795000900000
+      }
+    }
+  },
+  {
+    "type": "stage_timer",
+    "payload": {
+      "action": {
         "type": "pause"
       }
     }
@@ -562,7 +579,8 @@ export const program = {
     "timer": {
       "duration_ms": 1800000,
       "remaining_ms": 900000,
-      "running_since_ms": 1795000000000
+      "running_since_ms": 1795000000000,
+      "kind": "down"
     }
   },
   "cleared": {

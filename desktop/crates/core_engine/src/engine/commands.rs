@@ -1,6 +1,6 @@
 use protocol::{
     Background, DisplayMode, EngineCommand, EngineEvent,
-    MediaAction, MediaDirective, LiveService, MusicSource, PlaybackPhase, SessionId, StageTimer, TimerAction,
+    MediaAction, MediaDirective, LiveService, MusicSource, PlaybackPhase, SessionId, StageTimer, TimerAction, TimerKind,
 };
 
 use super::layers::CLEAR;
@@ -200,7 +200,12 @@ impl Engine {
 
 fn stage_timer(timer: Option<StageTimer>, action: TimerAction, now_ms: i64) -> Option<StageTimer> {
     match action {
-        TimerAction::Start { duration_ms } => Some(StageTimer { duration_ms, remaining_ms: duration_ms as i64, running_since_ms: Some(now_ms) }),
+        TimerAction::Start { duration_ms } => Some(StageTimer { duration_ms, remaining_ms: duration_ms as i64, running_since_ms: Some(now_ms), kind: TimerKind::Down }),
+        TimerAction::StartUp => Some(StageTimer { duration_ms: 0, remaining_ms: 0, running_since_ms: Some(now_ms), kind: TimerKind::Up }),
+        TimerAction::StartTo { target_ms } => {
+            let span = target_ms - now_ms;
+            Some(StageTimer { duration_ms: span.max(0) as u64, remaining_ms: span, running_since_ms: Some(now_ms), kind: TimerKind::ToTime })
+        }
         TimerAction::Clear => None,
         TimerAction::Pause => timer.map(|t| StageTimer { remaining_ms: t.remaining_at(now_ms), running_since_ms: None, ..t }),
         TimerAction::Resume => timer.map(|t| StageTimer { running_since_ms: t.running_since_ms.or(Some(now_ms)), ..t }),

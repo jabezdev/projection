@@ -20,7 +20,7 @@ export function useStageTimer(stage: StageState | undefined, onError: (message: 
     catch (e) { onError(String(e)); }
     finally { setBusy(false); }
   };
-  return { remaining, running, busy, act, duration: stage?.timer?.duration_ms, active: !!stage?.timer };
+  return { remaining, running, busy, act, duration: stage?.timer?.duration_ms, active: !!stage?.timer, kind: stage?.timer?.kind ?? 'down' };
 }
 
 export type StageTimer = ReturnType<typeof useStageTimer>;

@@ -90,6 +90,8 @@ pub enum MusicSource {
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum TimerAction {
     Start { duration_ms: u64 },
+    StartUp,
+    StartTo { target_ms: i64 },
     Pause,
     Resume,
     Adjust { delta_ms: i64 },

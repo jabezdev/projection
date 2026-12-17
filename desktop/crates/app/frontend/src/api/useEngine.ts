@@ -29,10 +29,14 @@ export type ProgramState = {
 export type Layer = 'background' | 'slide' | 'audio' | 'messages' | 'graphics';
 export type Cleared = Record<Layer, boolean>;
 export type LayerCommand = { type: 'clear_layer'; payload: { layer: Layer } } | { type: 'clear_all' } | { type: 'toggle_black' } | { type: 'restore_clears' } | { type: 'set_frozen'; payload: { frozen: boolean } };
-export type StageTimer = { duration_ms: number; remaining_ms: number; running_since_ms: number | null };
+export type TimerKind = 'down' | 'up' | 'to_time';
+export type StageTimer = { duration_ms: number; remaining_ms: number; running_since_ms: number | null; kind?: TimerKind };
 export type StageState = { message: string; timer: StageTimer | null };
-export type TimerAction = { type: 'start'; duration_ms: number } | { type: 'pause' } | { type: 'resume' } | { type: 'adjust'; delta_ms: number } | { type: 'clear' };
-export const timerRemaining = (timer: StageTimer, now = Date.now()) => timer.running_since_ms == null ? timer.remaining_ms : timer.remaining_ms - Math.max(0, now - timer.running_since_ms);
+export type TimerAction = { type: 'start'; duration_ms: number } | { type: 'start_up' } | { type: 'start_to'; target_ms: number } | { type: 'pause' } | { type: 'resume' } | { type: 'adjust'; delta_ms: number } | { type: 'clear' };
+export const timerRemaining = (timer: StageTimer, now = Date.now()) => {
+  const elapsed = timer.running_since_ms == null ? 0 : Math.max(0, now - timer.running_since_ms);
+  return timer.kind === 'up' ? timer.remaining_ms + elapsed : timer.remaining_ms - elapsed;
+};
 type EngineSnapshot = { program_state: ProgramState; version: number; service: LiveService | null };
 const keepStage = (old: ProgramState | null, next: ProgramState) => old?.stage && sameValue(old.stage, next.stage) ? { ...next, stage: old.stage } : next;
 

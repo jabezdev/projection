@@ -1,5 +1,5 @@
 use protocol::{
-    DisplayMode, LiveService, OutputConfig, PlaybackState, ProgramState, SessionItemKind,
+    DisplayMode, LiveService, OutputConfig, PlaybackState, ProgramState, SessionItemKind, TimerKind,
 };
 use render_engine::{
     css_color, ConfidenceGroup, ConfidenceScene, MediaLayer, MediaSource, StageClock, StageOverlay,
@@ -124,6 +124,11 @@ pub fn stage_overlay(program: &ProgramState) -> StageOverlay {
     let stage = &program.stage;
     StageOverlay {
         message: stage.message.clone(),
-        timer: stage.timer.map(|t| StageClock { remaining_ms: t.remaining_ms, ends_at_ms: t.running_since_ms.map(|since| since + t.remaining_ms) }),
+        timer: stage.timer.map(|t| StageClock {
+            remaining_ms: t.remaining_ms,
+            ends_at_ms: t.running_since_ms.map(|since| if t.counts_up() { since } else { since + t.remaining_ms }),
+            up: t.counts_up(),
+            to_time: t.kind == TimerKind::ToTime,
+        }),
     }
 }

@@ -9,8 +9,8 @@ export default function TimerPresets({ timer }: { timer: StageTimer }) {
   const minutesId = useId();
   const [minutes, setMinutes] = useState('');
   const { busy, act, duration } = timer;
-  const activePreset = PRESETS.find(p => p * 60_000 === duration);
-  const customActive = duration != null && activePreset == null;
+  const activePreset = timer.kind === 'down' ? PRESETS.find(p => p * 60_000 === duration) : undefined;
+  const customActive = timer.kind === 'down' && duration != null && activePreset == null;
   const customDuration = Number(minutes) * 60_000;
   const valid = Number.isSafeInteger(customDuration) && customDuration > 0;
   return <div className="stage-timer-rail" role="group" aria-label="Timer presets">

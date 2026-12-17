@@ -132,19 +132,35 @@ pub struct StageState {
     pub timer: Option<StageTimer>,
 }
 
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum TimerKind {
+    #[default]
+    Down,
+    Up,
+    ToTime,
+}
+
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
 pub struct StageTimer {
     pub duration_ms: u64,
     pub remaining_ms: i64,
     pub running_since_ms: Option<i64>,
+    #[serde(default)]
+    pub kind: TimerKind,
 }
 
 impl StageTimer {
     pub fn remaining_at(&self, now_ms: i64) -> i64 {
-        match self.running_since_ms {
-            Some(since) => self.remaining_ms - (now_ms - since).max(0),
-            None => self.remaining_ms,
+        let elapsed = self.running_since_ms.map_or(0, |since| (now_ms - since).max(0));
+        match self.kind {
+            TimerKind::Up => self.remaining_ms + elapsed,
+            _ => self.remaining_ms - elapsed,
         }
+    }
+
+    pub fn counts_up(&self) -> bool {
+        self.kind == TimerKind::Up
     }
 }
 

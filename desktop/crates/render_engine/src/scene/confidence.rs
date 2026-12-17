@@ -37,11 +37,17 @@ impl Default for ConfidenceStyle {
 pub struct StageClock {
     pub remaining_ms: i64,
     pub ends_at_ms: Option<i64>,
+    pub up: bool,
+    pub to_time: bool,
 }
 
 impl StageClock {
     pub fn remaining(&self, now_ms: i64) -> i64 {
-        self.ends_at_ms.map_or(self.remaining_ms, |end| end - now_ms)
+        match (self.up, self.ends_at_ms) {
+            (true, Some(start)) => self.remaining_ms + (now_ms - start).max(0),
+            (false, Some(end)) => end - now_ms,
+            _ => self.remaining_ms,
+        }
     }
 }
 

@@ -54,12 +54,14 @@ impl ConfidenceRenderer {
                 self.timer = Some((text.clone(), size.0, Arc::new(layout(fonts, &text, &style, None))));
             }
             let warn = self.scene.style.timer_warn_ms;
-            let (background, color, caption) = if remaining <= 0 {
+            let (background, color, caption) = if clock.up {
+                if clock.ends_at_ms.is_some() { (rgb(BAR), rgb("#ffffff"), ("Elapsed", rgb(UPCOMING))) } else { (rgb(BAR), rgb(UPCOMING), ("Paused", rgb(UPCOMING))) }
+            } else if remaining <= 0 {
                 (rgb(OVER), rgb("#ffffff"), ("Over time", rgb(OVER)))
             } else if remaining <= warn {
                 (rgb(WARN), rgb(INK), ("Wrap up", rgb(WARN)))
             } else if clock.ends_at_ms.is_some() {
-                (rgb(BAR), rgb("#ffffff"), ("Time left", rgb(UPCOMING)))
+                (rgb(BAR), rgb("#ffffff"), (if clock.to_time { "Starts in" } else { "Time left" }, rgb(UPCOMING)))
             } else {
                 (rgb(BAR), rgb(UPCOMING), ("Paused", rgb(UPCOMING)))
             };

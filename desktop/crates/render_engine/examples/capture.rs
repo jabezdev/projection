@@ -115,15 +115,15 @@ fn scene(name: &str) -> Scene {
             layout: None,
         }),
         "conf-stage" => match scene("conf-default") {
-            Scene::Confidence(c) => Scene::Confidence(ConfidenceScene { stage: StageOverlay { message: "Two minutes left, please wrap up".into(), timer: Some(StageClock { remaining_ms: 95_000, ends_at_ms: None }) }, ..c }),
+            Scene::Confidence(c) => Scene::Confidence(ConfidenceScene { stage: StageOverlay { message: "Two minutes left, please wrap up".into(), timer: Some(StageClock { remaining_ms: 95_000, ends_at_ms: None, up: false, to_time: false }) }, ..c }),
             other => other,
         },
         "conf-long" => match scene("conf-default") {
-            Scene::Confidence(c) => Scene::Confidence(ConfidenceScene { stage: StageOverlay { message: "Please welcome the visiting choir after this song, then hand over to Pastor Mark for the announcements and the offering".into(), timer: Some(StageClock { remaining_ms: 3_600_000, ends_at_ms: None }) }, ..c }),
+            Scene::Confidence(c) => Scene::Confidence(ConfidenceScene { stage: StageOverlay { message: "Please welcome the visiting choir after this song, then hand over to Pastor Mark for the announcements and the offering".into(), timer: Some(StageClock { remaining_ms: 3_600_000, ends_at_ms: None, up: false, to_time: false }) }, ..c }),
             other => other,
         },
         "conf-overtime" => match scene("conf-default") {
-            Scene::Confidence(c) => Scene::Confidence(ConfidenceScene { stage: StageOverlay { message: String::new(), timer: Some(StageClock { remaining_ms: -75_000, ends_at_ms: None }) }, ..c }),
+            Scene::Confidence(c) => Scene::Confidence(ConfidenceScene { stage: StageOverlay { message: String::new(), timer: Some(StageClock { remaining_ms: -75_000, ends_at_ms: None, up: false, to_time: false }) }, ..c }),
             other => other,
         },
         "proj-scripture" => Scene::Main(MainScene {
@@ -147,7 +147,7 @@ fn scene(name: &str) -> Scene {
             ..Default::default()
         }),
         "conf-first" => match scene("conf-default") {
-            Scene::Confidence(c) => Scene::Confidence(ConfidenceScene { active: Some((5, 0)), stage: StageOverlay { message: String::new(), timer: Some(StageClock { remaining_ms: 12 * 60_000, ends_at_ms: Some(std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis() as i64) + 12 * 60_000 + 500) }) }, ..c }),
+            Scene::Confidence(c) => Scene::Confidence(ConfidenceScene { active: Some((5, 0)), stage: StageOverlay { message: String::new(), timer: Some(StageClock { remaining_ms: 12 * 60_000, ends_at_ms: Some(std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis() as i64) + 12 * 60_000 + 500), up: false, to_time: false }) }, ..c }),
             other => other,
         },
         "conf-bare" => match scene("conf-default") {

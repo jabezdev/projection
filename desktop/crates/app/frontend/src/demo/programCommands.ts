@@ -1,15 +1,17 @@
 import type { UiOnlyEngine } from './engine';
 import type { UiOnlyProgramState } from './types';
-import type { LayerCommand, TimerAction } from '../api/useEngine';
+import { timerRemaining, type LayerCommand, type TimerAction } from '../api/useEngine';
 import type { MusicSource } from '../api/playback';
 import { runThemeCommand } from './themes';
 import { runEmphasis } from './emphasis';
 import { refresh, type Handled } from './records';
 
 function stepTimer(timer: NonNullable<UiOnlyProgramState['stage']>['timer'], action: TimerAction, now: number) {
-  const remaining = timer ? (timer.running_since_ms == null ? timer.remaining_ms : timer.remaining_ms - (now - timer.running_since_ms)) : 0;
+  const remaining = timer ? timerRemaining(timer, now) : 0;
   switch (action.type) {
-    case 'start': return { duration_ms: action.duration_ms, remaining_ms: action.duration_ms, running_since_ms: now };
+    case 'start': return { duration_ms: action.duration_ms, remaining_ms: action.duration_ms, running_since_ms: now, kind: 'down' as const };
+    case 'start_up': return { duration_ms: 0, remaining_ms: 0, running_since_ms: now, kind: 'up' as const };
+    case 'start_to': return { duration_ms: Math.max(0, action.target_ms - now), remaining_ms: action.target_ms - now, running_since_ms: now, kind: 'to_time' as const };
     case 'clear': return null;
     case 'pause': return timer && { ...timer, remaining_ms: remaining, running_since_ms: null };
     case 'resume': return timer && { ...timer, running_since_ms: timer.running_since_ms ?? now };

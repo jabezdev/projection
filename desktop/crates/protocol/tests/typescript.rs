@@ -173,6 +173,8 @@ fn generated() -> String {
             "({ type: 'stage_timer'; payload: { action: TimerAction } } | { type: 'set_stage_message'; payload: { text: string } })[]",
             [
                 EngineCommand::StageTimer { action: TimerAction::Start { duration_ms: 1_800_000 } },
+                EngineCommand::StageTimer { action: TimerAction::StartUp },
+                EngineCommand::StageTimer { action: TimerAction::StartTo { target_ms: 1_795_000_900_000 } },
                 EngineCommand::StageTimer { action: TimerAction::Pause },
                 EngineCommand::StageTimer { action: TimerAction::Resume },
                 EngineCommand::StageTimer { action: TimerAction::Adjust { delta_ms: -60_000 } },
@@ -203,7 +205,7 @@ fn generated() -> String {
                 active_text: "For God so loved".into(),
                 active_parallel: "Sapagka't".into(),
                 active_caption: "John 3:16 (KJV, ADB1905)".into(),
-                stage: StageState { message: "Wrap up".into(), timer: Some(StageTimer { duration_ms: 1_800_000, remaining_ms: 900_000, running_since_ms: Some(1_795_000_000_000) }) },
+                stage: StageState { message: "Wrap up".into(), timer: Some(StageTimer { duration_ms: 1_800_000, remaining_ms: 900_000, running_since_ms: Some(1_795_000_000_000), kind: Default::default() }) },
                 cleared: Cleared { background: true, slide: false, audio: true, messages: false, graphics: false },
                 frozen: true,
                 can_restore: true,
