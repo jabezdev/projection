@@ -17,6 +17,11 @@ pub(crate) fn decode_threads() -> usize {
 pub(super) fn open_video(input: &ffmpeg::format::context::Input, index: usize, hardware: bool) -> anyhow::Result<(ffmpeg::decoder::Video, Option<HwDecoder>)> {
     let stream = input.stream(index).context("Missing video stream")?;
     let context = || ffmpeg::codec::context::Context::from_parameters(stream.parameters());
+    if let Some(name) = super::alpha::decoder_name(&stream) {
+        if let Some(decoder) = super::alpha::open(context()?, name, decode_threads()) {
+            return Ok((decoder, None));
+        }
+    }
     if hardware {
         let mut hw_context = context()?;
         let codec = ffmpeg::decoder::find(hw_context.id());

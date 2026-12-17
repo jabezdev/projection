@@ -1,3 +1,4 @@
+mod alpha;
 mod ambient;
 mod bench;
 mod formats;

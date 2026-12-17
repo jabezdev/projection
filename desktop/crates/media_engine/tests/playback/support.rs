@@ -146,3 +146,17 @@ pub(super) fn audio_fixture() -> Option<&'static PathBuf> {
         })
         .as_ref()
 }
+
+pub(super) fn alpha_fixture(name: &str, args: &[&str]) -> Option<PathBuf> {
+    let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("media-fixtures");
+    std::fs::create_dir_all(&dir).ok()?;
+    let out = dir.join(name);
+    let ok = out.exists()
+        || std::process::Command::new("ffmpeg")
+            .args(["-nostdin", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=red@0.5:size=160x90:rate=10:duration=1,format=rgba"])
+            .args(args)
+            .arg(&out)
+            .status()
+            .is_ok_and(|s| s.success());
+    ok.then_some(out)
+}
