@@ -178,6 +178,7 @@ dependencies = [
  "env_logger",
  "futures-util",
  "gtk",
+ "hidapi",
  "image",
  "log",
  "media_engine",
