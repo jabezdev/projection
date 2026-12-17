@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
 import { defaultVideoOptions, type MediaFit } from '../../../api/models';
 import { Background } from '../../../song/SlidePreview';
 import { useOutputConfig } from '../../../output/preview';
 import ItemBar from './ItemBar';
+import { useSecondsLeft } from '../useSecondsLeft';
 import Switch from './Switch';
 import { withOptions } from './edit';
 import type { CardProps } from './types';
@@ -10,16 +10,6 @@ import type { CardProps } from './types';
 const FITS = ['Fit', 'Fill', 'Stretch'] as const;
 const HOLDS = [0, 5, 10, 20, 30, 60];
 const toFit = (label: string) => label.toLowerCase() as MediaFit;
-
-function useSecondsLeft(at?: number) {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    if (!at) return;
-    const timer = window.setInterval(() => setNow(Date.now()), 250);
-    return () => window.clearInterval(timer);
-  }, [at]);
-  return at ? Math.max(0, Math.ceil((at - now) / 1000)) : null;
-}
 
 export default function ImageCard({ item, marks, advanceAt, onCue, onEdit }: CardProps) {
   const config = useOutputConfig();

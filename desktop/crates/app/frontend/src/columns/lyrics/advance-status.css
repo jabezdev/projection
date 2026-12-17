@@ -1,0 +1,4 @@
+.advance-status { display: flex; align-items: center; gap: 8px; padding: 0 4px 0 10px; background: var(--bg-2); color: var(--fg-2); font-size: 12px; font-variant-numeric: tabular-nums; }
+.advance-status button { height: 26px; padding: 0 10px; background: var(--bg-4); color: var(--fg-1); font-size: 12px; font-weight: 600; }
+.advance-status button:hover { background: var(--bg-5); }
+.advance-status.is-held { color: var(--select); box-shadow: inset 0 -2px var(--select); }

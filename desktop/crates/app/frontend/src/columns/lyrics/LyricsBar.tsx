@@ -1,11 +1,16 @@
 import { Icon } from '../../ui/Icons';
+import type { ProgramState } from '../../api/useEngine';
+import AdvanceStatus from './AdvanceStatus';
 import type { LyricsView } from './useLyricsView';
 
 const COLUMNS = [2, 3, 4, 5, 6];
 
-export default function LyricsBar({ view, onView }: { view: LyricsView; onView: (change: Partial<LyricsView>) => void }) {
+type Props = { view: LyricsView; onView: (change: Partial<LyricsView>) => void; program: ProgramState | null; onError: (message: string) => void };
+
+export default function LyricsBar({ view, onView, program, onError }: Props) {
   return <header className="lyrics-bar">
     <h2>Slides</h2>
+    <AdvanceStatus program={program} onError={onError}/>
     {view.mode === 'grid' && <label className="lyrics-columns">
       <span>Per row</span>
       <select value={view.columns} onChange={event => onView({ columns: Number(event.target.value) })}>

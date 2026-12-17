@@ -1,5 +1,6 @@
 import type { MediaFile, ServiceItem, Song } from '../../api/models';
 import { NotesField } from './ItemLayout';
+import TimingFields from './TimingFields';
 import SongSource from './kinds/SongSource';
 import TextItemEditor from './kinds/TextItemEditor';
 import CaptureItemEditor from './kinds/CaptureItemEditor';
@@ -15,7 +16,7 @@ export default function ServiceItemEditor({ item, songs, media, onChange, onEdit
   const content = item.content;
   const setTitle = (title: string) => onChange(i => ({ ...i, title }));
   const setContent: ContentChange = change => onChange(i => ({ ...i, content: change(i.content) }));
-  const notes = <NotesField value={item.notes} onChange={value => onChange(i => ({ ...i, notes: value }))}/>;
+  const notes = <><NotesField value={item.notes} onChange={value => onChange(i => ({ ...i, notes: value }))}/><TimingFields item={item} onChange={onChange}/></>;
   if (content.kind === 'song') return <SongSource item={item} song={content} songs={songs} media={media} onChange={onChange} notes={notes}/>;
   const title = <label className="item-field item-title">Title<input aria-label="Item title" value={item.title || ''} onChange={e => setTitle(e.target.value)}/></label>;
   if (content.kind === 'text') return <TextItemEditor content={content} title={title} notes={notes} onContent={setContent}/>;

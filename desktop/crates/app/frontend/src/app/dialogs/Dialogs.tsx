@@ -12,7 +12,9 @@ import SongEditor from '../../screens/song-editor/SongEditor';
 import ItemEditorScreen from '../../screens/item-editor/ItemEditorScreen';
 import PresentationEditor from '../../screens/presentation/PresentationEditor';
 import ServiceDetailsDialog from '../../modals/service-details/ServiceDetailsDialog';
-import QuickSearch from '../../modals/quick-search/QuickSearch';
+import QuickSearch, { type AddMode } from '../../modals/quick-search/QuickSearch';
+import QuickTextDialog from '../../modals/quick-text/QuickTextDialog';
+import PrintDialog from '../../modals/print-order/PrintDialog';
 import BibleDialog from '../../modals/bible/BibleDialog';
 import ThemesScreen from '../../screens/themes/ThemesScreen';
 import { themesChanged } from '../../screens/themes/useThemeList';
@@ -28,12 +30,20 @@ export default function Dialogs({ operator, dialogs, config, onConfig, bindings 
   const { live, program, serviceRef, media, outputsShown, run, actions, confirm, catalog } = operator;
   const { settings, songEditor, itemEditor, details, insertion, slides } = dialogs;
 
-  async function appendToService(item: ServiceItem, missing: string) {
+  const liveItemId = () => {
+    const current = serviceRef.current;
+    const active = program?.active_item_id;
+    return outputsShown && active && current?.items.some(i => i.id === active) ? active : null;
+  };
+  async function appendToService(item: ServiceItem, missing: string, mode: AddMode = 'end') {
     const current = serviceRef.current;
     if (!current) throw new Error(missing);
-    await actions.insert(current.id, [item], current.items.at(-1)?.id ?? null);
+    await actions.insert(current.id, [item], mode === 'end' ? current.items.at(-1)?.id ?? null : liveItemId() ?? current.items.at(-1)?.id ?? null);
+    if (mode === 'show') await invoke('cue', { itemId: item.id, index: 0 });
   }
-  const addResult = (result: SearchResult) => result.kind === 'song' ? appendToService(songItem(result.song), 'Create or select a service first.') : appendToService(mediaItem(result.media), 'Select a service first.');
+  const addResult = (result: SearchResult, mode: AddMode = 'end') => result.kind === 'song' ? appendToService(songItem(result.song), 'Create or select a service first.', mode) : appendToService(mediaItem(result.media), 'Select a service first.', mode);
+  const liveItem = outputsShown && program?.active_item_id ? live?.items.find(i => i.id === program.active_item_id) : undefined;
+  const liveTitle = liveItem ? liveItem.title || 'the live item' : undefined;
   async function pick(choice: LibraryPick, destination: Destination) {
     if (choice.kind === 'song' || choice.kind === 'media') {
       await actions.insert(destination.serviceId, [choice.kind === 'song' ? songItem(choice.song) : mediaItem(choice.media)], destination.after);
@@ -70,7 +80,9 @@ export default function Dialogs({ operator, dialogs, config, onConfig, bindings 
       onImport={async () => { await invoke<MediaFile[]>('import_media_files'); await catalog.refresh(); }}
       onSlides={() => { dialogs.setSlides(insertion); dialogs.setInsertion(null); }} onNewSong={() => { dialogs.setSongEditor({ destination: insertion }); dialogs.setInsertion(null); }}/>}
     {slides && <PresentationEditor images={media} onClose={() => dialogs.setSlides(null)} onSave={async item => { await actions.insert(slides.serviceId, [item], slides.after); dialogs.setSlides(null); }}/>}
-    {dialogs.quickSearch && <QuickSearch songs={catalog.songs} media={media} canAdd={!!live} onClose={() => dialogs.setQuickSearch(false)} onAdd={addResult}/>}
+    {dialogs.quickSearch && <QuickSearch songs={catalog.songs} media={media} canAdd={!!live} liveTitle={liveTitle} onClose={() => dialogs.setQuickSearch(false)} onAdd={addResult}/>}
+    {dialogs.quickText && <QuickTextDialog canUse={!!live} onClose={() => dialogs.setQuickText(false)} onSubmit={(title, steps, show) => appendToService({ ...textItem(), title, content: { kind: 'text', steps } }, 'Load a service first.', show ? 'show' : 'live')}/>}
+    {dialogs.printOrder && live && <PrintDialog live={live} onClose={() => dialogs.setPrintOrder(false)}/>}
     {dialogs.library && <div hidden={!!songEditor}><LibraryScreen songs={catalog.songs} media={media} confirm={confirm} onClose={() => dialogs.setLibrary(false)} onCatalogChanged={catalog.refresh}
       onNewSong={() => dialogs.setSongEditor({})} onEditSong={id => void run(() => dialogs.editLibrarySong(id))} onAdd={live ? addResult : undefined}/></div>}
     {dialogs.themes && <div hidden={!!dialogs.themeEditor}><ThemesScreen confirm={confirm} onEdit={dialogs.setThemeEditor} onClose={() => dialogs.setThemes(false)}/></div>}

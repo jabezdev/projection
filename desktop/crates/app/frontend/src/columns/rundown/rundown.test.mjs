@@ -56,7 +56,7 @@ beforeEach(() => {
     program: { display: 'live', active_item_id: 'i101', active_step_index: 0, next_item_id: 'i102' },
     run: work => work(), persist: mock(async () => {}),
     actions: { history: {}, busy: false, notice: '', saveItem: mock(async () => {}), move: mock(async () => {}), duplicate: mock(async () => {}), remove: mock(async () => {}), removeEmpty: mock(async () => {}), step: mock(async () => {}), addPart: mock(async () => {}) },
-    onInsert: mock(), onAddSection: mock(), onOpenSettings: mock(), onOpenBible: mock(), onLoadService: mock(async () => true), onEditService: mock(), onOpenLibrary: mock(), onServicesChanged: mock(async () => {}), confirm: mock(async () => false), onError: mock(), onOpenSearch: mock(), onOpenThemes: mock(), media: demoMedia, onCue: mock(async () => {}),
+    onInsert: mock(), onAddSection: mock(), onOpenSettings: mock(), onOpenBible: mock(), onLoadService: mock(async () => true), onEditService: mock(), onOpenLibrary: mock(), onServicesChanged: mock(async () => {}), confirm: mock(async () => false), onError: mock(), onOpenSearch: mock(), onOpenThemes: mock(), onPrint: mock(), onQuickText: mock(), media: demoMedia, onCue: mock(async () => {}),
   };
 });
 afterEach(async () => { await act(async () => root.unmount()); });
@@ -417,4 +417,48 @@ test('grouping preserves loose cues and empty sections; metadata uses the source
   const groups = groupRundown([text, section('a'), section('b')]);
   expect(groups.map(group => [group.section?.id ?? null, group.items.length])).toEqual([[null, 1], ['a', 0], ['b', 0]]);
   expect(itemSummary(text, { id: 'text', content: { kind: 'scripture', reference: 'John 3:16', translation: 'KJV' } })).toEqual(['KJV', '1 slide']);
+});
+
+test('rundown shows planned starts only once something is planned, and marks an overlap', async () => {
+  await render();
+  expect(document.querySelectorAll('.run-time')).toHaveLength(0);
+  const planned = demoService();
+  const at = (id, timing) => { planned.items.find(entry => entry.id === id).timing = timing; };
+  at('i101', { plannedS: 300 });
+  at('i103', { startMinutes: 10 * 60 + 2 });
+  const live = { ...props.live, service: planned };
+  await render({ live });
+  expect(row('i101').querySelector('.run-time').textContent).toMatch(/10:00/);
+  expect(row('i102').querySelector('.run-time').textContent).toMatch(/^~/);
+  expect(row('i103').querySelector('.run-time').classList.contains('is-late')).toBe(true);
+});
+
+test('shown items fade, and the item the service left off at offers a way back', async () => {
+  await render({ program: { ...props.program, active_item_id: 'i101', shown_item_ids: ['i101', 'i102', 'i103'] } });
+  expect(row('i102').classList.contains('is-shown')).toBe(true);
+  expect(row('i101').classList.contains('is-shown')).toBe(true);
+  const back = row('i103').querySelector('.is-left-off');
+  expect(back.textContent).toBe('Left off');
+  expect(row('i102').querySelector('.is-left-off')).toBeNull();
+  await click(back);
+  expect(props.onCue).toHaveBeenCalled();
+});
+
+test('reset shown marks sends the reset to the engine', async () => {
+  await render({ program: { ...props.program, shown_item_ids: ['i101'] } });
+  await click(button('Schedule options'));
+  await click(button('Reset shown marks'));
+  expect(invoke).toHaveBeenCalledWith('engine_command', { command: { type: 'reset_progress' } });
+});
+
+test('the pace strip says how far behind the plan the service is', async () => {
+  const planned = demoService();
+  planned.items.find(entry => entry.id === 'i101').timing = { plannedS: 120 };
+  planned.items.find(entry => entry.id === 'i102').timing = { plannedS: 120 };
+  const live = { ...props.live, service: planned };
+  const tenAm = planned.scheduledAtMs;
+  await render({ live, projectionShown: true, program: { ...props.program, active_item_id: 'i102', active_since_ms: Math.max(Date.now(), tenAm + 600_000) } });
+  const strip = document.querySelector('.run-pace');
+  expect(strip.classList.contains('is-behind')).toBe(true);
+  expect(strip.textContent).toMatch(/min behind/);
 });

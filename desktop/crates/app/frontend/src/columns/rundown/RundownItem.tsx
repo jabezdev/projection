@@ -5,6 +5,7 @@ import { ItemThumb } from '../../library/Thumbs';
 import { Background } from '../../song/SlidePreview';
 import { occurrences, sectionCode, sectionColor, sectionLabel } from '../../song/song';
 import { itemSummary, type cueStatus } from './rundown';
+import { clockText, type Slot } from '../../service/timing';
 import RunTools from './RunTools';
 import ItemArt from './ItemArt';
 import { useMusicOn } from '../../api/musicContext';
@@ -13,11 +14,12 @@ import { dragPropsFor, type RunHandlers } from './runHandlers';
 type Props = {
   item: SessionItem; source?: ServiceItem; media: MediaFile[]; active: boolean; busy: boolean; status: ReturnType<typeof cueStatus>;
   step?: number | null; selected: number | null; dragging: boolean; dropClass: string; earlier: boolean; later: boolean; handlers: RunHandlers;
+  slot?: Slot; shown?: boolean; leftOff?: boolean;
 };
 
 const dots = (count: number) => count > 1 ? <span className="part-key-dots" aria-hidden="true">{'•'.repeat(Math.min(count, 4))}</span> : null;
 
-export default memo(function RundownItem({ item, source, media, active, busy, status, step, selected, dragging, dropClass, earlier, later, handlers }: Props) {
+export default memo(function RundownItem({ item, source, media, active, busy, status, step, selected, dragging, dropClass, earlier, later, handlers, slot, shown, leftOff }: Props) {
   const [expanded, setExpanded] = useState(true);
   const detailId = useId();
   const kind = item.kind;
@@ -36,17 +38,18 @@ export default memo(function RundownItem({ item, source, media, active, busy, st
   });
   const keyClass = (base: string, start: number, length?: number) => `${base}${active && within(step, start, length) ? ' is-active' : ''}${within(selected, start, length) ? ' is-selected' : ''}`;
 
-  return <article className={`run-item${active ? ` is-current is-${status.tone}` : ''}${selected !== null ? ' is-selected' : ''}${dragging ? ' is-dragging' : ''}${dropClass}`} data-rundown-item={item.id} aria-current={active ? 'step' : undefined}
+  return <article className={`run-item${active ? ` is-current is-${status.tone}` : ''}${selected !== null ? ' is-selected' : ''}${shown ? ' is-shown' : ''}${dragging ? ' is-dragging' : ''}${dropClass}`} data-rundown-item={item.id} aria-current={active ? 'step' : undefined}
     onDragOver={dragProps.onDragOver} onDrop={dragProps.onDrop}>
     <div className="run-item-head">
       <div className="run-position"><button className="icon-button run-grip" aria-label={`Reorder ${title}`} title="Drag to reorder" {...dragProps}><Icon name="grip"/></button></div>
       {kind.kind === 'text' && <ItemArt item={item} source={source} media={media} icon={icon} onPick={background => handlers.setBackground(item.id, background)}/>}
       <button className="run-item-cue" aria-label={`Open ${title}`} aria-pressed={selected !== null} title="Click to edit, double-click to show" {...keyProps(0)}>
         {kind.kind !== 'text' && <span className={`run-art${thumbnail ? ' has-thumbnail' : ''}`}>{thumbnail ? <ItemThumb item={item}/> : <Icon name={icon}/>}</span>}
-        <span className="run-item-copy"><strong>{title}</strong><small className="meta-list">{itemSummary(item, source).map(part => <span key={part}>{part}</span>)}</small></span>
+        <span className="run-item-copy"><strong>{title}</strong><small className="meta-list">{slot && <span className={`run-time${slot.overlapS ? ' is-late' : ''}`} title={slot.overlapS ? `Starts ${Math.max(1, Math.round(slot.overlapS / 60))} min before the item above is planned to end` : slot.estimated ? 'Estimated start' : 'Planned start'}>{slot.estimated ? '~' : ''}{clockText(slot.startMs)}</span>}{itemSummary(item, source).map(part => <span key={part}>{part}</span>)}</small></span>
       </button>
       <div className="run-item-controls">
         {active && status.tone !== 'cued' && <span className={`run-state is-${status.tone}`} title={status.description} role="status">{status.label}</span>}
+        {leftOff && !active && <button className="run-state is-left-off" title="This is where the service left off. Click to go back to it." onClick={() => handlers.cue(item, 0)}>Left off</button>}
         {music && <span className="run-state is-music" title="Playing on the music layer, under whatever is on screen" role="status">Music</span>}
         <span className="run-row-actions">
           <RunTools id={item.id} title={item.title} song={!!item.song} busy={busy} earlier={earlier} later={later} handlers={handlers}/>

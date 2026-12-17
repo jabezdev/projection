@@ -21,6 +21,9 @@ import { useRundownDrag } from './useRundownDrag';
 import { usePaneWidth } from './usePaneWidth';
 import { useScrolling } from './useScrolling';
 import { cueStatus, groupRundown } from './rundown';
+import { runCommand } from '../../api/running';
+import PaceStrip from './status/PaceStrip';
+import { usePace, useRunPlan } from './useRunPlan';
 
 type Props = {
   live: LiveService | null;
@@ -42,6 +45,8 @@ type Props = {
   onLoadService: (serviceId: string) => Promise<boolean>;
   onEditService: (itemId?: string) => void;
   onOpenLibrary: () => void;
+  onPrint: () => void;
+  onQuickText: () => void;
   onServicesChanged: () => Promise<void>;
   confirm: (message: string, action: string) => Promise<boolean>;
   onError: (message: string) => void;
@@ -50,7 +55,7 @@ type Props = {
 
 const anchorFor = (root: HTMLElement | null, id: string | null | undefined) => [...(root?.querySelectorAll<HTMLElement>('[data-rundown-item]') ?? [])].find(element => element.dataset.rundownItem === id);
 
-export default function RundownColumn({ live, pending, projectionShown, serviceRef, services, media, program, run, persist, actions, onInsert, onAddSection, onOpenSettings, onOpenSearch, onOpenBible, onOpenThemes, onLoadService, onEditService, onOpenLibrary, onServicesChanged, confirm, onError, onCue }: Props) {
+export default function RundownColumn({ live, pending, projectionShown, serviceRef, services, media, program, run, persist, actions, onInsert, onAddSection, onOpenSettings, onOpenSearch, onOpenBible, onOpenThemes, onLoadService, onEditService, onOpenLibrary, onPrint, onQuickText, onServicesChanged, confirm, onError, onCue }: Props) {
   const [collapsed, setCollapsed] = useCollapsed();
   const [removing, setRemoving] = useState<Removal | null>(null);
   const [templates, setTemplates] = useState<ServiceTemplate[]>([]);
@@ -68,6 +73,11 @@ export default function RundownColumn({ live, pending, projectionShown, serviceR
   const target = picked && live?.items.some(item => item.id === picked.itemId) ? picked : null;
   const status = useMemo(() => cueStatus(projectionShown, !!pending, program?.display, !!program?.frozen), [projectionShown, pending, program?.display, program?.frozen]);
   const drag = useRundownDrag(groups, sections);
+  const { slots, bySlot } = useRunPlan(live);
+  const pace = usePace(slots, program?.active_item_id, program?.active_since_ms, projectionShown);
+  const shownIds = useMemo(() => new Set(program?.shown_item_ids ?? []), [program?.shown_item_ids]);
+  const lastShown = program?.shown_item_ids?.at(-1) ?? null;
+  const leftOffId = lastShown && lastShown !== program?.active_item_id ? lastShown : null;
   const { dragged, drop, draggedSection } = drag;
 
   function remove(id: string) {
@@ -128,12 +138,13 @@ export default function RundownColumn({ live, pending, projectionShown, serviceR
 
   return <section ref={pane} className="session-pane rundown-pane" aria-label="Service rundown">
     <header className="rundown-head">
-      <ServiceMenu live={live} services={services} persist={persist} onLoad={onLoadService} onEdit={() => onEditService()} onListChanged={onServicesChanged} confirm={confirm} onError={onError}
+      <ServiceMenu live={live} services={services} persist={persist} onLoad={onLoadService} onEdit={() => onEditService()} onPrint={onPrint} onListChanged={onServicesChanged} confirm={confirm} onError={onError}
         tools={<><SyncButton onSettings={() => onOpenSettings('sync')}/><button className="header-status" aria-label="Open settings" title="Settings" onClick={() => onOpenSettings()}><Icon name="settings"/></button></>}
         actions={live && <RundownToolbar lastId={items.at(-1)?.id ?? null} sections={sections} templates={templates} busy={actions.busy} history={actions.history}
           onInsert={onInsert} onAddSection={onAddSection} onLoadTemplates={() => void run(async () => setTemplates(await invoke<ServiceTemplate[]>('list_templates')))}
           onAddPart={(template, partId) => void run(() => actions.addPart(template, partId))} onStep={redo => void run(() => actions.step(redo))}
-          onCollapse={setCollapsed} onRemoveEmpty={() => void run(actions.removeEmpty)}/>}/>
+          onCollapse={setCollapsed} onRemoveEmpty={() => void run(actions.removeEmpty)} onQuickText={onQuickText}
+          canReset={!!program?.shown_item_ids?.length} onResetProgress={() => void run(() => runCommand({ type: 'reset_progress' }))}/>}/>
     </header>
     <div className="rundown-scroll-frame">
       <div tabIndex={0} ref={list} className="pane-scroll run-list" aria-label="Service items"
@@ -144,11 +155,13 @@ export default function RundownColumn({ live, pending, projectionShown, serviceR
         {live && items.length > 0 && gap(null)}
         {groups.map(group => <RundownGroup key={group.section?.id ?? 'loose'} group={group} hidden={group.section ? collapsed.has(group.section.id) : false}
           program={program} status={status} busy={actions.busy} sources={sources} media={media} target={target} drag={drag} handlers={handlers}
-          canMove={(id, direction) => !!moveTarget(id, direction)} gap={gap} onToggle={hide => group.section && setCollapsed(group.section.id, hide)} onInsert={onInsert}/>)}
+          canMove={(id, direction) => !!moveTarget(id, direction)} gap={gap} onToggle={hide => group.section && setCollapsed(group.section.id, hide)} onInsert={onInsert}
+          plan={bySlot} shown={shownIds} leftOffId={leftOffId}/>)}
       </div>
     </div>
     {dragged && <div className="rundown-drag-notice" role="status">{draggedSection ? `Moving section and ${draggedSection.end - draggedSection.start - 1} items together` : 'Drop between items to reorder'}</div>}
     {actions.notice && <div className="schedule-notice" role="status"><span>{actions.notice}</span>{actions.history.undo && <button disabled={actions.busy} onClick={() => void run(() => actions.step(false))}>Undo</button>}</div>}
+    {slots && pace && <PaceStrip pace={pace} slots={slots}/>}
     <SessionFooter onOpenLibrary={onOpenLibrary} onOpenBible={onOpenBible} onOpenThemes={onOpenThemes} onOpenSearch={onOpenSearch}/>
     {live && quickOpen && <QuickPanel live={live} program={program} target={target} onTarget={setPicked} onApply={applyWords} onCue={(item, index) => handlers.cue(item, index)} onEdit={onEditService} onClose={() => { setPicked(null); setQuickOpen(false); }}/>}
     {removing && <RemoveSectionDialog removal={removing} onClose={() => setRemoving(null)} onRemove={withItems => void run(() => withItems ? actions.remove(removing.id, true) : actions.remove(removing.id))}/>}

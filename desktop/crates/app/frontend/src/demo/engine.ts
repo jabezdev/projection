@@ -7,6 +7,7 @@ import { demoScripture } from './bible';
 import type { UnlistenFn } from '../api/tauri';
 import { DemoLayers } from './layers';
 import { DemoMusic } from './music';
+import { markShown } from './running';
 
 export const UI_ONLY_DURATIONS: Record<string, number> = { '/demo/countdown.mp4': 10_000, '/demo/worship-loop.mp4': 8_000, '/demo/offering-music.mp3': 20_000 };
 
@@ -185,7 +186,7 @@ export class UiOnlyEngine {
       }
       this.store.program_state.active_text = '';
     }
-    if (before.id !== itemId) this.scheduleAdvance(item);
+    if (before.id !== itemId) { this.scheduleAdvance(item); markShown(this.store.program_state, itemId); }
     this.layers.navigated(this.store.program_state, before.id !== itemId, before.step !== this.store.program_state.active_step_index);
   }
 

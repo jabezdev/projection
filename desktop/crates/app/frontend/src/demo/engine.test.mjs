@@ -39,3 +39,19 @@ test('selection updates scripture captions and clears them on other items', asyn
   expect(e.store.program_state.active_caption).toBe('');
   expect(e.store.program_state.active_parallel).toBe('');
 });
+
+test('the sandbox remembers shown items and the running-the-service switches', async () => {
+  const e = engine();
+  const [first, second] = e.items().filter(i => i.kind.kind !== 'section');
+  await e.invoke('cue', { itemId: first.id, index: 0 });
+  await e.invoke('cue', { itemId: second.id, index: 0 });
+  expect(e.store.program_state.shown_item_ids).toEqual([first.id, second.id]);
+  await e.invoke('engine_command', { command: { type: 'reset_progress' } });
+  expect(e.store.program_state.shown_item_ids).toEqual([]);
+  await e.invoke('engine_command', { command: { type: 'set_timers_held', payload: { held: true } } });
+  await e.invoke('set_one_button', { enabled: true });
+  expect(e.store.program_state.timers_held).toBe(true);
+  expect(await e.invoke('get_one_button')).toBe(true);
+  await e.invoke('engine_command', { command: { type: 'set_starts', payload: { starts: [{ item_id: second.id, at_ms: 5 }, { item_id: first.id, at_ms: 1 }] } } });
+  expect(e.store.program_state.starts.map(s => s.at_ms)).toEqual([1, 5]);
+});

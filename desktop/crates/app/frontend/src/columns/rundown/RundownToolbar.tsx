@@ -17,9 +17,12 @@ type Props = {
   onStep: (redo: boolean) => void;
   onCollapse: (ids: string[], collapsed: boolean) => void;
   onRemoveEmpty: () => void;
+  onQuickText: () => void;
+  canReset: boolean;
+  onResetProgress: () => void;
 };
 
-export default function RundownToolbar({ lastId, sections, templates, busy, history, onInsert, onAddSection, onLoadTemplates, onAddPart, onStep, onCollapse, onRemoveEmpty }: Props) {
+export default function RundownToolbar({ lastId, sections, templates, busy, history, onInsert, onAddSection, onLoadTemplates, onAddPart, onStep, onCollapse, onRemoveEmpty, onQuickText, canReset, onResetProgress }: Props) {
   const present = new Set(sections.map(section => section.header.title));
   const missingParts = templates.flatMap(template => template.parts.filter(part => !present.has(part.title)).map(part => ({ template, part })));
   const sectionIds = sections.map(section => section.header.id);
@@ -31,6 +34,8 @@ export default function RundownToolbar({ lastId, sections, templates, busy, hist
       <button className="icon-button" aria-label="Redo" title={history.redo ? `Redo ${history.redo} (Ctrl+Shift+Z)` : 'Nothing to redo'} disabled={busy || !history.redo} onClick={() => onStep(true)}><Icon name="redo"/></button>
       <ActionMenu label="Schedule options" disabled={busy} onOpen={onLoadTemplates}>
         <button role="menuitem" onClick={() => onAddSection(lastId)}><Icon name="plus"/>New section</button>
+        <button role="menuitem" title="Ctrl+T" onClick={onQuickText}><Icon name="text"/>Quick text…</button>
+        <button role="menuitem" disabled={!canReset} onClick={onResetProgress}><Icon name="undo"/>Reset shown marks</button>
         {missingParts.length > 0 && <div role="group" aria-label="Template parts">{missingParts.map(({ template, part }) => <button key={`${template.id}|${part.id}`} role="menuitem" onClick={() => onAddPart(template, part.id)}><span>{part.title}<small>{template.name}</small></span></button>)}</div>}
         <button role="menuitem" disabled={!sections.length} onClick={() => onCollapse(sectionIds, true)}>Collapse all sections</button>
         <button role="menuitem" disabled={!sections.length} onClick={() => onCollapse(sectionIds, false)}>Expand all sections</button>

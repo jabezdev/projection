@@ -1,0 +1,14 @@
+.rundown-pane .run-time { color: var(--fg-2); font-variant-numeric: tabular-nums; }
+.rundown-pane .run-time.is-late { color: var(--live); }
+.rundown-pane .run-section-time { margin-left: auto; padding-left: 8px; color: var(--fg-3); font-size: 11px; font-weight: 500; letter-spacing: 0; text-transform: none; font-variant-numeric: tabular-nums; }
+.rundown-pane .run-item.is-shown:not(.is-current) .run-item-copy,
+.rundown-pane .run-item.is-shown:not(.is-current) .run-art { opacity: .5; }
+.rundown-pane button.run-state.is-left-off { color: var(--select); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.rundown-pane .run-pace { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 6px 12px; flex-shrink: 0; border-top: 1px solid #ffffff09; background: var(--bg-2); font-size: 11px; box-shadow: inset 3px 0 var(--fg-3); }
+.rundown-pane .run-pace b { color: var(--fg-1); font-size: 12px; }
+.rundown-pane .run-pace span { color: var(--fg-3); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rundown-pane .run-pace.is-on { box-shadow: inset 3px 0 var(--ok); }
+.rundown-pane .run-pace.is-on b { color: var(--ok); }
+.rundown-pane .run-pace.is-ahead { box-shadow: inset 3px 0 var(--select); }
+.rundown-pane .run-pace.is-behind { box-shadow: inset 3px 0 var(--live); }
+.rundown-pane .run-pace.is-behind b { color: var(--live); }

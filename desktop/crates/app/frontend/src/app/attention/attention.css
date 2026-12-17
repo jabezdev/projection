@@ -20,3 +20,4 @@
 .toast-close { flex-shrink: 0; display: grid; place-items: center; width: var(--control-h); height: var(--control-h); color: var(--fg-2); }
 .toast-close:hover { background: var(--bg-4); color: var(--fg-1); }
 .toast-close .ui-icon { width: 15px; height: 15px; }
+.toasts.is-start { bottom: 96px; }

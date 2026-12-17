@@ -218,6 +218,7 @@ fn generated() -> String {
                 frozen: true,
                 can_restore: true,
                 advance_at_ms: Some(1_795_000_008_000),
+                active_since_ms: Some(1_795_000_002_000),
                 shown_item_ids: vec!["6".into(), "7".into()],
                 starts: vec![protocol::ScheduledStart { item_id: "8".into(), at_ms: 1_795_000_060_000 }],
                 timers_held: true,

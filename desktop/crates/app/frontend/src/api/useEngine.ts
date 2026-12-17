@@ -25,6 +25,7 @@ export type ProgramState = {
   motion?: MotionState;
   layered?: MotionState[];
   advance_at_ms?: number;
+  active_since_ms?: number;
   shown_item_ids?: string[];
   starts?: ScheduledStart[];
   timers_held?: boolean;

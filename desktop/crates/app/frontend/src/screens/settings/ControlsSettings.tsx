@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useState } from 'react';
 import { invoke, listen } from '../../api/tauri';
 import { actionLabels, inputActions, keyTrigger, sameTrigger, triggerLabel, type InputAction, type InputBindings, type InputTrigger } from '../../api/input';
 import { Icon } from '../../ui/Icons';
+import OneButtonSetting from './OneButtonSetting';
 
 type Devices = { midi: string[]; stream_decks: string[] };
 
@@ -55,6 +56,7 @@ export default function ControlsSettings({ bindings }: { bindings: InputBindings
   if (!bindings) return <div className="settings-fields"><p>Loading controls…</p></div>;
   return <div className="settings-fields controls-settings">
     {error && <p role="alert" className="ui-error">{error}</p>}
+    <OneButtonSetting onError={setError}/>
     <fieldset className="controls-bindings"><legend>Actions</legend>
       <p className="controls-help">Keys work while the operator window is focused and no dialog is open (typing in a field never triggers them). Presenter clickers usually send Page Up / Page Down.</p>
       {inputActions.map(action => <div className="control-row" key={action}>

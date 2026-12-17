@@ -615,6 +615,7 @@ export const program = {
     }
   },
   "advance_at_ms": 1795000008000,
+  "active_since_ms": 1795000002000,
   "shown_item_ids": [
     "6",
     "7"

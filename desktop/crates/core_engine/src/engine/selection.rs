@@ -32,7 +32,7 @@ impl Engine {
         program.active_caption = sel.caption;
 
         if item_changed {
-            self.mark_shown();
+            self.mark_shown(ports.now_ms);
         }
         if item_changed || step_changed {
             self.arm_hold(ports.now_ms);

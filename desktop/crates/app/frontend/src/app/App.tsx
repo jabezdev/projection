@@ -21,6 +21,8 @@ import { useLyricScroll } from '../columns/lyrics/useLyricScroll';
 import OutputsColumn from '../columns/outputs/OutputsColumn';
 import StartupNotices from './attention/StartupNotices';
 import Toasts from './attention/Toasts';
+import StartCard from './attention/StartCard';
+import { useStartArming } from './attention/useStartArming';
 import Dialogs from './dialogs/Dialogs';
 import { useDialogs } from './dialogs/useDialogs';
 import { useCatalog } from './useCatalog';
@@ -43,7 +45,8 @@ export default function App() {
   const operator: Operator = { live, program, serviceRef, saveQueue, media, outputsShown, run, actions, confirm, catalog };
   const dialogs = useDialogs(operator);
   const { streamRef, scrollToCue } = useLyricScroll();
-  useShortcuts({ run, quickSearch: dialogs.openQuickSearch, bible: () => dialogs.setBible(true) });
+  const starts = useStartArming(live, program, setError);
+  useShortcuts({ run, quickSearch: dialogs.openQuickSearch, bible: () => dialogs.setBible(true), quickText: () => dialogs.setQuickText(true) });
 
   const select = useCallback(async (item: SessionItem, index = 0) => { await invoke('cue', { itemId: item.id, index }); }, []);
   const cueFromRundown = (item: SessionItem, index = 0) => { requestAnimationFrame(() => scrollToCue(item.id, index)); return select(item, index); };
@@ -74,7 +77,7 @@ export default function App() {
       <RundownColumn live={live} pending={outputsLoading.projection} projectionShown={projectionShown} serviceRef={serviceRef} services={services} media={media} program={program} run={run} persist={persist} actions={actions}
         onInsert={(after, anchor) => void run(() => dialogs.openInsert(after, anchor))} onAddSection={dialogs.addSection}
         onOpenSettings={tab => dialogs.setSettings({ tab })} onOpenSearch={() => void run(dialogs.openQuickSearch)} onOpenBible={() => dialogs.setBible(true)} onOpenThemes={() => dialogs.setThemes(true)}
-        onLoadService={loadService} onEditService={itemId => void run(() => dialogs.openService(itemId))} onOpenLibrary={() => void run(dialogs.openLibrary)}
+        onLoadService={loadService} onEditService={itemId => void run(() => dialogs.openService(itemId))} onOpenLibrary={() => void run(dialogs.openLibrary)} onPrint={() => dialogs.setPrintOrder(true)} onQuickText={() => dialogs.setQuickText(true)}
         onServicesChanged={catalog.refreshServices} confirm={confirm} onError={setError} onCue={cueFromRundown}/>
       <ColumnDivider index={0} columns={divider}/>
       <LyricsColumn streamRef={streamRef} items={live?.items} program={program} onSelect={cueItem} onEdit={editItem} onError={setError}/>
@@ -85,6 +88,7 @@ export default function App() {
     </div>
     <StartupNotices onSettings={tab => dialogs.setSettings({ tab })} onError={setError}/>
     <Dialogs operator={operator} dialogs={dialogs} config={outputConfig} onConfig={setOutputConfig} bindings={bindings}/>
+    <StartCard live={live} program={program} onDismiss={starts.dismiss} onError={setError}/>
     <Toasts issue={issue} onDismissIssue={() => setError('')} onSettings={tab => dialogs.setSettings({ tab })}/>
     {confirmDialog}
   </div></MusicContext.Provider></OutputConfigContext.Provider>;

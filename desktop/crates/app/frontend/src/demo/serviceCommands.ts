@@ -89,6 +89,8 @@ export function runServiceCommand(engine: UiOnlyEngine, command: string, args: R
     }
     case 'load_service': {
       engine.store.active_service_id = String(args?.serviceId);
+      engine.store.program_state.shown_item_ids = [];
+      engine.store.program_state.starts = [];
       engine.setActiveItem(engine.items()[0]?.id ?? null);
       engine.bumpVersion(); engine.persistAndBroadcast(); return { done: true };
     }

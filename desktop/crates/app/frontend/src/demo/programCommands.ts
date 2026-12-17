@@ -5,6 +5,7 @@ import type { MusicSource } from '../api/playback';
 import { runThemeCommand } from './themes';
 import { runEmphasis } from './emphasis';
 import { refresh, type Handled } from './records';
+import { runRunning } from './running';
 
 function stepTimer(timer: NonNullable<UiOnlyProgramState['stage']>['timer'], action: TimerAction, now: number) {
   const remaining = timer ? (timer.running_since_ms == null ? timer.remaining_ms : timer.remaining_ms - (now - timer.running_since_ms)) : 0;
@@ -22,6 +23,7 @@ export function runProgramCommand(engine: UiOnlyEngine, command: string, args: R
     case 'engine_command': {
       const raw = args?.command as { type: string; payload?: Record<string, unknown> } | undefined;
       if (raw && runEmphasis(engine.store, engine.items(), raw.type, raw.payload, now)) { engine.bumpVersion(); engine.persistAndBroadcast(); return { done: true }; }
+      if (raw && runRunning(engine.store.program_state, raw.type, raw.payload)) { engine.bumpVersion(); engine.persistAndBroadcast(); return { done: true }; }
       if (raw && ['save_theme', 'delete_theme'].includes(raw.type)) {
         runThemeCommand(engine.store, raw.type, raw.payload);
         refresh(engine); return { done: true };
@@ -47,6 +49,8 @@ export function runProgramCommand(engine: UiOnlyEngine, command: string, args: R
     }
     case 'get_master_volume': return { done: true, value: engine.music.master };
     case 'set_master_volume': engine.music.master = Number(args?.volume ?? 100); return { done: true };
+    case 'get_one_button': return { done: true, value: Boolean(engine.store.program_state.sequential) };
+    case 'set_one_button': engine.store.program_state.sequential = Boolean(args?.enabled); engine.bumpVersion(); engine.persistAndBroadcast(); return { done: true };
     case 'get_media_autoplay': return { done: true, value: engine.autoplay };
     case 'set_media_autoplay': engine.autoplay = Boolean(args?.enabled); return { done: true };
     default: return { done: false };
