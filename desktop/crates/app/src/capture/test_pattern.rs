@@ -29,8 +29,8 @@ impl Backend for TestPattern {
 
     fn sources(&self) -> anyhow::Result<Vec<CaptureSource>> {
         Ok(vec![
-            CaptureSource { kind: CaptureKind::Screen, id: "test:pattern".into(), name: "Test pattern".into() },
-            CaptureSource { kind: CaptureKind::Window, id: "test:pattern:lose".into(), name: "Test pattern that closes".into() },
+            CaptureSource { kind: CaptureKind::Screen, id: "test:pattern".into(), name: "Test pattern".into(), mode: None },
+            CaptureSource { kind: CaptureKind::Window, id: "test:pattern:lose".into(), name: "Test pattern that closes".into(), mode: None },
         ])
     }
 

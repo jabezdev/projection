@@ -1,4 +1,5 @@
 mod audio;
+pub mod camera;
 pub mod bench;
 mod clock;
 mod decoder;

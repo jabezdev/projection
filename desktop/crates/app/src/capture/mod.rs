@@ -10,13 +10,19 @@ mod windows;
 mod x11;
 mod test_pattern;
 
+mod camera;
+pub mod ndi;
+pub mod web;
+
 mod captures;
 mod commands;
 mod frame_slot;
+mod input;
 
 pub use captures::*;
 pub use commands::*;
 pub use frame_slot::*;
+pub use input::*;
 
 pub trait CaptureStream: Send {}
 
@@ -30,7 +36,17 @@ pub trait Backend: Send + Sync {
     fn pick(&self, _kind: CaptureKind) -> anyhow::Result<Option<CaptureSource>> {
         anyhow::bail!("{} lists its sources instead", self.label())
     }
+    fn own_window(&self, _title: &str) -> Option<CaptureSource> {
+        None
+    }
     fn start(&self, source: &CaptureSource, slot: FrameSlot) -> anyhow::Result<Box<dyn CaptureStream>>;
+}
+
+pub fn inputs(app: &tauri::AppHandle) -> Vec<Arc<dyn Input>> {
+    use tauri::Manager;
+    let web = Arc::new(web::Web::new(Arc::new(web::TauriHost::new(app.clone()))));
+    app.manage(web.clone());
+    vec![Arc::new(camera::Cameras), web, Arc::new(ndi::NdiInput::new())]
 }
 
 #[cfg_attr(not(target_os = "linux"), allow(unused_variables))]

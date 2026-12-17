@@ -58,7 +58,7 @@ fn a_pull_updates_clean_records_keeps_device_fields_and_skips_records_with_unpus
     let repo = repo();
     let song = grace();
     repo.insert_song(&song, 0).unwrap();
-    let mut capture = item(ItemContent::Capture { options: CaptureOptions::default(), source: Some(CaptureSource { kind: CaptureKind::Screen, id: "screen:1".into(), name: "Main".into() }), inputs: vec![] });
+    let mut capture = item(ItemContent::Capture { options: CaptureOptions::default(), source: Some(CaptureSource { kind: CaptureKind::Screen, id: "screen:1".into(), name: "Main".into(), mode: None }), inputs: vec![] });
     capture.title = Some("Laptop".into());
     let svc = service("Sunday", NOV_1, vec![song_item(&song), capture.clone()]);
     repo.save_service(&svc, 0).unwrap();

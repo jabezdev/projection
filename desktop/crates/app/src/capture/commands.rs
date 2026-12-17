@@ -46,6 +46,27 @@ pub async fn list_capture_sources(captures: tauri::State<'_, Arc<Captures>>) -> 
         .map_err(|e| e.to_string())?
 }
 
+#[derive(Serialize)]
+pub struct InputInfo {
+    kind: CaptureKind,
+    label: &'static str,
+    problem: Option<String>,
+}
+
+#[tauri::command]
+pub fn get_inputs(captures: tauri::State<'_, Arc<Captures>>) -> Vec<InputInfo> {
+    captures.inputs.iter().map(|i| InputInfo { kind: i.kind(), label: i.label(), problem: i.problem() }).collect()
+}
+
+#[tauri::command]
+pub async fn list_input_sources(captures: tauri::State<'_, Arc<Captures>>, kind: CaptureKind) -> Result<Vec<CaptureSource>, String> {
+    let input = captures.input(kind).ok_or("This kind of source is not available on this computer")?;
+    if let Some(problem) = input.problem() {
+        return Err(problem);
+    }
+    tauri::async_runtime::spawn_blocking(move || input.sources().map_err(|e| format!("{}: {e:#}", input.label()))).await.map_err(|e| e.to_string())?
+}
+
 #[tauri::command]
 pub async fn pick_capture_source(captures: tauri::State<'_, Arc<Captures>>, kind: CaptureKind) -> Result<Option<CaptureSource>, String> {
     let backend = captures.backend().ok_or("No screen capture method is available on this computer")?;
@@ -55,4 +76,28 @@ pub async fn pick_capture_source(captures: tauri::State<'_, Arc<Captures>>, kind
 #[tauri::command]
 pub fn get_capture_status(captures: tauri::State<'_, Arc<Captures>>) -> Vec<CaptureStatus> {
     captures.status()
+}
+
+#[tauri::command]
+pub fn web_page_key(web: tauri::State<'_, Arc<web::Web>>, id: String, key: String) {
+    if let Some(page) = web.page(&id) {
+        if key == "reload" {
+            page.reload();
+        } else {
+            page.press(&key);
+        }
+    }
+}
+
+#[tauri::command]
+pub fn check_web_address(address: String) -> Result<WebAddress, String> {
+    let target = web::parse(&address)?;
+    Ok(WebAddress { label: target.label, steps: target.kind.steps(), video: target.kind == web::PageKind::Video })
+}
+
+#[derive(Serialize)]
+pub struct WebAddress {
+    label: String,
+    steps: bool,
+    video: bool,
 }

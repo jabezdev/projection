@@ -29,7 +29,7 @@ pub(super) fn start(app: &tauri::App, channels: &Channels, config: &Arc<RwLock<A
     let media = NativeMedia::start(channels.engine.clone())?;
     media.set_master(config.read().expect("config lock poisoned").master_volume);
     app.manage(media.clone());
-    let captures = Arc::new(Captures::new(&config.read().expect("config lock poisoned").capture_method, dir));
+    let captures = Arc::new(Captures::new(&config.read().expect("config lock poisoned").capture_method, dir, crate::capture::inputs(app.handle())));
     app.manage(captures.clone());
     crate::output::start(app, windows, media.frames(captures.clone()))?;
 

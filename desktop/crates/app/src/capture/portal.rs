@@ -37,7 +37,7 @@ fn save_tokens(path: &Option<PathBuf>, tokens: &HashMap<String, String>) {
 fn source_types(kind: CaptureKind) -> SourceType {
     match kind {
         CaptureKind::Screen => SourceType::Monitor,
-        CaptureKind::Window => SourceType::Window,
+        _ => SourceType::Window,
     }
 }
 
@@ -89,10 +89,10 @@ impl Backend for Portal {
         }
         let what = match kind {
             CaptureKind::Screen => "Screen",
-            CaptureKind::Window => "Window",
+            _ => "Window",
         };
         let name = if size.0 > 0 { format!("{what} ({}×{})", size.0, size.1) } else { what.to_string() };
-        Ok(Some(CaptureSource { kind, id, name }))
+        Ok(Some(CaptureSource { kind, id, name, mode: None }))
     }
 
     fn start(&self, source: &CaptureSource, slot: FrameSlot) -> anyhow::Result<Box<dyn CaptureStream>> {

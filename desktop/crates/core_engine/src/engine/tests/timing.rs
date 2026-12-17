@@ -36,7 +36,7 @@ fn cueing_something_else_cancels_the_hold() {
 #[test]
 fn a_capture_step_picks_its_input_and_next_leaves_the_item() {
     let mut h = setup();
-    let source = |id: &str| CaptureSource { kind: CaptureKind::Window, id: id.into(), name: id.into() };
+    let source = |id: &str| CaptureSource { kind: CaptureKind::Window, id: id.into(), name: id.into(), mode: None };
     let inputs = vec![CaptureInput { source: source("a"), options: CaptureOptions::default() }, CaptureInput { source: source("b"), options: CaptureOptions::default() }];
     h.items()[1].kind = SessionItemKind::Capture { source: source("a"), options: CaptureOptions::default(), inputs };
     h.load();

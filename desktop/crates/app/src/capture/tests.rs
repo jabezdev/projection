@@ -27,12 +27,12 @@ impl Backend for Fake {
 }
 
 fn source(id: &str) -> CaptureSource {
-    CaptureSource { kind: CaptureKind::Screen, id: id.into(), name: id.into() }
+    CaptureSource { kind: CaptureKind::Screen, id: id.into(), name: id.into(), mode: None }
 }
 
 #[test]
 fn captures_follow_the_active_sources_and_failures_are_reported() {
-    let captures = Captures::with_backends(vec![Arc::new(Fake)], "");
+    let captures = Captures::with_backends(vec![Arc::new(Fake)], vec![], "");
     captures.set_active(&[source("a"), source("missing")]);
     assert!(captures.frame("a").is_some());
     let status = captures.status();

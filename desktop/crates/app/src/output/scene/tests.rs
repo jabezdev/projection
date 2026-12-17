@@ -216,7 +216,7 @@ fn box_opacity_applies_to_the_box_color() {
 #[test]
 fn a_capture_shows_on_the_screens_it_is_routed_to() {
     use protocol::{CaptureFit, CaptureKind, CaptureOptions, CaptureSource};
-    let source = CaptureSource { kind: CaptureKind::Window, id: "window:app|Slides".into(), name: "Slides".into() };
+    let source = CaptureSource { kind: CaptureKind::Window, id: "window:app|Slides".into(), name: "Slides".into(), mode: None };
     let capture = |options: CaptureOptions| SessionItem { id: "9".into(), title: None, kind: SessionItemKind::Capture { source: source.clone(), options, inputs: vec![] }, song: None, background: None };
     let config = OutputConfig::default();
     let song_bg = Background { kind: BackgroundKind::Image, path: "/bg.png".into() };

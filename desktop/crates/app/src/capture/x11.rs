@@ -60,7 +60,7 @@ fn find(conn: &RustConnection, root: Window, source: &CaptureSource) -> anyhow::
     if let Some(key) = source.id.strip_prefix("x11-window:") {
         for window in windows(conn, root)? {
             let (title, class) = window_names(conn, window);
-            if format!("{class}|{title}") == key {
+            if format!("{class}|{title}") == key || key.strip_prefix('|') == Some(title.as_str()) {
                 return Ok(Target::Window(window));
             }
         }
@@ -84,7 +84,7 @@ impl Backend for X11 {
         let mut sources = Vec::new();
         for monitor in conn.randr_get_monitors(root, true)?.reply()?.monitors {
             let name = String::from_utf8_lossy(&conn.get_atom_name(monitor.name)?.reply()?.name).into_owned();
-            sources.push(CaptureSource { kind: CaptureKind::Screen, id: format!("x11-monitor:{name}"), name: format!("{name} ({}×{})", monitor.width, monitor.height) });
+            sources.push(CaptureSource { kind: CaptureKind::Screen, id: format!("x11-monitor:{name}"), name: format!("{name} ({}×{})", monitor.width, monitor.height), mode: None });
         }
         for window in windows(&conn, root)? {
             let (title, class) = window_names(&conn, window);
@@ -92,9 +92,13 @@ impl Backend for X11 {
                 continue;
             }
             let name = if class.is_empty() { title.clone() } else { format!("{title} ({class})") };
-            sources.push(CaptureSource { kind: CaptureKind::Window, id: format!("x11-window:{class}|{title}"), name });
+            sources.push(CaptureSource { kind: CaptureKind::Window, id: format!("x11-window:{class}|{title}"), name, mode: None });
         }
         Ok(sources)
+    }
+
+    fn own_window(&self, title: &str) -> Option<CaptureSource> {
+        Some(CaptureSource::new(CaptureKind::Window, format!("x11-window:|{title}"), title))
     }
 
     fn start(&self, source: &CaptureSource, slot: FrameSlot) -> anyhow::Result<Box<dyn CaptureStream>> {

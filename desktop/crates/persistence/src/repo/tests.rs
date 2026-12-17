@@ -121,7 +121,7 @@ fn services_resolve_variations_media_and_device_bindings() {
             Entry { id: "e2".into(), section_id: None, variation: SectionPatch { kind: Some(SectionKind::Tag), lyrics: Some("amen".into()), ..Default::default() } },
         ]), cues: None,
     }));
-    let capture = CaptureSource { kind: CaptureKind::Screen, id: "1".into(), name: "Main".into() };
+    let capture = CaptureSource { kind: CaptureKind::Screen, id: "1".into(), name: "Main".into(), mode: None };
     let mut video = item(ItemContent::Media { media_id: clip.id.clone(), options: Default::default() });
     video.background = Some("shader:aurora".into());
     let sunday = service("Sunday", NOV_1, vec![varied, video, item(ItemContent::Capture { options: CaptureOptions::default(), source: Some(capture), inputs: vec![] }), item(ItemContent::Header)]);

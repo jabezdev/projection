@@ -66,8 +66,8 @@ fn service(options: VideoOptions) -> Service {
         ItemContent::Presentation { media_id: Some("med2".into()), slides: vec!["/media/p1.png".into()], sections: vec![SlideSection { name: "Intro".into(), start: 0 }] },
         ItemContent::Capture {
             options: CaptureOptions::default(),
-            source: Some(CaptureSource { kind: CaptureKind::Screen, id: "screen:1".into(), name: "Main".into() }),
-            inputs: vec![CaptureInput { source: CaptureSource { kind: CaptureKind::Window, id: "window:Zoom".into(), name: "Zoom".into() }, options: CaptureOptions::default() }],
+            source: Some(CaptureSource { kind: CaptureKind::Screen, id: "screen:1".into(), name: "Main".into(), mode: None }),
+            inputs: vec![CaptureInput { source: CaptureSource { kind: CaptureKind::Window, id: "window:Zoom".into(), name: "Zoom".into(), mode: None }, options: CaptureOptions::default() }],
         },
         ItemContent::Scripture { reference: "John 3:16-17".into(), translation: "kjv".into(), parallel: Some("adb1905".into()), look: Some("lower-third".into()) },
         ItemContent::Header,
@@ -159,9 +159,9 @@ fn generated() -> String {
                 item(
                     6,
                     SessionItemKind::Capture {
-                        source: CaptureSource { kind: CaptureKind::Window, id: "window:PowerPoint|Sermon".into(), name: "Sermon - PowerPoint".into() },
+                        source: CaptureSource { kind: CaptureKind::Window, id: "window:PowerPoint|Sermon".into(), name: "Sermon - PowerPoint".into(), mode: None },
                         options: CaptureOptions { projection: true, confidence: true, projection_fit: CaptureFit::Fill, confidence_fit: CaptureFit::Fit },
-                        inputs: vec![CaptureInput { source: CaptureSource { kind: CaptureKind::Screen, id: "screen:2".into(), name: "Laptop".into() }, options: CaptureOptions::default() }],
+                        inputs: vec![CaptureInput { source: CaptureSource { kind: CaptureKind::Screen, id: "screen:2".into(), name: "Laptop".into(), mode: None }, options: CaptureOptions::default() }],
                     },
                 ),
                 item(7, SessionItemKind::Section {}),

@@ -158,6 +158,16 @@ pub enum MediaFit {
 pub enum CaptureKind {
     Screen,
     Window,
+    Camera,
+    Ndi,
+    Phone,
+    Web,
+}
+
+impl CaptureKind {
+    pub fn is_screen_or_window(self) -> bool {
+        matches!(self, CaptureKind::Screen | CaptureKind::Window)
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Hash)]
@@ -165,6 +175,14 @@ pub struct CaptureSource {
     pub kind: CaptureKind,
     pub id: String,
     pub name: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mode: Option<String>,
+}
+
+impl CaptureSource {
+    pub fn new(kind: CaptureKind, id: impl Into<String>, name: impl Into<String>) -> Self {
+        Self { kind, id: id.into(), name: name.into(), mode: None }
+    }
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Default)]

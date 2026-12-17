@@ -47,7 +47,9 @@ impl FrameSlot {
             return;
         }
         let frame = Arc::new(CaptureFrame { id: next_frame_id(), width, height, stride, data });
-        self.0.lock().expect("capture slot poisoned").latest = Some(frame);
+        let mut slot = self.0.lock().expect("capture slot poisoned");
+        slot.latest = Some(frame);
+        slot.lost = None;
     }
 
     pub fn lose(&self, reason: String) {

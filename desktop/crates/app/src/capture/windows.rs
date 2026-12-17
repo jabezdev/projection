@@ -42,7 +42,7 @@ fn monitors() -> anyhow::Result<Vec<CaptureSource>> {
             }
             details.extend(size.clone());
             let name = if details.is_empty() { name.clone() } else { format!("{name} ({})", details.join(", ")) };
-            CaptureSource { kind: CaptureKind::Screen, id: format!("monitor:{device}"), name }
+            CaptureSource { kind: CaptureKind::Screen, id: format!("monitor:{device}"), name, mode: None }
         })
         .collect();
     Ok(sources)
@@ -53,12 +53,12 @@ fn window_key(window: &Window) -> Option<(String, String)> {
     Some((window.process_name().unwrap_or_default(), title))
 }
 
-fn windows() -> anyhow::Result<Vec<(Window, String, String)>> {
+fn windows(include_own: bool) -> anyhow::Result<Vec<(Window, String, String)>> {
     let own = std::process::id();
     Ok(Window::enumerate()
         .map_err(|e| anyhow::anyhow!("{e}"))?
         .into_iter()
-        .filter(|w| w.is_valid() && w.process_id().ok() != Some(own))
+        .filter(|w| w.is_valid() && (include_own || w.process_id().ok() != Some(own)))
         .filter_map(|w| window_key(&w).map(|(program, title)| (w, program, title)))
         .collect())
 }
@@ -73,7 +73,10 @@ fn find_monitor(device: &str) -> anyhow::Result<Monitor> {
 
 fn find_window(key: &str, name: &str) -> anyhow::Result<Window> {
     let (program, title) = key.split_once('|').unwrap_or(("", key));
-    let candidates = windows()?;
+    let candidates = windows(program.is_empty())?;
+    if program.is_empty() {
+        return candidates.iter().find(|(_, _, t)| t == title).map(|(window, ..)| *window).ok_or_else(|| anyhow::anyhow!("The window \"{name}\" is not open"));
+    }
     if let Some((window, ..)) = candidates.iter().find(|(_, p, t)| p == program && t == title) {
         return Ok(*window);
     }
@@ -153,11 +156,15 @@ impl Backend for Wgc {
 
     fn sources(&self) -> anyhow::Result<Vec<CaptureSource>> {
         let mut sources = monitors()?;
-        for (_, program, title) in windows()? {
+        for (_, program, title) in windows(false)? {
             let label = if program.is_empty() { title.clone() } else { format!("{title} ({})", program.trim_end_matches(".exe")) };
-            sources.push(CaptureSource { kind: CaptureKind::Window, id: format!("window:{program}|{title}"), name: label });
+            sources.push(CaptureSource { kind: CaptureKind::Window, id: format!("window:{program}|{title}"), name: label, mode: None });
         }
         Ok(sources)
+    }
+
+    fn own_window(&self, title: &str) -> Option<CaptureSource> {
+        Some(CaptureSource::new(CaptureKind::Window, format!("window:|{title}"), title))
     }
 
     fn start(&self, source: &CaptureSource, slot: FrameSlot) -> anyhow::Result<Box<dyn CaptureStream>> {

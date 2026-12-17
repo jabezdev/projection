@@ -61,8 +61,8 @@ fn a_service_is_past_from_the_day_after_or_once_ended() {
 fn device_fields_can_be_split_off() {
     let content = ItemContent::Capture {
         options: crate::CaptureOptions::default(),
-        source: Some(crate::CaptureSource { kind: crate::CaptureKind::Screen, id: "1".into(), name: "Main".into() }),
-        inputs: vec![crate::CaptureInput { source: crate::CaptureSource { kind: crate::CaptureKind::Window, id: "2".into(), name: "Zoom".into() }, options: Default::default() }],
+        source: Some(crate::CaptureSource { kind: crate::CaptureKind::Screen, id: "1".into(), name: "Main".into(), mode: None }),
+        inputs: vec![crate::CaptureInput { source: crate::CaptureSource { kind: crate::CaptureKind::Window, id: "2".into(), name: "Zoom".into(), mode: None }, options: Default::default() }],
     };
     assert!(serde_json::to_string(&content).unwrap().contains("Main"));
     let shared = serde_json::to_string(&content.without_device_fields()).unwrap();
