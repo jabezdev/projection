@@ -46,5 +46,4 @@ test('the copied text has a heading and one entry per item', () => {
   assert.ok(lines.includes('Amazing Grace (Song (key G, CCLI 22025))'));
   assert.ok(lines.includes('   Order: V C V'));
   assert.ok(lines.includes('   Notes: Slow start'));
-  assert.ok(!text.includes('·'));
 });

@@ -72,7 +72,7 @@ fn service(options: VideoOptions) -> Service {
         ItemContent::Scripture { reference: "John 3:16-17".into(), translation: "kjv".into(), parallel: Some("adb1905".into()), look: Some("lower-third".into()) },
         ItemContent::Header,
     ];
-    let items = content.into_iter().enumerate().map(|(i, content)| ServiceItem { id: format!("item{i}"), title: Some("Item".into()), notes: Some("Note".into()), background: Some("shader:aurora".into()), timing: (i == 1).then(|| ItemTiming { planned_s: Some(300), start_minutes: Some(545), advance_s: Some(8), repeat: true }), content }).collect();
+    let items = content.into_iter().enumerate().map(|(i, content)| ServiceItem { id: format!("item{i}"), title: Some("Item".into()), notes: Some("Note".into()), background: Some("shader:aurora".into()), timing: (i == 1).then_some(ItemTiming { planned_s: Some(300), start_minutes: Some(545), advance_s: Some(8), repeat: true }), content }).collect();
     Service { id: "svc1".into(), scheduled_at_ms: 1_795_000_000_000, title: "Sunday".into(), leader: Some("Ana".into()), notes: None, ended_at_ms: Some(1_795_000_100_000), items }
 }
 
