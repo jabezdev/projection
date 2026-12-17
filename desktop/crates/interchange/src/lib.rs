@@ -9,11 +9,14 @@ mod from_text;
 mod headings;
 mod openlp;
 mod opensong;
+mod location;
 mod parts;
 mod package;
 mod paste;
 mod propresenter;
 mod protobuf;
+mod relocate;
+mod restore;
 mod rtf;
 mod sheet;
 mod songbeamer;
@@ -24,6 +27,9 @@ mod theme_file;
 
 use protocol::model::{Section, SectionKind};
 
+pub use location::{check_target, move_data, resolve as resolve_location, write_pointer, Location, Moved, Source as LocationSource, PORTABLE_FOLDER, PORTABLE_MARKER};
+pub use restore::{apply_pending as apply_restore, cancel as cancel_restore, is_staged as restore_staged, stage as stage_restore, Applied as AppliedRestore, Staged as StagedRestore, SETTINGS_FILES};
+pub use relocate::rewrite_folder;
 pub use archive::{hex, sha256_file};
 pub use detect::{fingerprint, read_named, read_path, Parsed, EXTENSIONS};
 pub use draft::Draft;
