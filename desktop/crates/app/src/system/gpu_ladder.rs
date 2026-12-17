@@ -38,14 +38,14 @@ pub fn label(mode: GpuMode) -> &'static str {
 }
 
 impl Ladder {
-    pub fn begin(dir: &Path, choice: &str) -> (Self, Plan) {
+    pub fn begin(dir: &Path, choice: &str, steps_down: bool) -> (Self, Plan) {
         let path = dir.join(FILENAME);
         let previous: State = std::fs::read(&path).ok().and_then(|bytes| serde_json::from_slice(&bytes).ok()).unwrap_or_default();
         let pinned = GpuMode::parse(choice).filter(|_| choice != AUTOMATIC);
         let saved = GpuMode::parse(&previous.rung).unwrap_or_default();
         let (first, notice) = match pinned {
             Some(mode) => (mode, None),
-            None if previous.starting => match saved.next() {
+            None if previous.starting && steps_down => match saved.next() {
                 Some(next) => (next, Some(stepped_down(saved, next))),
                 None => (saved, None),
             },
@@ -123,7 +123,7 @@ mod tests {
     #[test]
     fn a_first_start_uses_automatic_graphics() {
         let dir = temp_dir();
-        let (_, plan) = Ladder::begin(&dir, AUTOMATIC);
+        let (_, plan) = Ladder::begin(&dir, AUTOMATIC, true);
         assert_eq!(plan.first, GpuMode::Automatic);
         assert!(plan.notice.is_none());
         std::fs::remove_dir_all(dir).unwrap();
@@ -132,14 +132,14 @@ mod tests {
     #[test]
     fn a_start_that_never_settled_steps_down_once_per_failure() {
         let dir = temp_dir();
-        let (_, first) = Ladder::begin(&dir, AUTOMATIC);
+        let (_, first) = Ladder::begin(&dir, AUTOMATIC, true);
         assert_eq!(first.first, GpuMode::Automatic);
-        let (_, second) = Ladder::begin(&dir, AUTOMATIC);
+        let (_, second) = Ladder::begin(&dir, AUTOMATIC, true);
         assert_eq!(second.first, GpuMode::Compatible);
         assert!(second.notice.is_some());
-        let (_, third) = Ladder::begin(&dir, AUTOMATIC);
+        let (_, third) = Ladder::begin(&dir, AUTOMATIC, true);
         assert_eq!(third.first, GpuMode::Software);
-        let (_, fourth) = Ladder::begin(&dir, AUTOMATIC);
+        let (_, fourth) = Ladder::begin(&dir, AUTOMATIC, true);
         assert_eq!(fourth.first, GpuMode::Software);
         assert!(fourth.notice.is_none());
         std::fs::remove_dir_all(dir).unwrap();
@@ -148,21 +148,31 @@ mod tests {
     #[test]
     fn a_settled_start_keeps_its_rung() {
         let dir = temp_dir();
-        let (_, _) = Ladder::begin(&dir, AUTOMATIC);
-        let (ladder, plan) = Ladder::begin(&dir, AUTOMATIC);
+        let (_, _) = Ladder::begin(&dir, AUTOMATIC, true);
+        let (ladder, plan) = Ladder::begin(&dir, AUTOMATIC, true);
         assert_eq!(plan.first, GpuMode::Compatible);
         ladder.stable();
-        let (_, again) = Ladder::begin(&dir, AUTOMATIC);
+        let (_, again) = Ladder::begin(&dir, AUTOMATIC, true);
         assert_eq!(again.first, GpuMode::Compatible);
         assert!(again.notice.is_none());
         std::fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]
+    fn a_start_that_never_settled_does_not_step_down_when_stepping_is_off() {
+        let dir = temp_dir();
+        let (_, _) = Ladder::begin(&dir, AUTOMATIC, false);
+        let (_, plan) = Ladder::begin(&dir, AUTOMATIC, false);
+        assert_eq!(plan.first, GpuMode::Automatic);
+        assert!(plan.notice.is_none());
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
     fn a_pinned_choice_never_steps_down() {
         let dir = temp_dir();
-        let (_, _) = Ladder::begin(&dir, "compatible");
-        let (_, plan) = Ladder::begin(&dir, "compatible");
+        let (_, _) = Ladder::begin(&dir, "compatible", true);
+        let (_, plan) = Ladder::begin(&dir, "compatible", true);
         assert_eq!(plan.first, GpuMode::Compatible);
         assert!(plan.notice.is_none());
         std::fs::remove_dir_all(dir).unwrap();
@@ -171,7 +181,7 @@ mod tests {
     #[test]
     fn falling_back_in_the_same_start_is_remembered_and_announced() {
         let dir = temp_dir();
-        let (ladder, plan) = Ladder::begin(&dir, AUTOMATIC);
+        let (ladder, plan) = Ladder::begin(&dir, AUTOMATIC, true);
         let notice = ladder.started_with(plan.first, GpuMode::Compatible);
         assert!(notice.is_some());
         assert_eq!(ladder.rung(), GpuMode::Compatible);
@@ -182,11 +192,11 @@ mod tests {
     #[test]
     fn resetting_goes_back_to_automatic() {
         let dir = temp_dir();
-        let (ladder, _) = Ladder::begin(&dir, AUTOMATIC);
+        let (ladder, _) = Ladder::begin(&dir, AUTOMATIC, true);
         ladder.started_with(GpuMode::Automatic, GpuMode::Software);
         ladder.stable();
         Ladder::reset(&dir);
-        assert_eq!(Ladder::begin(&dir, AUTOMATIC).1.first, GpuMode::Automatic);
+        assert_eq!(Ladder::begin(&dir, AUTOMATIC, true).1.first, GpuMode::Automatic);
         std::fs::remove_dir_all(dir).unwrap();
     }
 }

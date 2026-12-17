@@ -96,7 +96,7 @@ pub(crate) fn run(app: &mut tauri::App, channels: Channels) -> Result<(), Box<dy
     theme_store::load(&db, &channels)?;
     theme_store::persist(db.clone(), &channels);
     warnings.extend(crash_recovery::restore_last_service(app, &dir, &db, &channels, &config.read().expect("config lock poisoned").crash_reports)?);
-    let (ladder, plan) = Ladder::begin(&dir, &config.read().expect("config lock poisoned").graphics);
+    let (ladder, plan) = Ladder::begin(&dir, &config.read().expect("config lock poisoned").graphics, !cfg!(debug_assertions));
     warnings.extend(plan.notice);
 
     app.manage(StartupWarnings::new(warnings));

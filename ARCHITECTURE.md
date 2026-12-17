@@ -22,3 +22,6 @@ The control panel (`desktop/crates/app/frontend/src`) is split by what the opera
 14. Clears and freeze are engine state (`ProgramState.cleared`, `frozen`). Building a scene drops the cleared layers, and the scene feed keeps the last pictures while frozen. Media cued during a freeze waits, suspended, until it ends.
 15. Music is its own layer. Audio items never go on air: cueing one plays it as music, which keeps playing under whatever comes next until it is stopped, faded or cleared (F4). Next and Previous skip audio items.
 16. A Bible passage can pick a Bible look: named text-style changes over the base projection style (`OutputConfig.bibleLooks`), kept apart from song looks. The projection and the slide fitter both apply it, so splits match what is shown.
+17. While any screen is shown, risky actions ask first (quit, load another service, remove the on-air item, install an update) and deleting the loaded service is refused. Cueing, clearing and freezing are never blocked.
+18. Graphics step down a ladder (automatic, OpenGL, software) when a start fails or dies within 45 seconds; the choice is remembered until the operator resets it in Settings, System.
+19. Crash reports hold no songs, names or files, are written to disk always and sent only with consent (ask, always or never; ask by default), to an address baked in at build time.
