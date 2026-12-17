@@ -30,6 +30,7 @@ function Content({ ed, element, images }: { ed: LayoutEditorState; element: Elem
   if (c.type === 'qr') return <Row label="Link"><Text value={c.data} placeholder="https://" onChange={data => set({ ...c, data })}/></Row>;
   if (c.type === 'image') return <>
     <Row label="Library"><select className="insp-pick" value="" onChange={e => e.target.value && set({ ...c, path: e.target.value })}><option value="">Choose from the media library…</option>{images.filter(m => m.path).map(m => <option key={m.id} value={m.path}>{m.title}</option>)}</select></Row>
+    <Row label="Live picture"><select className="insp-pick" value="" onChange={e => e.target.value && set({ ...c, path: e.target.value })}><option value="">Show a slide from a presentation…</option><option value="{slide.image}">The slide on screen</option><option value="{next.image}">The next slide</option></select></Row>
     <Row label="File"><Text value={c.path} placeholder="Path to a picture" onChange={path => set({ ...c, path })}/></Row>
     <Row label="Fit"><Pick<ImageFit> value={c.fit ?? 'contain'} options={['contain', 'cover', 'stretch']} onChange={fit => set({ ...c, fit })}/></Row>
   </>;

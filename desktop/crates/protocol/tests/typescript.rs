@@ -63,7 +63,7 @@ fn service(options: VideoOptions) -> Service {
         ]), cues: Some(vec![EmphasisCue { auto_out_ms: None, section_id: None, slide: 0, ..cue() }]) }),
         ItemContent::Text { steps: vec!["Welcome".into()], layout: None },
         ItemContent::Media { media_id: "med1".into(), options },
-        ItemContent::Presentation { media_id: Some("med2".into()), slides: vec!["/media/p1.png".into()], sections: vec![SlideSection { name: "Intro".into(), start: 0 }] },
+        ItemContent::Presentation { media_id: Some("med2".into()), slides: vec!["/media/p1.png".into()], sections: vec![SlideSection { name: "Intro".into(), start: 0 }], notes: vec!["Welcome the guests".into()] },
         ItemContent::Capture {
             options: CaptureOptions::default(),
             source: Some(CaptureSource { kind: CaptureKind::Screen, id: "screen:1".into(), name: "Main".into() }),

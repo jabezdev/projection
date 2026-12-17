@@ -11,8 +11,6 @@ use render_engine::{
 
 use super::*;
 
-const CLOCK_REFRESH: std::time::Duration = std::time::Duration::from_secs(15);
-
 #[derive(Clone)]
 pub struct SceneFeed {
     pub(super) refresh: Sender<()>,
@@ -44,9 +42,12 @@ pub(super) fn run(
 ) {
     let mut last: Option<(MainScene, ConfidenceScene, MediaPlan)> = None;
     let mut held: Option<(MainScene, ConfidenceScene)> = None;
+    let mut tick: Option<std::time::Duration> = None;
     loop {
-        let ticking = last.as_ref().is_some_and(|(_, c, _)| c.layout.is_some());
-        let woke = if ticking { requests.recv_timeout(CLOCK_REFRESH) } else { requests.recv().map_err(|_| RecvTimeoutError::Disconnected) };
+        let woke = match tick {
+            Some(wait) => requests.recv_timeout(wait),
+            None => requests.recv().map_err(|_| RecvTimeoutError::Disconnected),
+        };
         if woke == Err(RecvTimeoutError::Disconnected) {
             break;
         }
@@ -57,6 +58,7 @@ pub(super) fn run(
             let (program, project, playback) = (&state.program_state, state.service.as_ref(), state.playback.as_ref());
             let main = main_scene(&config, program, project, playback, &state.themes);
             let ctx = Context { config: &config, program, service: project, themes: &state.themes };
+            tick = stage_refresh(&ctx);
             let confidence = ConfidenceScene { layout: stage_input(&ctx), ..confidence_scene(&config, program, project, playback) };
             let (main, confidence) = hold(&mut held, program, main, confidence);
             let plan = media_plan(&config, &main, program, project, playback);

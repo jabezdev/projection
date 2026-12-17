@@ -32,7 +32,7 @@ export type ItemContent =
   | ({ kind: 'song' } & SongItem)
   | { kind: 'text'; steps: string[]; layout?: import('./layout').Layout }
   | { kind: 'media'; mediaId: string; options: VideoOptions }
-  | { kind: 'presentation'; mediaId?: string; slides: string[]; sections?: SlideSection[] }
+  | { kind: 'presentation'; mediaId?: string; slides: string[]; sections?: SlideSection[]; notes?: string[] }
   | { kind: 'capture'; options: CaptureOptions; source?: CaptureSource; inputs?: CaptureInput[] }
   | { kind: 'scripture'; reference: string; translation: string; parallel?: string; look?: string }
   | { kind: 'header' };

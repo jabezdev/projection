@@ -49,7 +49,7 @@ impl Repository {
                     _ => SessionItemKind::Image { path, options: options.clone() },
                 }
             }
-            ItemContent::Presentation { media_id, slides, sections } => {
+            ItemContent::Presentation { media_id, slides, sections, .. } => {
                 let source = match media_id {
                     Some(id) => self.media_file(id)?.and_then(|m| m.path),
                     None => None,

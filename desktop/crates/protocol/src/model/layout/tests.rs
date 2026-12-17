@@ -120,7 +120,7 @@ fn qr_and_image_elements_become_image_layers() {
 #[test]
 fn every_starter_compiles_and_survives_a_json_round_trip() {
     let all = starter_layouts();
-    assert!(all.len() >= 9);
+    assert!(all.len() >= 13);
     for starter in all {
         let json = serde_json::to_string(&starter.layout).unwrap();
         assert_eq!(serde_json::from_str::<Layout>(&json).unwrap(), starter.layout, "{}", starter.id);
@@ -165,9 +165,9 @@ fn program_variables_name_the_service_song_and_neighbouring_slides() {
 }
 
 #[test]
-fn without_a_service_only_the_slide_and_message_are_known() {
+fn without_a_service_only_the_slide_message_and_stage_extras_are_known() {
     let v = program_vars(&crate::ProgramState { active_text: "hi".into(), ..Default::default() }, None);
-    assert_eq!(v.keys().map(String::as_str).collect::<Vec<_>>(), ["message", "slide"]);
+    assert_eq!(v.keys().map(String::as_str).collect::<Vec<_>>(), ["message", "next.image", "notes", "slide", "slide.image"]);
 }
 
 #[test]

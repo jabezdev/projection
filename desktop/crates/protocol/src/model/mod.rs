@@ -15,7 +15,7 @@ pub use credits::{Author, AuthorRole, Credits};
 pub use cue::{CueEffect, CueEffects, CueTiming, CueUnit, EmphasisCue};
 pub use edit::{diff_service, diff_song, section_label, Change, EditStep, ItemField, ServiceField, ServiceOp, SongField, SongOp};
 pub use id::new_id;
-pub use layout::{compile as compile_layout, element_style, expand, program_vars, starter_layouts, tokens_in, Build, BuildKind, Element, ElementContent, ElementStyle, ImageFit, Layout, LayoutKind, StarterLayout, Vars, EXIT_MS, TOKEN_NAMES};
+pub use layout::{compile as compile_layout, element_style, expand, format_clock, program_vars, starter_layouts, timer_vars, timer_view, tokens_in, Build, BuildKind, Element, ElementContent, ElementStyle, ImageFit, Layout, LayoutKind, StarterLayout, TimerTone, TimerView, Vars, EXIT_MS, TOKEN_NAMES};
 pub use look::{preset_looks, Look, LookChanges, SongLook, LOOK_KEYS, STANDARD_LOOK};
 pub use media::{MediaFile, MediaKind};
 pub use section::split_slides;

@@ -1,7 +1,7 @@
 use super::Vars;
 
-pub const TOKEN_NAMES: [&str; 21] = [
-    "date", "time", "weekday", "year", "service.title", "service.leader", "service.date", "item.title", "item.number", "item.count", "song.title",
+pub const TOKEN_NAMES: [&str; 28] = [
+    "date", "time", "time.24", "time.seconds", "timer", "timer.label", "notes", "slide.image", "next.image", "weekday", "year", "service.title", "service.leader", "service.date", "item.title", "item.number", "item.count", "song.title",
     "song.authors", "song.copyright", "song.ccli", "slide", "slide.number", "slide.count", "next.slide", "next.item", "section", "message",
 ];
 

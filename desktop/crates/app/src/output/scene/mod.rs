@@ -77,4 +77,6 @@ fn item_fit(item: Option<&SessionItem>, fallback: Fit) -> Fit {
 }
 
 #[cfg(test)]
+mod stage_tests;
+#[cfg(test)]
 mod tests;

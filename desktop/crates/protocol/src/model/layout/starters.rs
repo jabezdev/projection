@@ -1,3 +1,4 @@
+use super::stage_starters::{stage_band, stage_speaker, stage_timer};
 use super::{Build, BuildKind, Element, ElementContent, Layout, LayoutKind};
 
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
@@ -7,7 +8,7 @@ pub struct StarterLayout {
     pub layout: Layout,
 }
 
-fn layout(kind: LayoutKind, style: &[(&str, &str)], elements: Vec<Element>) -> Layout {
+pub(super) fn layout(kind: LayoutKind, style: &[(&str, &str)], elements: Vec<Element>) -> Layout {
     Layout { kind, style: style.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect(), variables: Default::default(), slide_styles: Default::default(), elements }
 }
 
@@ -144,5 +145,8 @@ pub fn starter_layouts() -> Vec<StarterLayout> {
         make("starter.slide-columns", "Two columns", two_columns()),
         make("starter.stage-words", "Words and next", stage_words()),
         make("starter.stage-message", "Clock and message", stage_message()),
+        make("starter.stage-band", "Band with timer", stage_band()),
+        make("starter.stage-timer", "Big timer and clock", stage_timer()),
+        make("starter.stage-speaker", "Speaker with notes", stage_speaker()),
     ]
 }

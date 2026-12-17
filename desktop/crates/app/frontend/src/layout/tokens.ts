@@ -3,6 +3,10 @@ export type TokenInfo = { name: string; label: string; stage?: boolean };
 export const TOKENS: TokenInfo[] = [
   { name: 'date', label: 'Today’s date' },
   { name: 'time', label: 'Time of day' },
+  { name: 'time.24', label: 'Time of day, 24 hour' },
+  { name: 'time.seconds', label: 'Time of day with seconds' },
+  { name: 'timer', label: 'Stage timer', stage: true },
+  { name: 'timer.label', label: 'Stage timer status (Time left, Wrap up)', stage: true },
   { name: 'weekday', label: 'Weekday' },
   { name: 'year', label: 'Year' },
   { name: 'service.title', label: 'Service title' },
@@ -21,4 +25,7 @@ export const TOKENS: TokenInfo[] = [
   { name: 'next.slide', label: 'Next slide', stage: true },
   { name: 'next.item', label: 'Next item', stage: true },
   { name: 'message', label: 'Stage message', stage: true },
+  { name: 'notes', label: 'Speaker notes', stage: true },
+  { name: 'slide.image', label: 'Picture of the slide on screen (presentations)', stage: true },
+  { name: 'next.image', label: 'Picture of the next slide (presentations)', stage: true },
 ];

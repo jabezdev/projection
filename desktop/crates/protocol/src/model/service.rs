@@ -60,6 +60,8 @@ pub enum ItemContent {
         slides: Vec<String>,
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         sections: Vec<SlideSection>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        notes: Vec<String>,
     },
     Capture {
         #[serde(default)]
@@ -107,7 +109,7 @@ pub struct Entry {
 impl ItemContent {
     pub fn without_device_fields(&self) -> ItemContent {
         match self {
-            ItemContent::Presentation { media_id, sections, .. } => ItemContent::Presentation { media_id: media_id.clone(), slides: Vec::new(), sections: sections.clone() },
+            ItemContent::Presentation { media_id, sections, notes, .. } => ItemContent::Presentation { media_id: media_id.clone(), slides: Vec::new(), sections: sections.clone(), notes: notes.clone() },
             ItemContent::Capture { options, .. } => ItemContent::Capture { options: options.clone(), source: None, inputs: Vec::new() },
             other => other.clone(),
         }

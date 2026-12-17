@@ -3,9 +3,11 @@ mod build;
 mod compile;
 mod element;
 mod shapes;
+mod stage_starters;
 mod starters;
 mod style;
 mod text;
+mod timer;
 mod tokens;
 mod vars;
 
@@ -15,8 +17,9 @@ pub use element::{Element, ElementContent};
 pub use motion::ImageFit;
 pub use starters::{starter_layouts, StarterLayout};
 pub use style::{element_style, ElementStyle};
+pub use timer::{format_clock, timer_view, timer_vars, TimerTone, TimerView};
 pub use tokens::{expand, tokens_in, TOKEN_NAMES};
-pub use vars::{program_vars, Vars};
+pub use vars::{program_vars, vars_put, Vars};
 
 use std::collections::BTreeMap;
 

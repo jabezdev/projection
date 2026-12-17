@@ -998,6 +998,9 @@ export const service = {
             "name": "Intro",
             "start": 0
           }
+        ],
+        "notes": [
+          "Welcome the guests"
         ]
       }
     },
@@ -1162,6 +1165,9 @@ export const serviceEvent = {
                   "name": "Intro",
                   "start": 0
                 }
+              ],
+              "notes": [
+                "Welcome the guests"
               ]
             }
           },
