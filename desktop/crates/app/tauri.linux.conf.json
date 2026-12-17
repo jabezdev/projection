@@ -5,7 +5,7 @@
     "targets": ["deb", "appimage"],
     "linux": {
       "deb": {
-        "depends": ["libavcodec62", "libavformat62", "libavutil60", "libswresample6", "libswscale9"]
+        "depends": ["libavcodec62", "libavdevice62", "libavfilter11", "libavformat62", "libavutil60", "libswresample6", "libswscale9"]
       }
     }
   }

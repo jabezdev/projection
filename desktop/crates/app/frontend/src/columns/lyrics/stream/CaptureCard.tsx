@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { defaultCaptureOptions, type CaptureInput, type CaptureOptions, type CaptureSource } from '../../../api/models';
 import { Icon } from '../../../ui/Icons';
+import { pressWebKey } from '../../../api/liveSources';
+import { KIND_ICON, KIND_NAME, sourceNeedsStepControls } from '../../../library/liveSources';
 import ItemBar from './ItemBar';
 import SourcePicker from './SourcePicker';
 import Switch from './Switch';
@@ -32,7 +34,7 @@ export default function CaptureCard({ item, marks, onCue, onEdit }: CardProps) {
     <div className="capture-card">
       <div className="source-grid">{inputs.map((input, i) => <button key={`${input.source.id}-${i}`} data-step-index={i}
         className={`source-tile ${live === i ? (marks.cleared ? 'is-live is-cleared' : 'is-live') : ''} ${selected === i ? 'is-picked' : ''}`} onClick={() => setPicked(i)}>
-        <span className="source-art"><Icon name="capture"/></span>
+        <span className="source-art"><Icon name={KIND_ICON[input.source.kind]}/></span>
         <span className="source-name">{input.source.name}</span>
         <span className={`source-status ${live === i && problem ? 'is-problem' : ''}`}>{status(i)}</span>
       </button>)}</div>
@@ -41,7 +43,11 @@ export default function CaptureCard({ item, marks, onCue, onEdit }: CardProps) {
           <b>{current.source.name}</b>
           {live === selected ? <span className="item-live"><span className="lamp"/>Live</span> : <button className="take-live" onClick={() => onCue(selected)}>Take live</button>}
         </div>
-        <small>{current.source.kind === 'window' ? 'Window' : 'Screen'}{live === selected && problem ? `, ${problem}` : ''}</small>
+        <small>{KIND_NAME[current.source.kind]}{live === selected && problem ? `, ${problem}` : ''}</small>
+        {current.source.kind === 'web' && <div className="seam-row page-controls" role="group" aria-label="Page controls">
+          {sourceNeedsStepControls(current.source) && <><button disabled={live !== selected} onClick={() => void pressWebKey(current.source.id, 'previous')}>Previous</button><button disabled={live !== selected} onClick={() => void pressWebKey(current.source.id, 'next')}>Next</button></>}
+          <button disabled={live !== selected} onClick={() => void pressWebKey(current.source.id, 'reload')}>Reload</button>
+        </div>}
         <label className="opt-row"><span>Picture</span><Switch label="Picture fit" options={FITS} value={options.projection_fit === 'fill' ? 'Fill' : 'Fit'}
           onChange={f => setOptions({ projection_fit: f === 'Fill' ? 'fill' : 'fit', confidence_fit: f === 'Fill' ? 'fill' : 'fit' })}/></label>
         <label className="opt-row opt-check"><input type="checkbox" checked={options.projection} onChange={e => setOptions({ projection: e.target.checked })}/><span>Projection</span></label>

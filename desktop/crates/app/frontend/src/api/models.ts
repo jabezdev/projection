@@ -1,8 +1,8 @@
 export type MediaFit = 'fit' | 'fill' | 'stretch';
 export type VideoOptions = { confidence: boolean; looping: boolean; start_ms: number; end_ms: number | null; volume: number; rate_percent: number; fit?: MediaFit; advance_ms?: number };
 export const defaultVideoOptions: VideoOptions = { confidence: false, looping: false, start_ms: 0, end_ms: null, volume: 100, rate_percent: 100 };
-export type CaptureKind = 'screen' | 'window';
-export type CaptureSource = { kind: CaptureKind; id: string; name: string };
+export type CaptureKind = 'screen' | 'window' | 'camera' | 'ndi' | 'phone' | 'web';
+export type CaptureSource = { kind: CaptureKind; id: string; name: string; mode?: string };
 export type CaptureFit = 'fit' | 'fill';
 export type CaptureOptions = { projection: boolean; confidence: boolean; projection_fit: CaptureFit; confidence_fit: CaptureFit };
 export const defaultCaptureOptions: CaptureOptions = { projection: true, confidence: false, projection_fit: 'fit', confidence_fit: 'fit' };

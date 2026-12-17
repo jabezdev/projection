@@ -1,4 +1,4 @@
-import { Sparkles, Palette, Eraser, ImageOff, LayoutGrid, MessageSquareOff, Rows3, Snowflake, TypeOutline, Undo, VolumeOff, BookOpen, MessageSquare, Timer, Type, ChevronRight, Cloud, CloudAlert, CloudCheck, CloudOff, Info, RefreshCw, LayoutList, Ellipsis, Undo2, Redo2, Copy, Search, Upload, Trash2, ScreenShare, ChevronDown, Monitor, MonitorOff, RemoveFormatting, ChevronUp, Film, GripVertical, Image, Library, MonitorPlay, Music, Pause, Pencil, Play, Plus, Settings, Square, Volume2, VolumeX, X, type LucideIcon } from 'lucide-react';
+import { Camera, Globe, Network, Smartphone, Sparkles, Palette, Eraser, ImageOff, LayoutGrid, MessageSquareOff, Rows3, Snowflake, TypeOutline, Undo, VolumeOff, BookOpen, MessageSquare, Timer, Type, ChevronRight, Cloud, CloudAlert, CloudCheck, CloudOff, Info, RefreshCw, LayoutList, Ellipsis, Undo2, Redo2, Copy, Search, Upload, Trash2, ScreenShare, ChevronDown, Monitor, MonitorOff, RemoveFormatting, ChevronUp, Film, GripVertical, Image, Library, MonitorPlay, Music, Pause, Pencil, Play, Plus, Settings, Square, Volume2, VolumeX, X, type LucideIcon } from 'lucide-react';
 
 const icons = {
   settings: Settings,
@@ -21,6 +21,10 @@ const icons = {
   down: ChevronDown,
   close: X,
   capture: ScreenShare,
+  camera: Camera,
+  web: Globe,
+  phone: Smartphone,
+  ndi: Network,
   screen: Monitor,
   copy: Copy,
   more: Ellipsis,

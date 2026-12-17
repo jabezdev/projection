@@ -78,3 +78,10 @@ export const DEMO_SOURCES: CaptureSource[] = [
   { kind: 'screen', id: 'demo:screen-1', name: 'Display 1 (1920×1080)' },
   { kind: 'window', id: 'demo:window-1', name: 'Sermon notes (PowerPoint)' },
 ];
+
+export const DEMO_LIVE_SOURCES: CaptureSource[] = [
+  { kind: 'camera', id: '/dev/video0', name: 'Front of house camera' },
+  { kind: 'camera', id: '/dev/video2', name: 'Elgato Cam Link 4K' },
+  { kind: 'ndi', id: 'STAGE-PC (vMix)', name: 'STAGE-PC (vMix)' },
+  ...[1, 2, 3, 4].map(slot => ({ kind: 'phone' as const, id: `phone:${slot}`, name: `Sender ${slot} (waiting for a phone)` })),
+];

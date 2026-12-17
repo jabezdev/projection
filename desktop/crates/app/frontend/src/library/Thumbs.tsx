@@ -1,4 +1,5 @@
 import { Icon } from '../ui/Icons';
+import { KIND_ICON, KIND_NAME } from './liveSources';
 import type { MediaKind, SessionItem } from '../api/models';
 import { Background, SlidePreview } from '../song/SlidePreview';
 
@@ -20,6 +21,6 @@ export function ItemThumb({ item }: { item: SessionItem }) {
     return <div className="thumb"><Background path={slides[0] || ''} fit="contain" small/><span className="thumb-badge">{slides.length}</span></div>;
   }
   if (kind.kind === 'section') return <div className="thumb"><span className="thumb-tile"><small>Section</small></span></div>;
-  if (kind.kind === 'capture') return <div className="thumb"><span className="thumb-tile"><Icon name="capture"/><small>{kind.data.source.kind === 'window' ? 'Window' : 'Screen'}</small></span></div>;
+  if (kind.kind === 'capture') return <div className="thumb"><span className="thumb-tile"><Icon name={KIND_ICON[kind.data.source.kind]}/><small>{KIND_NAME[kind.data.source.kind]}</small></span></div>;
   return <MediaThumb kind={kind.kind} path={kind.data.path} small/>;
 }

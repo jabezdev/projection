@@ -2,6 +2,7 @@ import { memo, useId, useState, type CSSProperties, type KeyboardEvent } from 'r
 import type { MediaFile, ServiceItem, SessionItem } from '../../api/models';
 import { Icon, type IconName } from '../../ui/Icons';
 import { ItemThumb } from '../../library/Thumbs';
+import { KIND_ICON } from '../../library/liveSources';
 import { Background } from '../../song/SlidePreview';
 import { occurrences, sectionCode, sectionColor, sectionLabel } from '../../song/song';
 import { itemSummary, type cueStatus } from './rundown';
@@ -23,7 +24,7 @@ export default memo(function RundownItem({ item, source, media, active, busy, st
   const kind = item.kind;
   const title = item.title || 'Untitled item';
   const canExpand = kind.kind === 'text' || kind.kind === 'presentation';
-  const icon: IconName = source?.content.kind === 'scripture' ? 'bible' : item.song ? 'audio' : kind.kind === 'capture' ? 'capture' : kind.kind === 'audio' ? 'audio' : 'text';
+  const icon: IconName = source?.content.kind === 'scripture' ? 'bible' : item.song ? 'audio' : kind.kind === 'capture' ? KIND_ICON[kind.data.source.kind] : kind.kind === 'audio' ? 'audio' : 'text';
   const thumbnail = kind.kind === 'image' || kind.kind === 'video' || kind.kind === 'presentation';
   const parts = expanded && kind.kind === 'text' ? occurrences(item) : [];
   const dragProps = dragPropsFor(item.id, busy, handlers);

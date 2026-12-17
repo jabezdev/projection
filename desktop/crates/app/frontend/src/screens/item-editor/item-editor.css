@@ -54,3 +54,13 @@
 .item-editor-body > .item-notes-layout { padding-top: 0; }
 .item-editor-body[inert] { opacity: .6; }
 .item-editor-text, .item-notes textarea { width: 100%; padding: 8px 10px; border-radius: var(--radius); background: var(--bg-0); color: var(--fg-1); font-size: 14px; font-weight: 400; line-height: 1.6; resize: vertical; }
+.web-address { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; padding: 6px 8px; }
+.web-address input { padding: 7px 9px; background: var(--bg-0); color: var(--fg-1); font-size: 13px; }
+.web-address button { padding: 0 12px; background: var(--bg-4); color: var(--fg-1); font-size: 12px; font-weight: 600; }
+.web-address button:disabled { opacity: .5; }
+.web-address small { grid-column: 1 / -1; }
+.sender-link { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 12px; align-items: start; }
+.sender-qr { width: 132px; height: 132px; background: #fff; }
+.sender-qr svg { width: 100%; height: 100%; display: block; }
+.sender-link code { display: block; margin-top: 6px; overflow-wrap: anywhere; color: var(--fg-2); font-size: 11px; }
+.phone-fields .setting-check, .web-fields label { font-size: 13px; }

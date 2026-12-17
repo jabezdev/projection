@@ -54,7 +54,7 @@ export PATH="$tools/bin:$PATH"
 dlls="$desktop/crates/app/windows/ffmpeg"
 rm -rf "$dlls"
 mkdir -p "$dlls"
-for lib in avcodec avformat avutil swresample swscale; do
+for lib in avcodec avdevice avfilter avformat avutil swresample swscale; do
     cp "$FFMPEG_DIR"/bin/$lib-*.dll "$dlls/"
 done
 

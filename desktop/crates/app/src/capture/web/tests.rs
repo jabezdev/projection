@@ -15,8 +15,10 @@ impl Page for FakePage {
     }
 }
 
+type Opened = (String, String, (u32, u32));
+
 struct FakeHost {
-    opened: Mutex<Vec<(String, String, (u32, u32))>>,
+    opened: Mutex<Vec<Opened>>,
     log: Arc<Mutex<Vec<String>>>,
     fail: bool,
 }

@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { invoke } from '../../api/tauri';
+import { ITEM_NAME } from '../../library/liveSources';
 import type { MediaFile, Service, ServiceItem, ServiceTemplate, Song } from '../../api/models';
 import NewServiceDialog from './NewServiceDialog';
 import TemplatesDialog from './TemplatesDialog';
@@ -24,7 +25,7 @@ export function useTemplateFlows({ onCreated, onError }: Options): { dialogs: Re
     if (c.kind === 'song') return names.songs.find(s => s.id === c.songId)?.title ?? 'A song';
     if (c.kind === 'media') return names.media.find(m => m.id === c.mediaId)?.title ?? 'A media file';
     if (c.kind === 'text') return c.steps[0]?.split('\n')[0] || 'Text';
-    return c.kind === 'capture' ? 'Screen capture' : c.kind === 'presentation' ? 'Slides' : 'Item';
+    return c.kind === 'capture' ? (c.source ? ITEM_NAME[c.source.kind] : 'Live source') : c.kind === 'presentation' ? 'Slides' : 'Item';
   };
   const dialogs = <>
     {open?.kind === 'new' && <NewServiceDialog templates={templates} onClose={() => setOpen(null)} onEditTemplates={() => show({ kind: 'edit' })}

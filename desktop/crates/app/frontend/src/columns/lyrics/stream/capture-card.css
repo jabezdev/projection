@@ -24,3 +24,6 @@
 .source-list button:hover { background: var(--bg-4); }
 .source-list button span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 @container (max-width: 520px) { .capture-card, .image-card { grid-template-columns: minmax(0, 1fr); } .source-panel { box-shadow: inset 0 1px var(--seam); } .line-row.has-lane { grid-template-columns: minmax(0, 1fr) 96px; } }
+.page-controls { flex-wrap: wrap; }
+.mini-tile[aria-pressed=true] { box-shadow: 0 0 0 2px var(--select); }
+.mini-library > .web-address { padding: 6px 8px; box-shadow: inset 0 -1px var(--seam); }

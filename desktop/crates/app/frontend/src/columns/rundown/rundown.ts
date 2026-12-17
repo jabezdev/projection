@@ -1,4 +1,5 @@
 import type { ServiceItem, SessionItem } from '../../api/models';
+import { ITEM_NAME } from '../../library/liveSources';
 import type { DisplayMode } from '../../api/useEngine';
 
 export type RundownGroup = { section: SessionItem | null; items: SessionItem[] };
@@ -30,7 +31,7 @@ export function itemSummary(item: SessionItem, source?: ServiceItem): string[] {
     return [count(kind.data.steps.length, 'slide')];
   }
   if (kind.kind === 'presentation') return [count((kind.data.slides ?? [kind.data.path]).length, 'slide')];
-  if (kind.kind === 'capture') return [kind.data.source.kind === 'window' ? 'Window capture' : 'Screen capture'];
+  if (kind.kind === 'capture') return [ITEM_NAME[kind.data.source.kind]];
   if (kind.kind === 'video' || kind.kind === 'audio') return [kind.data.options?.looping ? `Looping ${kind.kind}` : kind.kind === 'video' ? 'Video' : 'Audio'];
   return [kind.kind === 'image' ? 'Image' : 'Section'];
 }
