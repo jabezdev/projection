@@ -10,10 +10,10 @@ use crate::audio::SessionAudio;
 use crate::frames::{FrameFormat, FrameQueue, Plane, VideoFrame, YuvMatrix};
 use crate::hwaccel::HwDecoder;
 
-mod alpha;
+pub(crate) mod alpha;
 mod audio;
 mod clip_end;
-mod packing;
+pub(crate) mod packing;
 mod video;
 mod worker;
 

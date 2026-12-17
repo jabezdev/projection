@@ -5,6 +5,7 @@ mod decoder;
 mod frames;
 pub mod hwaccel;
 mod poster;
+mod probe;
 pub mod profile;
 mod ring;
 mod session;
@@ -17,6 +18,7 @@ pub use clock::now_us;
 pub use decoder::{active_decoders, fit_within, Clip, MAX_FRAME, MAX_YUV_FRAME};
 pub use frames::{FrameFormat, FrameStats, Plane, VideoFrame, YuvMatrix};
 pub use poster::{poster, Poster};
+pub use probe::{has_encoder, probe, Probe};
 pub use session::{MediaSession, Phase, SessionOptions, SessionStatus};
 
 pub struct MediaEngine {

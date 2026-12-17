@@ -5,6 +5,7 @@ mod commands;
 mod engine_host;
 mod input;
 mod library;
+mod media_tools;
 mod output;
 mod remote;
 mod settings;

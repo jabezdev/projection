@@ -1,5 +1,6 @@
 mod history;
 mod media;
+mod media_jobs;
 use crate::output::displays;
 use crate::system::updates;
 mod missing_media;
@@ -15,6 +16,7 @@ mod watch_folders;
 
 pub use history::*;
 pub use media::*;
+pub use media_jobs::*;
 pub use missing_media::*;
 pub use pdf::*;
 pub use services::*;
@@ -141,6 +143,11 @@ pub fn handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static 
         add_watch_folder,
         remove_watch_folder,
         scan_watch_folders,
+        media_info,
+        start_media_job,
+        media_job_status,
+        cancel_media_job,
+        rotate_image,
         list_media,
         create_media,
         choose_media_file

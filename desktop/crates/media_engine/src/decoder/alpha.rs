@@ -1,7 +1,7 @@
 use ffmpeg_next as ffmpeg;
 use ffmpeg::codec::Id;
 
-pub(super) fn decoder_name(stream: &ffmpeg::format::stream::Stream) -> Option<&'static str> {
+pub(crate) fn decoder_name(stream: &ffmpeg::format::stream::Stream) -> Option<&'static str> {
     let name = match stream.parameters().id() {
         Id::VP9 => "libvpx-vp9",
         Id::VP8 => "libvpx",

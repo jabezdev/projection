@@ -6,7 +6,7 @@ use crate::frames::{FrameFormat, Plane, YuvMatrix};
 
 use super::*;
 
-pub(super) fn has_alpha(format: ffmpeg::format::Pixel) -> bool {
+pub(crate) fn has_alpha(format: ffmpeg::format::Pixel) -> bool {
     let descriptor = unsafe { ffmpeg::ffi::av_pix_fmt_desc_get(format.into()) };
     !descriptor.is_null() && unsafe { (*descriptor).flags } & ffmpeg::ffi::AV_PIX_FMT_FLAG_ALPHA as u64 != 0
 }

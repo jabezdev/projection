@@ -54,9 +54,10 @@ export PATH="$tools/bin:$PATH"
 dlls="$desktop/crates/app/windows/ffmpeg"
 rm -rf "$dlls"
 mkdir -p "$dlls"
-for lib in avcodec avformat avutil swresample swscale; do
+for lib in avcodec avformat avutil swresample swscale avfilter avdevice; do
     cp "$FFMPEG_DIR"/bin/$lib-*.dll "$dlls/"
 done
+cp "$FFMPEG_DIR/bin/ffmpeg.exe" "$dlls/"
 
 key_file="$HOME/.tauri/palto-updater.key"
 updater_config=()

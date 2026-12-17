@@ -101,3 +101,25 @@ fn hardware_decoding_plays_when_chosen_or_falls_back_to_software() {
     assert!(matches!(frame.format, FrameFormat::Nv12 | FrameFormat::I420), "hardware NV12 or the software fallback ({available:?}): {:?}", frame.format);
     assert!(shown.len() >= 8, "and keep playing: {shown:?}");
 }
+
+#[test]
+fn probing_reports_size_rate_codecs_and_length_without_decoding() {
+    let Some((av, _)) = fixtures() else { return };
+    let info = media_engine::probe(av.to_str().unwrap()).expect("probe");
+    assert_eq!((info.width, info.height), (320, 240));
+    assert!((info.fps - 30.0).abs() < 0.01, "fps {}", info.fps);
+    assert_eq!(info.video_codec.as_deref(), Some("h264"));
+    assert_eq!(info.audio_codec.as_deref(), Some("aac"));
+    assert!((3900..=4100).contains(&info.duration_ms.unwrap()));
+    assert!(!info.alpha);
+}
+
+#[test]
+fn probing_sees_transparency_in_webm_and_prores() {
+    let Some(webm) = alpha_fixture("alpha.webm", &["-c:v", "libvpx-vp9", "-pix_fmt", "yuva420p", "-auto-alt-ref", "0"]) else { return };
+    assert!(media_engine::probe(webm.to_str().unwrap()).unwrap().alpha);
+    let Some(mov) = alpha_fixture("alpha.mov", &["-c:v", "prores_ks", "-profile:v", "4444", "-pix_fmt", "yuva444p10le"]) else { return };
+    assert!(media_engine::probe(mov.to_str().unwrap()).unwrap().alpha);
+    let Some((_, video)) = fixtures() else { return };
+    assert!(!media_engine::probe(video.to_str().unwrap()).unwrap().alpha);
+}
