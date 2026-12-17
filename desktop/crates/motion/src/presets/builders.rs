@@ -48,6 +48,7 @@ pub fn text(id: &str, field: &str, size: f32, weight: u16) -> Layer {
         italic: false,
         color: Prop::Static(WHITE),
         align: TextAlign::Center,
+        vertical: TextVertical::Middle,
         line_height: 1.2,
         tracking: Prop::Static(0.0),
         box_width: Some(1600.0),
@@ -66,7 +67,7 @@ pub fn shape(id: &str, w: f32, h: f32, color: Color) -> Layer {
 }
 
 pub fn field(key: &str, label: &str, default: &str) -> FieldDef {
-    FieldDef { key: key.into(), label: label.into(), default: default.into() }
+    FieldDef { key: key.into(), label: label.into(), default: default.into(), fixed: false }
 }
 
 pub fn selector(basis: RangeBasis, shape: SelectorShape, offset: Prop<f32>) -> RangeSelector {

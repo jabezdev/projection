@@ -20,7 +20,7 @@ pub fn frame_kind(
     units: &dyn Fn(&str) -> Option<GlyphUnits>,
 ) -> LayerFrameKind {
     match &layer.kind {
-        LayerKind::Text { field, font, size, weight, italic, color, align, line_height, tracking, box_width } => {
+        LayerKind::Text { field, font, size, weight, italic, color, align, vertical, line_height, tracking, box_width } => {
             let style = TextStyle {
                 font: font.clone(),
                 size: *size,
@@ -28,6 +28,7 @@ pub fn frame_kind(
                 italic: *italic,
                 color: sample(color, t),
                 align: *align,
+                vertical: *vertical,
                 line_height: *line_height,
                 tracking: sample(tracking, t),
                 box_width: *box_width,
@@ -38,6 +39,6 @@ pub fn frame_kind(
         }
         LayerKind::Shape { path, fill } => LayerFrameKind::Shape { path: path.clone(), fill: sample(fill, t) },
         LayerKind::Solid { color, w, h } => LayerFrameKind::Solid { color: sample(color, t), w: *w, h: *h },
-        LayerKind::Image { src } => LayerFrameKind::Image { src: src.clone() },
+        LayerKind::Image { src, w, h, fit } => LayerFrameKind::Image { src: src.clone(), w: *w, h: *h, fit: *fit },
     }
 }

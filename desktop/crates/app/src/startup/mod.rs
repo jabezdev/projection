@@ -81,7 +81,7 @@ pub(crate) fn run(app: &mut tauri::App, channels: Channels) -> Result<(), Box<dy
         }
     };
     repo.seed_default_template(crate::now_ms())?;
-    let presets = motion::presets::all().into_iter().map(|m| protocol::model::Theme { id: m.id.clone(), name: m.name.clone(), motion: Some(m) }).collect();
+    let presets = motion::presets::all().into_iter().map(|m| protocol::model::Theme { id: m.id.clone(), name: m.name.clone(), motion: Some(m), layout: None }).collect();
     repo.seed_themes(presets, crate::now_ms())?;
     let bibles = Arc::new(bible::Bibles::new(Some(dir.join(crate::library::bibles::BIBLE_FOLDER))));
     repo.set_bibles(bibles.clone());

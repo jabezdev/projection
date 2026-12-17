@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 
-use motion::{Ease, Effect, FieldDef, Keyframe, Layer as MotionLayer, LayerKind, MotionTemplate, Prop, TextAlign};
+use motion::{Ease, Effect, FieldDef, Keyframe, Layer as MotionLayer, LayerKind, MotionTemplate, Prop, TextAlign, TextVertical};
 use protocol::model::{EmphasisCue, Theme, Author, AuthorRole, Change, Credits, Entry, ItemContent, MediaFile, MediaKind, Section, SectionKind, SectionPatch, Service, ServiceItem, ServiceTemplate, Song, SongItem, SongVersion};
 use protocol::sync::{Conflict, Push, RecordKind, SyncState, SyncStatus};
 use protocol::{
@@ -77,11 +77,11 @@ fn service(options: VideoOptions) -> Service {
 }
 
 fn theme() -> Theme {
-    let mut layer = MotionLayer::new("line", "Line", LayerKind::Text { field: "line".into(), font: "Geist".into(), size: 72.0, weight: 700, italic: false, color: Prop::Static([1.0, 1.0, 1.0, 1.0]), align: TextAlign::Center, line_height: 1.2, tracking: Prop::Static(0.0), box_width: Some(1600.0) });
+    let mut layer = MotionLayer::new("line", "Line", LayerKind::Text { field: "line".into(), font: "Geist".into(), size: 72.0, weight: 700, italic: false, color: Prop::Static([1.0, 1.0, 1.0, 1.0]), align: TextAlign::Center, vertical: TextVertical::Middle, line_height: 1.2, tracking: Prop::Static(0.0), box_width: Some(1600.0) });
     layer.transform.opacity = Prop::Animated(vec![Keyframe { t: 0.0, value: 0.0, ease: Ease::Linear }, Keyframe { t: 0.4, value: 1.0, ease: Ease::Bezier { out_x: 0.2, out_y: 0.0, in_x: 0.0, in_y: 1.0 } }]);
     layer.effects.push(Effect::Glow { radius: Prop::Static(12.0), intensity: Prop::Static(0.6), color: Prop::Static([1.0, 0.9, 0.5, 1.0]) });
-    let motion = MotionTemplate { id: "m1".into(), name: "Fade up".into(), duration_in: 0.4, duration_out: 0.3, fields: vec![FieldDef { key: "line".into(), label: "Line".into(), default: "Lyric".into() }], layers: vec![layer], ..Default::default() };
-    Theme { id: "theme1".into(), name: "Worship".into(), motion: Some(motion) }
+    let motion = MotionTemplate { id: "m1".into(), name: "Fade up".into(), duration_in: 0.4, duration_out: 0.3, fields: vec![FieldDef { key: "line".into(), label: "Line".into(), default: "Lyric".into(), fixed: false }], layers: vec![layer], ..Default::default() };
+    Theme { id: "theme1".into(), name: "Worship".into(), motion: Some(motion), layout: None }
 }
 
 fn sample(name: &str, ts_type: &str, value: impl Serialize) -> String {

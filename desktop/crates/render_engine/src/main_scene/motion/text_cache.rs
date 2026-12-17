@@ -76,7 +76,7 @@ impl TextCache {
 
     pub fn units_for(&mut self, fonts: &Fonts, template: &MotionTemplate, fields: &HashMap<String, String>, id: &str) -> Option<GlyphUnits> {
         let layer = template.layers.iter().find(|l| l.id == id)?;
-        let LayerKind::Text { field, font, size, weight, italic, align, line_height, box_width, .. } = &layer.kind else { return None };
+        let LayerKind::Text { field, font, size, weight, italic, align, vertical, line_height, box_width, .. } = &layer.kind else { return None };
         let text = fields.get(field).cloned().or_else(|| template.fields.iter().find(|f| &f.key == field).map(|f| f.default.clone())).unwrap_or_default();
         let style = MotionStyle {
             font: font.clone(),
@@ -85,6 +85,7 @@ impl TextCache {
             italic: *italic,
             color: [1.0; 4],
             align: *align,
+            vertical: *vertical,
             line_height: *line_height,
             tracking: 0.0,
             box_width: *box_width,

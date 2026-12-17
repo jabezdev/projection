@@ -13,6 +13,24 @@ pub enum TextAlign {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "camelCase")]
+pub enum TextVertical {
+    Top,
+    #[default]
+    Middle,
+    Bottom,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "camelCase")]
+pub enum ImageFit {
+    #[default]
+    Contain,
+    Cover,
+    Stretch,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "camelCase")]
 pub enum BlendMode {
     #[default]
     Normal,
@@ -77,6 +95,8 @@ pub enum LayerKind {
         color: Prop<Color>,
         #[serde(default)]
         align: TextAlign,
+        #[serde(default)]
+        vertical: TextVertical,
         #[serde(default = "line_height")]
         line_height: f32,
         #[serde(default)]
@@ -86,7 +106,15 @@ pub enum LayerKind {
     },
     Shape { path: ShapePath, fill: Prop<Color> },
     Solid { color: Prop<Color>, w: f32, h: f32 },
-    Image { src: String },
+    Image {
+        src: String,
+        #[serde(default)]
+        w: f32,
+        #[serde(default)]
+        h: f32,
+        #[serde(default)]
+        fit: ImageFit,
+    },
 }
 
 fn line_height() -> f32 {

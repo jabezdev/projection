@@ -298,7 +298,7 @@ fn a_freeze_holds_the_pictures_but_lets_stage_messages_through() {
 fn an_emphasis_graphic_shows_only_while_its_layer_and_the_live_picture_are_up() {
     use protocol::model::Theme;
     let template = motion::presets::all().into_iter().next().expect("a preset");
-    let themes = [Theme { id: "t".into(), name: "T".into(), motion: Some(template) }];
+    let themes = [Theme { id: "t".into(), name: "T".into(), motion: Some(template), layout: None }];
     let motion = protocol::MotionState { theme_id: Some("t".into()), cue_id: Some("c".into()), out_at_ms: Some(9), ..Default::default() };
     let mut program = ProgramState { motion, ..Default::default() };
     let config = OutputConfig::default();

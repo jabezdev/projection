@@ -19,6 +19,8 @@ pub struct FieldDef {
     pub label: String,
     #[serde(default)]
     pub default: String,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub fixed: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

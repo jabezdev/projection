@@ -13,7 +13,7 @@ fn staged() -> Harness {
     h.items()[0].song = Some(LiveSong { song_id: "s".into(), version_id: "v1".into(), sections: Vec::new(), title: "Song".into(), credits: Default::default(), cues: vec![cue("holy", None), cue("amen", Some(2_000))], look: None });
     h.load();
     let motion = MotionTemplate { id: "m".into(), name: "m".into(), duration_in: 0.5, duration_out: 0.5, ..MotionTemplate::default() };
-    h.send(EngineCommand::SaveTheme { theme: Theme { id: "t".into(), name: "T".into(), motion: Some(motion) } });
+    h.send(EngineCommand::SaveTheme { theme: Theme { id: "t".into(), name: "T".into(), motion: Some(motion), layout: None } });
     h
 }
 
@@ -110,7 +110,7 @@ fn an_automatic_cue_fires_when_its_slide_goes_live_and_stays_put_on_repeat() {
     h.items()[0].song = Some(LiveSong { song_id: "s".into(), version_id: "v1".into(), sections: Vec::new(), title: "Song".into(), credits: Default::default(), cues: vec![auto], look: None });
     h.load();
     let motion_template = MotionTemplate { id: "m".into(), name: "m".into(), duration_in: 0.5, duration_out: 0.5, ..MotionTemplate::default() };
-    h.send(EngineCommand::SaveTheme { theme: Theme { id: "t".into(), name: "T".into(), motion: Some(motion_template) } });
+    h.send(EngineCommand::SaveTheme { theme: Theme { id: "t".into(), name: "T".into(), motion: Some(motion_template), layout: None } });
     h.send(EngineCommand::Cue { item_id: "10".into(), index: 0 });
     assert_eq!(motion(&h).cue_id, None);
     h.send(EngineCommand::Cue { item_id: "10".into(), index: 1 });
@@ -129,7 +129,7 @@ fn an_effect_sets_the_intro_length_used_for_auto_out() {
     h.items()[0].song = Some(LiveSong { song_id: "s".into(), version_id: "v1".into(), sections: Vec::new(), title: "Song".into(), credits: Default::default(), cues: vec![timed], look: None });
     h.load();
     let motion_template = MotionTemplate { id: "m".into(), name: "m".into(), duration_in: 0.5, duration_out: 0.5, ..MotionTemplate::default() };
-    h.send(EngineCommand::SaveTheme { theme: Theme { id: "t".into(), name: "T".into(), motion: Some(motion_template) } });
+    h.send(EngineCommand::SaveTheme { theme: Theme { id: "t".into(), name: "T".into(), motion: Some(motion_template), layout: None } });
     show(&mut h, "amen");
     assert_eq!(motion(&h).out_at_ms, Some(h.now_ms + 200 + 1_000));
 }

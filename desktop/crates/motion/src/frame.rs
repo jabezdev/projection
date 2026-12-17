@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use crate::model::{BlendMode, Color, MatteMode, ShapePath, TextAlign, Vec2};
+use crate::model::{BlendMode, Color, ImageFit, MatteMode, ShapePath, TextAlign, TextVertical, Vec2};
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "camelCase")]
@@ -54,7 +54,7 @@ pub enum LayerFrameKind {
     Text { text: String, style: TextStyle, glyphs: Vec<GlyphState> },
     Shape { path: ShapePath, fill: Color },
     Solid { color: Color, w: f32, h: f32 },
-    Image { src: String },
+    Image { src: String, w: f32, h: f32, fit: ImageFit },
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -66,6 +66,8 @@ pub struct TextStyle {
     pub italic: bool,
     pub color: Color,
     pub align: TextAlign,
+    #[serde(default)]
+    pub vertical: TextVertical,
     pub line_height: f32,
     pub tracking: f32,
     pub box_width: Option<f32>,

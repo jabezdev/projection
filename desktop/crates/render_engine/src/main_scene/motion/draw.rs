@@ -91,7 +91,12 @@ fn text_origin(layout: &crate::text::TextLayout, style: &motion::TextStyle) -> [
         motion::TextAlign::Center => width * 0.5,
         motion::TextAlign::Right => width,
     };
-    [x, layout.height * 0.5]
+    let y = match style.vertical {
+        motion::TextVertical::Top => 0.0,
+        motion::TextVertical::Middle => layout.height * 0.5,
+        motion::TextVertical::Bottom => layout.height,
+    };
+    [x, y]
 }
 
 fn origin_shift(xf: &Affine2, [dx, dy]: [f32; 2]) -> Affine2 {
