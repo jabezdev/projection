@@ -1,0 +1,17 @@
+[package]
+name = "interchange"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+protocol = { path = "../protocol" }
+core_engine = { path = "../core_engine" }
+motion = { path = "../motion" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+anyhow = { workspace = true }
+rusqlite = { workspace = true }
+quick-xml = "0.42"
+zip = { version = "9.0.5", default-features = false, features = ["deflate-flate2"] }
+sha2 = "0.10"
+base64 = "0.22"

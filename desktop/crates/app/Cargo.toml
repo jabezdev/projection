@@ -8,6 +8,7 @@ tauri-build = { workspace = true }
 
 [dependencies]
 core_engine = { path = "../core_engine" }
+interchange = { path = "../interchange" }
 network_server = { path = "../network_server" }
 persistence = { path = "../persistence" }
 motion = { path = "../motion" }
