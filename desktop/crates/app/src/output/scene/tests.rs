@@ -73,9 +73,11 @@ fn repeated_parts_are_separate_groups_and_the_active_line_follows_the_step() {
     let program = ProgramState { active_item_id: Some("1".into()), active_step_index: Some(3), ..Default::default() };
     let scene = confidence_scene(&OutputConfig::default(), &program, Some(&project), None);
     let codes: Vec<_> = scene.groups.iter().map(|g| g.code.as_str()).collect();
-    assert_eq!(codes, ["V1", "C1", "V1", "video"]);
+    assert_eq!(codes, ["V1", "C1", "V1", "Video"]);
     assert_eq!(scene.active, Some((2, 0)), "step 3 is the second verse occurrence");
-    assert_eq!(scene.groups[3].lines, ["video"]);
+    assert_eq!(scene.groups[3].lines, ["Video"]);
+    assert!(scene.groups[3].media && !scene.groups[0].media);
+    assert!(scene.groups[..3].iter().all(|g| g.item == "1"));
 }
 
 #[test]

@@ -33,12 +33,15 @@ impl PixelFrame for StillFrame {
 const VIDEO: VideoKey = VideoKey::Session(1);
 
 fn group(key: &str, code: &str, title: &str, color: &str, lines: &[&str]) -> ConfidenceGroup {
+    let item = key.split('-').next().unwrap_or(key);
     ConfidenceGroup {
         key: key.into(),
+        item: item.into(),
         code: code.into(),
         title: title.into(),
         color: css_color(color, [1.0; 4]),
         lines: lines.iter().map(|l| l.to_string()).collect(),
+        media: !key.contains('-'),
     }
 }
 
@@ -98,8 +101,10 @@ fn scene(name: &str) -> Scene {
                 group("1-1", "C1", "Amazing Grace", "#e76774", &["My chains are gone\nI have been set free", "My God my Savior has ransomed me"]),
                 group("1-2", "BR1", "Amazing Grace", "#aa84df", &["The Lord has promised good to me"]),
                 group("1-3", "C1", "Amazing Grace", "#e76774", &["My chains are gone\nI have been set free", "My God my Savior has ransomed me"]),
-                group("2", "video", "Announcements", "#7d9baf", &["Announcements"]),
-                group("3", "Slides", "presentation", "#7d9baf", &["presentation"]),
+                group("2", "Video", "Announcements", "#7d9baf", &["Announcements"]),
+                group("3-0", "V1", "Cornerstone", "#4f91e8", &["My hope is built on nothing less\nThan Jesus' blood and righteousness"]),
+                group("3-1", "C1", "Cornerstone", "#e76774", &["Christ alone, cornerstone\nWeak made strong in the Saviour's love"]),
+                group("4", "Slides", "Sermon notes", "#7d9baf", &["Sermon notes"]),
             ],
             active: Some((1, 1)),
             size: 4.0,
@@ -140,6 +145,14 @@ fn scene(name: &str) -> Scene {
             transition_ms: 0.0,
             ..Default::default()
         }),
+        "conf-first" => match scene("conf-default") {
+            Scene::Confidence(c) => Scene::Confidence(ConfidenceScene { active: Some((5, 0)), stage: StageOverlay { message: String::new(), timer: Some(StageClock { remaining_ms: 12 * 60_000, ends_at_ms: Some(std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis() as i64) + 12 * 60_000 + 500) }) }, ..c }),
+            other => other,
+        },
+        "conf-bare" => match scene("conf-default") {
+            Scene::Confidence(c) => Scene::Confidence(ConfidenceScene { style: render_engine::ConfidenceStyle { clock: false, tape: false, titles: false, caps: true, ..Default::default() }, ..c }),
+            other => other,
+        },
         "conf-waiting" => Scene::Confidence(ConfidenceScene { size: 4.0, transition_ms: 250.0, ..Default::default() }),
         other => panic!("unknown scene {other}"),
     }

@@ -17,8 +17,9 @@ export type OutputConfig = {
   textOutline: boolean; outlineWidth: number; outlineColor: string;
   textGlow: boolean; glowSize: number; glowColor: string; glowOpacity: number;
   shaderColorA: string; shaderColorB: string; shaderSpeed: number; shaderAnimate: boolean;
-  confidenceSize: number; confidenceFont: string; confidenceLineHeight: number; confidenceCaps: boolean;
-  confidenceClock: boolean; confidenceTape: boolean; confidenceTransition: number;
+  confidenceSize: number; confidenceFont: string; confidenceLineHeight: number; confidenceWeight: number; confidenceCaps: boolean;
+  confidenceFocus: number; confidenceTitles: boolean;
+  confidenceClock: boolean; confidenceClock24h: boolean; confidenceTape: boolean; confidenceTimerWarn: number; confidenceTransition: number;
   logoPath: string;
   bibleLooks: Look[];
   looks: Look[];
@@ -32,8 +33,9 @@ export const defaultOutputConfig: OutputConfig = {
   textOutline: false, outlineWidth: 3, outlineColor: '#000000',
   textGlow: false, glowSize: 12, glowColor: '#ffffff', glowOpacity: 60,
   shaderColorA: '#14213d', shaderColorB: '#47c6bd', shaderSpeed: 1, shaderAnimate: true,
-  confidenceSize: 4, confidenceFont: 'Geist', confidenceLineHeight: 1.35, confidenceCaps: false,
-  confidenceClock: true, confidenceTape: true, confidenceTransition: 250,
+  confidenceSize: 4, confidenceFont: 'Geist', confidenceLineHeight: 1.35, confidenceWeight: 600, confidenceCaps: false,
+  confidenceFocus: 35, confidenceTitles: true,
+  confidenceClock: true, confidenceClock24h: true, confidenceTape: true, confidenceTimerWarn: 2, confidenceTransition: 250,
   logoPath: '',
   bibleLooks: [
     { id: 'bible-lower-third', name: 'Lower third', changes: { vertical: 'bottom', align: 'left', size: '3.6', weight: '600', marginX: '6', marginY: '6', lineHeight: '1.3', boxColor: '#000000', boxOpacity: '70' } },

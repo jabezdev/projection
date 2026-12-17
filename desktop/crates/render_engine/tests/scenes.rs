@@ -176,7 +176,7 @@ fn a_video_layer_appears_only_with_its_first_frame() {
 #[test]
 fn confidence_video_replaces_the_teleprompter_once_ready() {
     let Some(mut capture) = capture(OutputRole::Confidence) else { return };
-    let group = ConfidenceGroup { key: "1".into(), code: "V1".into(), title: "Song".into(), color: [0.3, 0.5, 0.9, 1.0], lines: vec!["line".into()] };
+    let group = ConfidenceGroup { key: "1".into(), code: "V1".into(), title: "Song".into(), color: [0.3, 0.5, 0.9, 1.0], lines: vec!["line".into()], ..Default::default() };
     let teleprompter = ConfidenceScene { stage: Default::default(), groups: vec![group], active: Some((0, 0)), size: 4.0, media: None, transition_ms: 200.0, style: Default::default() };
     let t0 = Instant::now();
     capture.set_scene(Scene::Confidence(teleprompter.clone()), t0);
@@ -220,6 +220,7 @@ fn long_service_layout_time() {
             title: "A long song title for the tape".into(),
             color: [0.3, 0.5, 0.9, 1.0],
             lines: (0..6).map(|l| format!("Line {l} of part {i} with enough words to wrap sometimes\nand a second line")).collect(),
+            ..Default::default()
         })
         .collect();
     let t0 = Instant::now();

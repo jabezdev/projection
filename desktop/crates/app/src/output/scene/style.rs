@@ -83,8 +83,13 @@ pub fn confidence_style(config: &OutputConfig) -> ConfidenceStyle {
     ConfidenceStyle {
         font: config.confidence_font.clone(),
         line_height: config.confidence_line_height as f32,
+        weight: config.confidence_weight.clamp(100.0, 900.0) as u16,
         caps: config.confidence_caps,
+        focus: (config.confidence_focus as f32 / 100.0).clamp(0.1, 0.9),
+        titles: config.confidence_titles,
         clock: config.confidence_clock,
+        clock_24h: config.confidence_clock24h,
         tape: config.confidence_tape,
+        timer_warn_ms: (config.confidence_timer_warn.max(0.0) * 60_000.0) as i64,
     }
 }

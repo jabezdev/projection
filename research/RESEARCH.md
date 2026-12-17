@@ -71,3 +71,7 @@ Unverified names to check before adding rows: SongPro, Lumen, Visual Worship, Wo
 
 - [decisions/](decisions/README.md): design decisions by area, from tech stack to remotes, with the options each product takes and how it builds them.
 - [features/](features/README.md): one file per feature (257) listing every product that has it and how, built from all 115 product files. Progress was tracked in `features/_tracker.md`.
+
+## Phase 4: grouping (2026-12-18)
+
+The features PALTO does not have yet are grouped in `../ROADMAP.md`, foundations first, then related features together.

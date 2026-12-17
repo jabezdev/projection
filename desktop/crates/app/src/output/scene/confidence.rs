@@ -8,18 +8,22 @@ use render_engine::{
 use super::*;
 
 pub fn confidence_sample_scene(config: &OutputConfig) -> ConfidenceScene {
-    let group = |key: &str, code: &str, color: &str, lines: &[&str]| ConfidenceGroup {
-        key: key.into(),
+    let group = |item: &str, code: &str, title: &str, color: &str, lines: &[&str]| ConfidenceGroup {
+        key: format!("{item}-{code}"),
+        item: item.into(),
         code: code.into(),
-        title: "Your Love Never Fails".into(),
+        title: title.into(),
         color: css_color(color, [1.0; 4]),
         lines: lines.iter().map(|l| l.to_string()).collect(),
+        media: false,
     };
     ConfidenceScene {
         groups: vec![
-            group("v1", "V1", "#4f91e8", &["Nothing can separate\nEven if I ran away", "Your love never fails"]),
-            group("c1", "C1", "#e76774", &["Your love never fails\nIt never gives up", "It never runs out on me"]),
-            group("b1", "BR1", "#aa84df", &["You make all things work together for my good"]),
+            group("1", "V1", "Your Love Never Fails", "#4f91e8", &["Nothing can separate\nEven if I ran away", "Your love never fails"]),
+            group("1", "C1", "Your Love Never Fails", "#e76774", &["Your love never fails\nIt never gives up", "It never runs out on me"]),
+            group("1", "BR1", "Your Love Never Fails", "#aa84df", &["You make all things work together for my good"]),
+            ConfidenceGroup { media: true, ..group("2", "Video", "Announcements", NON_SONG_COLOR, &["Announcements"]) },
+            group("3", "V1", "Goodness of God", "#4f91e8", &["I love You, Lord\nFor Your mercy never fails me"]),
         ],
         active: Some((1, 0)),
         size: config.confidence_size as f32,
@@ -30,41 +34,35 @@ pub fn confidence_sample_scene(config: &OutputConfig) -> ConfidenceScene {
     }
 }
 
-
 pub fn confidence_groups(service: Option<&LiveService>) -> Vec<(String, usize, ConfidenceGroup)> {
     let mut groups = Vec::new();
     for item in service.map(|s| s.items.as_slice()).unwrap_or_default() {
         let title = item.title.clone().filter(|t| !t.is_empty());
-        let (kind, steps) = match &item.kind {
-            SessionItemKind::Text { steps, .. } => ("text", steps),
-            SessionItemKind::Image { .. } => ("image", &Vec::new()),
-            SessionItemKind::Video { .. } => ("video", &Vec::new()),
-            SessionItemKind::Audio { .. } => ("audio", &Vec::new()),
-            SessionItemKind::Presentation { .. } => ("presentation", &Vec::new()),
-            SessionItemKind::Capture { .. } => ("capture", &Vec::new()),
+        let (code, steps) = match &item.kind {
+            SessionItemKind::Text { steps, .. } => ("Text", steps),
+            SessionItemKind::Image { .. } => ("Image", &Vec::new()),
+            SessionItemKind::Video { .. } => ("Video", &Vec::new()),
+            SessionItemKind::Audio { .. } => ("Audio", &Vec::new()),
+            SessionItemKind::Presentation { .. } => ("Slides", &Vec::new()),
+            SessionItemKind::Capture { .. } => ("Capture", &Vec::new()),
             SessionItemKind::Section {} => continue,
         };
-        if kind != "text" {
-            let label = title.clone().unwrap_or_else(|| kind.to_string());
-            groups.push((
-                item.id.clone(),
-                0,
-                ConfidenceGroup {
-                    key: item.id.clone(),
-                    code: if kind == "presentation" { "Slides".into() } else { kind.into() },
-                    title: label.clone(),
-                    color: css_color(NON_SONG_COLOR, [1.0; 4]),
-                    lines: vec![label],
-                },
-            ));
+        let plain = |code: &str, lines: Vec<String>, media: bool| ConfidenceGroup {
+            key: item.id.clone(),
+            item: item.id.clone(),
+            code: code.into(),
+            title: title.clone().unwrap_or_default(),
+            color: css_color(NON_SONG_COLOR, [1.0; 4]),
+            lines,
+            media,
+        };
+        if code != "Text" {
+            let label = title.clone().unwrap_or_else(|| code.to_string());
+            groups.push((item.id.clone(), 0, ConfidenceGroup { title: label.clone(), ..plain(code, vec![label], true) }));
             continue;
         }
         let Some(song) = &item.song else {
-            groups.push((
-                item.id.clone(),
-                0,
-                ConfidenceGroup { key: item.id.clone(), code: "Text".into(), title: title.clone().unwrap_or_default(), color: css_color(NON_SONG_COLOR, [1.0; 4]), lines: steps.clone() },
-            ));
+            groups.push((item.id.clone(), 0, plain(code, steps.clone(), false)));
             continue;
         };
         let mut first_step = 0;
@@ -76,9 +74,9 @@ pub fn confidence_groups(service: Option<&LiveService>) -> Vec<(String, usize, C
                 ConfidenceGroup {
                     key: format!("{}-{occurrence}", item.id),
                     code: section.code(),
-                    title: title.clone().unwrap_or_default(),
                     color: css_color(section.color(), [1.0; 4]),
                     lines: lines.clone(),
+                    ..plain("", Vec::new(), false)
                 },
             ));
             first_step += lines.len();

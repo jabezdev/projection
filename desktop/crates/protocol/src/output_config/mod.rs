@@ -109,9 +109,14 @@ pub struct OutputConfig {
     pub confidence_size: f64,
     pub confidence_font: String,
     pub confidence_line_height: f64,
+    pub confidence_weight: f64,
     pub confidence_caps: bool,
+    pub confidence_focus: f64,
+    pub confidence_titles: bool,
     pub confidence_clock: bool,
+    pub confidence_clock24h: bool,
     pub confidence_tape: bool,
+    pub confidence_timer_warn: f64,
     pub confidence_transition: f64,
     pub logo_path: String,
     pub bible_looks: Vec<crate::model::Look>,
@@ -166,9 +171,14 @@ impl Default for OutputConfig {
             confidence_size: 4.0,
             confidence_font: "Geist".into(),
             confidence_line_height: 1.35,
+            confidence_weight: 600.0,
             confidence_caps: false,
+            confidence_focus: 35.0,
+            confidence_titles: true,
             confidence_clock: true,
+            confidence_clock24h: true,
             confidence_tape: true,
+            confidence_timer_warn: 2.0,
             confidence_transition: 250.0,
             logo_path: String::new(),
             bible_looks: crate::default_bible_looks(),
@@ -188,7 +198,8 @@ impl OutputConfig {
             ("shadowSize", self.shadow_size), ("shadowOffsetX", self.shadow_offset_x), ("shadowOffsetY", self.shadow_offset_y),
             ("shadowOpacity", self.shadow_opacity), ("outlineWidth", self.outline_width), ("glowSize", self.glow_size),
             ("glowOpacity", self.glow_opacity), ("shaderSpeed", self.shader_speed), ("confidenceLineHeight", self.confidence_line_height),
-            ("confidenceTransition", self.confidence_transition),
+            ("confidenceTransition", self.confidence_transition), ("confidenceWeight", self.confidence_weight),
+            ("confidenceFocus", self.confidence_focus), ("confidenceTimerWarn", self.confidence_timer_warn),
         ];
         for (name, value) in finite {
             if !value.is_finite() {
@@ -201,7 +212,7 @@ impl OutputConfig {
         if [self.box_opacity, self.shadow_opacity, self.glow_opacity].iter().any(|o| !(0.0..=100.0).contains(o)) {
             return Err("Opacity must be between 0 and 100".into());
         }
-        if [self.transition, self.confidence_transition, self.border, self.shadow_size, self.outline_width, self.glow_size].iter().any(|v| *v < 0.0) {
+        if [self.transition, self.confidence_transition, self.confidence_timer_warn, self.border, self.shadow_size, self.outline_width, self.glow_size].iter().any(|v| *v < 0.0) {
             return Err("Transitions, borders and effect sizes cannot be negative".into());
         }
         if self.shader_speed <= 0.0 {
