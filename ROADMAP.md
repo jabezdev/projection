@@ -31,7 +31,7 @@ Built: one data model shared with Convex (song versions, service-only variations
 ## Features
 
 - [ ] **10. Song library and editing.** Typo-tolerant search that lands on a line, tags, song numbers, metadata and bulk edit, duplicate finder, text and structured editors, edit while live, spell check, auto-capitalise, section jump keys, bundled songs, online lyrics search.
-- [ ] **11. Copyright and reporting.** Copyright line on slides, song usage, CCLI reporting.
+- [x] **11. Copyright and reporting.** Built on branch `group-11-copyright`: copyright line on slides, song usage log, CCLI report as CSV (see `BRANCH.md`).
 - [ ] **12. Chords and musicians** (after 5). Chords, transpose, per-device transpose, capo, Nashville numbers, chord sheets, metronome, multitracks, sheet music.
 - [ ] **13. Stage screen** (after 4). Stage layout editor, count-up and count-to-time timers, clocks, stage on phones, speaker notes and next slide for presentations.
 - [ ] **14. Audience messages and overlays** (after 1). Nursery calls, tickers, persistent overlays, announcement loops, signage.

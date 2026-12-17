@@ -47,6 +47,7 @@
 @import "../screens/item-editor/item-editor.css";
 @import "../screens/presentation/presentation.css";
 @import "../screens/settings/settings.css";
+@import "../screens/settings/usage/usage.css";
 @import "../modals/bible/bible.css";
 @import "../modals/quick-search/quick-search.css";
 @import "../modals/templates/templates.css";

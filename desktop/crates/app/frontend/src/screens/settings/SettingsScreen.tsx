@@ -7,6 +7,8 @@ import { defaultOutputConfig, type OutputConfig } from '../../output/outputState
 import ProjectionTab from './output/ProjectionTab';
 import ConfidenceTab from './output/ConfidenceTab';
 import BackgroundsTab from './output/BackgroundsTab';
+import CopyrightTab from './copyright/CopyrightTab';
+import SongUsageTab from './usage/SongUsageTab';
 import SystemSettings from './system/SystemSettings';
 import ControlsSettings from './ControlsSettings';
 import RemoteSettings from './RemoteSettings';
@@ -14,7 +16,7 @@ import BibleSettings from './BibleSettings';
 import SyncSettings from './sync/SyncSettings';
 import AboutSettings from './AboutSettings';
 
-const TABS: [string, string][] = [['projection', 'Projection'], ['confidence', 'Confidence'], ['backgrounds', 'Logo & backgrounds'], ['system', 'System'], ['controls', 'Controls'], ['remote', 'Remote'], ['bible', 'Bible'], ['sync', 'Cloud sync'], ['about', 'About']];
+const TABS: [string, string][] = [['projection', 'Projection'], ['confidence', 'Confidence'], ['backgrounds', 'Logo & backgrounds'], ['copyright', 'Copyright'], ['usage', 'Song usage'], ['system', 'System'], ['controls', 'Controls'], ['remote', 'Remote'], ['bible', 'Bible'], ['sync', 'Cloud sync'], ['about', 'About']];
 const FONTS = ['Geist', 'Arial', 'Verdana', 'Tahoma', 'Segoe UI', 'Georgia', 'Times New Roman', 'Trebuchet MS', 'Impact', 'sans-serif', 'serif', 'monospace'];
 
 type Props = { config: OutputConfig; onChange: (config: OutputConfig) => Promise<void>; bindings: InputBindings | null; initialTab?: string; onClose: () => void };
@@ -33,6 +35,8 @@ export default function SettingsScreen({ config, onChange, bindings, initialTab,
     {tab === 'projection' && <ProjectionTab config={config} update={update} onReset={reset}/>}
     {tab === 'confidence' && <ConfidenceTab config={config} update={update} onReset={reset}/>}
     {tab === 'backgrounds' && <BackgroundsTab config={config} update={update} onReset={reset} onError={setError}/>}
+    {tab === 'copyright' && <CopyrightTab config={config} update={update} onReset={reset}/>}
+    {tab === 'usage' && <div className="settings-body settings-single"><SongUsageTab config={config} update={update}/></div>}
     {tab === 'system' && <div className="settings-body settings-single"><div className="settings-fields">{isTauri() ? <SystemSettings onError={setError}/> : <p>System settings are available in the desktop app.</p>}</div></div>}
     {tab === 'controls' && <div className="settings-body settings-single"><ControlsSettings bindings={bindings}/></div>}
     {tab === 'remote' && <div className="settings-body settings-single"><RemoteSettings/></div>}

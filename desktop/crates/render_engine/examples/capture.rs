@@ -49,6 +49,13 @@ fn scene(name: &str) -> Scene {
     let text = "Amazing grace how sweet the sound\nThat saved a wretch like me".to_string();
     match name {
         "proj-default" => Scene::Main(MainScene { text, transition_ms: 250.0, ..Default::default() }),
+        "proj-credit" => Scene::Main(MainScene {
+            text,
+            credit: "John Newton, Edwin Excell. Public Domain. CCLI Song #22025. CCLI License #123456.".into(),
+            background: Some(MediaLayer { source: MediaSource::Image(gradient_png()), fit: render_engine::Fit::Cover }),
+            transition_ms: 250.0,
+            ..Default::default()
+        }),
         "proj-styled" => Scene::Main(MainScene {
             text,
             transition_ms: 250.0,

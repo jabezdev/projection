@@ -24,6 +24,8 @@ export type OutputConfig = {
   bibleLooks: Look[];
   looks: Look[];
   defaultLook: string;
+  creditShow: 'off' | 'first' | 'last' | 'all'; creditTitle: boolean; creditAuthors: boolean; creditCcli: boolean; creditLicense: boolean;
+  creditSize: number; creditOpacity: number; creditTop: boolean; churchLicense: string; logSongUsage: boolean;
 };
 export const defaultOutputConfig: OutputConfig = {
   font: 'Geist', size: 6, weight: 800, italic: false, caps: false, color: '#ffffff', align: 'center', vertical: 'bottom',
@@ -52,6 +54,8 @@ export const defaultOutputConfig: OutputConfig = {
     { id: 'outlined', name: 'Outlined', changes: { textOutline: 'true', outlineWidth: '4', caps: 'true' } },
   ],
   defaultLook: 'standard',
+  creditShow: 'first', creditTitle: false, creditAuthors: true, creditCcli: true, creditLicense: true,
+  creditSize: 1.7, creditOpacity: 85, creditTop: false, churchLicense: '', logSongUsage: true,
 };
 export const shaderPresets = [{ name: 'gradient', title: 'Gradient (animated)' }, { name: 'aurora', title: 'Aurora (animated)' }, { name: 'bokeh', title: 'Bokeh lights (animated)' }] as const;
 const prefix = 'magi.output.';

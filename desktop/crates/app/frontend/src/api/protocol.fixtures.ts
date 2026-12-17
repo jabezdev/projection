@@ -1383,7 +1383,17 @@ export const outputConfig = {
       }
     }
   ],
-  "defaultLook": "standard"
+  "defaultLook": "standard",
+  "creditShow": "first",
+  "creditTitle": false,
+  "creditAuthors": true,
+  "creditCcli": true,
+  "creditLicense": true,
+  "creditSize": 1.7,
+  "creditOpacity": 85.0,
+  "creditTop": false,
+  "churchLicense": "",
+  "logSongUsage": true
 } satisfies OutputConfig;
 export const inputBindings = {
   "version": 3,
