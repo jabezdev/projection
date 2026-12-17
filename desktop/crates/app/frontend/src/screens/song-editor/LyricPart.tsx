@@ -27,7 +27,7 @@ export default function LyricPart({ part, active, onLyrics, onColor, onName, onC
         <button className="icon-button" aria-label={`Delete ${label}`} onClick={onDelete}><Icon name="close"/></button>
       </span>
     </header>
-    <textarea ref={input} id={`lyrics-${part.id}`} aria-label={`${label} lyrics`} rows={3} placeholder={'Lines on the same slide\nstay together.\n\nA blank line starts the next slide.'} value={part.lyrics}
+    <textarea ref={input} spellCheck id={`lyrics-${part.id}`} aria-label={`${label} lyrics`} rows={3} placeholder={'Lines on the same slide\nstay together.\n\nA blank line starts the next slide.'} value={part.lyrics}
       onChange={e => { onLyrics(e.target.value); onCaret(slideAtCaret(e.target.value, e.target.selectionStart)); }} onSelect={caret} onFocus={caret} onClick={caret} onKeyUp={caret}/>
   </article>;
 }

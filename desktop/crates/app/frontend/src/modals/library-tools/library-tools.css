@@ -1,0 +1,31 @@
+.library-tool { width: min(1320px, 100%); height: min(860px, 94dvh); display: flex; flex-direction: column; overflow: hidden; background: var(--bg-2); box-shadow: 0 24px 60px #000c; }
+.library-tool > * { flex-shrink: 0; }
+.library-tool-head { display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 16px; background: var(--bg-3); box-shadow: 0 1px 0 var(--seam); }
+.library-tool-head h2 { margin: 0 6px 0 0; font-size: 18px; font-weight: 600; }
+.library-tool-head input { width: min(320px, 100%); padding: 7px 10px; background: var(--bg-0); font-size: 13px; }
+.library-tool-head small { color: var(--fg-3); font-size: 12px; }
+.library-tool-head .seam-row button, .library-problems button { padding: 0 12px; background: var(--bg-4); color: var(--fg-2); font-size: 12px; font-weight: 600; }
+.library-tool-head .seam-row button[aria-selected=true], .library-problems button[aria-pressed=true] { background: var(--select); color: var(--select-ink); }
+.library-tool-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 16px; background: var(--bg-3); box-shadow: 0 1px 0 var(--seam); }
+.library-tool-bar input, .library-tool-bar select { padding: 6px 8px; background: var(--bg-0); font-size: 13px; }
+.library-tool-bar input.narrow { width: 58px; }
+.library-tool-scroll { flex: 1 1 auto; min-height: 0; overflow: auto; }
+.library-tool table { border-collapse: separate; border-spacing: 0; width: max-content; min-width: 100%; font-size: 13px; }
+.library-tool th { position: sticky; top: 0; z-index: 1; padding: 7px 8px; background: var(--bg-3); color: var(--fg-3); font-size: 11px; font-weight: 600; letter-spacing: .05em; text-align: left; text-transform: uppercase; box-shadow: 0 1px 0 var(--seam); }
+.library-tool td { padding: 0; min-width: 150px; background: var(--bg-2); box-shadow: 0 1px 0 var(--seam), 1px 0 0 var(--seam); }
+.library-tool td.narrow { min-width: 78px; }
+.library-tool td:first-child, .library-tool th:first-child { min-width: 36px; padding: 0 10px; }
+.library-tool td input:not([type=checkbox]) { width: 100%; box-sizing: border-box; padding: 7px 8px; background: transparent; font-size: 13px; }
+.library-tool td input:not([type=checkbox]):focus { background: var(--bg-0); }
+.library-tool tr.is-changed td { background: var(--bg-4); box-shadow: 0 1px 0 var(--seam), 1px 0 0 var(--seam), inset 0 0 0 1px var(--select); }
+.library-tool-more { display: block; width: 100%; min-height: 36px; background: var(--bg-3); color: var(--fg-2); }
+.library-tool-foot { padding: 8px 16px; background: var(--bg-3); color: var(--fg-3); font-size: 12px; box-shadow: 0 -1px 0 var(--seam); }
+.library-problems { position: sticky; top: 0; z-index: 1; flex-wrap: wrap; }
+.duplicate-group { margin: 12px 16px; background: var(--bg-3); box-shadow: 0 0 0 1px var(--seam); }
+.duplicate-group ul, .library-problem-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; background: var(--seam); }
+.duplicate-group li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; padding: 8px 10px; background: var(--bg-2); }
+.duplicate-group li strong { display: block; font-size: 14px; }
+.duplicate-group li small { color: var(--fg-3); font-size: 12px; }
+.duplicate-group li p { margin: 2px 0 0; color: var(--fg-2); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.library-problem-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: center; padding: 7px 16px; background: var(--bg-2); font-size: 13px; }
+.library-problem-list li span { color: var(--fg-3); }

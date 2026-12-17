@@ -5,6 +5,8 @@ import { invoke, isTauri } from '../../api/tauri';
 import type { MediaFile, Service, Song } from '../../api/models';
 import { searchLibrary, type Hit, type SearchResult } from '../../library/search';
 import Modal from '../../ui/modal/Modal';
+import BulkEditor from '../../modals/library-tools/BulkEditor';
+import LibraryCheck from '../../modals/library-tools/LibraryCheck';
 import { key, tagsOf, titleOf, usesOf, type Entry } from './entries';
 import { buildViews } from './views';
 import LibrarySidebar from './LibrarySidebar';
@@ -34,6 +36,7 @@ export default function LibraryScreen({ songs, media: allMedia, onClose, onCatal
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
+  const [tool, setTool] = useState<'bulk' | 'check' | null>(null);
   const [missing, setMissing] = useState<MissingMedia[]>([]);
   const [services, setServices] = useState<Service[]>([]);
   const media = useMemo(() => allMedia.filter(m => m.kind !== 'presentation'), [allMedia]);
@@ -121,7 +124,10 @@ export default function LibraryScreen({ songs, media: allMedia, onClose, onCatal
 
   const open = (entry: Entry) => { if (entry.kind === 'song' && !busy) onEditSong(entry.song.id, hits.get(key(entry))); };
   const empty = query.trim() ? 'Nothing matches. Song lyrics are searched too.' : view === 'all' ? 'Your library is empty. Create a song or import files.' : 'Nothing here yet.';
-  return <Modal onDismiss={() => { if (!busy) onClose(); }}>
+  return <>
+  {tool === 'bulk' && <BulkEditor songs={songs} onSaved={onCatalogChanged} onClose={() => setTool(null)}/>}
+  {tool === 'check' && <LibraryCheck songs={songs} confirm={confirm} onEdit={id => onEditSong(id)} onChanged={onCatalogChanged} onClose={() => setTool(null)}/>}
+  <div hidden={!!tool}><Modal onDismiss={() => { if (!busy) onClose(); }}>
     <section className="library-modal" role="dialog" aria-modal="true" aria-label="Library">
       <header className="library-modal-head">
         <h2>Library</h2>
@@ -131,6 +137,10 @@ export default function LibraryScreen({ songs, media: allMedia, onClose, onCatal
           <button role="menuitem" onClick={onNewSong}><Icon name="edit"/>New song</button>
           <button role="menuitem" disabled={!isTauri()} onClick={() => void run(importFiles)}><Icon name="import"/>Import files…</button>
           <button role="menuitem" disabled={!isTauri()} onClick={() => void run(importOpenLyrics)}><Icon name="import"/>Import OpenLyrics…</button>
+        </ActionMenu>
+        <ActionMenu label="Library tools" trigger={<>Tools</>} disabled={busy}>
+          <button role="menuitem" disabled={!songs.length} onClick={() => setTool('bulk')}><Icon name="edit"/>Edit song details…</button>
+          <button role="menuitem" disabled={!songs.length} onClick={() => setTool('check')}><Icon name="search"/>Check the library…</button>
         </ActionMenu>
         <button className="icon-button" aria-label="Close library" disabled={busy} onClick={onClose}><Icon name="close"/></button>
       </header>
@@ -149,5 +159,6 @@ export default function LibraryScreen({ songs, media: allMedia, onClose, onCatal
           onDelete={() => void remove(current)}/>}
       </div>
     </section>
-  </Modal>;
+  </Modal></div>
+  </>;
 }

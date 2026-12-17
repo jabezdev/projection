@@ -50,6 +50,10 @@ impl Repository {
         })
     }
 
+    pub fn save_songs(&self, songs: &[Song], now_ms: i64) -> Result<Vec<Song>> {
+        self.atomic(|| songs.iter().map(|song| self.save_song(song, now_ms)).collect())
+    }
+
     pub(super) fn write_song(&self, song: &Song, now_ms: i64) -> Result<Song> {
         self.update_song_details(song, now_ms)?;
         let current = self.edit_song_content(&song.id, song.current.clone(), now_ms)?;

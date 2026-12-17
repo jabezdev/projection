@@ -20,3 +20,11 @@
 .song-per-slide button[aria-pressed=true] { background: var(--select); color: var(--select-ink); }
 .song-sheet textarea { flex: 1 1 auto; min-height: 0; width: 100%; padding: 14px 18px 60px; border: 0; resize: none; background: var(--bg-1); color: var(--fg-1); font-size: 15px; line-height: 24px; }
 .song-words-side { overflow-y: auto; display: grid; align-content: start; gap: 14px; padding: 14px; background: var(--bg-2); }
+.song-sheet-tools { display: flex; flex-wrap: wrap; gap: 8px; }
+.song-tidy button, .song-tidy .song-tidy-more { padding: 0 10px; background: var(--bg-4); color: var(--fg-2); font-size: 12px; font-weight: 600; }
+.song-tidy button:disabled { color: var(--fg-3); }
+.song-tidy-more { display: inline-flex; align-items: center; gap: 6px; }
+.song-tidy-panel { width: 340px; padding: 12px; background: var(--bg-3); box-shadow: 0 20px 50px #000e, 0 0 0 1px var(--seam); }
+.song-tidy-body { display: grid; gap: 10px; }
+.song-tidy-body .setting-check { display: flex; align-items: center; gap: 9px; font-size: 13px; }
+.song-tidy-body textarea { padding: 7px 9px; background: var(--bg-0); font-size: 13px; resize: vertical; }

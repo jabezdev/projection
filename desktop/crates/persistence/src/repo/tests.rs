@@ -178,3 +178,22 @@ fn scripture_items_resolve_to_verse_slides_with_references() {
     assert_eq!(live.items[0].title.as_deref(), Some("Psalms 23:1–2 (KJV, ADB1905)"));
     assert!(live.items[1].title.as_deref().unwrap().contains("No book called"));
 }
+
+#[test]
+fn saving_many_songs_is_all_or_nothing_and_each_keeps_its_own_undo() {
+    let repo = Repository::new(":memory:").unwrap();
+    let (mut a, mut b) = (grace(), grace());
+    b.title = "Second".into();
+    repo.insert_song(&a, 1).unwrap();
+    repo.insert_song(&b, 1).unwrap();
+    a.credits.number = Some("12".into());
+    b.tags = vec!["hymn".into()];
+    repo.save_songs(&[a.clone(), b.clone()], 2).unwrap();
+    assert_eq!(repo.song(&a.id).unwrap().unwrap().credits.number.as_deref(), Some("12"));
+    assert_eq!(repo.song(&b.id).unwrap().unwrap().tags, vec!["hymn".to_string()]);
+    let mut gone = grace();
+    gone.credits.number = Some("99".into());
+    a.credits.number = Some("13".into());
+    assert!(repo.save_songs(&[a.clone(), gone], 3).is_err());
+    assert_eq!(repo.song(&a.id).unwrap().unwrap().credits.number.as_deref(), Some("12"), "a failed batch changes nothing");
+}

@@ -7,6 +7,9 @@ import { SlidePreview } from '../../../song/SlidePreview';
 import BackgroundButton from '../BackgroundButton';
 import OrderBar from './OrderBar';
 import PartsList from './PartsList';
+import TidyBar from './TidyBar';
+import { splitSlide, tidyPaste } from './editKeys';
+import { useTidy } from './useTidy';
 import { useLanding } from './useLanding';
 import type { SongState } from '../useSongState';
 
@@ -15,6 +18,7 @@ const perOptions: [string, number | null][] = [['As typed', null], ['1', 1], ['2
 export default function WordsPage({ s, backgrounds, land }: { s: SongState; backgrounds: MediaFile[]; land?: Landing }) {
   const area = useRef<HTMLTextAreaElement>(null);
   const [line, setLine] = useState(0);
+  const [tidy, setTidy] = useTidy();
   const at = s.parsed.at(line);
   const section = s.parsed.sections.find(x => x.id === at?.sectionId) ?? s.parsed.sections[0];
   const shown = section ? slides(section) : [];
@@ -35,11 +39,14 @@ export default function WordsPage({ s, backgrounds, land }: { s: SongState; back
       <PartsList found={s.parsed.found} sections={s.parsed.sections} active={section?.id} onJump={part => jumpTo(part.line)}/>
       <section className="song-sheet" aria-label="Lyrics">
         <div className="song-sheet-head">
-          <span className="label-text">Lyrics<small>Paste anything. A blank line starts a new part; [Heading] names a part and keeps blank lines inside it as new slides.</small></span>
-          <div className="seam-row song-per-slide" role="group" aria-label="Lines per slide"><span>Lines per slide</span>{perOptions.map(([label, value]) => <button key={label} aria-pressed={s.perSlide === value} onClick={() => s.setPerSlide(value)}>{label}</button>)}</div>
+          <span className="label-text">Lyrics<small>Paste anything. A blank line starts a new part; [Heading] names a part and keeps blank lines inside it as new slides. Ctrl+Enter starts a new slide.</small></span>
+          <div className="song-sheet-tools">
+            <div className="seam-row song-per-slide" role="group" aria-label="Lines per slide"><span>Lines per slide</span>{perOptions.map(([label, value]) => <button key={label} aria-pressed={s.perSlide === value} onClick={() => s.setPerSlide(value)}>{label}</button>)}</div>
+            <TidyBar sheet={s.sheet} options={tidy} onOptions={setTidy} onSheet={s.setSheet}/>
+          </div>
         </div>
         <textarea ref={area} aria-label="Song lyrics" spellCheck value={s.sheet} placeholder={'Paste the lyrics here.\n\nVerses, choruses and the order are found for you.'}
-          onChange={e => { s.setSheet(e.target.value); caret(); }} onSelect={caret} onClick={caret} onKeyUp={caret}/>
+          onChange={e => { s.setSheet(e.target.value); caret(); }} onPaste={e => tidyPaste(e, tidy, s.setSheet)} onKeyDown={e => splitSlide(e, s.setSheet)} onSelect={caret} onClick={caret} onKeyUp={caret}/>
       </section>
       <aside className="song-words-side">
         <div className="song-preview">

@@ -127,6 +127,7 @@ pub fn handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static 
         get_song,
         get_song_version,
         update_song,
+        update_songs,
         archive_song,
         edit_history,
         undo_edit,

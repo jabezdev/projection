@@ -61,6 +61,11 @@ export function runLibraryCommand(engine: UiOnlyEngine, command: string, args: R
       refresh(engine);
       return { done: true, value: song };
     }
+    case 'update_songs': {
+      const saved = (args?.songs as Song[]).map(song => writeSong(engine, song));
+      refresh(engine);
+      return { done: true, value: saved };
+    }
     case 'archive_song': {
       const song = engine.store.songs[id];
       if (song) writeSong(engine, { ...song, archived: Boolean(args?.archived) });

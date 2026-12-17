@@ -42,6 +42,13 @@ pub fn update_song(state: tauri::State<AppState>, song: Song) -> Result<Song, St
 }
 
 #[tauri::command]
+pub fn update_songs(state: tauri::State<AppState>, songs: Vec<Song>) -> Result<Vec<Song>, String> {
+    let updated = state.db.lock().map_err(|e| e.to_string())?.save_songs(&songs, now_ms()).map_err(|e| e.to_string())?;
+    state.send(EngineCommand::RefreshService)?;
+    Ok(updated)
+}
+
+#[tauri::command]
 pub fn archive_song(state: tauri::State<AppState>, id: String, archived: bool) -> Result<(), String> {
     {
         let db = state.db.lock().map_err(|e| e.to_string())?;

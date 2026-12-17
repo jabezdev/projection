@@ -62,7 +62,7 @@ export default function SongWorkspace({ title, onTitle, song, onSong, background
         <SlidePreview text={shownSlides[shownIndex] || ''} background={backgroundPath(song.background, backgrounds)}/>
         <div className="song-preview-caption"><span>As on the projection</span>{shownPart && <span className="tabular">{sectionCode(shownPart)}: slide {shownIndex + 1} of {Math.max(1, shownSlides.length)}</span>}</div>
       </div>
-      <label className="song-field song-title-field">Title<input aria-label="Song title" placeholder="Untitled song" value={title} autoFocus={autoFocusTitle} onChange={e => onTitle(e.target.value)}/></label>
+      <label className="song-field song-title-field">Title<input aria-label="Song title" spellCheck placeholder="Untitled song" value={title} autoFocus={autoFocusTitle} onChange={e => onTitle(e.target.value)}/></label>
       {details}
       <Arrangement song={song} onChange={arrangement => update({ arrangement })} onPreview={partId => setCursor({ partId, slide: 0 })}/>
       <div className="song-field">Background<BackgroundButton value={song.background ?? ''} backgrounds={backgrounds} onChange={background => update({ background: background || undefined })}/></div>

@@ -34,7 +34,7 @@ export default function SongEditor({ song, land, backgrounds = [], heading = 'Li
       if (key) { e.preventDefault(); void s.step(key === 'redo'); }
     }}>
       <header className="song-editor-bar">
-        <input className="song-editor-title" aria-label="Song title" placeholder="Untitled song" autoFocus={!song} value={s.name} onChange={e => s.setName(e.target.value)}/>
+        <input className="song-editor-title" aria-label="Song title" spellCheck placeholder="Untitled song" autoFocus={!song} value={s.name} onChange={e => s.setName(e.target.value)}/>
         <nav className="song-editor-pages" role="tablist" aria-label="Song editor pages">{pages.map(p => <button key={p} role="tab" aria-selected={page === p} onClick={() => setPage(p)}>{p}</button>)}</nav>
         <span className="grow"/>
         <CreditsPopover s={s}/>
