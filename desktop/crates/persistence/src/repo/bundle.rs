@@ -5,6 +5,10 @@ use protocol::sync::RecordKind;
 use super::Repository;
 
 impl Repository {
+    pub fn insert_songs(&self, songs: &[Song], now_ms: i64) -> Result<()> {
+        self.atomic(|| songs.iter().try_for_each(|song| self.insert_song(song, now_ms)))
+    }
+
     pub fn import_records(&self, media: &[MediaFile], songs: &[Song], service: &Service, now_ms: i64) -> Result<()> {
         self.atomic(|| {
             for file in media {
@@ -35,5 +39,13 @@ mod tests {
         assert_eq!(repo.dirty_records().unwrap().len(), 2);
         assert!(repo.import_records(&[], &[song], &service, 6).is_err(), "a repeated song id rolls everything back");
         assert_eq!(repo.list_services().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn a_batch_of_songs_is_all_or_nothing() {
+        let repo = Repository::new(":memory:").unwrap();
+        let song = grace();
+        assert!(repo.insert_songs(&[song.clone(), song], 1).is_err());
+        assert!(repo.list_library(true).unwrap().is_empty());
     }
 }

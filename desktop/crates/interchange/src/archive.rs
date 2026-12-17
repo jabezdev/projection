@@ -92,7 +92,7 @@ pub fn store_entry<R: Read + Seek>(archive: &mut zip::ZipArchive<R>, entry: &str
         }
     };
     let name = crate::export::safe_name(crate::text::file_stem(hint).as_str());
-    let extension = crate::text::extension(hint);
+    let extension = Some(crate::text::extension(hint)).filter(|e| e.len() <= 8 && e.chars().all(|c| c.is_ascii_alphanumeric())).unwrap_or_default();
     for attempt in 1.. {
         let file = match (attempt, extension.is_empty()) {
             (1, true) => name.clone(),

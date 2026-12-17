@@ -17,9 +17,11 @@ fi
 if [ -z "$(git -C "$desktop" branch -r --contains "$commit")" ]; then
     echo "Push $commit first; the release tags it on GitHub." >&2; exit 1
 fi
+portable="$desktop/target/x86_64-pc-windows-msvc/release/bundle/portable/PALTO_${version}_portable.zip"
+[ -f "$portable" ] || portable=""
 notes=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["notes"])' "$bundle/latest.json")
 
 gh release create "$tag" --target "$commit" --title "PALTO $version" --notes "${notes:-PALTO $version}" \
-    "$installer" "$installer.sig" "$bundle/latest.json"
+    "$installer" "$installer.sig" "$bundle/latest.json" ${portable:+"$portable"}
 git -C "$desktop" fetch --quiet --tags
 echo "Released $tag: $(gh release view "$tag" --json url -q .url)"

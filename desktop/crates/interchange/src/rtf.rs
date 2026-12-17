@@ -94,6 +94,12 @@ mod tests {
     }
 
     #[test]
+    fn presenter_style_rtf_keeps_its_lines() {
+        let rtf = "{\\rtf1\\ansi\\ansicpg1252\\cocoartf1038\\cocoasubrtf360\n{\\fonttbl\\f0\\fnil\\fcharset0 ArialMT;}\n{\\colortbl;\\red255\\green255\\blue255;}\n{\\*\\listtable}\n\\pard\\tx560\\pardirnatural\\qc\n\n\\f0\\fs160 \\cf1 Amazing grace\\\nHow sweet the sound}";
+        assert_eq!(to_text(rtf), "Amazing grace\nHow sweet the sound");
+    }
+
+    #[test]
     fn destinations_are_skipped() {
         assert_eq!(to_text(r"{\rtf1{\*\generator Foo;}{\info{\title X}}Hello}"), "Hello");
     }

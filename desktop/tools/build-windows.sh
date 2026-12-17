@@ -86,5 +86,7 @@ if [ -f "$bundle/$installer.sig" ]; then
     >"$bundle/latest.json"
 fi
 
+"$here/build-portable.sh"
+
 echo
 ls -1 "$bundle/"*.exe "$bundle/"*.sig "$bundle/latest.json" 2>/dev/null

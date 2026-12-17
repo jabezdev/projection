@@ -21,7 +21,7 @@ bun run dev
 - Checks: `bun run check` from the root (types, lints with warnings as errors, builds, UI and web tests). Rust tests: `bun run test:rust`.
 - Protocol fixtures: `UPDATE_PROTOCOL_FIXTURES=1 cargo test -p protocol --test typescript`
 - Windows installer: `tools/build-windows.sh`, then `tools/release.sh`. Updates are signed with `~/.tauri/palto-updater.key`.
-- Data: `%APPDATA%\com.magi.projection\`, or `PALTO_DATA_DIR`.
+- Data: `%APPDATA%\com.magi.projection\`, a folder chosen in Settings, System, `PALTO_DATA_DIR`, or `PALTO-data` beside the program in the portable zip (`desktop/tools/build-portable.sh`).
 
 ## Bundled demo service
 

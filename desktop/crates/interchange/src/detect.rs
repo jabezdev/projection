@@ -12,6 +12,7 @@ pub struct Parsed {
 
 const MAX_FILE: u64 = 64 * 1024 * 1024;
 const MAX_ENTRIES: usize = 5000;
+const MAX_TOTAL: u64 = 1024 * 1024 * 1024;
 
 pub const EXTENSIONS: [&str; 20] = ["xml", "cho", "chordpro", "chopro", "crd", "onsong", "txt", "text", "lyrics", "usr", "sng", "pro", "pro6", "probundle", "sqlite", "sqlite3", "db", "zip", "md", "opensong"];
 
@@ -48,6 +49,7 @@ fn zip_entries(source: &str, bytes: &[u8]) -> Vec<Parsed> {
         Err(e) => return one(source, Err(anyhow::anyhow!("cannot open the zip file: {e}"))),
     };
     let mut out = Vec::new();
+    let mut total = 0u64;
     for index in 0..archive.len().min(MAX_ENTRIES) {
         let Ok(entry) = archive.by_index(index) else { continue };
         let name = entry.name().map(|n| n.into_owned()).unwrap_or_default();
@@ -59,6 +61,11 @@ fn zip_entries(source: &str, bytes: &[u8]) -> Vec<Parsed> {
         if entry.size() > MAX_FILE || entry.take(MAX_FILE).read_to_end(&mut data).is_err() {
             out.push(Parsed { source: name, result: Err("the file is too large or damaged".into()) });
             continue;
+        }
+        total += data.len() as u64;
+        if total > MAX_TOTAL {
+            out.push(Parsed { source: name, result: Err("the zip file holds more than 1 GB of songs; split it".into()) });
+            break;
         }
         out.extend(read_named(&name, &data));
     }

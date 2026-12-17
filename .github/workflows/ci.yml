@@ -146,3 +146,4 @@ jobs:
             desktop/target/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe
             desktop/target/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe.sig
             desktop/target/x86_64-pc-windows-msvc/release/bundle/nsis/latest.json
+            desktop/target/x86_64-pc-windows-msvc/release/bundle/portable/*.zip

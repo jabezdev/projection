@@ -25,32 +25,31 @@ fn fingerprint(song: &protocol::model::Song) -> String {
     interchange::fingerprint(&song.title, &song.current.sections.iter().map(|s| s.lyrics.as_str()).collect::<Vec<_>>())
 }
 
-pub fn import_paths(db: &persistence::Repository, paths: &[std::path::PathBuf], now: i64) -> anyhow::Result<ImportReport> {
+pub fn store(db: &persistence::Repository, parsed: Vec<interchange::Parsed>, now: i64) -> anyhow::Result<ImportReport> {
     let mut report = ImportReport::default();
     let mut known: HashSet<String> = db.list_library(false)?.iter().map(fingerprint).collect();
-    for path in paths {
-        for parsed in interchange::read_path(path) {
-            let song = match parsed.result.and_then(|draft| {
-                let notes = draft.notes.clone();
-                draft.into_song().map(|song| (song, notes)).map_err(|e| format!("{e:#}"))
-            }) {
-                Ok((song, notes)) => {
-                    notes.into_iter().for_each(|detail| report.notes.push(Problem { name: parsed.source.clone(), detail }));
-                    song
-                }
-                Err(detail) => {
-                    report.failed.push(Problem { name: parsed.source, detail });
-                    continue;
-                }
-            };
-            if !known.insert(fingerprint(&song)) {
-                report.skipped.push(Problem { name: song.title, detail: "Already in the library with the same words.".into() });
+    let mut songs = Vec::new();
+    for item in parsed {
+        let made = item.result.and_then(|draft| {
+            let notes = draft.notes.clone();
+            draft.into_song().map(|song| (song, notes)).map_err(|e| format!("{e:#}"))
+        });
+        let (song, notes) = match made {
+            Ok(found) => found,
+            Err(detail) => {
+                report.failed.push(Problem { name: item.source, detail });
                 continue;
             }
-            db.insert_song(&song, now)?;
-            report.imported.push(song.title);
+        };
+        if !known.insert(fingerprint(&song)) {
+            report.skipped.push(Problem { name: song.title, detail: "Already in the library with the same words.".into() });
+            continue;
         }
+        notes.into_iter().for_each(|detail| report.notes.push(Problem { name: item.source.clone(), detail }));
+        report.imported.push(song.title.clone());
+        songs.push(song);
     }
+    db.insert_songs(&songs, now)?;
     Ok(report)
 }
 
@@ -62,9 +61,10 @@ pub async fn import_songs(app: tauri::AppHandle) -> Result<Option<ImportReport>,
         return Ok(None);
     }
     tauri::async_runtime::spawn_blocking(move || {
+        let parsed: Vec<interchange::Parsed> = paths.iter().flat_map(|path| interchange::read_path(path)).collect();
         let db = app.state::<AppState>().db.clone();
         let db = db.lock().map_err(|e| e.to_string())?;
-        import_paths(&db, &paths, now_ms()).map(Some).map_err(|e| format!("{e:#}"))
+        store(&db, parsed, now_ms()).map(Some).map_err(|e| format!("{e:#}"))
     })
     .await
     .map_err(|e| e.to_string())?
@@ -110,7 +110,8 @@ mod tests {
         std::fs::write(dir.join("d.txt"), "   ").unwrap();
         let db = persistence::Repository::new(":memory:").unwrap();
         let paths: Vec<_> = ["a.txt", "b.cho", "c.docx", "d.txt"].iter().map(|n| dir.join(n)).collect();
-        let report = import_paths(&db, &paths, 1).unwrap();
+        let parsed = paths.iter().flat_map(|path| interchange::read_path(path)).collect();
+        let report = store(&db, parsed, 1).unwrap();
         assert_eq!(report.imported, ["Grace"]);
         assert_eq!(report.skipped.len(), 1);
         assert_eq!(report.failed.iter().map(|p| p.name.as_str()).collect::<Vec<_>>(), ["c.docx", "d.txt"]);
