@@ -6,11 +6,24 @@ use crate::AppState;
 use crate::system::backup;
 use crate::system::logging;
 
-pub struct StartupWarnings(pub Vec<StartupNotice>);
+#[derive(Default)]
+pub struct StartupWarnings(std::sync::Mutex<Vec<StartupNotice>>);
+
+impl StartupWarnings {
+    pub fn new(notices: Vec<StartupNotice>) -> Self {
+        Self(std::sync::Mutex::new(notices))
+    }
+
+    pub fn push(&self, notice: StartupNotice) {
+        if let Ok(mut notices) = self.0.lock() {
+            notices.push(notice);
+        }
+    }
+}
 
 #[tauri::command]
 pub fn get_startup_warnings(warnings: tauri::State<StartupWarnings>) -> Vec<StartupNotice> {
-    warnings.0.clone()
+    warnings.0.lock().map(|notices| notices.clone()).unwrap_or_default()
 }
 
 #[tauri::command]

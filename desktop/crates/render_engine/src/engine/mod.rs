@@ -37,10 +37,10 @@ pub struct RenderEngine {
 }
 
 impl RenderEngine {
-    pub fn start(specs: Vec<OutputSpec>, frames: Arc<dyn VideoFrames>) -> anyhow::Result<Self> {
+    pub fn start(specs: Vec<OutputSpec>, frames: Arc<dyn VideoFrames>, mode: GpuMode) -> anyhow::Result<Self> {
         anyhow::ensure!(!specs.is_empty(), "At least one output is required");
         let fonts = Fonts::load();
-        let instance = new_instance();
+        let instance = new_instance(mode);
 
         let mut surfaces = Vec::with_capacity(specs.len());
         for spec in specs {
@@ -53,7 +53,7 @@ impl RenderEngine {
         let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
             power_preference: wgpu::PowerPreference::HighPerformance,
             compatible_surface: Some(&surfaces[0].1),
-            force_fallback_adapter: false,
+            force_fallback_adapter: mode.forces_software(),
             apply_limit_buckets: false,
         }))
         .context("No GPU adapter can present to the projection output")?;
@@ -93,6 +93,10 @@ impl RenderEngine {
 }
 
 impl RenderEngine {
+    pub fn adapter_label(&self) -> String {
+        self.gpu.label()
+    }
+
     pub fn shutdown(&mut self) {
         if let Some(previews) = self.previews.lock().ok().and_then(|mut p| p.take()) {
             previews.stop();

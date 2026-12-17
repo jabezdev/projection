@@ -1,3 +1,4 @@
+mod graphics;
 mod history;
 mod media;
 use crate::output::displays;
@@ -12,6 +13,7 @@ mod motion_preview;
 mod system;
 mod transport;
 
+pub use graphics::*;
 pub use history::*;
 pub use media::*;
 pub use missing_media::*;
@@ -42,6 +44,9 @@ pub fn handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static 
         crate::library::bibles::remove_bible,
         open_logs_folder,
         get_app_info,
+        get_graphics,
+        set_graphics,
+        reset_graphics,
         crate::settings::get_video_decoding,
         crate::settings::set_video_decoder,
         crate::settings::get_media_autoplay,

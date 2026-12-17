@@ -45,6 +45,6 @@ use output::{OutputWorker, Resources};
 use preview::Previews;
 
 pub use engine::{fit_aspect, OutputSpec, RenderEngine, FRAME_CAPACITY};
-pub use gpu::Gpu;
+pub use gpu::{Gpu, GpuMode};
 use frame_pump::FramePump;
 use gpu::new_instance;

@@ -21,7 +21,7 @@ pub struct RenderBench {
 }
 
 pub fn adapters() -> Vec<String> {
-    let instance = crate::gpu::new_instance();
+    let instance = crate::gpu::new_instance(crate::gpu::GpuMode::Automatic);
     pollster::block_on(instance.enumerate_adapters(wgpu::Backends::all()))
         .into_iter()
         .map(|adapter| {

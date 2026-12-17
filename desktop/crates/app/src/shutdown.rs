@@ -33,6 +33,9 @@ pub(crate) fn shutdown_native<R: tauri::Runtime>(app: &tauri::AppHandle<R>) {
     if let Some(captures) = app.try_state::<Arc<capture::Captures>>() {
         captures.shutdown();
     }
+    if let Some(ladder) = app.try_state::<Arc<crate::system::gpu_ladder::Ladder>>() {
+        ladder.stable();
+    }
     if let Some(recovery) = app.try_state::<Arc<recovery::Recovery>>() {
         recovery.clean_exit();
     }

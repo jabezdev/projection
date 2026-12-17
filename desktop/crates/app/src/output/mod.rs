@@ -8,7 +8,7 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use render_engine::{MonitorSpec, OutputRole, OutputSpec, PreviewTarget, RenderEngine, Scene, Snapshot, TestPatternSource, VideoFrames};
+use render_engine::{GpuMode, MonitorSpec, OutputRole, OutputSpec, PreviewTarget, RenderEngine, Scene, Snapshot, TestPatternSource, VideoFrames};
 use tauri::{Emitter, Manager, Runtime, Window};
 
 pub fn prepare_platform() {
@@ -73,6 +73,10 @@ impl NativeOutputs {
                 engine.set_scene(role, scene);
             }
         }
+    }
+
+    pub fn adapter(&self) -> Option<String> {
+        self.0.lock().ok()?.as_ref().map(|engine| engine.adapter_label())
     }
 
     pub fn fonts(&self) -> Option<Arc<render_engine::Fonts>> {
@@ -179,17 +183,11 @@ pub fn build_output_window<R: Runtime, M: Manager<R>>(manager: &M, label: &str, 
         .build()
 }
 
-pub fn start<R: Runtime>(app: &tauri::App<R>, windows: [&Window<R>; 2], frames: Arc<dyn VideoFrames>) -> anyhow::Result<()> {
-    let frames: Arc<dyn VideoFrames> = if std::env::var("MAGI_TEST_PATTERN").as_deref() == Ok("1") {
-        Arc::new(TestPatternSource::new(960, 540))
-    } else {
-        frames
-    };
+fn output_specs<R: Runtime>(windows: [&Window<R>; 2]) -> anyhow::Result<Vec<OutputSpec>> {
     let stall = std::env::var("MAGI_CONFIDENCE_STALL_MS")
         .ok()
         .and_then(|ms| ms.parse().ok())
         .map(Duration::from_millis);
-
     let mut specs = Vec::new();
     for window in windows {
         #[cfg(target_os = "linux")]
@@ -204,7 +202,32 @@ pub fn start<R: Runtime>(app: &tauri::App<R>, windows: [&Window<R>; 2], frames: 
             stall: if role == OutputRole::Confidence { stall } else { None },
         });
     }
-    let engine = RenderEngine::start(specs, frames)?;
+    Ok(specs)
+}
+
+fn start_engine<R: Runtime>(windows: [&Window<R>; 2], frames: &Arc<dyn VideoFrames>, first: GpuMode) -> anyhow::Result<(RenderEngine, GpuMode)> {
+    let mut mode = first;
+    loop {
+        let attempt = output_specs(windows).and_then(|specs| RenderEngine::start(specs, frames.clone(), mode));
+        match (attempt, mode.next()) {
+            (Ok(engine), _) => return Ok((engine, mode)),
+            (Err(e), Some(next)) => {
+                log::error!("The {} graphics could not start the screens: {e:#}", mode.name());
+                mode = next;
+            }
+            (Err(e), None) => return Err(e),
+        }
+    }
+}
+
+pub fn start<R: Runtime>(app: &tauri::App<R>, windows: [&Window<R>; 2], frames: Arc<dyn VideoFrames>, first: GpuMode) -> anyhow::Result<GpuMode> {
+    let frames: Arc<dyn VideoFrames> = if std::env::var("MAGI_TEST_PATTERN").as_deref() == Ok("1") {
+        Arc::new(TestPatternSource::new(960, 540))
+    } else {
+        frames
+    };
+    let (engine, mode) = start_engine(windows, &frames, first)?;
+    log::info!("Screens running on {} with {} graphics", engine.adapter_label(), mode.name());
     app.manage(PreviewStore::default());
     app.manage(monitor_window::Monitors::default());
     let handle = app.handle().clone();
@@ -237,5 +260,5 @@ pub fn start<R: Runtime>(app: &tauri::App<R>, windows: [&Window<R>; 2], frames: 
             _ => {}
         });
     }
-    Ok(())
+    Ok(mode)
 }

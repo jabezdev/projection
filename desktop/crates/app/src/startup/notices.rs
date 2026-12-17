@@ -6,6 +6,7 @@ pub enum NoticeAction {
     Logs,
     Projection,
     Controls,
+    System,
 }
 
 #[derive(Clone, Serialize)]

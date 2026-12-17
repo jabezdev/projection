@@ -30,6 +30,7 @@ use crate::{AppState, Db, Storage};
 use crate::input::midi;
 use crate::input::streamdeck;
 use crate::system::awake;
+use crate::system::gpu_ladder::Ladder;
 use crate::system::updates;
 
 const EVENT_BACKLOG: usize = 1024;
@@ -93,8 +94,10 @@ pub(crate) fn run(app: &mut tauri::App, channels: Channels) -> Result<(), Box<dy
     theme_store::load(&db, &channels)?;
     theme_store::persist(db.clone(), &channels);
     warnings.extend(crash_recovery::restore_last_service(app, &dir, &db, &channels)?);
+    let (ladder, plan) = Ladder::begin(&dir, &config.read().expect("config lock poisoned").graphics);
+    warnings.extend(plan.notice);
 
-    app.manage(StartupWarnings(warnings));
+    app.manage(StartupWarnings::new(warnings));
     app.manage(ChosenPdf::default());
     app.manage(updates::Updates::new(&dir));
     updates::start_background_checks(app.handle());
@@ -112,12 +115,28 @@ pub(crate) fn run(app: &mut tauri::App, channels: Channels) -> Result<(), Box<dy
     operator_window::exit_app_on_close(app, &channels, config.clone(), config_path);
     remote_server::start(app, &channels, &config, &dir);
     event_bridge::forward_engine_events(app.handle().clone(), &channels);
-    let media = outputs::start(app, &channels, &config, &dir)?;
+    let (media, used) = outputs::start(app, &channels, &config, &dir, plan.first)?;
+    let ladder = Arc::new(ladder);
+    if let Some(notice) = ladder.started_with(plan.first, used) {
+        app.state::<StartupWarnings>().push(notice);
+    }
+    app.manage(ladder.clone());
+    settle_graphics(ladder);
     start_fitting(app, &fitter, &channels);
     start_engine_thread(channels, media, store)?;
     crate::sync::start(app.handle(), dir.clone())?;
     crate::system::check::start_if_due(app.handle(), &dir);
     Ok(())
+}
+
+fn settle_graphics(ladder: Arc<Ladder>) {
+    let spawned = thread::Builder::new().name("graphics-settle".into()).spawn(move || {
+        thread::sleep(crate::system::gpu_ladder::STABLE_AFTER);
+        ladder.stable();
+    });
+    if let Err(e) = spawned {
+        log::warn!("Starting the graphics settle timer: {e}");
+    }
 }
 
 fn start_fitting(app: &tauri::App, fitter: &crate::library::fit::Fitter, channels: &Channels) {

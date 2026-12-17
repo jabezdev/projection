@@ -1,6 +1,7 @@
 use std::path::Path;
 use std::sync::{Arc, RwLock};
 
+use render_engine::GpuMode;
 use tauri::{Emitter, Manager, Window};
 use tokio::sync::broadcast::error::RecvError;
 
@@ -12,7 +13,7 @@ use crate::output::NativeOutputs;
 use crate::output::scene::SceneFeed;
 use crate::settings::{AppConfig, OutputState};
 
-pub(super) fn start(app: &tauri::App, channels: &Channels, config: &Arc<RwLock<AppConfig>>, dir: &Path) -> anyhow::Result<Arc<NativeMedia>> {
+pub(super) fn start(app: &tauri::App, channels: &Channels, config: &Arc<RwLock<AppConfig>>, dir: &Path, graphics: GpuMode) -> anyhow::Result<(Arc<NativeMedia>, GpuMode)> {
     let projection_size = config.read().expect("config lock poisoned").projection_size.unwrap_or(WINDOWED_SIZE);
     let projection = crate::output::build_output_window(app, OUTPUTS[0].0, OUTPUTS[0].1, projection_size)?;
     let confidence = crate::output::build_output_window(app, OUTPUTS[1].0, OUTPUTS[1].1, WINDOWED_SIZE)?;
@@ -31,13 +32,13 @@ pub(super) fn start(app: &tauri::App, channels: &Channels, config: &Arc<RwLock<A
     app.manage(media.clone());
     let captures = Arc::new(Captures::new(&config.read().expect("config lock poisoned").capture_method, dir));
     app.manage(captures.clone());
-    crate::output::start(app, windows, media.frames(captures.clone()))?;
+    let used = crate::output::start(app, windows, media.frames(captures.clone()), graphics)?;
 
     let feed = start_scene_feed(app, channels, &media, captures)?;
     app.manage(feed);
     show_outputs_if_requested(app.handle());
     remember_projection_size(&projection, config.clone());
-    Ok(media)
+    Ok((media, used))
 }
 
 fn report_resizes_to_operator(app: tauri::AppHandle, window: &Window) {
