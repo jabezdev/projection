@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Icon } from '../../ui/Icons';
 import ActionMenu from '../../ui/ActionMenu';
 import { invoke, isTauri } from '../../api/tauri';
@@ -13,7 +13,9 @@ import Inspector from './inspector/Inspector';
 import { Arrangement, Credits, Graphics, Slides } from './inspector/SongPages';
 import { Info, Playback, Player } from './inspector/MediaPages';
 import { Collections, UsedIn } from './inspector/SharedPages';
-import WatchFoldersDialog, { scanNotice, type WatchScan } from './WatchFolders';
+import WatchFoldersDialog from './WatchFolders';
+import { scanNotice, type WatchScan } from './watchScan';
+import { useMediaJob, type JobStatus } from './mediaJob';
 
 type MissingMedia = { path: string; title: string | null; services: string[] };
 type Props = {
@@ -38,10 +40,13 @@ export default function LibraryScreen({ songs, media: allMedia, onClose, onCatal
   const [missing, setMissing] = useState<MissingMedia[]>([]);
   const [services, setServices] = useState<Service[]>([]);
   const [watching, setWatching] = useState(false);
+  const job = useMediaJob(finished);
   const media = useMemo(() => allMedia.filter(m => m.kind !== 'presentation'), [allMedia]);
   const loadServices = async () => setServices(await invoke<Service[]>('list_services'));
   useEffect(() => { if (isTauri()) void invoke<MissingMedia[]>('list_missing_media').then(setMissing).catch(() => {}); }, []);
-  useEffect(() => { if (isTauri()) void invoke<WatchScan>('scan_watch_folders').then(scan => { if (scanNotice(scan)) void watched(scan); }).catch(() => {}); }, []);
+  const onWatched = useRef(watched);
+  useEffect(() => { onWatched.current = watched; });
+  useEffect(() => { if (isTauri()) void invoke<WatchScan>('scan_watch_folders').then(scan => { if (scanNotice(scan)) void onWatched.current(scan); }).catch(() => {}); }, []);
   useEffect(() => {
     let disposed = false;
     void invoke<Service[]>('list_services').then(all => { if (!disposed) setServices(all); }).catch(() => {});
@@ -67,6 +72,18 @@ export default function LibraryScreen({ songs, media: allMedia, onClose, onCatal
   async function watched(scan: WatchScan) {
     if (scan.imported) await onCatalogChanged();
     setNotice(scanNotice(scan) || (scan.folders ? 'No new files in the watched folders.' : ''));
+  }
+  function finished(status: JobStatus) {
+    if (status.error) setError(`${status.label}: ${status.error}`);
+    else if (status.mediaId) { setNotice(`${status.label}: done. The new file is in the library.`); setSelected(`m${status.mediaId}`); }
+    else if (status.cancelled) setNotice('Cancelled.');
+    void onCatalogChanged();
+  }
+  async function rotate(m: MediaFile, quarterTurns: number) {
+    const copy = await invoke<MediaFile>('rotate_image', { id: m.id, quarterTurns });
+    await onCatalogChanged();
+    setNotice(`Saved ${copy.title}.`);
+    setSelected(`m${copy.id}`);
   }
   async function importOpenLyrics() {
     const result = await invoke<{ imported: Song[]; failed: string[] }>('import_openlyrics');
@@ -114,9 +131,9 @@ export default function LibraryScreen({ songs, media: allMedia, onClose, onCatal
     if (entry.kind === 'song') return { Slides: <Slides song={entry.song} media={media}/>, Arrangement: <Arrangement song={entry.song}/>, Graphics: <Graphics song={entry.song}/>, Credits: <Credits song={entry.song}/>, ...shared };
     const m = entry.media;
     const lost = !!m.path && missingPaths.has(m.path);
-    const info = <Info key={m.id} media={m} missing={lost} busy={busy} onRename={title => void saveMedia(m, { title })}/>;
+    const info = <Info key={m.id} media={m} missing={lost} busy={busy} job={job} onRename={title => void saveMedia(m, { title })} onRotate={turns => void run(() => rotate(m, turns))}/>;
     if (m.kind === 'image') return { Preview: <Player media={m} missing={lost}/>, Info: info, ...shared };
-    return { Player: <Player media={m} missing={lost}/>, Playback: <Playback key={m.id} media={m} busy={busy} onSave={defaults => void saveMedia(m, { defaults })}/>, Info: info, ...shared };
+    return { Player: <Player media={m} missing={lost}/>, Playback: <Playback key={m.id} media={m} busy={busy} job={job} missing={lost} onSave={defaults => void saveMedia(m, { defaults })}/>, Info: info, ...shared };
   }
 
   const open = (entry: Entry) => { if (entry.kind === 'song' && !busy) onEditSong(entry.song.id); };
@@ -137,6 +154,7 @@ export default function LibraryScreen({ songs, media: allMedia, onClose, onCatal
       </header>
       {error && <p className="ui-error" role="alert">{error}</p>}
       {notice && <p className="library-notice" role="status">{notice}</p>}
+      {job.status?.running && <div className="library-banner library-job" role="status"><span>{job.status.label} {Math.round(job.status.progress * 100)}%</span><button onClick={job.cancel}>Cancel</button></div>}
       <div className={`library-modal-body ${current ? 'has-detail' : ''}`}>
         <LibrarySidebar views={views} entries={all} active={active.id} onPick={setView} canFile={!!current && !busy} onNewCollection={name => { if (current && !tagsOf(current).includes(name)) void saveTags(current, [...tagsOf(current), name]); }}/>
         <div className="library-main">
