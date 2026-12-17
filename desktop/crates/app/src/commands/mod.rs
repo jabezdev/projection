@@ -1,3 +1,4 @@
+mod crash;
 mod graphics;
 mod history;
 mod media;
@@ -13,6 +14,7 @@ mod motion_preview;
 mod system;
 mod transport;
 
+pub use crash::*;
 pub use graphics::*;
 pub use history::*;
 pub use media::*;
@@ -44,6 +46,10 @@ pub fn handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static 
         crate::library::bibles::remove_bible,
         open_logs_folder,
         get_app_info,
+        get_crash_state,
+        set_crash_consent,
+        send_crash_report,
+        discard_crash_report,
         get_graphics,
         set_graphics,
         reset_graphics,

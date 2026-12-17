@@ -5,6 +5,7 @@ import PlaybackSettings from './PlaybackSettings';
 import VideoDecodingSettings from './VideoDecodingSettings';
 import CaptureMethodSettings from './CaptureMethodSettings';
 import GraphicsSettings from './GraphicsSettings';
+import CrashSettings from './CrashSettings';
 
 type AppInfo = { version: string; data_dir: string; last_backup_ms: number | null };
 
@@ -31,6 +32,7 @@ export default function SystemSettings({ onError }: { onError: (message: string)
     <VideoDecodingSettings onError={onError}/>
     <GraphicsSettings onError={onError}/>
     <CaptureMethodSettings onError={onError}/>
+    <CrashSettings onError={onError}/>
     <fieldset><legend>Troubleshooting</legend>
       <button onClick={() => void invoke('open_logs_folder').catch(e => onError(String(e)))}>Open logs folder</button>
       <small>The log files show what happened if something goes wrong during a service.</small>

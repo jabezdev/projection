@@ -93,7 +93,7 @@ pub(crate) fn run(app: &mut tauri::App, channels: Channels) -> Result<(), Box<dy
     }
     theme_store::load(&db, &channels)?;
     theme_store::persist(db.clone(), &channels);
-    warnings.extend(crash_recovery::restore_last_service(app, &dir, &db, &channels)?);
+    warnings.extend(crash_recovery::restore_last_service(app, &dir, &db, &channels, &config.read().expect("config lock poisoned").crash_reports)?);
     let (ladder, plan) = Ladder::begin(&dir, &config.read().expect("config lock poisoned").graphics);
     warnings.extend(plan.notice);
 
@@ -120,6 +120,7 @@ pub(crate) fn run(app: &mut tauri::App, channels: Channels) -> Result<(), Box<dy
     if let Some(notice) = ladder.started_with(plan.first, used) {
         app.state::<StartupWarnings>().push(notice);
     }
+    crate::system::crash::note_graphics(&format!("{} ({})", used.name(), app.state::<crate::output::NativeOutputs>().adapter().unwrap_or_default()));
     app.manage(ladder.clone());
     settle_graphics(ladder);
     start_fitting(app, &fitter, &channels);

@@ -10,8 +10,9 @@ use super::{Channels, NoticeAction, StartupNotice};
 use crate::system::recovery::{restore_commands, Previous, Recovery};
 use crate::Db;
 
-pub(super) fn restore_last_service(app: &tauri::App, dir: &Path, db: &Db, channels: &Channels) -> std::io::Result<Vec<StartupNotice>> {
+pub(super) fn restore_last_service(app: &tauri::App, dir: &Path, db: &Db, channels: &Channels, consent: &str) -> std::io::Result<Vec<StartupNotice>> {
     let (recovery, previous) = Recovery::start(dir);
+    let unclean = !matches!(previous, Previous::Clean);
     let warning = match previous {
         Previous::Clean => None,
         Previous::Restore(state) => match state.service_id.as_deref().map(|id| load_live(db, id)) {
@@ -50,7 +51,8 @@ pub(super) fn restore_last_service(app: &tauri::App, dir: &Path, db: &Db, channe
     let recovery = Arc::new(recovery);
     app.manage(recovery.clone());
     record_on_air_state(recovery, channels)?;
-    Ok(warning.into_iter().collect())
+    let report = crate::system::crash::startup(&crate::system::logging::logs_dir(), unclean, consent, crate::now_ms());
+    Ok(warning.into_iter().chain(report).collect())
 }
 
 fn record_on_air_state(recovery: Arc<Recovery>, channels: &Channels) -> std::io::Result<()> {

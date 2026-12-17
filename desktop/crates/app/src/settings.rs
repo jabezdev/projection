@@ -69,7 +69,6 @@ pub struct AppConfig {
     pub system_check_version: String,
     pub graphics: String,
     pub crash_reports: String,
-    pub crash_report_url: String,
 }
 
 impl Default for AppConfig {
@@ -90,7 +89,6 @@ impl Default for AppConfig {
             system_check_version: String::new(),
             graphics: "automatic".to_string(),
             crash_reports: "ask".to_string(),
-            crash_report_url: String::new(),
         }
     }
 }

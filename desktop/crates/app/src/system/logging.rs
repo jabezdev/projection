@@ -32,6 +32,7 @@ pub fn init() {
     std::panic::set_hook(Box::new(move |info| {
         let thread = std::thread::current();
         log::error!("Panic on thread {}: {info}", thread.name().unwrap_or("unnamed"));
+        crate::system::crash::record_panic(info);
         default_hook(info);
     }));
 }
