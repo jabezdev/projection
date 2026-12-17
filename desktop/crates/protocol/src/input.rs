@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-pub const INPUT_BINDINGS_VERSION: u32 = 3;
+pub const INPUT_BINDINGS_VERSION: u32 = 4;
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Hash)]
 #[serde(rename_all = "snake_case")]
@@ -21,12 +21,14 @@ pub enum InputAction {
     ClearAudio,
     ClearMessages,
     ClearGraphics,
+    ClearLowerThird,
+    ClearOverlays,
     RestoreClears,
     Freeze,
 }
 
 impl InputAction {
-    pub const ALL: [InputAction; 18] = [
+    pub const ALL: [InputAction; 20] = [
         InputAction::Next,
         InputAction::Previous,
         InputAction::NextItem,
@@ -43,6 +45,8 @@ impl InputAction {
         InputAction::ClearAudio,
         InputAction::ClearMessages,
         InputAction::ClearGraphics,
+        InputAction::ClearLowerThird,
+        InputAction::ClearOverlays,
         InputAction::RestoreClears,
         InputAction::Freeze,
     ];
@@ -122,7 +126,9 @@ fn layer_bindings() -> Vec<InputBinding> {
         ("F4", false, InputAction::ClearAudio),
         ("F5", false, InputAction::ClearMessages),
         ("F6", false, InputAction::ClearGraphics),
+        ("F7", false, InputAction::ClearLowerThird),
         ("F8", false, InputAction::Freeze),
+        ("F9", false, InputAction::ClearOverlays),
     ];
     keys.into_iter()
         .map(|(key, shift, action)| InputBinding { trigger: InputTrigger::Key { key: key.into(), ctrl: false, alt: false, shift }, action })

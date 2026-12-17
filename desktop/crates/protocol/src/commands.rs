@@ -31,6 +31,9 @@ pub enum EngineCommand {
     GoToStep {
         index: u32,
     },
+    StepSubSlide {
+        delta: i32,
+    },
 
     Seek {
         time_ms: i64,

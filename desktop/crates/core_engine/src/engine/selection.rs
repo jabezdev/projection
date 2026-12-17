@@ -25,6 +25,9 @@ impl Engine {
         program.active_item_id = sel.active_item_id;
         program.next_item_id = sel.next_item_id;
         program.active_step_index = sel.step;
+        if item_changed || step_changed {
+            program.output_sub_step = 0;
+        }
         if program.active_text != sel.text || force_media {
             program.active_text = sel.text;
         }

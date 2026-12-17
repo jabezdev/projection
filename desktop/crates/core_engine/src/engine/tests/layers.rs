@@ -17,9 +17,9 @@ fn a_layer_key_toggles_its_layer() {
     assert_eq!(cleared(&h), Cleared::default());
 }
 
-fn visual(h: &Harness) -> (bool, bool, bool) {
+fn visual(h: &Harness) -> (bool, bool, bool, bool, bool) {
     let c = cleared(h);
-    (c.background, c.slide, c.graphics)
+    (c.background, c.slide, c.graphics, c.lower_third, c.overlays)
 }
 
 #[test]
@@ -28,7 +28,7 @@ fn clear_hides_text_and_graphics_and_pressing_it_again_undoes_it() {
     h.load();
     h.send(EngineCommand::ClearLayer { layer: Layer::Messages });
     h.send(EngineCommand::ClearAll);
-    assert_eq!(cleared(&h), Cleared { messages: true, slide: true, graphics: true, ..Cleared::default() });
+    assert_eq!(cleared(&h), Cleared { messages: true, slide: true, graphics: true, lower_third: true, overlays: true, ..Cleared::default() });
     h.send(EngineCommand::ClearAll);
     assert_eq!(cleared(&h), Cleared { messages: true, ..Cleared::default() });
 }
@@ -38,7 +38,7 @@ fn black_hides_every_visual_layer_and_keeps_audio() {
     let mut h = setup();
     h.load();
     h.send(EngineCommand::ToggleBlack);
-    assert_eq!(cleared(&h), Cleared { background: true, slide: true, graphics: true, ..Cleared::default() });
+    assert_eq!(cleared(&h), Cleared { background: true, slide: true, graphics: true, lower_third: true, overlays: true, ..Cleared::default() });
     h.send(EngineCommand::ToggleBlack);
     assert_eq!(cleared(&h), Cleared::default());
 }
@@ -50,9 +50,9 @@ fn jumping_between_black_and_clear_undoes_back_to_where_it_started() {
     h.send(EngineCommand::ClearLayer { layer: Layer::Graphics });
     h.send(EngineCommand::ToggleBlack);
     h.send(EngineCommand::ClearAll);
-    assert_eq!(visual(&h), (false, true, true));
+    assert_eq!(visual(&h), (false, true, true, true, true));
     h.send(EngineCommand::ClearAll);
-    assert_eq!(visual(&h), (false, false, true), "back to graphics off, as before Black");
+    assert_eq!(visual(&h), (false, false, true, false, false), "back to graphics off, as before Black");
 }
 
 #[test]
@@ -61,9 +61,11 @@ fn reaching_a_preset_by_hand_lets_its_key_undo_the_last_step() {
     h.load();
     h.send(EngineCommand::ClearLayer { layer: Layer::Slide });
     h.send(EngineCommand::ClearLayer { layer: Layer::Graphics });
-    assert_eq!(visual(&h), (false, true, true));
+    h.send(EngineCommand::ClearLayer { layer: Layer::LowerThird });
+    h.send(EngineCommand::ClearLayer { layer: Layer::Overlays });
+    assert_eq!(visual(&h), (false, true, true, true, true));
     h.send(EngineCommand::ClearAll);
-    assert_eq!(visual(&h), (false, true, false));
+    assert_eq!(visual(&h), (false, true, true, true, false));
 }
 
 #[test]
@@ -73,11 +75,11 @@ fn black_holds_through_navigation_and_clear_lets_a_new_slide_show() {
     h.send(EngineCommand::ToggleBlack);
     h.send(EngineCommand::NextStep);
     h.send(EngineCommand::GoToItem { item_id: "30".into() });
-    assert_eq!(visual(&h), (true, true, true));
+    assert_eq!(visual(&h), (true, true, true, true, true));
     h.send(EngineCommand::ToggleBlack);
     h.send(EngineCommand::ClearAll);
     h.send(EngineCommand::GoToItem { item_id: "10".into() });
-    assert_eq!(visual(&h), (false, false, true));
+    assert_eq!(visual(&h), (false, false, true, false, true));
 }
 
 #[test]
@@ -86,9 +88,26 @@ fn the_old_black_display_command_now_means_the_black_preset() {
     h.load();
     h.send(EngineCommand::SetDisplay { display: DisplayMode::Black });
     assert_eq!(h.engine.snapshot().program_state.display, DisplayMode::Live);
-    assert_eq!(visual(&h), (true, true, true));
+    assert_eq!(visual(&h), (true, true, true, true, true));
     h.send(EngineCommand::SetDisplay { display: DisplayMode::Black });
-    assert_eq!(visual(&h), (true, true, true));
+    assert_eq!(visual(&h), (true, true, true, true, true));
+}
+
+#[test]
+fn lower_third_and_overlays_toggle_and_sub_steps_reset_on_navigation() {
+    let mut h = setup();
+    h.load();
+    h.send(EngineCommand::ClearLayer { layer: Layer::LowerThird });
+    h.send(EngineCommand::ClearLayer { layer: Layer::Overlays });
+    assert!(cleared(&h).lower_third && cleared(&h).overlays);
+    h.send(EngineCommand::StepSubSlide { delta: 2 });
+    assert_eq!(h.engine.snapshot().program_state.output_sub_step, 2);
+    h.send(EngineCommand::StepSubSlide { delta: -1 });
+    assert_eq!(h.engine.snapshot().program_state.output_sub_step, 1);
+    h.send(EngineCommand::NextStep);
+    assert_eq!(h.engine.snapshot().program_state.output_sub_step, 0);
+    assert!(!cleared(&h).lower_third);
+    assert!(cleared(&h).overlays);
 }
 
 #[test]

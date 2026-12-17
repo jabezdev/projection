@@ -44,6 +44,8 @@ pub enum Layer {
     Audio,
     Messages,
     Graphics,
+    LowerThird,
+    Overlays,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Default)]
@@ -54,10 +56,12 @@ pub struct Cleared {
     pub audio: bool,
     pub messages: bool,
     pub graphics: bool,
+    pub lower_third: bool,
+    pub overlays: bool,
 }
 
 impl Cleared {
-    pub const ALL: Cleared = Cleared { background: true, slide: true, audio: true, messages: false, graphics: true };
+    pub const ALL: Cleared = Cleared { background: true, slide: true, audio: true, messages: false, graphics: true, lower_third: true, overlays: true };
 
     pub fn get(&self, layer: Layer) -> bool {
         match layer {
@@ -66,6 +70,8 @@ impl Cleared {
             Layer::Audio => self.audio,
             Layer::Messages => self.messages,
             Layer::Graphics => self.graphics,
+            Layer::LowerThird => self.lower_third,
+            Layer::Overlays => self.overlays,
         }
     }
 
@@ -76,12 +82,18 @@ impl Cleared {
             Layer::Audio => self.audio = cleared,
             Layer::Messages => self.messages = cleared,
             Layer::Graphics => self.graphics = cleared,
+            Layer::LowerThird => self.lower_third = cleared,
+            Layer::Overlays => self.overlays = cleared,
         }
     }
 
     pub fn any(&self) -> bool {
         *self != Cleared::default()
     }
+}
+
+fn is_zero(value: &u32) -> bool {
+    *value == 0
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -94,6 +106,8 @@ pub struct ProgramState {
     pub next_item_id: Option<String>,
 
     pub active_step_index: Option<u32>,
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub output_sub_step: u32,
 
     pub active_text: String,
     #[serde(default, skip_serializing_if = "String::is_empty")]
@@ -150,6 +164,7 @@ impl Default for ProgramState {
             active_item_id: None,
             next_item_id: None,
             active_step_index: None,
+            output_sub_step: 0,
             active_text: String::new(),
             active_parallel: String::new(),
             active_caption: String::new(),

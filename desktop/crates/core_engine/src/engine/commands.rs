@@ -34,9 +34,13 @@ impl Engine {
             }
             EngineCommand::SetActiveText { text } => {
                 program.active_step_index = None;
+                program.output_sub_step = 0;
                 program.active_text = text;
                 program.active_parallel.clear();
                 program.active_caption.clear();
+            }
+            EngineCommand::StepSubSlide { delta } => {
+                program.output_sub_step = program.output_sub_step.saturating_add_signed(delta);
             }
             EngineCommand::SetStageMessage { text } => program.stage.message = text.trim().to_string(),
             EngineCommand::StageTimer { action } => program.stage.timer = stage_timer(program.stage.timer, action, ports.now_ms),

@@ -2,17 +2,17 @@ use protocol::{Cleared, DisplayMode, Layer, MediaDirective, PlaybackKind};
 
 use super::*;
 
-type Visual = (bool, bool, bool);
-const SHOWN: Visual = (false, false, false);
-pub(super) const BLACK: Visual = (true, true, true);
-pub(super) const CLEAR: Visual = (false, true, true);
+type Visual = (bool, bool, bool, bool, bool);
+const SHOWN: Visual = (false, false, false, false, false);
+pub(super) const BLACK: Visual = (true, true, true, true, true);
+pub(super) const CLEAR: Visual = (false, true, true, true, true);
 
 fn visual(cleared: Cleared) -> Visual {
-    (cleared.background, cleared.slide, cleared.graphics)
+    (cleared.background, cleared.slide, cleared.graphics, cleared.lower_third, cleared.overlays)
 }
 
-fn with_visual(cleared: Cleared, (background, slide, graphics): Visual) -> Cleared {
-    Cleared { background, slide, graphics, ..cleared }
+fn with_visual(cleared: Cleared, (background, slide, graphics, lower_third, overlays): Visual) -> Cleared {
+    Cleared { background, slide, graphics, lower_third, overlays, ..cleared }
 }
 
 fn is_preset(cleared: Cleared) -> bool {
@@ -74,6 +74,7 @@ impl Engine {
         let mut cleared = old;
         if item_changed || step_changed {
             cleared.slide = false;
+            cleared.lower_third = false;
         }
         if item_changed {
             cleared.background = false;
