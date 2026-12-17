@@ -24,7 +24,7 @@ function service(ops: ServiceOp[], name: (id: string) => string): string {
       case "move_item": return `Move ${name(op.id)}`;
       case "set_item": {
         const n = name(op.id);
-        const labels: Record<string, string> = { title: `Rename ${n}`, key: `Change key of ${n}`, arrangement: `Change arrangement of ${n}`, background: `Change background of ${n}`, cues: `Change graphics of ${n}`, notes: `Edit notes of ${n}` };
+        const labels: Record<string, string> = { title: `Rename ${n}`, key: `Change key of ${n}`, arrangement: `Change arrangement of ${n}`, background: `Change background of ${n}`, cues: `Change graphics of ${n}`, notes: `Edit notes of ${n}`, timing: `Change timing of ${n}` };
         return labels[op.field] ?? `Edit ${n}`;
       }
     }

@@ -344,6 +344,64 @@
           "op": "set_item"
         }
       ]
+    },
+    {
+      "after": {
+        "id": "s",
+        "items": [
+          {
+            "content": {
+              "kind": "text",
+              "steps": [
+                "a"
+              ]
+            },
+            "id": "a",
+            "timing": {
+              "advanceS": 8,
+              "plannedS": 300,
+              "repeat": true,
+              "startMinutes": 545
+            },
+            "title": "Welcome"
+          }
+        ],
+        "scheduledAtMs": 1793491200000,
+        "title": "Sunday"
+      },
+      "before": {
+        "id": "s",
+        "items": [
+          {
+            "content": {
+              "kind": "text",
+              "steps": [
+                "a"
+              ]
+            },
+            "id": "a",
+            "title": "Welcome"
+          }
+        ],
+        "scheduledAtMs": 1793491200000,
+        "title": "Sunday"
+      },
+      "label": "Change timing of a",
+      "name": "set a plan, start time and auto-advance on an item",
+      "ops": [
+        {
+          "after": {
+            "advanceS": 8,
+            "plannedS": 300,
+            "repeat": true,
+            "startMinutes": 545
+          },
+          "before": null,
+          "field": "timing",
+          "id": "a",
+          "op": "set_item"
+        }
+      ]
     }
   ],
   "songs": [

@@ -36,7 +36,8 @@ export type ItemContent =
   | { kind: 'capture'; options: CaptureOptions; source?: CaptureSource; inputs?: CaptureInput[] }
   | { kind: 'scripture'; reference: string; translation: string; parallel?: string; look?: string }
   | { kind: 'header' };
-export type ServiceItem = { id: string; title?: string; notes?: string; background?: string; content: ItemContent };
+export type ItemTiming = { plannedS?: number; startMinutes?: number; advanceS?: number; repeat?: boolean };
+export type ServiceItem = { id: string; title?: string; notes?: string; background?: string; timing?: ItemTiming; content: ItemContent };
 export type Service = { id: string; scheduledAtMs: number; title: string; leader?: string; notes?: string; endedAtMs?: number; items: ServiceItem[] };
 
 export type LiveCue = { cue: EmphasisCue; steps: number[] };

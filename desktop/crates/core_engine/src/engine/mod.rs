@@ -2,6 +2,7 @@ use protocol::{
     Background, Cleared, EngineCommand, EngineEvent, EngineSnapshot, MediaDirective, PlaybackPhase, PlaybackReport, PlaybackState, LiveService, SessionId,
 };
 
+mod auto;
 mod background;
 mod coalesce;
 mod commands;
@@ -9,6 +10,7 @@ mod layers;
 mod motion;
 mod music;
 mod navigation;
+mod progress;
 mod selection;
 mod session;
 mod themes;
@@ -88,13 +90,12 @@ impl Engine {
     }
 
     pub fn tick(&mut self, ports: &mut Ports) -> Vec<EngineEvent> {
-        let due = self.state.program_state.advance_at_ms.is_some_and(|at| ports.now_ms >= at);
-        if !due {
+        if !self.timers_due(ports.now_ms) {
             return Vec::new();
         }
         self.observe(ports, |engine, ports, errors| {
-            engine.state.program_state.advance_at_ms = None;
-            engine.apply(EngineCommand::NextItem, ports, errors)
+            engine.run_timers(ports, errors);
+            false
         })
     }
 
@@ -102,14 +103,20 @@ impl Engine {
         self.observe(ports, |engine, ports, _| {
             let state = &mut engine.state;
             let matches = |p: &&mut PlaybackState| report.session_id == p.session_id && report.generation == p.generation;
+            let main = state.playback.as_ref().is_some_and(|p| report.session_id == p.session_id && report.generation == p.generation);
             let Some(playback) = state.playback.as_mut().filter(matches).or_else(|| state.music.as_mut().filter(matches)) else { return false };
             playback.phase = report.phase;
             playback.position_ms = report.position_ms;
             playback.position_at_ms = ports.now_ms;
             playback.duration_ms = report.duration_ms.or(playback.duration_ms);
             playback.error = report.error;
+            let mut ended = None;
             if report.phase == PlaybackPhase::Ended && !playback.looping {
                 playback.paused = true;
+                ended = main.then(|| playback.item_id.clone());
+            }
+            if let Some(item) = ended {
+                engine.arm_after_media(&item, ports.now_ms);
             }
             false
         })

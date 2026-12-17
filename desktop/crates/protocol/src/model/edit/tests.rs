@@ -4,11 +4,11 @@ use super::*;
 use crate::model::{Entry, ItemContent, SectionKind, SectionPatch, SongItem, SongVersion};
 
 fn text(id: &str) -> ServiceItem {
-    ServiceItem { id: id.into(), title: Some(id.to_uppercase()), notes: None, background: None, content: ItemContent::Text { steps: vec![id.into()] } }
+    ServiceItem { id: id.into(), title: Some(id.to_uppercase()), notes: None, background: None, timing: None, content: ItemContent::Text { steps: vec![id.into()] } }
 }
 
 fn song_item(id: &str) -> ServiceItem {
-    ServiceItem { id: id.into(), title: None, notes: None, background: None, content: ItemContent::Song(SongItem { song_id: "grace".into(), version_id: None, key: None, arrangement: None, cues: None }) }
+    ServiceItem { id: id.into(), title: None, notes: None, background: None, timing: None, content: ItemContent::Song(SongItem { song_id: "grace".into(), version_id: None, key: None, arrangement: None, cues: None }) }
 }
 
 fn service(items: Vec<ServiceItem>) -> Service {
@@ -167,4 +167,14 @@ fn match_the_shared_fixtures() {
         assert_eq!(serde_json::to_value(&ops).unwrap(), case["ops"], "{}", case["name"]);
         assert_eq!(Change::Song { id: before.id.clone(), ops }.describe(&|id| id.to_string()), case["label"], "{}", case["name"]);
     }
+}
+
+#[test]
+fn timing_changes_are_one_labelled_undoable_step() {
+    let before = order("ab");
+    let mut after = before.clone();
+    after.items[1].timing = Some(crate::model::ItemTiming { planned_s: Some(180), advance_s: Some(8), repeat: true, ..Default::default() });
+    let ops = round_trip_service(&before, &after);
+    assert_eq!(ops.len(), 1);
+    assert_eq!(Change::Service { id: "s".into(), ops }.describe(&|id| id.to_uppercase()), "Change timing of B");
 }

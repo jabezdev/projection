@@ -64,6 +64,7 @@ pub struct AppConfig {
     pub osc_allowed: Vec<String>,
     pub capture_method: String,
     pub media_autoplay: bool,
+    pub one_button: bool,
     pub master_volume: u8,
     pub decoder_chosen: bool,
     pub system_check_version: String,
@@ -82,6 +83,7 @@ impl Default for AppConfig {
             osc_allowed: Vec::new(),
             capture_method: String::new(),
             media_autoplay: true,
+            one_button: false,
             master_volume: 100,
             decoder_chosen: false,
             system_check_version: String::new(),
@@ -153,6 +155,17 @@ pub fn get_media_autoplay(config: tauri::State<ConfigStore>) -> bool {
 pub fn set_media_autoplay(config: tauri::State<ConfigStore>, state: tauri::State<crate::AppState>, enabled: bool) -> Result<(), String> {
     config.update(|c| c.media_autoplay = enabled)?;
     state.send(core_engine::EngineCommand::SetAutoplay { enabled })
+}
+
+#[tauri::command]
+pub fn get_one_button(config: tauri::State<ConfigStore>) -> bool {
+    config.get().one_button
+}
+
+#[tauri::command]
+pub fn set_one_button(config: tauri::State<ConfigStore>, state: tauri::State<crate::AppState>, enabled: bool) -> Result<(), String> {
+    config.update(|c| c.one_button = enabled)?;
+    state.send(core_engine::EngineCommand::SetSequential { enabled })
 }
 
 #[tauri::command]

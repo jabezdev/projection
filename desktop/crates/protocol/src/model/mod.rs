@@ -9,6 +9,7 @@ mod service;
 mod song;
 mod template;
 mod theme;
+mod timing;
 
 pub use credits::{Author, AuthorRole, Credits};
 pub use cue::{CueEffect, CueEffects, CueTiming, CueUnit, EmphasisCue};
@@ -20,6 +21,7 @@ pub use section::split_slides;
 pub use service::{Entry, ItemContent, Service, ServiceItem, SongItem};
 pub use song::{Section, SectionKind, SectionPatch, Song, SongVersion};
 pub use theme::Theme;
+pub use timing::ItemTiming;
 pub use template::{ServiceTemplate, TemplatePart, DEFAULT_TEMPLATE_ID};
 
 #[cfg(test)]

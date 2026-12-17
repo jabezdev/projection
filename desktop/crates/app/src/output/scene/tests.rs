@@ -318,7 +318,7 @@ fn an_emphasis_graphic_shows_only_while_its_layer_and_the_live_picture_are_up() 
 #[test]
 fn a_bible_passage_on_air_uses_its_look() {
     use protocol::model::{ItemContent, ServiceItem};
-    let scripture = |id: &str, look: Option<&str>| ServiceItem { id: id.into(), title: None, notes: None, background: None, content: ItemContent::Scripture { reference: "John 3:16".into(), translation: "kjv".into(), parallel: None, look: look.map(Into::into) } };
+    let scripture = |id: &str, look: Option<&str>| ServiceItem { id: id.into(), title: None, notes: None, background: None, timing: None, content: ItemContent::Scripture { reference: "John 3:16".into(), translation: "kjv".into(), parallel: None, look: look.map(Into::into) } };
     let text = |id: &str| SessionItem { id: id.into(), title: None, kind: SessionItemKind::text(vec!["For God so loved".into()]), song: None, background: None };
     let mut live = project(vec![text("a"), text("b")]);
     live.service.items = vec![scripture("a", Some("bible-clean-white")), scripture("b", None)];

@@ -64,6 +64,7 @@ pub enum ItemField {
     Key,
     Arrangement,
     VersionId,
+    Timing,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]

@@ -21,7 +21,7 @@ export async function writeTemplate(ctx: MutationCtx, template: ServiceTemplate)
   const { id, ...fields } = template;
   const seq = await nextSeq(ctx);
   const existing = await templateByUid(ctx, id);
-  const parts = fields.parts.map((part) => strip({ id: part.id, title: part.title, optional: part.optional || undefined, notes: part.notes, items: part.items.map((item) => strip({ id: item.id, title: item.title, notes: item.notes, background: item.background, content: cleanContent(item.content) })) }));
+  const parts = fields.parts.map((part) => strip({ id: part.id, title: part.title, optional: part.optional || undefined, notes: part.notes, items: part.items.map((item) => strip({ id: item.id, title: item.title, notes: item.notes, background: item.background, timing: item.timing, content: cleanContent(item.content) })) }));
   const doc = strip({ name: fields.name, title: fields.title, weekday: fields.weekday, startMinutes: fields.startMinutes, parts: parts as Doc<"templates">["parts"], seq });
   if (existing) await ctx.db.replace(existing._id, { uid: id, ...doc });
   else await ctx.db.insert("templates", { uid: id, ...doc });
@@ -72,7 +72,7 @@ export const createService = mutation({
     const items = template ? templateItems(templateOf(template), parts) : [];
     for (const [i, item] of items.entries()) {
       const content = item.content as Content;
-      await ctx.db.insert("serviceItems", { uid: item.id, serviceUid: uid, position: i + 1, title: item.title, notes: item.notes, background: item.background, content, ...indexFields(content) });
+      await ctx.db.insert("serviceItems", { uid: item.id, serviceUid: uid, position: i + 1, title: item.title, notes: item.notes, background: item.background, timing: item.timing, content, ...indexFields(content) });
     }
     return uid;
   },
@@ -84,7 +84,7 @@ export const saveFromService = mutation({
     await requirePermission(ctx, "arrange");
     const service = await serviceByUid(ctx, serviceId);
     if (!service) throw new ConvexError("Service not found");
-    const items = (await itemsOf(ctx, serviceId)).map(({ uid, title, notes, background, content }) => ({ id: uid, title, notes, background, content }));
+    const items = (await itemsOf(ctx, serviceId)).map(({ uid, title, notes, background, timing, content }) => ({ id: uid, title, notes, background, timing, content }));
     const existing = templateId ? await templateByUid(ctx, templateId) : null;
     const made = templateFromService(templateId ?? newId(), name.trim() || service.title, service.title, items, keepSongs);
     const template = existing ? { ...templateOf(existing), name: made.name, parts: made.parts } : made;

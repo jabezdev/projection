@@ -5,6 +5,7 @@ import type { OutputConfig } from '../output/outputState';
 import type { InputBindings } from './input';
 import type { MotionCommand, Theme } from './motion';
 import type { LayerCommand, ProgramState, TimerAction } from './useEngine';
+import type { RunCommand } from './running';
 
 export const videoPlayback = {
   "session_id": 7,
@@ -503,6 +504,34 @@ export const stageCommands = [
     }
   }
 ] satisfies ({ type: 'stage_timer'; payload: { action: TimerAction } } | { type: 'set_stage_message'; payload: { text: string } })[];
+export const runCommands = [
+  {
+    "type": "set_sequential",
+    "payload": {
+      "enabled": true
+    }
+  },
+  {
+    "type": "set_timers_held",
+    "payload": {
+      "held": true
+    }
+  },
+  {
+    "type": "set_starts",
+    "payload": {
+      "starts": [
+        {
+          "item_id": "8",
+          "at_ms": 1795000060000
+        }
+      ]
+    }
+  },
+  {
+    "type": "reset_progress"
+  }
+] satisfies RunCommand[];
 export const layerCommands = [
   {
     "type": "clear_layer",
@@ -584,7 +613,20 @@ export const program = {
     "fields": {
       "line": "HOLY"
     }
-  }
+  },
+  "advance_at_ms": 1795000008000,
+  "shown_item_ids": [
+    "6",
+    "7"
+  ],
+  "starts": [
+    {
+      "item_id": "8",
+      "at_ms": 1795000060000
+    }
+  ],
+  "timers_held": true,
+  "sequential": true
 } satisfies ProgramState;
 export const theme = {
   "id": "theme1",
@@ -937,6 +979,12 @@ export const service = {
       "title": "Item",
       "notes": "Note",
       "background": "shader:aurora",
+      "timing": {
+        "plannedS": 300,
+        "startMinutes": 545,
+        "advanceS": 8,
+        "repeat": true
+      },
       "content": {
         "kind": "text",
         "steps": [
@@ -1101,6 +1149,12 @@ export const serviceEvent = {
             "title": "Item",
             "notes": "Note",
             "background": "shader:aurora",
+            "timing": {
+              "plannedS": 300,
+              "startMinutes": 545,
+              "advanceS": 8,
+              "repeat": true
+            },
             "content": {
               "kind": "text",
               "steps": [

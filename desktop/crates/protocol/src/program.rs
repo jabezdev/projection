@@ -116,6 +116,20 @@ pub struct ProgramState {
     pub layered: Vec<MotionState>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub advance_at_ms: Option<i64>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub shown_item_ids: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub starts: Vec<ScheduledStart>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub timers_held: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub sequential: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct ScheduledStart {
+    pub item_id: String,
+    pub at_ms: i64,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Default)]
@@ -161,6 +175,10 @@ impl Default for ProgramState {
             motion: MotionState::default(),
             layered: Vec::new(),
             advance_at_ms: None,
+            shown_item_ids: Vec::new(),
+            starts: Vec::new(),
+            timers_held: false,
+            sequential: false,
         }
     }
 }

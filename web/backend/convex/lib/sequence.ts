@@ -101,7 +101,7 @@ export async function freeze(ctx: MutationCtx, service: Doc<"services">) {
 export async function serviceRecord(ctx: QueryCtx, uid: string): Promise<edits.ServiceRecord | null> {
   const service = await serviceByUid(ctx, uid);
   if (!service) return null;
-  const items = (await itemsOf(ctx, uid)).map(({ uid: id, title, notes, background, content }) => ({ id, title, notes, background, content }));
+  const items = (await itemsOf(ctx, uid)).map(({ uid: id, title, notes, background, timing, content }) => ({ id, title, notes, background, timing, content }));
   return { id: uid, scheduledAtMs: service.scheduledAtMs, title: service.title, leader: service.leader, notes: service.notes, endedAtMs: service.endedAtMs, items };
 }
 

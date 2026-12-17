@@ -49,6 +49,9 @@ pub(super) fn load_app_config(app: &tauri::App, dir: &Path, engine: &EngineHandl
     if let Err(e) = engine.command(EngineCommand::SetAutoplay { enabled: config.media_autoplay }) {
         log::warn!("Applying media autoplay: {e}");
     }
+    if let Err(e) = engine.command(EngineCommand::SetSequential { enabled: config.one_button }) {
+        log::warn!("Applying one-button mode: {e}");
+    }
     let config = Arc::new(RwLock::new(config));
     app.manage(ConfigStore { value: config.clone(), path: path.clone() });
     (config, path)

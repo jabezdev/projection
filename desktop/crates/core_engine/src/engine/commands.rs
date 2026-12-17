@@ -38,6 +38,10 @@ impl Engine {
                 program.active_parallel.clear();
                 program.active_caption.clear();
             }
+            EngineCommand::SetSequential { enabled } => program.sequential = enabled,
+            EngineCommand::SetTimersHeld { held } => self.set_timers_held(held, ports.now_ms),
+            EngineCommand::SetStarts { starts } => self.set_starts(starts),
+            EngineCommand::ResetProgress => self.reset_progress(),
             EngineCommand::SetStageMessage { text } => program.stage.message = text.trim().to_string(),
             EngineCommand::StageTimer { action } => program.stage.timer = stage_timer(program.stage.timer, action, ports.now_ms),
             EngineCommand::SetBackground { path } => {
@@ -49,6 +53,8 @@ impl Engine {
                 Ok(service) => {
                     self.state.service = Some(service);
                     self.song_background = None;
+                    self.reset_progress();
+                    self.state.program_state.starts.clear();
                     self.select(None, None, true, ports, errors);
                     return true;
                 }

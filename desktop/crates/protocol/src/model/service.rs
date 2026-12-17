@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use super::{EmphasisCue, Section, SectionPatch, SongVersion};
+use super::{EmphasisCue, ItemTiming, Section, SectionPatch, SongVersion};
 use crate::{CaptureInput, CaptureOptions, CaptureSource, SlideSection, VideoOptions};
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -35,6 +35,8 @@ pub struct ServiceItem {
     pub notes: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub background: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub timing: Option<ItemTiming>,
     pub content: ItemContent,
 }
 

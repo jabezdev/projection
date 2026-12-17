@@ -55,6 +55,11 @@ pub enum EngineCommand {
         path: String,
     },
 
+    SetSequential { enabled: bool },
+    SetTimersHeld { held: bool },
+    SetStarts { starts: Vec<ScheduledStart> },
+    ResetProgress,
+
     LoadService {
         service_id: String,
     },

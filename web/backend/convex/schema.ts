@@ -82,7 +82,9 @@ export const itemContent = v.union(
 
 export const mediaKind = v.union(v.literal("image"), v.literal("video"), v.literal("audio"), v.literal("presentation"));
 
-export const serviceItem = v.object({ id: v.string(), title: v.optional(v.string()), notes: v.optional(v.string()), background: v.optional(v.string()), content: itemContent });
+export const itemTiming = v.object({ plannedS: v.optional(v.number()), startMinutes: v.optional(v.number()), advanceS: v.optional(v.number()), repeat: v.optional(v.boolean()) });
+
+export const serviceItem = v.object({ id: v.string(), title: v.optional(v.string()), notes: v.optional(v.string()), background: v.optional(v.string()), timing: v.optional(itemTiming), content: itemContent });
 
 export const templatePart = v.object({ id: v.string(), title: v.string(), optional: v.optional(v.boolean()), notes: v.optional(v.string()), items: v.array(serviceItem) });
 
@@ -157,6 +159,7 @@ export default defineSchema({
     title: v.optional(v.string()),
     notes: v.optional(v.string()),
     background: v.optional(v.string()),
+    timing: v.optional(itemTiming),
     content: itemContent,
     songUid: v.optional(v.string()),
     versionUid: v.optional(v.string()),

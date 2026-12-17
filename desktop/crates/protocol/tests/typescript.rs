@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 
 use motion::{Ease, Effect, FieldDef, Keyframe, Layer as MotionLayer, LayerKind, MotionTemplate, Prop, TextAlign};
-use protocol::model::{EmphasisCue, Theme, Author, AuthorRole, Change, Credits, Entry, ItemContent, MediaFile, MediaKind, Section, SectionKind, SectionPatch, Service, ServiceItem, ServiceTemplate, Song, SongItem, SongVersion};
+use protocol::model::{ItemTiming, EmphasisCue, Theme, Author, AuthorRole, Change, Credits, Entry, ItemContent, MediaFile, MediaKind, Section, SectionKind, SectionPatch, Service, ServiceItem, ServiceTemplate, Song, SongItem, SongVersion};
 use protocol::sync::{Conflict, Push, RecordKind, SyncState, SyncStatus};
 use protocol::{
     CaptureInput, MediaFit, SlideSection,
@@ -72,7 +72,7 @@ fn service(options: VideoOptions) -> Service {
         ItemContent::Scripture { reference: "John 3:16-17".into(), translation: "kjv".into(), parallel: Some("adb1905".into()), look: Some("lower-third".into()) },
         ItemContent::Header,
     ];
-    let items = content.into_iter().enumerate().map(|(i, content)| ServiceItem { id: format!("item{i}"), title: Some("Item".into()), notes: Some("Note".into()), background: Some("shader:aurora".into()), content }).collect();
+    let items = content.into_iter().enumerate().map(|(i, content)| ServiceItem { id: format!("item{i}"), title: Some("Item".into()), notes: Some("Note".into()), background: Some("shader:aurora".into()), timing: (i == 1).then(|| ItemTiming { planned_s: Some(300), start_minutes: Some(545), advance_s: Some(8), repeat: true }), content }).collect();
     Service { id: "svc1".into(), scheduled_at_ms: 1_795_000_000_000, title: "Sunday".into(), leader: Some("Ana".into()), notes: None, ended_at_ms: Some(1_795_000_100_000), items }
 }
 
@@ -181,6 +181,16 @@ fn generated() -> String {
             ],
         ),
         sample(
+            "runCommands",
+            "RunCommand[]",
+            [
+                EngineCommand::SetSequential { enabled: true },
+                EngineCommand::SetTimersHeld { held: true },
+                EngineCommand::SetStarts { starts: vec![protocol::ScheduledStart { item_id: "8".into(), at_ms: 1_795_000_060_000 }] },
+                EngineCommand::ResetProgress,
+            ],
+        ),
+        sample(
             "layerCommands",
             "LayerCommand[]",
             [
@@ -207,6 +217,11 @@ fn generated() -> String {
                 cleared: Cleared { background: true, slide: false, audio: true, messages: false, graphics: false },
                 frozen: true,
                 can_restore: true,
+                advance_at_ms: Some(1_795_000_008_000),
+                shown_item_ids: vec!["6".into(), "7".into()],
+                starts: vec![protocol::ScheduledStart { item_id: "8".into(), at_ms: 1_795_000_060_000 }],
+                timers_held: true,
+                sequential: true,
                 motion: MotionState { theme_id: Some("theme1".into()), cue_id: Some("cue1".into()), item_id: Some("8".into()), region: motion::Region::In, region_started_ms: 1_795_000_000_000, out_at_ms: Some(1_795_000_004_400), fields: [("line".to_string(), "HOLY".to_string())].into(), effects: None },
                 ..ProgramState::default()
             },
@@ -262,7 +277,8 @@ fn generated() -> String {
          import type { OutputConfig } from '../output/outputState';\n\
          import type { InputBindings } from './input';\n\
          import type { MotionCommand, Theme } from './motion';\n\
-         import type { LayerCommand, ProgramState, TimerAction } from './useEngine';\n\n",
+         import type { LayerCommand, ProgramState, TimerAction } from './useEngine';\n\
+         import type { RunCommand } from './running';\n\n",
     );
     for sample in samples {
         text.push_str(&sample);

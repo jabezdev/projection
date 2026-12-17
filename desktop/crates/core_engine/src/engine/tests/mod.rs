@@ -13,6 +13,7 @@ mod layers;
 mod motion;
 mod music;
 mod stage;
+mod running;
 mod timing;
 
 #[derive(Default)]

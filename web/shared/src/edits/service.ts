@@ -3,8 +3,8 @@ import { diffList, insert, moveTo, predecessor, remove } from "./list";
 import type { ItemField, ItemRecord, Json, ServiceField, ServiceOp, ServiceRecord } from "./types";
 
 const FIELDS: ServiceField[] = ["scheduledAtMs", "title", "leader", "notes", "endedAtMs"];
-const SONG_ITEM_FIELDS: ItemField[] = ["title", "notes", "background", "cues", "key", "arrangement", "versionId"];
-const ITEM_FIELDS: ItemField[] = ["title", "notes", "background", "content"];
+const SONG_ITEM_FIELDS: ItemField[] = ["title", "notes", "background", "timing", "cues", "key", "arrangement", "versionId"];
+const ITEM_FIELDS: ItemField[] = ["title", "notes", "background", "timing", "content"];
 const SONG_FIELDS = new Set<ItemField>(["key", "arrangement", "cues", "versionId"]);
 
 export function diffService(before: ServiceRecord, after: ServiceRecord): ServiceOp[] {
@@ -82,7 +82,7 @@ function setField(service: ServiceRecord, field: ServiceField, value: Json) {
 function getItem(item: ItemRecord, field: ItemField): Json | undefined {
   if (SONG_FIELDS.has(field)) return item.content.kind === "song" ? json(item.content[field]) : undefined;
   if (field === "content") return json(item.content);
-  return json(item[field as "title" | "notes" | "background"]);
+  return json(item[field as "title" | "notes" | "background" | "timing"]);
 }
 
 function setItem(item: ItemRecord, field: ItemField, value: Json) {

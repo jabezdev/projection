@@ -41,6 +41,7 @@ fn service(ops: &[ServiceOp], name: &dyn Fn(&str) -> String) -> String {
             ItemField::Background => format!("Change background of {}", name(id)),
             ItemField::Cues => format!("Change graphics of {}", name(id)),
             ItemField::Notes => format!("Edit notes of {}", name(id)),
+            ItemField::Timing => format!("Change timing of {}", name(id)),
             ItemField::Content | ItemField::VersionId => format!("Edit {}", name(id)),
         },
         _ if all(|op| matches!(op, ServiceOp::InsertItem { .. })) => format!("Add {count} items"),

@@ -26,7 +26,7 @@ export async function songWire(ctx: QueryCtx, doc: Doc<"songs">): Promise<WireSo
 }
 
 export async function serviceWire(ctx: QueryCtx, doc: Doc<"services">): Promise<edits.ServiceRecord> {
-  const items = (await itemsOf(ctx, doc.uid)).map(({ uid, title, notes, background, content }) => strip({ id: uid, title, notes, background, content }));
+  const items = (await itemsOf(ctx, doc.uid)).map(({ uid, title, notes, background, timing, content }) => strip({ id: uid, title, notes, background, timing, content }));
   return strip({ id: doc.uid, scheduledAtMs: doc.scheduledAtMs, title: doc.title, leader: doc.leader, notes: doc.notes, endedAtMs: doc.endedAtMs, items });
 }
 
@@ -47,7 +47,7 @@ export function cleanContent(raw: Record<string, unknown>): Content {
 }
 
 function cleanItem(item: edits.ItemRecord) {
-  return strip({ title: item.title, notes: item.notes, background: item.background, content: cleanContent(item.content) });
+  return strip({ title: item.title, notes: item.notes, background: item.background, timing: item.timing, content: cleanContent(item.content) });
 }
 
 export async function putService(ctx: MutationCtx, record: edits.ServiceRecord, actor: Doc<"users">) {

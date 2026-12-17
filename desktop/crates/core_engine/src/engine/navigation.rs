@@ -11,6 +11,17 @@ pub(super) fn navigation_target(
     cmd: &EngineCommand,
 ) -> (Option<String>, Option<u32>) {
     let items = &service.items;
+    let sequential = program.sequential;
+    let cmd = &match cmd {
+        EngineCommand::NextItem | EngineCommand::NextStep if sequential => EngineCommand::Next,
+        EngineCommand::PrevItem | EngineCommand::PrevStep if sequential => EngineCommand::Prev,
+        other => other.clone(),
+    };
+    let step_count = |kind: &SessionItemKind| match kind {
+        SessionItemKind::Text { steps, .. } => steps.len(),
+        SessionItemKind::Presentation { slides, .. } => slides.len(),
+        _ => 0,
+    };
     let mut idx = program
         .active_item_id
         .as_ref()
@@ -55,7 +66,7 @@ pub(super) fn navigation_target(
                 step = stepped;
             } else if let Some(i) = previous(idx.checked_sub(1)) {
                 idx = i;
-                step = None;
+                step = if sequential { step_count(&items[i].kind).checked_sub(1).map(|last| last as u32) } else { None };
             }
         }
         EngineCommand::NextItem => {

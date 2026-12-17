@@ -32,10 +32,10 @@ impl Engine {
         program.active_caption = sel.caption;
 
         if item_changed {
-            program.advance_at_ms = match active_item.as_ref().map(|it| &it.kind) {
-                Some(SessionItemKind::Image { options, .. }) => options.advance_ms.map(|ms| ports.now_ms + ms as i64),
-                _ => None,
-            };
+            self.mark_shown();
+        }
+        if item_changed || step_changed {
+            self.arm_hold(ports.now_ms);
         }
 
         self.unclear_for_navigation(item_changed, step_changed, ports);
