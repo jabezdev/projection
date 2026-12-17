@@ -37,6 +37,7 @@ pub fn controls(report: &mut Report, app: &tauri::AppHandle) {
         Some(labels) if !labels.is_empty() => report.ok(format!("Screen capture: {}", labels.join(", "))),
         _ => report.warn("No screen capture method is available"),
     }
+    super::live::sources(report, app);
     match keep_awake() {
         Some(true) => report.ok("The displays can be kept awake"),
         Some(false) => report.warn("Windows refused to keep the displays awake"),

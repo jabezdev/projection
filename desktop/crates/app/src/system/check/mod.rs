@@ -1,6 +1,7 @@
 mod decoding;
 mod devices;
 mod graphics;
+mod live;
 mod machine;
 mod report;
 mod screens;

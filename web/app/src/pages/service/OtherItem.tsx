@@ -13,7 +13,7 @@ const KINDS = {
   text: ["Text", Type],
   media: ["Media", Film],
   presentation: ["Slides, added in PALTO", Presentation],
-  capture: ["Screen capture, set up in PALTO", Monitor],
+  capture: ["Live source, set up in PALTO", Monitor],
   scripture: ["Bible passage", BookOpen],
   song: ["Song", FileText],
 } as const;

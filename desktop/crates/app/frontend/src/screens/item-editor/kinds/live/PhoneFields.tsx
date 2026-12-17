@@ -20,7 +20,7 @@ export function PhoneFields({ source, onSource }: { source: CaptureSource | null
     {error && <p role="alert" className="ui-error">{error}</p>}
     {senders?.error && <p role="alert" className="ui-error">{senders.error}</p>}
     <label className="setting-check"><input type="checkbox" checked={senders?.enabled ?? false} onChange={e => toggle(e.target.checked)}/>Let phones and laptops on this network send video</label>
-    {senders?.enabled && senders.links.map(l => <label key={l.slot} className="setting-check"><input type="radio" name="live-source" checked={source?.id === `phone:${l.slot}`} onChange={() => onSource({ kind: 'phone', id: `phone:${l.slot}`, name: label(l.slot, l.name, l.screen) })}/>{label(l.slot, l.name, l.screen)}</label>)}
+    {senders?.enabled && senders.links.map(l => <label key={l.slot} className="setting-check"><input type="radio" name="live-source" checked={source?.id === `phone:${l.slot}`} onChange={() => onSource({ kind: 'phone', id: `phone:${l.slot}`, name: `Sender ${l.slot}` })}/>{label(l.slot, l.name, l.screen)}</label>)}
     {chosen && <div className="sender-link">
       {chosen.qr_svg && <div className="sender-qr" role="img" aria-label={`Code for sender ${chosen.slot}`} dangerouslySetInnerHTML={{ __html: chosen.qr_svg }}/>}
       <div><small>On the phone, scan the code or open this address, then allow the camera. The browser warns that the connection is not private because PALTO signs its own certificate: choose to continue.</small><code>{chosen.url}</code></div>

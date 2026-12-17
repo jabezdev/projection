@@ -131,3 +131,44 @@ fn trusting_connector() -> tokio_rustls::TlsConnector {
         .with_no_client_auth();
     tokio_rustls::TlsConnector::from(Arc::new(config))
 }
+
+async fn start(hub: &Arc<Hub>) -> (u16, watch::Sender<Option<u16>>, watch::Sender<bool>) {
+    let probe = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = probe.local_addr().unwrap().port();
+    drop(probe);
+    let (port_tx, port_rx) = watch::channel(Some(port));
+    let (stop, stop_rx) = watch::channel(false);
+    let status = Arc::new(Mutex::new(Status::default()));
+    tokio::spawn(run(hub.clone(), port_rx, Certificate::temporary(vec!["localhost".into()]).unwrap(), status.clone(), stop_rx));
+    for _ in 0..50 {
+        if status.lock().unwrap().listening.is_some() {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    (port, port_tx, stop)
+}
+
+async fn get(port: u16, target: &str) -> String {
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    let tcp = tokio::net::TcpStream::connect(("127.0.0.1", port)).await.unwrap();
+    let mut tls = trusting_connector().connect(rustls::pki_types::ServerName::try_from("localhost").unwrap(), tcp).await.unwrap();
+    tls.write_all(format!("GET {target} HTTP/1.1\r\nHost: localhost\r\n\r\n").as_bytes()).await.unwrap();
+    let mut body = Vec::new();
+    let _ = tls.read_to_end(&mut body).await;
+    String::from_utf8_lossy(&body).into_owned()
+}
+
+#[tokio::test]
+async fn the_sender_page_needs_the_key_and_the_switch_to_be_on() {
+    let hub = Hub::new();
+    hub.set_enabled(true);
+    let (port, _port, _stop) = start(&hub).await;
+    let page = get(port, &format!("/send?slot=2&key={}", hub.key())).await;
+    assert!(page.starts_with("HTTP/1.1 200") && page.contains("Send video to PALTO"));
+    assert!(get(port, "/send?slot=2&key=wrong").await.starts_with("HTTP/1.1 403"));
+    assert!(get(port, &format!("/send?slot=9&key={}", hub.key())).await.starts_with("HTTP/1.1 403"), "there are four slots");
+    assert!(get(port, &format!("/other?slot=1&key={}", hub.key())).await.starts_with("HTTP/1.1 404"));
+    hub.set_enabled(false);
+    assert!(get(port, &format!("/send?slot=2&key={}", hub.key())).await.starts_with("HTTP/1.1 403"));
+}

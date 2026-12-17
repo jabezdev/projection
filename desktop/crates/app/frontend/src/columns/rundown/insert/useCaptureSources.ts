@@ -24,6 +24,6 @@ export function useCaptureSources(wanted: boolean) {
     }).catch(() => {});
     return () => { disposed = true; };
   }, [wanted]);
-  const choose = async (source: CaptureSource) => { if (source.kind === 'phone') await setSendersEnabled(true); return source; };
+  const choose = async (source: CaptureSource) => { if (source.kind !== 'phone') return source; await setSendersEnabled(true); return { ...source, name: source.name.replace(/ \(.*$/, '') }; };
   return { ...state, choose, pick: (kind: CaptureKind) => invoke<CaptureSource | null>('pick_capture_source', { kind }) };
 }
