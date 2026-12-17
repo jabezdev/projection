@@ -36,7 +36,7 @@ export function triggerLabel(trigger: InputTrigger): string {
 
 export const sameTrigger = (a: InputTrigger, b: InputTrigger) => JSON.stringify(a) === JSON.stringify(b);
 
-function ignored(event: KeyboardEvent) {
+export function keyIgnored(event: KeyboardEvent) {
   const target = event.target as HTMLElement | null;
   if (event.defaultPrevented || event.isComposing || event.repeat) return true;
   if (target?.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]')) return true;
@@ -60,7 +60,7 @@ export function useKeyboardInput(bindings: InputBindings | null, onError: (messa
   useEffect(() => {
     if (!bindings) return;
     const onKey = (event: KeyboardEvent) => {
-      if (ignored(event)) return;
+      if (keyIgnored(event)) return;
       const trigger = keyTrigger(event);
       const binding = bindings.bindings.find(b => sameTrigger(b.trigger, trigger));
       if (!binding) return;

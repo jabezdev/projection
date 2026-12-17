@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useState } from 'react';
 import { invoke, listen } from '../../api/tauri';
 import { actionLabels, inputActions, keyTrigger, sameTrigger, triggerLabel, type InputAction, type InputBindings, type InputTrigger } from '../../api/input';
 import { Icon } from '../../ui/Icons';
+import { jumpKeys } from '../../song/jump';
 
 type Devices = { midi: string[]; stream_decks: string[] };
 
@@ -64,6 +65,10 @@ export default function ControlsSettings({ bindings }: { bindings: InputBindings
       </div>)}
       {message && <small role="status">{message}</small>}
       <button onClick={() => void invoke('reset_input_bindings').then(() => setMessage('The default keys are back.')).catch(e => setError(String(e)))}>Reset to the default keys</button>
+    </fieldset>
+    <fieldset><legend>Jump inside a song</legend>
+      <p className="controls-help">While a song is on air, these keys cue its next matching part. Press a letter, then a number within a second for a specific one. A key you have bound above keeps its own action.</p>
+      {jumpKeys.map(([keys, what]) => <div className="control-row" key={keys}><span className="control-action">{what}</span><span className="control-triggers"><span className="control-chip">{keys}</span></span></div>)}
     </fieldset>
     <fieldset><legend>Devices</legend>
       <small>MIDI inputs: {devices.midi.length ? devices.midi.join(', ') : 'none connected'}</small>

@@ -24,6 +24,7 @@ import Toasts from './attention/Toasts';
 import Dialogs from './dialogs/Dialogs';
 import { useDialogs } from './dialogs/useDialogs';
 import { useCatalog } from './useCatalog';
+import { useSectionKeys } from './useSectionKeys';
 import { useShortcuts } from './useShortcuts';
 import type { Operator } from './operator';
 
@@ -47,6 +48,7 @@ export default function App() {
 
   const select = useCallback(async (item: SessionItem, index = 0) => { await invoke('cue', { itemId: item.id, index }); }, []);
   const cueFromRundown = (item: SessionItem, index = 0) => { requestAnimationFrame(() => scrollToCue(item.id, index)); return select(item, index); };
+  useSectionKeys(bindings, live?.items, program, (item, index) => void run(() => cueFromRundown(item, index)));
   const cueItem = useCallback((item: SessionItem, index = 0) => { void run(() => select(item, index)); }, [run, select]);
   const editRef = useRef<(itemId: string, change: (source: ServiceItem) => ServiceItem) => void>(() => {});
   useLayoutEffect(() => {
