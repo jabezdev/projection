@@ -82,3 +82,8 @@ pub async fn import_openlyrics(app: tauri::AppHandle) -> Result<SongImport, Stri
     }
     Ok(result)
 }
+
+#[tauri::command]
+pub fn add_bundled_hymns(state: tauri::State<AppState>) -> Result<usize, String> {
+    state.db.lock().map_err(|e| e.to_string())?.add_bundled_hymns(now_ms()).map_err(|e| e.to_string())
+}

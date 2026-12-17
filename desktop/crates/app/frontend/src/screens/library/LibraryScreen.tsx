@@ -77,6 +77,11 @@ export default function LibraryScreen({ songs, media: allMedia, onClose, onCatal
     setNotice(result.imported.length ? `Imported ${result.imported.length} song${result.imported.length === 1 ? '' : 's'}.` : '');
     if (result.failed.length) setError(`Not imported: ${result.failed.join('; ')}`);
   }
+  async function addHymns() {
+    const added = await invoke<number>('add_bundled_hymns');
+    if (added) await onCatalogChanged();
+    setNotice(added ? `Added ${added} public-domain hymns, filed under the songbook “Public domain hymns”.` : 'The public-domain hymns are already in the library.');
+  }
   async function relink() {
     const result = await invoke<{ found: number; missing: number } | null>('relink_media');
     if (!result) return;
@@ -137,6 +142,7 @@ export default function LibraryScreen({ songs, media: allMedia, onClose, onCatal
           <button role="menuitem" onClick={onNewSong}><Icon name="edit"/>New song</button>
           <button role="menuitem" disabled={!isTauri()} onClick={() => void run(importFiles)}><Icon name="import"/>Import files…</button>
           <button role="menuitem" disabled={!isTauri()} onClick={() => void run(importOpenLyrics)}><Icon name="import"/>Import OpenLyrics…</button>
+          <button role="menuitem" disabled={!isTauri()} onClick={() => void run(addHymns)}><Icon name="library"/>Add public-domain hymns</button>
         </ActionMenu>
         <ActionMenu label="Library tools" trigger={<>Tools</>} disabled={busy}>
           <button role="menuitem" disabled={!songs.length} onClick={() => setTool('bulk')}><Icon name="edit"/>Edit song details…</button>

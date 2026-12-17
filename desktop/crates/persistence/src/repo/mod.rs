@@ -7,6 +7,7 @@ pub use demo::DemoBundle;
 pub use remote::Applied;
 pub use sync::DirtyRecord;
 
+mod bundled;
 mod history;
 mod demo;
 mod media;
