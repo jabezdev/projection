@@ -3,6 +3,7 @@ mod media;
 use crate::output::displays;
 use crate::system::updates;
 mod missing_media;
+mod online_lyrics;
 mod pdf;
 mod services;
 mod songs;
@@ -15,6 +16,7 @@ mod transport;
 pub use history::*;
 pub use media::*;
 pub use missing_media::*;
+pub use online_lyrics::*;
 pub use pdf::*;
 pub use services::*;
 pub use songs::*;
@@ -129,6 +131,7 @@ pub fn handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static 
         update_song,
         update_songs,
         add_bundled_hymns,
+        search_online_lyrics,
         archive_song,
         edit_history,
         undo_edit,

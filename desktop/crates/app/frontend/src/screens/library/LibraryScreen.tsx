@@ -7,6 +7,7 @@ import { searchLibrary, type Hit, type SearchResult } from '../../library/search
 import Modal from '../../ui/modal/Modal';
 import BulkEditor from '../../modals/library-tools/BulkEditor';
 import LibraryCheck from '../../modals/library-tools/LibraryCheck';
+import OnlineLyrics from '../../modals/library-tools/OnlineLyrics';
 import { key, tagsOf, titleOf, usesOf, type Entry } from './entries';
 import { buildViews } from './views';
 import LibrarySidebar from './LibrarySidebar';
@@ -36,7 +37,7 @@ export default function LibraryScreen({ songs, media: allMedia, onClose, onCatal
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
-  const [tool, setTool] = useState<'bulk' | 'check' | null>(null);
+  const [tool, setTool] = useState<'bulk' | 'check' | 'online' | null>(null);
   const [missing, setMissing] = useState<MissingMedia[]>([]);
   const [services, setServices] = useState<Service[]>([]);
   const media = useMemo(() => allMedia.filter(m => m.kind !== 'presentation'), [allMedia]);
@@ -131,6 +132,7 @@ export default function LibraryScreen({ songs, media: allMedia, onClose, onCatal
   const empty = query.trim() ? 'Nothing matches. Song lyrics are searched too.' : view === 'all' ? 'Your library is empty. Create a song or import files.' : 'Nothing here yet.';
   return <>
   {tool === 'bulk' && <BulkEditor songs={songs} onSaved={onCatalogChanged} onClose={() => setTool(null)}/>}
+  {tool === 'online' && <OnlineLyrics onAdded={async song => { await onCatalogChanged(); setTool(null); onEditSong(song.id); }} onClose={() => setTool(null)}/>}
   {tool === 'check' && <LibraryCheck songs={songs} confirm={confirm} onEdit={id => onEditSong(id)} onChanged={onCatalogChanged} onClose={() => setTool(null)}/>}
   <div hidden={!!tool}><Modal onDismiss={() => { if (!busy) onClose(); }}>
     <section className="library-modal" role="dialog" aria-modal="true" aria-label="Library">
@@ -143,6 +145,7 @@ export default function LibraryScreen({ songs, media: allMedia, onClose, onCatal
           <button role="menuitem" disabled={!isTauri()} onClick={() => void run(importFiles)}><Icon name="import"/>Import files…</button>
           <button role="menuitem" disabled={!isTauri()} onClick={() => void run(importOpenLyrics)}><Icon name="import"/>Import OpenLyrics…</button>
           <button role="menuitem" disabled={!isTauri()} onClick={() => void run(addHymns)}><Icon name="library"/>Add public-domain hymns</button>
+          <button role="menuitem" disabled={!isTauri()} onClick={() => setTool('online')}><Icon name="search"/>Search lyrics online…</button>
         </ActionMenu>
         <ActionMenu label="Library tools" trigger={<>Tools</>} disabled={busy}>
           <button role="menuitem" disabled={!songs.length} onClick={() => setTool('bulk')}><Icon name="edit"/>Edit song details…</button>

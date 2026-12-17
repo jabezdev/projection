@@ -1,5 +1,6 @@
 pub mod bibles;
 pub mod fit;
+pub mod online_lyrics;
 pub mod storage;
 
 use std::collections::{BTreeMap, HashMap};
