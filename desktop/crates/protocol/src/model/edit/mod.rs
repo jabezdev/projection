@@ -63,6 +63,7 @@ pub enum ItemField {
     Content,
     Key,
     Arrangement,
+    ArrangementId,
     VersionId,
 }
 
@@ -70,10 +71,10 @@ pub enum ItemField {
 #[serde(tag = "op", rename_all = "snake_case")]
 pub enum SongOp {
     Set { field: SongField, before: Value, after: Value },
-    InsertSection { section: Section, prev: Option<String> },
-    RemoveSection { section: Section, prev: Option<String> },
+    InsertSection { section: Box<Section>, prev: Option<String> },
+    RemoveSection { section: Box<Section>, prev: Option<String> },
     MoveSection { id: String, from: Option<String>, to: Option<String> },
-    SetSection { id: String, before: Section, after: Section },
+    SetSection { id: String, before: Box<Section>, after: Box<Section> },
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Hash)]
@@ -84,8 +85,17 @@ pub enum SongField {
     Credits,
     Key,
     Tags,
+    Notes,
+    Languages,
     Background,
     Cues,
+    Look,
+    Audio,
+    Timings,
+    Arrangements,
+    AutoChorus,
+    TitleSlide,
+    EndSlide,
     Arrangement,
 }
 

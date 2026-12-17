@@ -5,7 +5,7 @@ use super::{ItemField, ServiceField, ServiceOp};
 use crate::model::{ItemContent, Service, ServiceItem};
 
 const FIELDS: [ServiceField; 5] = [ServiceField::ScheduledAtMs, ServiceField::Title, ServiceField::Leader, ServiceField::Notes, ServiceField::EndedAtMs];
-const SONG_ITEM_FIELDS: [ItemField; 7] = [ItemField::Title, ItemField::Notes, ItemField::Background, ItemField::Cues, ItemField::Key, ItemField::Arrangement, ItemField::VersionId];
+const SONG_ITEM_FIELDS: [ItemField; 8] = [ItemField::Title, ItemField::Notes, ItemField::Background, ItemField::Cues, ItemField::Key, ItemField::Arrangement, ItemField::ArrangementId, ItemField::VersionId];
 const ITEM_FIELDS: [ItemField; 4] = [ItemField::Title, ItemField::Notes, ItemField::Background, ItemField::Content];
 
 pub(super) fn diff(before: &Service, after: &Service) -> Vec<ServiceOp> {
@@ -139,6 +139,7 @@ fn get_item(item: &ServiceItem, field: ItemField) -> Option<Value> {
         ItemField::Content => json!(item.content),
         ItemField::Key => json!(song?.key),
         ItemField::Arrangement => json!(song?.arrangement),
+        ItemField::ArrangementId => json!(song?.arrangement_id),
         ItemField::Cues => json!(song?.cues),
         ItemField::VersionId => json!(song?.version_id),
     })
@@ -150,11 +151,12 @@ fn set_item(item: &mut ServiceItem, field: ItemField, value: &Value) -> bool {
         ItemField::Notes => read(value).map(|v| item.notes = v).is_some(),
         ItemField::Background => read(value).map(|v| item.background = v).is_some(),
         ItemField::Content => read(value).map(|v| item.content = v).is_some(),
-        ItemField::Key | ItemField::Arrangement | ItemField::Cues | ItemField::VersionId => {
+        ItemField::Key | ItemField::Arrangement | ItemField::ArrangementId | ItemField::Cues | ItemField::VersionId => {
             let ItemContent::Song(song) = &mut item.content else { return false };
             match field {
                 ItemField::Key => read(value).map(|v| song.key = v).is_some(),
                 ItemField::Arrangement => read(value).map(|v| song.arrangement = v).is_some(),
+                ItemField::ArrangementId => read(value).map(|v| song.arrangement_id = v).is_some(),
                 ItemField::Cues => read(value).map(|v| song.cues = v).is_some(),
                 _ => read(value).map(|v| song.version_id = v).is_some(),
             }

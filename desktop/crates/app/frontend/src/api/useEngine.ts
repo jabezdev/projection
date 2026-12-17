@@ -16,6 +16,7 @@ export type ProgramState = {
   active_text: string;
   active_parallel?: string;
   active_caption?: string;
+  active_line_languages?: string[];
   background: Background | null;
   stage?: StageState;
   cleared?: Cleared;

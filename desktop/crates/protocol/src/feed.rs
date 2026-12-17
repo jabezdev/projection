@@ -140,12 +140,19 @@ fn feed_item(item: &SessionItem) -> FeedItem {
 }
 
 fn section_at(item: &SessionItem, step: usize) -> Option<String> {
-    let mut first = 0;
-    for section in &item.song.as_ref()?.sections {
+    let song = item.song.as_ref()?;
+    let mut first = usize::from(song.has_title_slide);
+    if song.has_title_slide && step == 0 {
+        return Some("Title".to_string());
+    }
+    for section in &song.sections {
         first += section.slides().len();
         if step < first {
             return Some(section.label()).filter(|l| !l.is_empty());
         }
+    }
+    if song.has_end_slide && step == first {
+        return Some("End".to_string());
     }
     None
 }

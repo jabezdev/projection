@@ -1,7 +1,7 @@
 use super::*;
 
 fn song_item(id: &str) -> ServiceItem {
-    ServiceItem { id: id.into(), title: None, notes: None, background: None, content: ItemContent::Song(SongItem { song_id: "s1".into(), version_id: Some("v1".into()), key: None, arrangement: None, cues: None }) }
+    ServiceItem { id: id.into(), title: None, notes: None, background: None, content: ItemContent::Song(SongItem { song_id: "s1".into(), version_id: Some("v1".into()), ..Default::default() }) }
 }
 
 fn header(id: &str, title: &str) -> ServiceItem {

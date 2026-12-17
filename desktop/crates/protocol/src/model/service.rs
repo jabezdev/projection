@@ -76,7 +76,7 @@ pub enum ItemContent {
     Header,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct SongItem {
     pub song_id: String,
@@ -86,6 +86,8 @@ pub struct SongItem {
     pub key: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub arrangement: Option<Vec<Entry>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub arrangement_id: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cues: Option<Vec<EmphasisCue>>,
 }
@@ -117,7 +119,11 @@ impl SongItem {
 
     pub fn resolve_with_sources(&self, version: &SongVersion) -> Vec<(Option<String>, Section)> {
         match &self.arrangement {
-            None => version.arrangement.iter().filter_map(|id| version.section(id).cloned().map(|s| (Some(id.clone()), s))).collect(),
+            None => version
+                .effective_arrangement(self.arrangement_id.as_deref())
+                .into_iter()
+                .filter_map(|id| version.section(&id).cloned().map(|s| (Some(id), s)))
+                .collect(),
             Some(entries) => entries
                 .iter()
                 .filter_map(|entry| {

@@ -37,7 +37,7 @@ fn service(ops: &[ServiceOp], name: &dyn Fn(&str) -> String) -> String {
         [ServiceOp::SetItem { id, field, .. }] => match field {
             ItemField::Title => format!("Rename {}", name(id)),
             ItemField::Key => format!("Change key of {}", name(id)),
-            ItemField::Arrangement => format!("Change arrangement of {}", name(id)),
+            ItemField::Arrangement | ItemField::ArrangementId => format!("Change arrangement of {}", name(id)),
             ItemField::Background => format!("Change background of {}", name(id)),
             ItemField::Cues => format!("Change graphics of {}", name(id)),
             ItemField::Notes => format!("Edit notes of {}", name(id)),
@@ -64,9 +64,16 @@ fn song(ops: &[SongOp]) -> String {
             SongField::Credits => "Edit credits",
             SongField::Key => "Change key",
             SongField::Tags => "Edit tags",
+            SongField::Notes => "Edit song notes",
+            SongField::Languages => "Edit languages",
             SongField::Background => "Change background",
-            SongField::Arrangement => "Change arrangement",
+            SongField::Arrangement | SongField::Arrangements | SongField::AutoChorus => "Change arrangement",
             SongField::Cues => "Edit graphics",
+            SongField::Look => "Change look",
+            SongField::Audio => "Change audio",
+            SongField::Timings => "Edit timings",
+            SongField::TitleSlide => "Change title slide",
+            SongField::EndSlide => "Change end slide",
         }
         .into(),
         [SongOp::InsertSection { section, .. }, rest @ ..] if rest.iter().all(|op| matches!(op, SongOp::Set { field: SongField::Arrangement, .. })) => {

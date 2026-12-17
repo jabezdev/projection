@@ -18,7 +18,30 @@ impl LiveService {
     }
 }
 
+fn is_false(v: &bool) -> bool {
+    !*v
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Default)]
+pub struct LiveSongAudio {
+    pub path: String,
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub autoplay: bool,
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub looping: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub volume: Option<u8>,
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub follow_lyrics: bool,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct StepTiming {
+    pub step: u32,
+    pub at_ms: u64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Default)]
 pub struct LiveSong {
     pub song_id: String,
     pub version_id: String,
@@ -31,6 +54,20 @@ pub struct LiveSong {
     pub cues: Vec<LiveCue>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub look: Option<crate::model::SongLook>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub notes: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub languages: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub audio: Option<LiveSongAudio>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub step_timings: Vec<StepTiming>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub step_backgrounds: Vec<Option<String>>,
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub has_title_slide: bool,
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub has_end_slide: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -42,8 +79,12 @@ pub struct LiveCue {
 
 impl LiveCue {
     pub fn place(cues: &[EmphasisCue], sections: &[(Option<String>, Section)]) -> Vec<LiveCue> {
+        Self::place_offset(cues, sections, 0)
+    }
+
+    pub fn place_offset(cues: &[EmphasisCue], sections: &[(Option<String>, Section)], offset: u32) -> Vec<LiveCue> {
         let mut offsets = Vec::with_capacity(sections.len());
-        let mut step = 0u32;
+        let mut step = offset;
         for (_, section) in sections {
             let count = section.slides().len() as u32;
             offsets.push((step, count));
@@ -93,6 +134,8 @@ pub enum SessionItemKind {
         parallel: Vec<String>,
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         captions: Vec<String>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        line_languages: Vec<Vec<String>>,
     },
     Image { path: String, #[serde(default)] options: VideoOptions },
     Video { path: String, #[serde(default)] options: VideoOptions },
@@ -116,7 +159,7 @@ pub enum SessionItemKind {
 
 impl SessionItemKind {
     pub fn text(steps: Vec<String>) -> Self {
-        SessionItemKind::Text { steps, parallel: Vec::new(), captions: Vec::new() }
+        SessionItemKind::Text { steps, parallel: Vec::new(), captions: Vec::new(), line_languages: Vec::new() }
     }
 
     pub fn is_cueable(&self) -> bool {

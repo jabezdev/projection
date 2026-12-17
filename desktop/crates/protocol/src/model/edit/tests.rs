@@ -8,7 +8,7 @@ fn text(id: &str) -> ServiceItem {
 }
 
 fn song_item(id: &str) -> ServiceItem {
-    ServiceItem { id: id.into(), title: None, notes: None, background: None, content: ItemContent::Song(SongItem { song_id: "grace".into(), version_id: None, key: None, arrangement: None, cues: None }) }
+    ServiceItem { id: id.into(), title: None, notes: None, background: None, content: ItemContent::Song(SongItem { song_id: "grace".into(), ..Default::default() }) }
 }
 
 fn service(items: Vec<ServiceItem>) -> Service {
@@ -20,7 +20,7 @@ fn order(ids: &str) -> Service {
 }
 
 fn section(id: &str, kind: SectionKind, lyrics: &str) -> Section {
-    Section { id: id.into(), kind, number: Some(1), name: None, color: None, lyrics: lyrics.into() }
+    Section { id: id.into(), kind, number: Some(1), lyrics: lyrics.into(), ..Default::default() }
 }
 
 fn song() -> Song {
@@ -29,9 +29,9 @@ fn song() -> Song {
         number: 1,
         sections: vec![section("a", SectionKind::Verse, "one"), section("b", SectionKind::Chorus, "two")],
         arrangement: vec!["a".into(), "b".into()],
-        background: None, cues: Vec::new(), look: None,
+        ..Default::default()
     };
-    Song { id: "grace".into(), title: "Amazing Grace".into(), archived: false, credits: Default::default(), key: None, tags: vec![], current }
+    Song { id: "grace".into(), title: "Amazing Grace".into(), current, ..Default::default() }
 }
 
 fn round_trip_service(before: &Service, after: &Service) -> Vec<ServiceOp> {

@@ -1,8 +1,47 @@
-use super::{Section, SectionKind};
+use super::{parse_inline_chords, strip_chords, ChordMark, Section, SectionKind};
 
 impl Section {
     pub fn slides(&self) -> Vec<String> {
-        split_slides(&self.lyrics)
+        split_slides(&strip_chords(&self.lyrics))
+    }
+
+    pub fn effective_chords(&self) -> Vec<ChordMark> {
+        if !self.chords.is_empty() {
+            return self.chords.clone();
+        }
+        parse_inline_chords(&self.lyrics).1
+    }
+
+    pub fn slide_chords(&self, slide: usize) -> Vec<ChordMark> {
+        self.effective_chords().into_iter().filter(|c| c.slide as usize == slide).collect()
+    }
+
+    pub fn slide_line_languages(&self) -> Vec<Vec<String>> {
+        let slides = self.slides();
+        if self.line_languages.is_empty() {
+            return vec![Vec::new(); slides.len()];
+        }
+        let mut cursor = 0usize;
+        slides
+            .iter()
+            .map(|slide| {
+                let count = slide.lines().count();
+                let langs: Vec<String> = (0..count)
+                    .map(|i| self.line_languages.get(cursor + i).cloned().unwrap_or_default())
+                    .collect();
+                cursor += count;
+                if langs.iter().all(|l| l.is_empty()) { Vec::new() } else { langs }
+            })
+            .collect()
+    }
+
+    pub fn note_for_slide(&self, slide: usize) -> Option<&str> {
+        self.slide_notes
+            .get(slide)
+            .map(String::as_str)
+            .map(str::trim)
+            .filter(|n| !n.is_empty())
+            .or_else(|| if slide == 0 { self.notes.as_deref().map(str::trim).filter(|n| !n.is_empty()) } else { None })
     }
 
     pub fn code(&self) -> String {

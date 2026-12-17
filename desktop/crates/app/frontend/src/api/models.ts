@@ -13,7 +13,11 @@ export type MediaKind = 'image' | 'video' | 'audio' | 'presentation';
 export type MediaFile = { id: string; title: string; kind: MediaKind; hash?: string; path?: string; tags?: string[]; defaults?: VideoOptions };
 
 export type SectionKind = 'verse' | 'pre_chorus' | 'chorus' | 'bridge' | 'intro' | 'outro' | 'tag' | 'other';
-export type Section = { id: string; kind: SectionKind; number?: number; name?: string; color?: string; lyrics: string };
+export type ChordMark = { slide: number; line: number; column: number; chord: string };
+export type Section = {
+  id: string; kind: SectionKind; number?: number; name?: string; color?: string; lyrics: string;
+  chords?: ChordMark[]; lineLanguages?: string[]; notes?: string; slideNotes?: string[]; background?: string;
+};
 export type SectionPatch = Partial<Omit<Section, 'id'>>;
 export type AuthorRole = 'words' | 'music' | 'translation';
 export type Author = { name: string; role?: AuthorRole };
@@ -23,11 +27,20 @@ export type CueEffect = { kind: string; ms: number };
 export type CueEffects = { in?: CueEffect; hold?: CueEffect; out?: CueEffect };
 export type EmphasisCue = { id: string; themeId: string; fields: Record<string, string>; autoOutMs?: number; sectionId?: string; slide: number; unit?: CueUnit; line?: number; occurrence?: number; auto?: boolean; effects?: CueEffects };
 export type SongLook = { id?: string; changes?: Record<string, string> };
-export type SongVersion = { id: string; number: number; sections: Section[]; arrangement: string[]; background?: string; cues?: EmphasisCue[]; look?: SongLook };
-export type Song = { id: string; title: string; archived: boolean; credits: Credits; key?: string; tags: string[]; current: SongVersion };
+export type SongAudio = { mediaId: string; autoplay?: boolean; looping?: boolean; volume?: number; followLyrics?: boolean };
+export type LyricTiming = { entry: number; slide: number; atMs: number };
+export type NamedArrangement = { id: string; name: string; sections: string[] };
+export type TitleSlide = { enabled: boolean; subtitle?: string; showCredits?: boolean };
+export type EndSlideKind = 'blank' | 'marker' | 'title';
+export type EndSlide = { enabled: boolean; kind: EndSlideKind; text?: string };
+export type SongVersion = {
+  id: string; number: number; sections: Section[]; arrangement: string[]; background?: string; cues?: EmphasisCue[]; look?: SongLook;
+  audio?: SongAudio; timings?: LyricTiming[]; arrangements?: NamedArrangement[]; autoChorus?: boolean; titleSlide?: TitleSlide; endSlide?: EndSlide;
+};
+export type Song = { id: string; title: string; archived: boolean; credits: Credits; key?: string; tags: string[]; notes?: string; languages?: string[]; current: SongVersion };
 
 export type Entry = { id: string; sectionId?: string; variation?: SectionPatch };
-export type SongItem = { songId: string; versionId?: string; key?: string; arrangement?: Entry[]; cues?: EmphasisCue[] };
+export type SongItem = { songId: string; versionId?: string; key?: string; arrangement?: Entry[]; arrangementId?: string; cues?: EmphasisCue[] };
 export type ItemContent =
   | ({ kind: 'song' } & SongItem)
   | { kind: 'text'; steps: string[] }
@@ -40,9 +53,15 @@ export type ServiceItem = { id: string; title?: string; notes?: string; backgrou
 export type Service = { id: string; scheduledAtMs: number; title: string; leader?: string; notes?: string; endedAtMs?: number; items: ServiceItem[] };
 
 export type LiveCue = { cue: EmphasisCue; steps: number[] };
-export type LiveSong = { song_id: string; version_id: string; sections: Section[]; title?: string; credits?: Credits; cues?: LiveCue[]; look?: SongLook };
+export type LiveSongAudio = { path: string; autoplay?: boolean; looping?: boolean; volume?: number; follow_lyrics?: boolean };
+export type StepTiming = { step: number; at_ms: number };
+export type LiveSong = {
+  song_id: string; version_id: string; sections: Section[]; title?: string; credits?: Credits; cues?: LiveCue[]; look?: SongLook;
+  notes?: string; languages?: string[]; audio?: LiveSongAudio; step_timings?: StepTiming[]; step_backgrounds?: (string | null)[];
+  has_title_slide?: boolean; has_end_slide?: boolean;
+};
 export type SessionItemKind =
-  | { kind: 'text'; data: { steps: string[]; parallel?: string[]; captions?: string[] } }
+  | { kind: 'text'; data: { steps: string[]; parallel?: string[]; captions?: string[]; line_languages?: string[][] } }
   | { kind: 'image'; data: { path: string; options?: VideoOptions } }
   | { kind: 'video' | 'audio'; data: { path: string; options?: VideoOptions } }
   | { kind: 'presentation'; data: { path: string; slides?: string[]; sections?: SlideSection[] } }

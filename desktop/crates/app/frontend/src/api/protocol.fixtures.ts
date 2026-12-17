@@ -268,7 +268,24 @@ export const items = [
           "id": "v1",
           "kind": "verse",
           "number": 1,
-          "lyrics": "Line one\n\nLine two"
+          "lyrics": "Line one\n\nLine two",
+          "chords": [
+            {
+              "slide": 0,
+              "line": 0,
+              "column": 0,
+              "chord": "G"
+            }
+          ],
+          "lineLanguages": [
+            "en",
+            "es"
+          ],
+          "notes": "Acoustic only",
+          "slideNotes": [
+            "Lead softly"
+          ],
+          "background": "med1"
         },
         {
           "id": "x",
@@ -309,7 +326,29 @@ export const items = [
             1
           ]
         }
-      ]
+      ],
+      "notes": "Capo 2",
+      "languages": [
+        "en",
+        "es"
+      ],
+      "audio": {
+        "path": "/media/track.mp3",
+        "autoplay": true,
+        "volume": 85,
+        "follow_lyrics": true
+      },
+      "step_timings": [
+        {
+          "step": 0,
+          "at_ms": 5000
+        }
+      ],
+      "step_backgrounds": [
+        "/media/loop.mp4"
+      ],
+      "has_title_slide": true,
+      "has_end_slide": true
     }
   },
   {
@@ -448,6 +487,11 @@ export const items = [
         ],
         "captions": [
           "John 3:16 (KJV, ADB1905)"
+        ],
+        "line_languages": [
+          [
+            "en"
+          ]
         ]
       }
     }
@@ -829,6 +873,11 @@ export const song = {
   "tags": [
     "hymn"
   ],
+  "notes": "Capo 2",
+  "languages": [
+    "en",
+    "es"
+  ],
   "current": {
     "id": "ver1",
     "number": 1,
@@ -837,7 +886,24 @@ export const song = {
         "id": "v1",
         "kind": "verse",
         "number": 1,
-        "lyrics": "Line one\n\nLine two"
+        "lyrics": "Line one\n\nLine two",
+        "chords": [
+          {
+            "slide": 0,
+            "line": 0,
+            "column": 0,
+            "chord": "G"
+          }
+        ],
+        "lineLanguages": [
+          "en",
+          "es"
+        ],
+        "notes": "Acoustic only",
+        "slideNotes": [
+          "Lead softly"
+        ],
+        "background": "med1"
       },
       {
         "id": "x",
@@ -863,7 +929,39 @@ export const song = {
         "sectionId": "v1",
         "slide": 1
       }
-    ]
+    ],
+    "audio": {
+      "mediaId": "med3",
+      "autoplay": true,
+      "volume": 85,
+      "followLyrics": true
+    },
+    "timings": [
+      {
+        "entry": 0,
+        "slide": 0,
+        "atMs": 5000
+      }
+    ],
+    "arrangements": [
+      {
+        "id": "arr1",
+        "name": "Short",
+        "sections": [
+          "v1"
+        ]
+      }
+    ],
+    "titleSlide": {
+      "enabled": true,
+      "subtitle": "Hymn",
+      "showCredits": true
+    },
+    "endSlide": {
+      "enabled": true,
+      "kind": "marker",
+      "text": "* * *"
+    }
   }
 } satisfies Song;
 export const media = [
@@ -920,6 +1018,7 @@ export const service = {
             }
           }
         ],
+        "arrangementId": "arr1",
         "cues": [
           {
             "id": "cue1",
@@ -1084,6 +1183,7 @@ export const serviceEvent = {
                   }
                 }
               ],
+              "arrangementId": "arr1",
               "cues": [
                 {
                   "id": "cue1",
@@ -1268,6 +1368,9 @@ export const outputConfig = {
   "confidenceClock": true,
   "confidenceClock24h": true,
   "confidenceTape": true,
+  "confidenceChords": true,
+  "confidenceNotes": true,
+  "confidencePrimaryOnly": false,
   "confidenceTimerWarn": 2.0,
   "confidenceTransition": 250.0,
   "logoPath": "",

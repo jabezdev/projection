@@ -100,6 +100,8 @@ pub struct ProgramState {
     pub active_parallel: String,
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub active_caption: String,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub active_line_languages: Vec<String>,
 
     pub background: Option<Background>,
     #[serde(default)]
@@ -153,6 +155,7 @@ impl Default for ProgramState {
             active_text: String::new(),
             active_parallel: String::new(),
             active_caption: String::new(),
+            active_line_languages: Vec::new(),
             background: None,
             stage: StageState::default(),
             cleared: Cleared::default(),

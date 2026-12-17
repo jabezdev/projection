@@ -2,7 +2,7 @@ use protocol::model::{EmphasisCue, Entry, Section, SectionKind, SectionPatch, So
 use protocol::LiveCue;
 
 fn section(id: &str, lyrics: &str) -> Section {
-    Section { id: id.into(), kind: SectionKind::Verse, number: None, name: None, color: None, lyrics: lyrics.into() }
+    Section { id: id.into(), kind: SectionKind::Verse, lyrics: lyrics.into(), ..Default::default() }
 }
 
 fn cue(id: &str, section_id: Option<&str>, slide: u32) -> EmphasisCue {
@@ -17,7 +17,7 @@ fn version() -> SongVersion {
         arrangement: vec!["v".into(), "c".into(), "c".into()],
         background: None,
         cues: vec![cue("second", Some("v"), 1), cue("chorus", Some("c"), 0), cue("loose", None, 0), cue("gone", Some("v"), 5)],
-        look: None,
+        ..Default::default()
     }
 }
 
@@ -27,7 +27,7 @@ fn steps(item: &SongItem, version: &SongVersion) -> Vec<(String, Vec<u32>)> {
 
 #[test]
 fn cues_land_on_every_repeat_of_their_slide() {
-    let item = SongItem { song_id: "s".into(), version_id: None, key: None, arrangement: None, cues: None };
+    let item = SongItem { song_id: "s".into(), ..Default::default() };
     let placed = steps(&item, &version());
     assert_eq!(placed, vec![("second".into(), vec![1]), ("chorus".into(), vec![2, 3]), ("loose".into(), vec![]), ("gone".into(), vec![])]);
 }
@@ -35,12 +35,12 @@ fn cues_land_on_every_repeat_of_their_slide() {
 #[test]
 fn a_custom_arrangement_keeps_cues_on_their_source_section() {
     let entry = |id: &str, section_id: &str| Entry { id: id.into(), section_id: Some(section_id.into()), variation: SectionPatch::default() };
-    let item = SongItem { song_id: "s".into(), version_id: None, key: None, arrangement: Some(vec![entry("e1", "c"), entry("e2", "v")]), cues: None };
+    let item = SongItem { song_id: "s".into(), arrangement: Some(vec![entry("e1", "c"), entry("e2", "v")]), ..Default::default() };
     assert_eq!(steps(&item, &version())[..2], [("second".into(), vec![2]), ("chorus".into(), vec![0])]);
 }
 
 #[test]
 fn a_service_override_replaces_the_song_cues() {
-    let item = SongItem { song_id: "s".into(), version_id: None, key: None, arrangement: None, cues: Some(vec![cue("mine", Some("v"), 0)]) };
+    let item = SongItem { song_id: "s".into(), cues: Some(vec![cue("mine", Some("v"), 0)]), ..Default::default() };
     assert_eq!(steps(&item, &version()), vec![("mine".into(), vec![0])]);
 }

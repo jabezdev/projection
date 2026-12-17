@@ -1,12 +1,12 @@
 use std::path::PathBuf;
 
 use motion::{Ease, Effect, FieldDef, Keyframe, Layer as MotionLayer, LayerKind, MotionTemplate, Prop, TextAlign};
-use protocol::model::{EmphasisCue, Theme, Author, AuthorRole, Change, Credits, Entry, ItemContent, MediaFile, MediaKind, Section, SectionKind, SectionPatch, Service, ServiceItem, ServiceTemplate, Song, SongItem, SongVersion};
+use protocol::model::{
+    Author, AuthorRole, Change, ChordMark, Credits, EmphasisCue, EndSlide, EndSlideKind, Entry, ItemContent, LyricTiming, MediaFile, MediaKind, NamedArrangement, Section, SectionKind, SectionPatch, Service, ServiceItem, ServiceTemplate, Song, SongAudio, SongItem, SongVersion, Theme, TitleSlide,
+};
 use protocol::sync::{Conflict, Push, RecordKind, SyncState, SyncStatus};
 use protocol::{
-    CaptureInput, MediaFit, SlideSection,
-    CaptureFit, Cleared, Layer, LiveCue, LiveService, LiveSong, MotionState, CaptureKind, CaptureOptions, CaptureSource, EngineCommand, EngineEvent, InputBinding, InputBindings, InputTrigger, MediaAction, MediaDirective, MidiMessage, MusicSource, OutputConfig, PlaybackKind,
-    PlaybackPhase, PlaybackReport, PlaybackState, ProgramState, SessionItem, SessionItemKind, StageState, StageTimer, TimerAction, VideoOptions,
+    CaptureFit, CaptureInput, CaptureKind, CaptureOptions, CaptureSource, Cleared, EngineCommand, EngineEvent, InputBinding, InputBindings, InputTrigger, Layer, LiveCue, LiveService, LiveSong, LiveSongAudio, MediaAction, MediaDirective, MediaFit, MidiMessage, MotionState, MusicSource, OutputConfig, PlaybackKind, PlaybackPhase, PlaybackReport, PlaybackState, ProgramState, SessionItem, SessionItemKind, SlideSection, StageState, StageTimer, StepTiming, TimerAction, VideoOptions,
 };
 use serde::Serialize;
 
@@ -40,7 +40,7 @@ fn item(id: i64, kind: SessionItemKind) -> SessionItem {
 }
 
 fn section(id: &str, kind: SectionKind, lyrics: &str) -> Section {
-    Section { id: id.into(), kind, number: Some(1), name: None, color: None, lyrics: lyrics.into() }
+    Section { id: id.into(), kind, number: Some(1), lyrics: lyrics.into(), ..Default::default() }
 }
 
 fn cue() -> EmphasisCue {
@@ -48,9 +48,31 @@ fn cue() -> EmphasisCue {
 }
 
 fn song() -> Song {
-    let current = SongVersion { id: "ver1".into(), number: 1, sections: vec![section("v1", SectionKind::Verse, "Line one\n\nLine two"), Section { name: Some("Vamp".into()), color: Some("#123456".into()), number: None, ..section("x", SectionKind::Other, "Oh") }], arrangement: vec!["v1".into(), "x".into()], background: Some("med1".into()), cues: vec![cue()], look: None };
+    let v1 = Section {
+        chords: vec![ChordMark { slide: 0, line: 0, column: 0, chord: "G".into() }],
+        line_languages: vec!["en".into(), "es".into()],
+        notes: Some("Acoustic only".into()),
+        slide_notes: vec!["Lead softly".into()],
+        background: Some("med1".into()),
+        ..section("v1", SectionKind::Verse, "Line one\n\nLine two")
+    };
+    let current = SongVersion {
+        id: "ver1".into(),
+        number: 1,
+        sections: vec![v1, Section { name: Some("Vamp".into()), color: Some("#123456".into()), number: None, ..section("x", SectionKind::Other, "Oh") }],
+        arrangement: vec!["v1".into(), "x".into()],
+        background: Some("med1".into()),
+        cues: vec![cue()],
+        look: None,
+        audio: Some(SongAudio { media_id: "med3".into(), autoplay: true, looping: false, volume: Some(85), follow_lyrics: true }),
+        timings: vec![LyricTiming { entry: 0, slide: 0, at_ms: 5_000 }],
+        arrangements: vec![NamedArrangement { id: "arr1".into(), name: "Short".into(), sections: vec!["v1".into()] }],
+        auto_chorus: false,
+        title_slide: Some(TitleSlide { enabled: true, subtitle: Some("Hymn".into()), show_credits: true }),
+        end_slide: Some(EndSlide { enabled: true, kind: EndSlideKind::Marker, text: Some("* * *".into()) }),
+    };
     let credits = Credits { authors: vec![Author { name: "John Newton".into(), role: Some(AuthorRole::Words) }, Author { name: "Anon".into(), role: None }], copyright: Some("Public Domain".into()), ccli: Some("22025".into()), publisher: None, year: Some(1779) };
-    Song { id: "song1".into(), title: "Amazing Grace".into(), archived: false, credits, key: Some("G".into()), tags: vec!["hymn".into()], current }
+    Song { id: "song1".into(), title: "Amazing Grace".into(), archived: false, credits, key: Some("G".into()), tags: vec!["hymn".into()], notes: Some("Capo 2".into()), languages: vec!["en".into(), "es".into()], current }
 }
 
 fn service(options: VideoOptions) -> Service {
@@ -59,8 +81,8 @@ fn service(options: VideoOptions) -> Service {
         ItemContent::Song(SongItem { song_id: "song1".into(), version_id: Some("ver1".into()), key: Some("A".into()), arrangement: Some(vec![
             entry("e1", Some("v1"), SectionPatch::default()),
             entry("e2", Some("v1"), SectionPatch { lyrics: Some("Softly".into()), ..Default::default() }),
-            entry("e3", None, SectionPatch { kind: Some(SectionKind::Tag), number: Some(2), name: Some("End".into()), color: Some("#ffffff".into()), lyrics: Some("Amen".into()) }),
-        ]), cues: Some(vec![EmphasisCue { auto_out_ms: None, section_id: None, slide: 0, ..cue() }]) }),
+            entry("e3", None, SectionPatch { kind: Some(SectionKind::Tag), number: Some(2), name: Some("End".into()), color: Some("#ffffff".into()), lyrics: Some("Amen".into()), ..Default::default() }),
+        ]), arrangement_id: Some("arr1".into()), cues: Some(vec![EmphasisCue { auto_out_ms: None, section_id: None, slide: 0, ..cue() }]) }),
         ItemContent::Text { steps: vec!["Welcome".into()] },
         ItemContent::Media { media_id: "med1".into(), options },
         ItemContent::Presentation { media_id: Some("med2".into()), slides: vec!["/media/p1.png".into()], sections: vec![SlideSection { name: "Intro".into(), start: 0 }] },
@@ -151,7 +173,7 @@ fn generated() -> String {
             "items",
             "SessionItem[]",
             [
-                SessionItem { song: Some(LiveSong { song_id: "song1".into(), version_id: "ver1".into(), sections: song().current.sections, title: song().title, credits: song().credits, cues: vec![LiveCue { cue: cue(), steps: vec![1] }], look: None }), ..item(1, SessionItemKind::text(vec!["Line one".into()])) },
+                SessionItem { song: Some(LiveSong { song_id: "song1".into(), version_id: "ver1".into(), sections: song().current.sections, title: song().title, credits: song().credits, cues: vec![LiveCue { cue: cue(), steps: vec![1] }], look: None, notes: Some("Capo 2".into()), languages: vec!["en".into(), "es".into()], audio: Some(LiveSongAudio { path: "/media/track.mp3".into(), autoplay: true, looping: false, volume: Some(85), follow_lyrics: true }), step_timings: vec![StepTiming { step: 0, at_ms: 5_000 }], step_backgrounds: vec![Some("/media/loop.mp4".into())], has_title_slide: true, has_end_slide: true }), ..item(1, SessionItemKind::text(vec!["Line one".into()])) },
                 item(2, SessionItemKind::Image { path: "/media/a.png".into(), options: options.clone() }),
                 item(3, SessionItemKind::Video { path: "/media/b.mp4".into(), options: options.clone() }),
                 item(4, SessionItemKind::Audio { path: "/media/c.mp3".into(), options }),
@@ -165,7 +187,7 @@ fn generated() -> String {
                     },
                 ),
                 item(7, SessionItemKind::Section {}),
-                item(8, SessionItemKind::Text { steps: vec!["For God so loved".into()], parallel: vec!["Sapagka't".into()], captions: vec!["John 3:16 (KJV, ADB1905)".into()] }),
+                item(8, SessionItemKind::Text { steps: vec!["For God so loved".into()], parallel: vec!["Sapagka't".into()], captions: vec!["John 3:16 (KJV, ADB1905)".into()], line_languages: vec![vec!["en".into()]] }),
             ],
         ),
         sample(

@@ -5,7 +5,25 @@ use super::service::read;
 use super::{SongField, SongOp};
 use crate::model::Song;
 
-const FIELDS: [SongField; 8] = [SongField::Title, SongField::Archived, SongField::Credits, SongField::Key, SongField::Tags, SongField::Background, SongField::Cues, SongField::Arrangement];
+const FIELDS: [SongField; 17] = [
+    SongField::Title,
+    SongField::Archived,
+    SongField::Credits,
+    SongField::Key,
+    SongField::Tags,
+    SongField::Notes,
+    SongField::Languages,
+    SongField::Background,
+    SongField::Cues,
+    SongField::Look,
+    SongField::Audio,
+    SongField::Timings,
+    SongField::Arrangements,
+    SongField::AutoChorus,
+    SongField::TitleSlide,
+    SongField::EndSlide,
+    SongField::Arrangement,
+];
 
 pub(super) fn diff(before: &Song, after: &Song) -> Vec<SongOp> {
     let mut ops: Vec<SongOp> = FIELDS
@@ -14,14 +32,14 @@ pub(super) fn diff(before: &Song, after: &Song) -> Vec<SongOp> {
         .filter_map(|&field| set_op(before, after, field))
         .collect();
     ops.extend(list::diff(&before.current.sections, &after.current.sections).into_iter().map(|change| match change {
-        ListChange::Insert(section, prev) => SongOp::InsertSection { section, prev },
-        ListChange::Remove(section, prev) => SongOp::RemoveSection { section, prev },
+        ListChange::Insert(section, prev) => SongOp::InsertSection { section: Box::new(section), prev },
+        ListChange::Remove(section, prev) => SongOp::RemoveSection { section: Box::new(section), prev },
         ListChange::Move(id, from, to) => SongOp::MoveSection { id, from, to },
     }));
     for new in &after.current.sections {
         let Some(old) = before.current.section(&new.id) else { continue };
         if old != new {
-            ops.push(SongOp::SetSection { id: new.id.clone(), before: old.clone(), after: new.clone() });
+            ops.push(SongOp::SetSection { id: new.id.clone(), before: Box::new(old.clone()), after: Box::new(new.clone()) });
         }
     }
     ops.extend(set_op(before, after, SongField::Arrangement));
@@ -51,7 +69,7 @@ impl SongOp {
                 let clean = get(song, *field) == *before;
                 set(song, *field, after) && clean
             }
-            SongOp::InsertSection { section, prev } => list::insert(sections, section.clone(), prev.as_deref()),
+            SongOp::InsertSection { section, prev } => list::insert(sections, (**section).clone(), prev.as_deref()),
             SongOp::RemoveSection { section, .. } => list::remove(sections, section),
             SongOp::MoveSection { id, from, to } => {
                 let clean = list::predecessor(sections, id) == *from;
@@ -59,8 +77,8 @@ impl SongOp {
             }
             SongOp::SetSection { id, before, after } => {
                 let Some(section) = sections.iter_mut().find(|s| &s.id == id) else { return false };
-                let clean = section == before;
-                *section = after.clone();
+                let clean = *section == **before;
+                *section = (**after).clone();
                 clean
             }
         }
@@ -102,9 +120,18 @@ fn get(song: &Song, field: SongField) -> Value {
         SongField::Credits => json!(song.credits),
         SongField::Key => json!(song.key),
         SongField::Tags => json!(song.tags),
+        SongField::Notes => json!(song.notes),
+        SongField::Languages => json!(song.languages),
         SongField::Background => json!(song.current.background),
         SongField::Arrangement => json!(song.current.arrangement),
         SongField::Cues => json!(song.current.cues),
+        SongField::Look => json!(song.current.look),
+        SongField::Audio => json!(song.current.audio),
+        SongField::Timings => json!(song.current.timings),
+        SongField::Arrangements => json!(song.current.arrangements),
+        SongField::AutoChorus => json!(song.current.auto_chorus),
+        SongField::TitleSlide => json!(song.current.title_slide),
+        SongField::EndSlide => json!(song.current.end_slide),
     }
 }
 
@@ -115,8 +142,17 @@ fn set(song: &mut Song, field: SongField, value: &Value) -> bool {
         SongField::Credits => read(value).map(|v| song.credits = v).is_some(),
         SongField::Key => read(value).map(|v| song.key = v).is_some(),
         SongField::Tags => read(value).map(|v| song.tags = v).is_some(),
+        SongField::Notes => read(value).map(|v| song.notes = v).is_some(),
+        SongField::Languages => read(value).map(|v| song.languages = v).is_some(),
         SongField::Background => read(value).map(|v| song.current.background = v).is_some(),
         SongField::Arrangement => read(value).map(|v| song.current.arrangement = v).is_some(),
         SongField::Cues => read(value).map(|v| song.current.cues = v).is_some(),
+        SongField::Look => read(value).map(|v| song.current.look = v).is_some(),
+        SongField::Audio => read(value).map(|v| song.current.audio = v).is_some(),
+        SongField::Timings => read(value).map(|v| song.current.timings = v).is_some(),
+        SongField::Arrangements => read(value).map(|v| song.current.arrangements = v).is_some(),
+        SongField::AutoChorus => read(value).map(|v| song.current.auto_chorus = v).is_some(),
+        SongField::TitleSlide => read(value).map(|v| song.current.title_slide = v).is_some(),
+        SongField::EndSlide => read(value).map(|v| song.current.end_slide = v).is_some(),
     }
 }

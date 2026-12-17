@@ -1,7 +1,7 @@
 use super::*;
 
 fn section(id: &str, kind: SectionKind, lyrics: &str) -> Section {
-    Section { id: id.into(), kind, number: None, name: None, color: None, lyrics: lyrics.into() }
+    Section { id: id.into(), kind, lyrics: lyrics.into(), ..Default::default() }
 }
 
 fn version() -> SongVersion {
@@ -10,12 +10,12 @@ fn version() -> SongVersion {
         number: 1,
         sections: vec![section("a", SectionKind::Verse, "one"), section("b", SectionKind::Chorus, "two")],
         arrangement: vec!["a".into(), "b".into(), "b".into()],
-        background: None, cues: Vec::new(), look: None,
+        ..Default::default()
     }
 }
 
 fn item(arrangement: Option<Vec<Entry>>) -> SongItem {
-    SongItem { song_id: "s".into(), version_id: None, key: None, arrangement, cues: None }
+    SongItem { song_id: "s".into(), arrangement, ..Default::default() }
 }
 
 #[test]
@@ -83,4 +83,49 @@ fn shared_section_fixtures_match() {
         let section: Section = serde_json::from_value(value).unwrap();
         assert_eq!((section.code(), section.color()), (case["code"].as_str().unwrap().to_string(), case["color"].as_str().unwrap()), "{}", case["section"]);
     }
+}
+
+#[test]
+fn named_arrangements_and_auto_chorus_resolve_repeats_as_references() {
+    let mut v = SongVersion {
+        id: "v1".into(),
+        number: 1,
+        sections: vec![
+            section("v1", SectionKind::Verse, "one"),
+            section("c", SectionKind::Chorus, "chorus"),
+            section("v2", SectionKind::Verse, "two"),
+            section("b", SectionKind::Bridge, "bridge"),
+        ],
+        arrangement: vec!["v1".into(), "v2".into(), "b".into()],
+        arrangements: vec![NamedArrangement { id: "short".into(), name: "Short".into(), sections: vec!["v1".into(), "b".into()] }],
+        auto_chorus: true,
+        ..Default::default()
+    };
+    let auto_lyrics: Vec<_> = item(None).resolve(&v).into_iter().map(|s| s.lyrics).collect();
+    assert_eq!(auto_lyrics, ["one", "chorus", "two", "chorus", "bridge"]);
+
+    let named_item = SongItem { song_id: "s".into(), arrangement_id: Some("short".into()), ..Default::default() };
+    let named_lyrics: Vec<_> = named_item.resolve(&v).into_iter().map(|s| s.lyrics).collect();
+    assert_eq!(named_lyrics, ["one", "chorus", "bridge"]);
+
+    v.auto_chorus = false;
+    let plain_named: Vec<_> = named_item.resolve(&v).into_iter().map(|s| s.lyrics).collect();
+    assert_eq!(plain_named, ["one", "bridge"]);
+}
+
+#[test]
+fn optional_song_fields_omit_when_empty_and_round_trip_when_set() {
+    let minimal = Song { id: "s1".into(), title: "Grace".into(), current: version(), ..Default::default() };
+    let json = serde_json::to_value(&minimal).unwrap();
+    for key in ["notes", "languages"] {
+        assert!(json.get(key).is_none(), "unexpected {key}");
+    }
+    for key in ["audio", "timings", "arrangements", "autoChorus", "titleSlide", "endSlide"] {
+        assert!(json["current"].get(key).is_none(), "unexpected current.{key}");
+    }
+    for key in ["chords", "lineLanguages", "notes", "slideNotes", "background"] {
+        assert!(json["current"]["sections"][0].get(key).is_none(), "unexpected section.{key}");
+    }
+    let decoded: Song = serde_json::from_value(json).unwrap();
+    assert_eq!(decoded, minimal);
 }
