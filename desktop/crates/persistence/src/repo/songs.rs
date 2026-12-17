@@ -1,5 +1,7 @@
 use anyhow::{anyhow, Context, Result};
-use protocol::model::{new_id, EmphasisCue, Section, Song, SongLook, SongVersion};
+use protocol::model::{
+    new_id, EmphasisCue, EndSlide, LyricTiming, NamedArrangement, Section, Song, SongAudio, SongLook, SongVersion, TitleSlide,
+};
 use rusqlite::{params, OptionalExtension};
 use serde::{Deserialize, Serialize};
 
@@ -7,7 +9,12 @@ use protocol::sync::RecordKind as Kind;
 
 use super::Repository;
 
+fn is_false(value: &bool) -> bool {
+    !*value
+}
+
 #[derive(Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 struct VersionBody {
     sections: Vec<Section>,
     arrangement: Vec<String>,
@@ -17,9 +24,66 @@ struct VersionBody {
     cues: Vec<EmphasisCue>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     look: Option<SongLook>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    audio: Option<SongAudio>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    timings: Vec<LyricTiming>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    arrangements: Vec<NamedArrangement>,
+    #[serde(default, skip_serializing_if = "is_false")]
+    auto_chorus: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    title_slide: Option<TitleSlide>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    end_slide: Option<EndSlide>,
+}
+
+#[derive(Serialize, Deserialize, Default)]
+#[serde(default, rename_all = "camelCase")]
+struct SongMeta {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    notes: Option<String>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    languages: Vec<String>,
 }
 
 impl Repository {
+    pub(super) fn song_meta_table(&self) -> Result<()> {
+        self.conn
+            .execute("CREATE TABLE IF NOT EXISTS song_meta (song_id TEXT PRIMARY KEY, body TEXT NOT NULL)", [])
+            .context("create song_meta")?;
+        Ok(())
+    }
+
+    pub(super) fn write_song_meta(&self, song: &Song) -> Result<()> {
+        self.song_meta_table()?;
+        if song.notes.is_none() && song.languages.is_empty() {
+            self.conn.execute("DELETE FROM song_meta WHERE song_id = ?1", params![song.id])?;
+            return Ok(());
+        }
+        let body = serde_json::to_string(&SongMeta { notes: song.notes.clone(), languages: song.languages.clone() })?;
+        self.conn
+            .execute(
+                "INSERT INTO song_meta(song_id, body) VALUES (?1, ?2) ON CONFLICT(song_id) DO UPDATE SET body = ?2",
+                params![song.id, body],
+            )
+            .context("save song meta")?;
+        Ok(())
+    }
+
+    fn read_song_meta(&self, song_id: &str) -> Result<SongMeta> {
+        self.song_meta_table()?;
+        let body: Option<String> = self
+            .conn
+            .query_row("SELECT body FROM song_meta WHERE song_id = ?1", params![song_id], |row| row.get(0))
+            .optional()
+            .context("get song meta")?;
+        match body {
+            Some(raw) => Ok(serde_json::from_str(&raw).unwrap_or_default()),
+            None => Ok(SongMeta::default()),
+        }
+    }
+
     pub fn insert_song(&self, song: &Song, now_ms: i64) -> Result<()> {
         self.insert_version(&song.id, &song.current)?;
         self.conn
@@ -38,6 +102,7 @@ impl Repository {
                 ],
             )
             .context("insert song")?;
+        self.write_song_meta(song)?;
         self.mark_dirty(Kind::Song, &song.id)
     }
 
@@ -67,6 +132,7 @@ impl Repository {
         if affected == 0 {
             return Err(anyhow!("song {} not found", song.id));
         }
+        self.write_song_meta(song)?;
         self.mark_dirty(Kind::Song, &song.id)
     }
 
@@ -111,7 +177,18 @@ impl Repository {
             .context("get song")?;
         let Some((id, title, archived, credits, key, tags, current)) = row else { return Ok(None) };
         let current = self.song_version(&current)?.ok_or_else(|| anyhow!("song {id} has no current version"))?;
-        Ok(Some(Song { id, title, archived, credits: serde_json::from_str(&credits)?, key, tags: serde_json::from_str(&tags)?, current }))
+        let meta = self.read_song_meta(&id)?;
+        Ok(Some(Song {
+            id,
+            title,
+            archived,
+            credits: serde_json::from_str(&credits)?,
+            key,
+            tags: serde_json::from_str(&tags)?,
+            notes: meta.notes,
+            languages: meta.languages,
+            current,
+        }))
     }
 
     pub fn list_library(&self, include_archived: bool) -> Result<Vec<Song>> {
@@ -130,7 +207,21 @@ impl Repository {
             .context("get song version")?;
         let Some((id, number, body)) = row else { return Ok(None) };
         let body: VersionBody = serde_json::from_str(&body).context("decode song version")?;
-        Ok(Some(SongVersion { id, number, sections: body.sections, arrangement: body.arrangement, background: body.background, cues: body.cues, look: body.look }))
+        Ok(Some(SongVersion {
+            id,
+            number,
+            sections: body.sections,
+            arrangement: body.arrangement,
+            background: body.background,
+            cues: body.cues,
+            look: body.look,
+            audio: body.audio,
+            timings: body.timings,
+            arrangements: body.arrangements,
+            auto_chorus: body.auto_chorus,
+            title_slide: body.title_slide,
+            end_slide: body.end_slide,
+        }))
     }
 
     pub(super) fn insert_version(&self, song_id: &str, version: &SongVersion) -> Result<()> {
@@ -153,6 +244,18 @@ impl Repository {
 }
 
 pub(super) fn body_json(version: &SongVersion) -> Result<String> {
-    let body = VersionBody { sections: version.sections.clone(), arrangement: version.arrangement.clone(), background: version.background.clone(), cues: version.cues.clone(), look: version.look.clone() };
+    let body = VersionBody {
+        sections: version.sections.clone(),
+        arrangement: version.arrangement.clone(),
+        background: version.background.clone(),
+        cues: version.cues.clone(),
+        look: version.look.clone(),
+        audio: version.audio.clone(),
+        timings: version.timings.clone(),
+        arrangements: version.arrangements.clone(),
+        auto_chorus: version.auto_chorus,
+        title_slide: version.title_slide.clone(),
+        end_slide: version.end_slide.clone(),
+    };
     Ok(serde_json::to_string(&body)?)
 }

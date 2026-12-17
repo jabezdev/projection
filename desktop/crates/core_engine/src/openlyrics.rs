@@ -1,11 +1,13 @@
 use quick_xml::events::{BytesStart, Event};
 use quick_xml::Reader;
 
-use protocol::model::{new_id, Author, AuthorRole, Credits, Section, SectionKind, Song, SongVersion};
+use protocol::model::{new_id, Author, AuthorRole, ChordMark, Credits, Section, SectionKind, Song, SongVersion};
 
 struct Verse {
     name: String,
     slides: Vec<String>,
+    chords: Vec<ChordMark>,
+    slide_notes: Vec<String>,
 }
 
 pub fn parse(xml: &str) -> anyhow::Result<Song> {
@@ -18,6 +20,9 @@ pub fn parse(xml: &str) -> anyhow::Result<Song> {
     let mut role: Option<AuthorRole> = None;
     let mut language: Option<String> = None;
     let mut text = String::new();
+    let mut slide_chords: Vec<(u32, u32, String)> = Vec::new();
+    let mut slide_comment = String::new();
+    let mut comment_depth = 0usize;
     let mut skip_depth = 0usize;
     let mut saw_song = false;
     loop {
@@ -31,7 +36,8 @@ pub fn parse(xml: &str) -> anyhow::Result<Song> {
                 match name.as_str() {
                     "song" => saw_song = true,
                     "comment" if in_lines(&path) => {
-                        skip_depth = 1;
+                        comment_depth = 1;
+                        path.push(name);
                         continue;
                     }
                     "verse" => {
@@ -43,7 +49,7 @@ pub fn parse(xml: &str) -> anyhow::Result<Song> {
                             skip_depth = 1;
                             continue;
                         }
-                        verses.push(Verse { name: attribute(&element, "name").unwrap_or_default(), slides: Vec::new() });
+                        verses.push(Verse { name: attribute(&element, "name").unwrap_or_default(), slides: Vec::new(), chords: Vec::new(), slide_notes: Vec::new() });
                     }
                     "author" => {
                         role = match attribute(&element, "type").as_deref() {
@@ -54,28 +60,62 @@ pub fn parse(xml: &str) -> anyhow::Result<Song> {
                         };
                         text.clear();
                     }
-                    "title" | "verseOrder" | "lines" | "copyright" | "ccliNo" | "publisher" | "released" => text.clear(),
+                    "lines" => {
+                        text.clear();
+                        slide_chords.clear();
+                        slide_comment.clear();
+                    }
+                    "title" | "verseOrder" | "copyright" | "ccliNo" | "publisher" | "released" => text.clear(),
                     _ => {}
                 }
                 path.push(name);
             }
             Event::Empty(element) => {
-                if skip_depth == 0 && local(&element) == "br" && in_lines(&path) {
-                    text.push('\n');
+                if skip_depth == 0 && comment_depth == 0 && in_lines(&path) {
+                    match local(&element).as_str() {
+                        "br" => text.push('\n'),
+                        "chord" => {
+                            if let Some(name) = attribute(&element, "name").map(|s| s.trim().to_string()).filter(|s| !s.is_empty()) {
+                                let line_idx = text.matches('\n').count() as u32;
+                                let line_prefix = text.rsplit('\n').next().unwrap_or("");
+                                let col = line_prefix.trim_start().chars().count() as u32;
+                                slide_chords.push((line_idx, col, name));
+                            }
+                        }
+                        _ => {}
+                    }
                 }
             }
-            Event::Text(content) if skip_depth == 0 => push_text(&mut text, &content.xml10_content()),
-            Event::CData(content) if skip_depth == 0 => push_text(&mut text, &content.xml10_content()),
+            Event::Text(content) if skip_depth == 0 => {
+                if comment_depth > 0 {
+                    push_text(&mut slide_comment, &content.xml10_content());
+                } else {
+                    push_text(&mut text, &content.xml10_content());
+                }
+            }
+            Event::CData(content) if skip_depth == 0 => {
+                if comment_depth > 0 {
+                    push_text(&mut slide_comment, &content.xml10_content());
+                } else {
+                    push_text(&mut text, &content.xml10_content());
+                }
+            }
             Event::GeneralRef(reference) if skip_depth == 0 => {
+                let target = if comment_depth > 0 { &mut slide_comment } else { &mut text };
                 if let Some(c) = reference.resolve_char_ref()? {
-                    text.push(c);
+                    target.push(c);
                 } else if let Some(value) = quick_xml::escape::resolve_predefined_entity(&reference) {
-                    text.push_str(value);
+                    target.push_str(value);
                 }
             }
             Event::End(element) => {
                 if skip_depth > 0 {
                     skip_depth -= 1;
+                    continue;
+                }
+                if comment_depth > 0 {
+                    comment_depth -= 1;
+                    path.pop();
                     continue;
                 }
                 let name = element.local_name().as_ref().to_string();
@@ -90,7 +130,12 @@ pub fn parse(xml: &str) -> anyhow::Result<Song> {
                     "lines" => {
                         let slide = clean(&text);
                         if let (Some(verse), false) = (verses.last_mut(), slide.is_empty()) {
+                            let slide_index = verse.slides.len() as u32;
                             verse.slides.push(slide);
+                            for (line, column, chord) in slide_chords.drain(..) {
+                                verse.chords.push(ChordMark { slide: slide_index, line, column, chord });
+                            }
+                            verse.slide_notes.push(slide_comment.trim().to_string());
                         }
                     }
                     _ => {}
@@ -106,8 +151,8 @@ pub fn parse(xml: &str) -> anyhow::Result<Song> {
     anyhow::ensure!(!verses.is_empty(), "the song has no lyrics");
     let title = title.filter(|t| !t.is_empty()).unwrap_or_else(|| "Untitled".into());
     let (sections, arrangement) = sections(&verses, &verse_order);
-    let current = SongVersion { id: new_id(), number: 1, sections, arrangement, background: None, cues: Vec::new(), look: None };
-    Ok(Song { id: new_id(), title, archived: false, credits, key: None, tags: Vec::new(), current })
+    let current = SongVersion { id: new_id(), number: 1, sections, arrangement, ..Default::default() };
+    Ok(Song { id: new_id(), title, credits, current, ..Default::default() })
 }
 
 fn non_empty(text: &str) -> Option<String> {
@@ -167,7 +212,19 @@ fn sections(verses: &[Verse], verse_order: &str) -> (Vec<Section>, Vec<String>) 
                 number += 1;
             }
             used.push((kind, number));
-            Section { id: part_id(index, verse), kind, number: Some(number), name: None, color: None, lyrics: verse.slides.join("\n\n") }
+            let mut slide_notes = verse.slide_notes.clone();
+            while slide_notes.last().is_some_and(|n| n.is_empty()) {
+                slide_notes.pop();
+            }
+            Section {
+                id: part_id(index, verse),
+                kind,
+                number: Some(number),
+                lyrics: verse.slides.join("\n\n"),
+                chords: verse.chords.clone(),
+                slide_notes,
+                ..Default::default()
+            }
         })
         .collect();
     let by_name = |name: &str| verses.iter().position(|v| v.name.eq_ignore_ascii_case(name));
@@ -219,6 +276,8 @@ mod tests {
         let codes: Vec<String> = version.sections.iter().map(|p| p.code()).collect();
         assert_eq!(codes, ["V1", "C1", "V2"]);
         assert_eq!(version.sections[0].slides(), ["Amazing grace how sweet the sound\nThat saved a wretch like me", "I once was lost & now am found\nWas blind but now I see"]);
+        assert_eq!(version.sections[0].chords, [ChordMark { slide: 0, line: 0, column: 18, chord: "D".into() }]);
+        assert_eq!(version.sections[0].slide_notes, ["", "slower"]);
         assert_eq!(version.sections[2].slides(), ["'Twas grace that taught\nMy heart to fear"]);
         let order: Vec<String> = version.arrangement.iter().map(|id| version.section(id).unwrap().code()).collect();
         assert_eq!(order, ["V1", "C1", "V2", "C1"]);

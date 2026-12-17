@@ -126,10 +126,16 @@ pub fn delete_media(state: tauri::State<AppState>, id: String) -> Result<(), Str
     Ok(())
 }
 
+fn version_uses_media(version: &protocol::model::SongVersion, id: &str) -> bool {
+    version.background.as_deref() == Some(id)
+        || version.audio.as_ref().is_some_and(|a| a.media_id == id)
+        || version.sections.iter().any(|s| s.background.as_deref() == Some(id))
+}
+
 fn media_in_use(db: &persistence::Repository, id: &str) -> anyhow::Result<bool> {
     use protocol::model::ItemContent;
     let path = db.media_file(id)?.and_then(|m| m.path);
-    if db.list_library(true)?.iter().any(|song| song.current.background.as_deref() == Some(id)) { return Ok(true); }
+    if db.list_library(true)?.iter().any(|song| version_uses_media(&song.current, id)) { return Ok(true); }
     for service in db.list_services()? {
         for item in service.items {
             if item.background.as_deref() == Some(id) { return Ok(true); }
@@ -137,8 +143,9 @@ fn media_in_use(db: &persistence::Repository, id: &str) -> anyhow::Result<bool> 
                 ItemContent::Media { media_id, .. } if media_id == id => return Ok(true),
                 ItemContent::Presentation { media_id, slides, .. } if media_id.as_deref() == Some(id) || path.as_ref().is_some_and(|path| slides.contains(path)) => return Ok(true),
                 ItemContent::Song(song) => {
+                    if song.arrangement.as_ref().is_some_and(|entries| entries.iter().any(|e| e.variation.background.as_deref() == Some(id))) { return Ok(true); }
                     if let Some(version_id) = song.version_id {
-                        if db.song_version(&version_id)?.is_some_and(|v| v.background.as_deref() == Some(id)) { return Ok(true); }
+                        if db.song_version(&version_id)?.is_some_and(|v| version_uses_media(&v, id)) { return Ok(true); }
                     }
                 }
                 _ => {}
@@ -219,10 +226,10 @@ mod usage_tests {
     #[test]
     fn pinned_song_backgrounds_are_protected_even_after_the_library_background_changes() {
         let db = persistence::Repository::new(":memory:").unwrap();
-        let song = Song { id: "song".into(), title: "Song".into(), archived: false, credits: Default::default(), key: None, tags: vec![], current: SongVersion { id: "v1".into(), number: 1, sections: vec![], arrangement: vec![], background: Some("m".into()), cues: Vec::new(), look: None } };
+        let song = Song { id: "song".into(), title: "Song".into(), current: SongVersion { id: "v1".into(), number: 1, background: Some("m".into()), ..Default::default() }, ..Default::default() };
         db.insert_song(&song, 1).unwrap();
         assert!(media_in_use(&db, "m").unwrap());
-        let service = service(vec![item(ItemContent::Song(SongItem { song_id: song.id.clone(), version_id: None, key: None, arrangement: None, cues: None }))]);
+        let service = service(vec![item(ItemContent::Song(SongItem { song_id: song.id.clone(), ..Default::default() }))]);
         db.save_service(&service, 1).unwrap();
         db.end_service(&service.id, 2).unwrap();
         db.edit_song_content(&song.id, SongVersion { background: None, ..song.current.clone() }, 3).unwrap();

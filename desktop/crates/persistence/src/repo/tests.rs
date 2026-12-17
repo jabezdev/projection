@@ -1,4 +1,6 @@
-use protocol::model::{new_id, Entry, ItemContent, MediaFile, MediaKind, Section, SectionKind, SectionPatch, Service, ServiceItem, Song, SongItem, SongVersion};
+use protocol::model::{
+    new_id, ChordMark, EndSlide, EndSlideKind, Entry, ItemContent, LyricTiming, MediaFile, MediaKind, NamedArrangement, Section, SectionKind, SectionPatch, Service, ServiceItem, Song, SongAudio, SongItem, SongVersion, TitleSlide,
+};
 use protocol::{CaptureKind, CaptureOptions, CaptureSource, SessionItemKind};
 
 use super::Repository;
@@ -7,7 +9,7 @@ pub(super) const DAY: i64 = 86_400_000;
 pub(super) const NOV_1: i64 = 1_793_491_200_000;
 
 pub(super) fn section(id: &str, kind: SectionKind, lyrics: &str) -> Section {
-    Section { id: id.into(), kind, number: None, name: None, color: None, lyrics: lyrics.into() }
+    Section { id: id.into(), kind, lyrics: lyrics.into(), ..Default::default() }
 }
 
 pub(super) fn grace() -> Song {
@@ -16,9 +18,9 @@ pub(super) fn grace() -> Song {
         number: 1,
         sections: vec![section("v", SectionKind::Verse, "line a\n\nline b"), section("c", SectionKind::Chorus, "how sweet")],
         arrangement: vec!["v".into(), "c".into(), "c".into()],
-        background: None, cues: Vec::new(), look: None,
+        ..Default::default()
     };
-    Song { id: new_id(), title: "Amazing Grace".into(), archived: false, credits: Default::default(), key: None, tags: vec![], current }
+    Song { id: new_id(), title: "Amazing Grace".into(), current, ..Default::default() }
 }
 
 pub(super) fn item(content: ItemContent) -> ServiceItem {
@@ -26,7 +28,7 @@ pub(super) fn item(content: ItemContent) -> ServiceItem {
 }
 
 pub(super) fn song_item(song: &Song) -> ServiceItem {
-    item(ItemContent::Song(SongItem { song_id: song.id.clone(), version_id: None, key: None, arrangement: None, cues: None }))
+    item(ItemContent::Song(SongItem { song_id: song.id.clone(), ..Default::default() }))
 }
 
 pub(super) fn service(title: &str, scheduled_at_ms: i64, items: Vec<ServiceItem>) -> Service {
@@ -119,7 +121,8 @@ fn services_resolve_variations_media_and_device_bindings() {
         arrangement: Some(vec![
             Entry { id: "e1".into(), section_id: Some("c".into()), variation: SectionPatch { lyrics: Some("softly\n\nagain".into()), ..Default::default() } },
             Entry { id: "e2".into(), section_id: None, variation: SectionPatch { kind: Some(SectionKind::Tag), lyrics: Some("amen".into()), ..Default::default() } },
-        ]), cues: None,
+        ]),
+        ..Default::default()
     }));
     let capture = CaptureSource { kind: CaptureKind::Screen, id: "1".into(), name: "Main".into() };
     let mut video = item(ItemContent::Media { media_id: clip.id.clone(), options: Default::default() });
@@ -170,11 +173,70 @@ fn scripture_items_resolve_to_verse_slides_with_references() {
     let item = |id: &str, reference: &str, translation: &str, parallel: Option<&str>| ServiceItem { id: id.into(), title: None, notes: None, background: None, content: ItemContent::Scripture { reference: reference.into(), translation: translation.into(), parallel: parallel.map(Into::into), look: None } };
     let service = Service { id: "s".into(), scheduled_at_ms: 0, title: "Sunday".into(), leader: None, notes: None, ended_at_ms: None, items: vec![item("a", "Ps 23:1-2", "kjv", Some("adb1905")), item("b", "Nowhere 1:1", "kjv", None)] };
     let live = repo.resolve_service(&service).unwrap();
-    let SessionItemKind::Text { steps, parallel, captions } = &live.items[0].kind else { panic!("text slides") };
+    let SessionItemKind::Text { steps, parallel, captions, .. } = &live.items[0].kind else { panic!("text slides") };
     assert_eq!(steps.len(), 2);
     assert!(steps[0].starts_with("The LORD is my shepherd"));
     assert!(parallel[0].contains("Panginoon"));
     assert_eq!(captions[1], "Psalms 23:2 (KJV, ADB1905)");
     assert_eq!(live.items[0].title.as_deref(), Some("Psalms 23:1–2 (KJV, ADB1905)"));
     assert!(live.items[1].title.as_deref().unwrap().contains("No book called"));
+}
+
+#[test]
+fn song_additions_persist_and_resolve() {
+    let repo = Repository::new(":memory:").unwrap();
+    let track = MediaFile { id: "aud1".into(), title: "Track".into(), kind: MediaKind::Audio, hash: None, path: Some("/media/track.mp3".into()), tags: Vec::new(), defaults: None };
+    let verse_bg = MediaFile { id: "bg2".into(), title: "Stars".into(), kind: MediaKind::Image, hash: None, path: Some("/media/stars.png".into()), tags: Vec::new(), defaults: None };
+    repo.save_media_file(&track).unwrap();
+    repo.save_media_file(&verse_bg).unwrap();
+
+    let v1 = Section {
+        id: "v1".into(),
+        kind: SectionKind::Verse,
+        number: Some(1),
+        lyrics: "Amazing [G]grace\nSublime gracia".into(),
+        chords: vec![ChordMark { slide: 0, line: 0, column: 8, chord: "G".into() }],
+        line_languages: vec!["en".into(), "es".into()],
+        notes: Some("Acoustic only".into()),
+        slide_notes: vec!["Lead softly".into()],
+        background: Some("bg2".into()),
+        ..Default::default()
+    };
+    let c1 = section("c1", SectionKind::Chorus, "How sweet the sound");
+    let song = Song {
+        id: "rich".into(),
+        title: "Amazing Grace".into(),
+        notes: Some("Capo 2".into()),
+        languages: vec!["en".into(), "es".into()],
+        current: SongVersion {
+            id: "rv1".into(),
+            number: 1,
+            sections: vec![v1, c1],
+            arrangement: vec!["v1".into()],
+            audio: Some(SongAudio { media_id: "aud1".into(), autoplay: true, looping: false, volume: Some(85), follow_lyrics: true }),
+            timings: vec![LyricTiming { entry: 0, slide: 0, at_ms: 5_000 }, LyricTiming { entry: 1, slide: 0, at_ms: 15_000 }],
+            arrangements: vec![NamedArrangement { id: "short".into(), name: "Short".into(), sections: vec!["v1".into()] }],
+            auto_chorus: true,
+            title_slide: Some(TitleSlide { enabled: true, subtitle: Some("Hymn".into()), show_credits: false }),
+            end_slide: Some(EndSlide { enabled: true, kind: EndSlideKind::Marker, text: Some("* * *".into()) }),
+            ..Default::default()
+        },
+        ..Default::default()
+    };
+    repo.insert_song(&song, 1).unwrap();
+    let loaded = repo.song("rich").unwrap().unwrap();
+    assert_eq!(loaded, song);
+
+    let svc = service("Sunday", NOV_1, vec![song_item(&song)]);
+    let live = repo.resolve_service(&svc).unwrap();
+    let SessionItemKind::Text { steps, line_languages, .. } = &live.items[0].kind else { panic!("text") };
+    assert_eq!(steps, &["Amazing Grace\nHymn", "Amazing grace\nSublime gracia", "How sweet the sound", "* * *"]);
+    assert_eq!(line_languages[1], vec!["en", "es"]);
+    let live_song = live.items[0].song.as_ref().unwrap();
+    assert!(live_song.has_title_slide && live_song.has_end_slide);
+    assert_eq!(live_song.notes.as_deref(), Some("Capo 2"));
+    assert_eq!(live_song.audio.as_ref().unwrap().path, "/media/track.mp3");
+    assert_eq!(live_song.step_backgrounds[1].as_deref(), Some("/media/stars.png"));
+    assert_eq!(live_song.step_backgrounds[2], None);
+    assert_eq!(live_song.step_timings.iter().map(|t| (t.step, t.at_ms)).collect::<Vec<_>>(), [(1, 5_000), (2, 15_000)]);
 }

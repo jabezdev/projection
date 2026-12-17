@@ -53,6 +53,7 @@ impl Repository {
              ON CONFLICT(id) DO UPDATE SET title = ?2, archived = ?3, credits = ?4, key = ?5, tags = ?6, current_version = ?7, updated_at_ms = ?8",
             params![song.id, song.title, song.archived, serde_json::to_string(&song.credits)?, song.key, serde_json::to_string(&song.tags)?, song.current.id, now_ms],
         )?;
+        self.write_song_meta(song)?;
         if before.as_ref() != Some(song) {
             applied.changed.push(song.id.clone());
         }
