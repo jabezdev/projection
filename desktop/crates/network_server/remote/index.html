@@ -34,6 +34,7 @@
       <button role="tab" id="tab-live" aria-selected="true" data-tab="live">Live</button>
       <button role="tab" id="tab-order" aria-selected="false" data-tab="order">Service</button>
       <button role="tab" id="tab-stage" aria-selected="false" data-tab="stage">Stage</button>
+      <button role="tab" id="tab-chords" aria-selected="false" data-tab="chords">Chords</button>
     </nav>
     <p id="display-banner" class="banner" hidden></p>
 
@@ -89,6 +90,39 @@
       </article>
     </section>
 
+    <section id="view-chords" class="view chords-view" hidden>
+      <div id="chords-tools" class="chords-tools">
+        <div class="tool-row">
+          <button id="key-down" aria-label="Lower the key">−</button>
+          <output id="key-name" class="key-name">No key</output>
+          <button id="key-up" aria-label="Raise the key">+</button>
+          <button id="key-reset" class="key-reset" hidden>Reset</button>
+        </div>
+        <div class="tool-row">
+          <label class="capo">Capo
+            <select id="capo-select">
+              <option value="off">Off</option><option value="song">Song's</option>
+              <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option>
+              <option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option>
+            </select>
+          </label>
+          <button id="nashville" aria-pressed="false">1 4 5</button>
+          <button id="size-down" aria-label="Smaller text">A−</button>
+          <button id="size-up" aria-label="Larger text">A+</button>
+        </div>
+        <div class="tool-row metro">
+          <button id="metro-toggle" aria-pressed="false">Metronome</button>
+          <button id="metro-down" aria-label="Slower">−</button>
+          <output id="metro-bpm">Set tempo</output>
+          <button id="metro-up" aria-label="Faster">+</button>
+          <label class="sound"><input id="metro-sound" type="checkbox" checked>Click</label>
+          <span id="metro-dot" class="metro-dot" aria-hidden="true"></span>
+        </div>
+      </div>
+      <h2 id="chords-title" class="chords-title"></h2>
+      <div id="chords-body" class="chords-body"></div>
+    </section>
+
     <footer class="controls">
       <nav class="modes" aria-label="Projector shows">
         <button data-display="live">Live</button>
@@ -111,6 +145,9 @@
     </footer>
   </main>
   <script src="/slides.js"></script>
+  <script src="/chords.js"></script>
+  <script src="/metronome.js"></script>
   <script src="/remote.js"></script>
+  <script src="/musician.js"></script>
 </body>
 </html>

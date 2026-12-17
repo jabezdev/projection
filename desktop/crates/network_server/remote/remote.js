@@ -125,6 +125,7 @@ function render() {
   renderOrder();
   renderMedia();
   renderStage();
+  renderChords();
 }
 
 function remainingMs(timer) {
@@ -289,6 +290,8 @@ function setTab(tab) {
   $('view-live').hidden = tab !== 'live';
   $('view-order').hidden = tab !== 'order';
   $('view-stage').hidden = tab !== 'stage';
+  $('view-chords').hidden = tab !== 'chords';
+  if (tab === 'chords') requestAnimationFrame(() => document.querySelector('.chords-part.now')?.scrollIntoView({ block: 'center' }));
   if (tab === 'order') requestAnimationFrame(() => document.querySelector('.item.current')?.scrollIntoView({ block: 'center' }));
 }
 
@@ -319,6 +322,6 @@ document.addEventListener('keydown', event => {
   if (event.key === 'ArrowLeft' || event.key === 'PageUp') { event.preventDefault(); send('prev'); }
 });
 
-setTab(['order', 'stage'].includes(storage.get(TAB)) ? storage.get(TAB) : 'live');
+setTab(['order', 'stage', 'chords'].includes(storage.get(TAB)) ? storage.get(TAB) : 'live');
 setStatus('Connecting…', false);
 check();
