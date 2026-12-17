@@ -1,5 +1,7 @@
+pub mod api;
 mod client;
 mod feed;
+mod guard;
 pub mod http;
 pub mod mdns;
 pub mod osc;
@@ -11,14 +13,18 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use log::{error, info, warn};
-use protocol::{EngineCommand, EngineEvent, EngineSnapshot};
+use protocol::{Action, EngineCommand, EngineEvent, EngineSnapshot, Origin};
 use tokio::net::TcpListener;
 use tokio::sync::{broadcast, watch};
 
 use pairing::Pairing;
 
-pub type CommandSink = Arc<dyn Fn(EngineCommand) -> Result<(), String> + Send + Sync>;
-pub type SnapshotProvider = Arc<dyn Fn() -> EngineSnapshot + Send + Sync>;
+pub trait Host: Send + Sync {
+    fn snapshot(&self) -> EngineSnapshot;
+    fn command(&self, command: EngineCommand, origin: &Origin) -> Result<(), String>;
+    fn act(&self, action: Action, origin: &Origin) -> Result<bool, String>;
+    fn log(&self, limit: usize) -> serde_json::Value;
+}
 
 const REBIND: Duration = Duration::from_secs(5);
 
@@ -52,9 +58,8 @@ pub struct Identity {
 
 pub struct RemoteServer {
     listen: watch::Receiver<Listen>,
-    commands: CommandSink,
+    host: Arc<dyn Host>,
     events: broadcast::Sender<EngineEvent>,
-    snapshot: SnapshotProvider,
     pairing: Arc<Pairing>,
     identity: Identity,
     status: Arc<Mutex<ServerStatus>>,
@@ -62,9 +67,9 @@ pub struct RemoteServer {
 }
 
 struct Shared {
-    commands: CommandSink,
+    host: Arc<dyn Host>,
+    guard: guard::Guard,
     events: broadcast::Sender<EngineEvent>,
-    snapshot: SnapshotProvider,
     pairing: Arc<Pairing>,
     identity: Identity,
     status: Arc<Mutex<ServerStatus>>,
@@ -78,14 +83,13 @@ fn now_ms() -> i64 {
 impl RemoteServer {
     pub fn new(
         listen: watch::Receiver<Listen>,
-        commands: CommandSink,
+        host: Arc<dyn Host>,
         events: broadcast::Sender<EngineEvent>,
-        snapshot: SnapshotProvider,
         pairing: Arc<Pairing>,
         identity: Identity,
         shutdown: watch::Receiver<bool>,
     ) -> Self {
-        Self { listen, commands, events, snapshot, pairing, identity, status: Arc::default(), shutdown }
+        Self { listen, host, events, pairing, identity, status: Arc::default(), shutdown }
     }
 
     pub fn status(&self) -> Arc<Mutex<ServerStatus>> {
@@ -94,9 +98,9 @@ impl RemoteServer {
 
     pub async fn run(self) -> anyhow::Result<()> {
         let shared = Arc::new(Shared {
-            commands: self.commands,
+            host: self.host,
+            guard: guard::Guard::default(),
             events: self.events,
-            snapshot: self.snapshot,
             pairing: self.pairing,
             identity: self.identity,
             status: self.status,

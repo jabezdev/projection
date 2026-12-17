@@ -3,10 +3,30 @@ use std::time::Duration;
 
 use futures_util::StreamExt;
 use network_server::pairing::Pairing;
-use network_server::{Identity, Listen, RemoteServer};
-use protocol::{DisplayMode, EngineEvent, EngineSnapshot, FeedDisplay, FeedState, ProgramState};
+use network_server::{Host, Identity, Listen, RemoteServer};
+use protocol::{Action, DisplayMode, EngineCommand, EngineEvent, EngineSnapshot, FeedDisplay, FeedState, Origin, ProgramState};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::sync::{broadcast, watch};
+
+struct Fixed(EngineSnapshot);
+
+impl Host for Fixed {
+    fn snapshot(&self) -> EngineSnapshot {
+        self.0.clone()
+    }
+
+    fn command(&self, _: EngineCommand, _: &Origin) -> Result<(), String> {
+        Ok(())
+    }
+
+    fn act(&self, _: Action, _: &Origin) -> Result<bool, String> {
+        Ok(true)
+    }
+
+    fn log(&self, _: usize) -> serde_json::Value {
+        serde_json::json!([])
+    }
+}
 
 async fn next(socket: &mut (impl StreamExt<Item = Result<tokio_tungstenite::tungstenite::Message, tokio_tungstenite::tungstenite::Error>> + Unpin)) -> FeedState {
     loop {
@@ -26,7 +46,7 @@ async fn obs_reads_what_is_on_screen() {
     let (_shutdown, shutdown_rx) = watch::channel(false);
     let pairing = Arc::new(Pairing::load(std::env::temp_dir().join(format!("palto-feed-test-{port}.json"))));
     let identity = Identity { name: "Church PC".into(), version: "0.2.0".into() };
-    let server = RemoteServer::new(listen_rx, Arc::new(|_| Ok(())), events.clone(), Arc::new(move || snapshot.clone()), pairing, identity, shutdown_rx);
+    let server = RemoteServer::new(listen_rx, Arc::new(Fixed(snapshot)), events.clone(), pairing, identity, shutdown_rx);
     let status = server.status();
     tokio::spawn(server.run());
     tokio::time::sleep(Duration::from_millis(200)).await;

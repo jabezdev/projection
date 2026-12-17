@@ -47,7 +47,7 @@ pub(crate) async fn serve(stream: TcpStream, peer: SocketAddr, shared: Arc<Share
     let socket = tokio_tungstenite::accept_async(stream).await?;
     let (mut sink, mut source) = socket.split();
     let mut events = shared.events.subscribe();
-    let mut snapshot = (shared.snapshot)();
+    let mut snapshot = shared.host.snapshot();
     let mut sent = FeedState { seq: 1, ..FeedState::from_snapshot(&snapshot) };
     sink.send(Message::Text(serde_json::to_string(&sent)?.into())).await?;
     let mut listen = shared.listen.clone();
@@ -71,7 +71,7 @@ pub(crate) async fn serve(stream: TcpStream, peer: SocketAddr, shared: Arc<Share
                 }
                 Ok(_) => false,
                 Err(broadcast::error::RecvError::Lagged(_)) => {
-                    snapshot = (shared.snapshot)();
+                    snapshot = shared.host.snapshot();
                     true
                 }
                 Err(broadcast::error::RecvError::Closed) => break,

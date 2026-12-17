@@ -34,7 +34,7 @@ pub struct OscStatus {
     pub last: Option<(IpAddr, String, SystemTime, bool)>,
 }
 
-pub type OscSink = Arc<dyn Fn(&str, &[OscArg]) + Send + Sync>;
+pub type OscSink = Arc<dyn Fn(IpAddr, &str, &[OscArg]) + Send + Sync>;
 
 fn read_string(data: &[u8], at: &mut usize) -> Option<String> {
     let rest = data.get(*at..)?;
@@ -141,7 +141,7 @@ pub async fn run(mut config: watch::Receiver<OscListen>, sink: OscSink, status: 
                     for (address, args) in parse(&buffer[..length]) {
                         status.lock().expect("osc status poisoned").last = Some((from.ip(), address.clone(), SystemTime::now(), !allowed));
                         if allowed {
-                            sink(&address, &args);
+                            sink(from.ip(), &address, &args);
                         } else {
                             log::warn!("Ignored OSC {address} from {}, which is not on the allowed list", from.ip());
                         }
