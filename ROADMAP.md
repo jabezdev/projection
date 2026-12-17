@@ -33,7 +33,7 @@ Built: one data model shared with Convex (song versions, service-only variations
 - [ ] **10. Song library and editing.** Typo-tolerant search that lands on a line, tags, song numbers, metadata and bulk edit, duplicate finder, text and structured editors, edit while live, spell check, auto-capitalise, section jump keys, bundled songs, online lyrics search.
 - [ ] **11. Copyright and reporting.** Copyright line on slides, song usage, CCLI reporting.
 - [ ] **12. Chords and musicians** (after 5). Chords, transpose, per-device transpose, capo, Nashville numbers, chord sheets, metronome, multitracks, sheet music.
-- [ ] **13. Stage screen** (after 4). Stage layout editor, count-up and count-to-time timers, clocks, stage on phones, speaker notes and next slide for presentations.
+- [x] **13. Stage screen.** Built on branch `group-13-stage` (see its `BRANCH.md`): count-up and count-to-time timers, clock and timer tokens with amber and red warnings on stage layouts, speaker notes and slide pictures for presentations, quick stage messages, and a read-only stage page for phones and tablets.
 - [ ] **14. Audience messages and overlays** (after 1). Nursery calls, tickers, persistent overlays, announcement loops, signage.
 - [ ] **15. Running the service.** Planned times and on-track, start at a time, auto-advance and loops, single-button mode, shown markers, insert while live, quick text, print the order.
 - [ ] **16. Planning outside PALTO.** Planning Center and other planners, recurring services, calendar, team roles, sermon tools, liturgy.
