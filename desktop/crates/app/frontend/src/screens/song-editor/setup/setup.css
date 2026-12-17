@@ -20,3 +20,4 @@
 .song-timing-row.is-active { background: var(--bg-4); box-shadow: inset 3px 0 var(--select); }
 .song-timing-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--fg-2); }
 .song-timing-input { width: 100%; padding: 4px 6px; background: var(--bg-0); color: var(--fg-1); font-size: 12px; text-align: right; }
+.song-setup-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }

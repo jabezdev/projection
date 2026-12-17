@@ -37,7 +37,8 @@ export type SongVersion = {
   id: string; number: number; sections: Section[]; arrangement: string[]; background?: string; cues?: EmphasisCue[]; look?: SongLook;
   audio?: SongAudio; timings?: LyricTiming[]; arrangements?: NamedArrangement[]; autoChorus?: boolean; titleSlide?: TitleSlide; endSlide?: EndSlide;
 };
-export type Song = { id: string; title: string; archived: boolean; credits: Credits; key?: string; tags: string[]; notes?: string; languages?: string[]; current: SongVersion };
+export type SongMusic = { capo?: number; bpm?: number; meter?: string };
+export type Song = { id: string; title: string; archived: boolean; credits: Credits; key?: string; tags: string[]; notes?: string; languages?: string[]; music?: SongMusic; current: SongVersion };
 
 export type Entry = { id: string; sectionId?: string; variation?: SectionPatch };
 export type SongItem = { songId: string; versionId?: string; key?: string; arrangement?: Entry[]; arrangementId?: string; cues?: EmphasisCue[] };
@@ -57,7 +58,7 @@ export type LiveSongAudio = { path: string; autoplay?: boolean; looping?: boolea
 export type StepTiming = { step: number; at_ms: number };
 export type LiveSong = {
   song_id: string; version_id: string; sections: Section[]; title?: string; credits?: Credits; cues?: LiveCue[]; look?: SongLook;
-  notes?: string; languages?: string[]; audio?: LiveSongAudio; step_timings?: StepTiming[]; step_backgrounds?: (string | null)[];
+  notes?: string; languages?: string[]; key?: string; source_key?: string; music?: SongMusic; audio?: LiveSongAudio; step_timings?: StepTiming[]; step_backgrounds?: (string | null)[];
   has_title_slide?: boolean; has_end_slide?: boolean;
 };
 export type SessionItemKind =

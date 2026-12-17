@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { emptySong, slides } from '../../song/song';
 import { parseSheet, toSheet, type Parsed } from '../../song/sheet';
-import type { Credits, EmphasisCue, EndSlide, LyricTiming, NamedArrangement, Song, SongAudio, SongLook, TitleSlide } from '../../api/models';
+import type { Credits, EmphasisCue, EndSlide, LyricTiming, NamedArrangement, Song, SongAudio, SongLook, SongMusic, TitleSlide } from '../../api/models';
 import { authorsText, parseAuthors } from '../../song/credits';
 import { editHistory, stepEdit, type History } from '../../api/history';
 
@@ -19,6 +19,7 @@ export function useSongState(song: Song | undefined, onStepped?: () => Promise<v
   const [look, setLook] = useState<SongLook>(initial.current.look ?? {});
   const [notes, setNotes] = useState(initial.notes ?? '');
   const [languages, setLanguages] = useState((initial.languages ?? []).join(', '));
+  const [music, setMusic] = useState<SongMusic | undefined>(initial.music);
   const [audio, setAudio] = useState<SongAudio | undefined>(initial.current.audio);
   const [timings, setTimings] = useState<LyricTiming[]>(initial.current.timings ?? []);
   const [arrangements, setArrangements] = useState<NamedArrangement[]>(initial.current.arrangements ?? []);
@@ -46,7 +47,7 @@ export function useSongState(song: Song | undefined, onStepped?: () => Promise<v
     setInitial(next); setName(next.title); setSheet(text); last.current = parseSheet(text, next.current.sections); setParsed(last.current);
     setBackground(next.current.background ?? ''); setCues(next.current.cues ?? []); setLook(next.current.look ?? {});
     setNotes(next.notes ?? ''); setLanguages((next.languages ?? []).join(', '));
-    setAudio(next.current.audio); setTimings(next.current.timings ?? []); setArrangements(next.current.arrangements ?? []);
+    setMusic(next.music); setAudio(next.current.audio); setTimings(next.current.timings ?? []); setArrangements(next.current.arrangements ?? []);
     setAutoChorus(!!next.current.autoChorus); setTitleSlide(next.current.titleSlide); setEndSlide(next.current.endSlide);
     setCredits(next.credits); setAuthors(authorsText(next.credits.authors)); setKey(next.key ?? '');
   }
@@ -89,6 +90,7 @@ export function useSongState(song: Song | undefined, onStepped?: () => Promise<v
       key: key.trim() || undefined,
       notes: notes.trim() || undefined,
       languages: langs.length ? langs : undefined,
+      music: music && (music.capo || music.bpm || music.meter) ? music : undefined,
       credits: { ...credits, authors: people.length ? people : undefined },
       current: {
         ...initial.current,
@@ -110,7 +112,7 @@ export function useSongState(song: Song | undefined, onStepped?: () => Promise<v
   return {
     song, initial, name, setName: touch(setName), sheet, perSlide, parsed, background, setBackground: touch(setBackground), cues, setCues: touch(setCues), look, setLook: touch(setLook),
     notes, setNotes: touch(setNotes), languages, setLanguages: touch(setLanguages),
-    audio, setAudio: touch(setAudio), timings, setTimings: touch(setTimings),
+    music, setMusic: touch(setMusic), audio, setAudio: touch(setAudio), timings, setTimings: touch(setTimings),
     arrangements, setArrangements: touch(setArrangements), autoChorus, setAutoChorus: touch(setAutoChorus),
     titleSlide, setTitleSlide: touch(setTitleSlide), endSlide, setEndSlide: touch(setEndSlide),
     setSectionBackground,

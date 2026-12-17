@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { newId, type EndSlideKind, type MediaFile } from '../../../api/models';
 import { orderCodes } from '../../../song/sheet';
 import type { SongState } from '../useSongState';
+import MusicSection from './MusicSection';
 import TimingSection from './TimingSection';
 
 export default function SetupPage({ s, media }: { s: SongState; media: MediaFile[] }) {
@@ -73,6 +74,7 @@ export default function SetupPage({ s, media }: { s: SongState; media: MediaFile
     </div>
 
     <div className="song-setup-col">
+      <MusicSection s={s}/>
       <section className="song-setup-card">
         <header className="song-setup-head"><span className="label-text">Attached audio</span></header>
         <label className="song-field">Backing track

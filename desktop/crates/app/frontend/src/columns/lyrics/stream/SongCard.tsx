@@ -3,10 +3,11 @@ import { playMusic } from '../../../api/playback';
 import { occurrences, sectionCode, sectionColor, sectionLabel } from '../../../song/song';
 import CueButtons from '../CueButtons';
 import ItemBar from './ItemBar';
+import KeyShift from './KeyShift';
 import { LyricLine, ScreenTile } from './Lines';
 import type { CardProps } from './types';
 
-export default function SongCard({ item, marks, grid, onCue, onAir, onError }: CardProps) {
+export default function SongCard({ item, marks, grid, onCue, onAir, onError, onEdit }: CardProps) {
   const parts = useMemo(() => occurrences(item), [item]);
   const cues = item.song?.cues ?? [];
   const audio = item.song?.audio;
@@ -16,6 +17,7 @@ export default function SongCard({ item, marks, grid, onCue, onAir, onError }: C
   const cue = (step: number) => onCue(step);
   return <>
     <ItemBar item={item} marks={marks}>
+      <KeyShift item={item} onEdit={onEdit}/>
       {audio?.path && <button className="cue-button" title="Play this song's backing track on the music layer" onClick={() => void playMusic({ type: 'file', path: audio.path }).catch(e => onError(String(e)))}>Play track</button>}
       <CueButtons itemId={item.id} cues={cues.filter(c => !c.steps.length)} onAir={onItem} loose onError={onError}/>
     </ItemBar>

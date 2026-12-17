@@ -1,0 +1,9 @@
+.chord-sheet-modal { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; box-shadow: 0 24px 60px #000c; width: min(760px, 94vw); height: min(86vh, 900px); gap: 1px; background: var(--seam); }
+.chord-sheet-modal > header { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: var(--bg-2); font-weight: 600; }
+.chord-sheet-options { display: flex; flex-wrap: wrap; align-items: end; gap: 14px; padding: 10px 14px; background: var(--bg-2); }
+.chord-sheet-options label { display: grid; gap: 4px; color: var(--fg-3); font-size: 12px; }
+.chord-sheet-options select { padding: 6px 9px; background: var(--bg-0); color: var(--fg-1); font-size: 13px; border: 1px solid var(--seam); }
+.chord-sheet-options .setting-check { display: flex; align-items: center; gap: 6px; color: var(--fg-1); font-size: 13px; }
+.chord-sheet-preview { width: 100%; height: 100%; border: 0; background: #fff; }
+.chord-sheet-foot { display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: var(--bg-2); }
+.chord-sheet-foot span { flex: 1; color: var(--fg-3); font-size: 12px; }

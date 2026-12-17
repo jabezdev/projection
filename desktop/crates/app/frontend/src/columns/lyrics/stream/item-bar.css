@@ -9,3 +9,5 @@
 .bar-switch button:hover, .bar-button:hover { background: var(--bg-4); color: var(--fg-1); }
 .bar-switch button[aria-pressed=true], .bar-button[aria-pressed=true] { background: var(--bg-5); color: var(--fg-1); box-shadow: inset 0 -2px var(--fg-2); }
 .bar-button .ui-icon { width: 13px; height: 13px; }
+.bar-key { display: inline-flex; gap: 1px; background: var(--seam); }
+.bar-key-name { display: inline-flex; align-items: center; justify-content: center; min-width: 38px; padding: 0 6px; background: var(--bg-2); color: var(--fg-1); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
