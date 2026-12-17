@@ -39,3 +39,14 @@ test('selection updates scripture captions and clears them on other items', asyn
   expect(e.store.program_state.active_caption).toBe('');
   expect(e.store.program_state.active_parallel).toBe('');
 });
+
+test('the browser sandbox offers starter layouts and keeps a saved lower-third layout', async () => {
+  const e = engine();
+  const starters = await e.invoke('list_layout_starters');
+  expect(starters.some(s => s.layout.kind === 'lower_third')).toBe(true);
+  expect(starters.some(s => s.layout.kind === 'slide')).toBe(true);
+  const theme = { id: 'lt', name: 'Mine', layout: starters[0].layout };
+  await e.invoke('engine_command', { command: { type: 'save_theme', payload: { theme } } });
+  const saved = (await e.invoke('list_themes')).find(t => t.id === 'lt');
+  expect(saved.layout.elements.length).toBe(starters[0].layout.elements.length);
+});

@@ -1,11 +1,14 @@
 import { useRef, useState, type KeyboardEvent } from 'react';
 import { Icon } from '../../ui/Icons';
 import type { MediaFile, Passage, ServiceItem, Song } from '../../api/models';
+import type { Layout } from '../../api/layout';
 import { invoke } from '../../api/tauri';
 import ServiceItemEditor from './ServiceItemEditor';
 import PresentationEditor from '../presentation/PresentationEditor';
 import Modal from '../../ui/modal/Modal';
 import AlertDialog from '../../ui/modal/AlertDialog';
+import LayoutEditor from '../layout-editor/LayoutEditor';
+import StarterPicker from '../layout-editor/StarterPicker';
 
 
 type Props = { item: ServiceItem; songs: Song[]; media: MediaFile[]; activeItemId?: string | null; isNew?: boolean; onSave: (item: ServiceItem) => Promise<void>; onClose: () => void };
@@ -29,6 +32,7 @@ const same = (a: ServiceItem, b: ServiceItem) => JSON.stringify(a) === JSON.stri
 export default function ItemEditorScreen({ item, songs, media, activeItemId, isNew, onSave, onClose }: Props) {
   const [draft, setDraft] = useState(item);
   const [slides, setSlides] = useState(false);
+  const [design, setDesign] = useState<'pick' | 'edit' | null>(null);
   const [discarding, setDiscarding] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -66,6 +70,10 @@ export default function ItemEditorScreen({ item, songs, media, activeItemId, isN
     if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 's') { e.preventDefault(); e.stopPropagation(); if (!discarding) void save(); }
   }
 
+  const setLayout = (layout: Layout | undefined) => setDraft(d => d.content.kind === 'text' ? { ...d, content: { ...d.content, layout } } : d);
+  if (design === 'pick' && content.kind === 'text') return <StarterPicker key="starters" kind="slide" heading="Design this slide" onClose={() => setDesign(null)} onPick={layout => { setLayout(layout); setDesign('edit'); }}/>;
+  if (design === 'edit' && content.kind === 'text' && content.layout) return <LayoutEditor key="layout" heading="Slide design" layout={content.layout} images={media.filter(m => m.kind === 'image')} steps={content.steps.length}
+    onClose={() => setDesign(null)} onSave={layout => { setLayout(layout); setError(''); }}/>;
   if (slides && draft.content.kind === 'presentation') return <PresentationEditor key="slides" images={media} item={draft} onClose={() => setSlides(false)} onSave={async saved => { setDraft(saved); setError(''); setSlides(false); }}/>;
 
   return <Modal key="item" onDismiss={close} onKeyDown={keys}>
@@ -79,7 +87,7 @@ export default function ItemEditorScreen({ item, songs, media, activeItemId, isN
       {live && <div className="edited-notice item-editor-live" role="status"><Icon name="edit"/><span>This item is on the output now. Saving updates what's showing.</span></div>}
       {error && <p className="ui-error" role="alert">{error}</p>}
       <div className="item-editor-body" inert={busy || discarding}>
-        <ServiceItemEditor key={item.id} item={draft} songs={songs} media={media} onChange={change => { setError(''); setDraft(change); }} onEditSlides={() => setSlides(true)}/>
+        <ServiceItemEditor key={item.id} item={draft} songs={songs} media={media} onChange={change => { setError(''); setDraft(change); }} onEditSlides={() => setSlides(true)} onDesign={() => setDesign(content.kind === 'text' && content.layout ? 'edit' : 'pick')}/>
       </div>
     </section>
     {discarding && <AlertDialog label="Discard changes" message={<>Discard your changes to “{name}”? The service stays as it was.</>} onDismiss={() => setDiscarding(false)}>

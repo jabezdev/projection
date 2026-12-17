@@ -1,5 +1,6 @@
 import type { MotionTemplate, Theme } from '../api/motion';
 import type { UiOnlyStore } from './types';
+import { demoStarters } from './starters';
 
 function preset(id: string, name: string, color: [number, number, number, number]): Theme {
   const motion: MotionTemplate = {
@@ -25,6 +26,8 @@ export function runThemeCommand(store: UiOnlyStore, command: string, payload: Re
   const all = demoThemes(store);
   switch (command) {
     case 'list_themes': return { done: true, value: Object.values(all) };
+    case 'list_layout_starters': return { done: true, value: structuredClone(demoStarters) };
+    case 'preview_layout': return { done: true, value: '' };
     case 'save_theme': { const theme = payload.theme as Theme; all[theme.id] = structuredClone(theme); return { done: true }; }
     case 'delete_theme': {
       const id = String(payload.theme_id);

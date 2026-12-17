@@ -19,10 +19,10 @@ export type Matte = { layer: string; mode: MatteMode };
 export type Transform = { anchor: Prop<Vec2>; position: Prop<Vec2>; scale: Prop<Vec2>; rotation: Prop<number>; opacity: Prop<number>; skew: Prop<number> };
 
 export type LayerKind =
-  | { kind: 'text'; field: string; font: string; size: number; weight: number; italic?: boolean; color: Prop<Color>; align?: TextAlign; lineHeight?: number; tracking?: Prop<number>; boxWidth?: number }
+  | { kind: 'text'; field: string; font: string; size: number; weight: number; italic?: boolean; color: Prop<Color>; align?: TextAlign; vertical?: 'top' | 'middle' | 'bottom'; lineHeight?: number; tracking?: Prop<number>; boxWidth?: number }
   | { kind: 'shape'; path: ShapePath; fill: Prop<Color> }
   | { kind: 'solid'; color: Prop<Color>; w: number; h: number }
-  | { kind: 'image'; src: string };
+  | { kind: 'image'; src: string; w?: number; h?: number; fit?: 'contain' | 'cover' | 'stretch' };
 
 export type RangeBasis = 'chars' | 'charsNoSpaces' | 'words' | 'lines';
 export type SelectorShape = 'square' | 'rampUp' | 'rampDown' | 'triangle' | 'round' | 'smooth';
@@ -50,11 +50,11 @@ export type Layer = {
   transform?: Transform; animators?: TextAnimator[]; effects?: Effect[]; masks?: Mask[];
   matte?: Matte; blend?: BlendMode; motionBlur?: boolean;
 };
-export type FieldDef = { key: string; label: string; default?: string };
+export type FieldDef = { key: string; label: string; default?: string; fixed?: boolean };
 export type MotionTemplate = {
   id: string; name: string; width: number; height: number; fps: number;
   durationIn: number; durationOut: number; durationUpdate?: number; fields?: FieldDef[]; layers?: Layer[];
 };
-export type Theme = { id: string; name: string; motion?: MotionTemplate };
+export type Theme = { id: string; name: string; motion?: MotionTemplate; layout?: import('./layout').Layout };
 export type MotionState = { theme_id: string | null; cue_id?: string; item_id?: string; region: Region; region_started_ms: number; out_at_ms?: number; fields: Record<string, string>; effects?: import('./models').CueEffects };
 export type MotionCommand = { type: 'save_theme'; payload: { theme: Theme } } | { type: 'delete_theme'; payload: { theme_id: string } } | { type: 'show_emphasis'; payload: { item_id: string; cue_id: string } } | { type: 'hide_emphasis' };

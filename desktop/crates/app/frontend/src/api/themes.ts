@@ -1,5 +1,6 @@
 import { invoke } from './tauri';
 import { newId } from './models';
+import type { Layout } from './layout';
 import type { MotionTemplate, Theme } from './motion';
 
 export const listThemes = () => invoke<Theme[]>('list_themes');
@@ -12,6 +13,9 @@ export function blankMotion(): MotionTemplate {
 
 export function newTheme(name: string, source?: Theme): Theme {
   const id = newId();
+  if (source?.layout) return { id, name, layout: structuredClone(source.layout) };
   const motion = source?.motion ? { ...structuredClone(source.motion), id: newId(), name } : { ...blankMotion(), name };
   return { id, name, motion };
 }
+
+export const layoutTheme = (name: string, layout: Layout): Theme => ({ id: newId(), name, layout });

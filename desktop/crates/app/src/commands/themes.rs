@@ -1,4 +1,4 @@
-use protocol::model::{new_id, Theme};
+use protocol::model::{new_id, starter_layouts, StarterLayout, Theme};
 use protocol::EngineCommand;
 
 use crate::AppState;
@@ -19,6 +19,11 @@ pub fn save_theme(state: tauri::State<AppState>, theme: Theme) -> Result<Theme, 
     let theme = Theme { id, name, ..theme };
     state.send(EngineCommand::SaveTheme { theme: theme.clone() })?;
     Ok(theme)
+}
+
+#[tauri::command]
+pub fn list_layout_starters() -> Vec<StarterLayout> {
+    starter_layouts()
 }
 
 #[tauri::command]

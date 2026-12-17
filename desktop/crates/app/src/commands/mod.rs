@@ -67,6 +67,8 @@ pub fn handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static 
         list_missing_media,
         list_themes,
         save_theme,
+        list_layout_starters,
+        preview_layout,
         delete_theme,
         preview_motion,
         preview_motion_frames,

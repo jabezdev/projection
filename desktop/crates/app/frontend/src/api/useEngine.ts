@@ -24,6 +24,7 @@ export type ProgramState = {
   motion?: MotionState;
   layered?: MotionState[];
   advance_at_ms?: number;
+  slide_started_ms?: number;
 };
 export type Layer = 'background' | 'slide' | 'audio' | 'messages' | 'graphics';
 export type Cleared = Record<Layer, boolean>;

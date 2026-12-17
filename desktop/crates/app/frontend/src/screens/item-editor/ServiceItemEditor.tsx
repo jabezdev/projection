@@ -9,16 +9,16 @@ import SectionItemEditor from './kinds/SectionItemEditor';
 import MediaItemEditor from './kinds/MediaItemEditor';
 import type { Change, ContentChange } from './kinds/types';
 
-type Props = { item: ServiceItem; songs: Song[]; media: MediaFile[]; onChange: (change: Change) => void; onEditSlides?: () => void };
+type Props = { item: ServiceItem; songs: Song[]; media: MediaFile[]; onChange: (change: Change) => void; onEditSlides?: () => void; onDesign?: () => void };
 
-export default function ServiceItemEditor({ item, songs, media, onChange, onEditSlides }: Props) {
+export default function ServiceItemEditor({ item, songs, media, onChange, onEditSlides, onDesign }: Props) {
   const content = item.content;
   const setTitle = (title: string) => onChange(i => ({ ...i, title }));
   const setContent: ContentChange = change => onChange(i => ({ ...i, content: change(i.content) }));
   const notes = <NotesField value={item.notes} onChange={value => onChange(i => ({ ...i, notes: value }))}/>;
   if (content.kind === 'song') return <SongSource item={item} song={content} songs={songs} media={media} onChange={onChange} notes={notes}/>;
   const title = <label className="item-field item-title">Title<input aria-label="Item title" value={item.title || ''} onChange={e => setTitle(e.target.value)}/></label>;
-  if (content.kind === 'text') return <TextItemEditor content={content} title={title} notes={notes} onContent={setContent}/>;
+  if (content.kind === 'text') return <TextItemEditor content={content} title={title} notes={notes} onContent={setContent} onDesign={onDesign}/>;
   if (content.kind === 'capture') return <CaptureItemEditor content={content} title={title} notes={notes} onChange={onChange} onContent={setContent}/>;
   if (content.kind === 'presentation') return <PresentationItemEditor content={content} title={title} notes={notes} onContent={setContent} onEditSlides={onEditSlides}/>;
   if (content.kind === 'scripture') return <>

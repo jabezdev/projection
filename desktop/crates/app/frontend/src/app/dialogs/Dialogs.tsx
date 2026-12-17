@@ -17,6 +17,7 @@ import BibleDialog from '../../modals/bible/BibleDialog';
 import ThemesScreen from '../../screens/themes/ThemesScreen';
 import { themesChanged } from '../../screens/themes/useThemeList';
 import { MotionEditor } from '../../screens/motion-editor';
+import LayoutEditor from '../../screens/layout-editor/LayoutEditor';
 import { saveTheme } from '../../api/themes';
 import MiniLibrary, { type LibraryPick } from '../../columns/rundown/insert/MiniLibrary';
 import type { Destination, Operator } from '../operator';
@@ -74,7 +75,10 @@ export default function Dialogs({ operator, dialogs, config, onConfig, bindings 
     {dialogs.library && <div hidden={!!songEditor}><LibraryScreen songs={catalog.songs} media={media} confirm={confirm} onClose={() => dialogs.setLibrary(false)} onCatalogChanged={catalog.refresh}
       onNewSong={() => dialogs.setSongEditor({})} onEditSong={id => void run(() => dialogs.editLibrarySong(id))} onAdd={live ? addResult : undefined}/></div>}
     {dialogs.themes && <div hidden={!!dialogs.themeEditor}><ThemesScreen confirm={confirm} onEdit={dialogs.setThemeEditor} onClose={() => dialogs.setThemes(false)}/></div>}
-    {dialogs.themeEditor && <MotionEditor key={dialogs.themeEditor.id} theme={dialogs.themeEditor} onClose={() => dialogs.setThemeEditor(null)}
+    {dialogs.themeEditor?.layout && <LayoutEditor key={dialogs.themeEditor.id} heading="Lower third" name={dialogs.themeEditor.name} layout={dialogs.themeEditor.layout} images={media.filter(m => m.kind === 'image')} confirm={confirm}
+      onClose={() => dialogs.setThemeEditor(null)}
+      onSave={async (layout, name) => { const theme = { ...dialogs.themeEditor!, name, layout }; await saveTheme(theme); dialogs.setThemeEditor(theme); themesChanged(); }}/>}
+    {dialogs.themeEditor && !dialogs.themeEditor.layout && <MotionEditor key={dialogs.themeEditor.id} theme={dialogs.themeEditor} onClose={() => dialogs.setThemeEditor(null)}
       onSave={theme => void run(async () => { await saveTheme(theme); dialogs.setThemeEditor(theme); themesChanged(); })}/>}
     {dialogs.bible && <BibleDialog live={live} activeItemId={program?.active_item_id ?? null} activeStep={program?.active_step_index ?? null} media={media} config={config}
       onClose={() => dialogs.setBible(false)} onEditLooks={() => { dialogs.setBible(false); dialogs.setSettings({ tab: 'bible' }); }}

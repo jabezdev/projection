@@ -37,6 +37,7 @@
 @import "../screens/library/library.css";
 @import "../screens/themes/themes.css";
 @import "../screens/looks/looks.css";
+@import "../screens/layout-editor/layout-editor.css";
 @import "../screens/cues/cues.css";
 @import "../screens/song-editor/song-editor.css";
 @import "../screens/song-editor/arrangement.css";

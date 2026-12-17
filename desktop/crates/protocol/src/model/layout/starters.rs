@@ -1,6 +1,6 @@
 use super::{Build, BuildKind, Element, ElementContent, Layout, LayoutKind};
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 pub struct StarterLayout {
     pub id: &'static str,
     pub name: &'static str,
@@ -48,6 +48,14 @@ fn accent_strip() -> Layout {
             bar("strip", (0, 880, 1000, 8), "#f2c200", Build::new(BuildKind::SlideRight, 0, 500)),
             Element::field_box("line", "Text", (60, 900, 880, 80), "line", "Welcome to church").styled(&[("size", "3"), ("weight", "700"), ("textShadow", "true")]).built(Build::new(BuildKind::Fade, 200, 400)),
         ],
+    )
+}
+
+fn plain_slide() -> Layout {
+    layout(
+        LayoutKind::Slide,
+        &[("align", "center"), ("vertical", "center")],
+        vec![Element::field_box("text", "Text", (50, 80, 900, 840), "text", "Slide text").styled(&[("size", "6"), ("weight", "700")])],
     )
 }
 
@@ -129,6 +137,7 @@ pub fn starter_layouts() -> Vec<StarterLayout> {
         make("starter.lower-name", "Name bar", name_bar()),
         make("starter.lower-scripture", "Scripture strap", scripture_strap()),
         make("starter.lower-strip", "Accent strip", accent_strip()),
+        make("starter.slide-plain", "Plain text", plain_slide()),
         make("starter.slide-title", "Title slide", title_slide()),
         make("starter.slide-announcement", "Announcement with QR code", announcement_slide()),
         make("starter.slide-quote", "Quote", quote_slide()),

@@ -30,7 +30,7 @@ export type Entry = { id: string; sectionId?: string; variation?: SectionPatch }
 export type SongItem = { songId: string; versionId?: string; key?: string; arrangement?: Entry[]; cues?: EmphasisCue[] };
 export type ItemContent =
   | ({ kind: 'song' } & SongItem)
-  | { kind: 'text'; steps: string[] }
+  | { kind: 'text'; steps: string[]; layout?: import('./layout').Layout }
   | { kind: 'media'; mediaId: string; options: VideoOptions }
   | { kind: 'presentation'; mediaId?: string; slides: string[]; sections?: SlideSection[] }
   | { kind: 'capture'; options: CaptureOptions; source?: CaptureSource; inputs?: CaptureInput[] }
@@ -48,7 +48,7 @@ export type SessionItemKind =
   | { kind: 'presentation'; data: { path: string; slides?: string[]; sections?: SlideSection[] } }
   | { kind: 'capture'; data: { source: CaptureSource; options?: CaptureOptions; inputs?: CaptureInput[] } }
   | { kind: 'section'; data: Record<string, never> };
-export type SessionItem = { id: string; title: string | null; kind: SessionItemKind; song?: LiveSong; background?: string };
+export type SessionItem = { id: string; title: string | null; kind: SessionItemKind; song?: LiveSong; background?: string; layout?: import('./layout').Layout };
 export type LiveService = { service: Service; items: SessionItem[] };
 
 const ALPHABET = '0123456789abcdefghjkmnpqrstvwxyz';

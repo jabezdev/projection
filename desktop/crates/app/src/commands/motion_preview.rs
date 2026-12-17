@@ -5,6 +5,7 @@ use std::time::Instant;
 use base64::Engine;
 use image::ImageFormat;
 use motion::{MotionTemplate, Region};
+use protocol::model::{compile_layout, Layout};
 use render_engine::{Capture, Display, MainScene, MotionSceneInput, OutputRole, Scene};
 use serde::Serialize;
 
@@ -85,6 +86,20 @@ pub fn preview_motion(
     let pixels = with_capture(|capture| {
         let now = Instant::now();
         capture.set_scene(scene(&template, region, local_time, &fields), now);
+        capture.settle(PREVIEW_SIZE, now, std::time::Duration::from_secs(2)).0
+    })?;
+    encode(pixels, PREVIEW_SIZE, ImageFormat::Png)
+}
+
+#[tauri::command]
+pub fn preview_layout(output: tauri::State<crate::settings::OutputState>, layout: Layout, time: Option<f32>, fields: Option<HashMap<String, String>>) -> Result<String, String> {
+    let config = output.config.lock().map_err(|e| e.to_string())?.clone();
+    let template = compile_layout(&config, &layout, "preview", "Preview");
+    let fields = merged(&template, fields);
+    let time = time.unwrap_or(template.duration_in);
+    let pixels = with_capture(|capture| {
+        let now = Instant::now();
+        capture.set_scene(scene(&template, Region::In, time, &fields), now);
         capture.settle(PREVIEW_SIZE, now, std::time::Duration::from_secs(2)).0
     })?;
     encode(pixels, PREVIEW_SIZE, ImageFormat::Png)
