@@ -42,7 +42,7 @@ export function slideAtCaret(lyrics: string, caret: number) {
   return Math.max(0, Math.min(index, splitSlides(lyrics).length - 1));
 }
 
-const isEmpty = (patch?: SectionPatch) => !patch || Object.values(patch).every(v => v === undefined);
+export const isEmptyPatch = (patch?: SectionPatch) => !patch || Object.values(patch).every(v => v === undefined);
 export function applyPatch(id: string, patch: SectionPatch | undefined, base?: Section): Section {
   return { id, kind: patch?.kind ?? base?.kind ?? 'other', number: patch?.number ?? base?.number, name: patch?.name ?? base?.name, color: patch?.color ?? base?.color, lyrics: patch?.lyrics ?? base?.lyrics ?? '' };
 }
@@ -52,7 +52,7 @@ export function resolveSong(item: SongItem, version: SongVersion): Section[] {
   if (!item.arrangement) return version.arrangement.flatMap(id => { const s = find(id); return s ? [s] : []; });
   return item.arrangement.flatMap(entry => {
     const base = find(entry.sectionId);
-    if (entry.sectionId && !base && isEmpty(entry.variation)) return [];
+    if (entry.sectionId && !base && isEmptyPatch(entry.variation)) return [];
     return [applyPatch(entry.id, entry.variation, base)];
   });
 }
@@ -64,7 +64,7 @@ export function entriesOf(item: SongItem, version: SongVersion): Entry[] {
 export function serviceDraft(item: SongItem, version: SongVersion): SongDraft {
   const entries = entriesOf(item, version);
   const sections = version.sections.map(base => {
-    const varied = entries.find(e => e.sectionId === base.id && !isEmpty(e.variation));
+    const varied = entries.find(e => e.sectionId === base.id && !isEmptyPatch(e.variation));
     return varied ? applyPatch(base.id, varied.variation, base) : base;
   });
   const own = entries.filter(e => !e.sectionId).map(e => applyPatch(e.id, e.variation));
@@ -84,7 +84,7 @@ export function fromServiceDraft(draft: SongDraft, version: SongVersion): Entry[
     const base = version.sections.find(s => s.id === id);
     if (!base) return [{ id: draft.arrangement.indexOf(id) === index ? id : `${id}-${index}`, variation: { kind: section.kind, number: section.number, name: section.name, color: section.color, lyrics: section.lyrics } }];
     const patch = diff(section, base);
-    return [{ id: `e${index}-${id}`, sectionId: id, ...(isEmpty(patch) ? {} : { variation: patch }) }];
+    return [{ id: `e${index}-${id}`, sectionId: id, ...(isEmptyPatch(patch) ? {} : { variation: patch }) }];
   });
   const plain = entries.every(e => e.sectionId && !e.variation) && entries.length === version.arrangement.length && entries.every((e, i) => e.sectionId === version.arrangement[i]);
   return plain ? undefined : entries;

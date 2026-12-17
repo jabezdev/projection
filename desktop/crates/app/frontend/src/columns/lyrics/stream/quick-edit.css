@@ -1,0 +1,4 @@
+.quick-edit { align-self: start; margin-top: 12vh; width: min(520px, 100%); display: grid; gap: 10px; padding: 16px; background: var(--bg-3); box-shadow: 0 24px 60px #000c; }
+.quick-edit h2 { margin: 0; font-size: 16px; font-weight: 600; }
+.quick-edit textarea { padding: 10px 12px; background: var(--bg-0); font-size: 18px; line-height: 1.35; resize: vertical; }
+.quick-edit footer { display: flex; gap: 8px; }

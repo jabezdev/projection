@@ -18,6 +18,7 @@
 @import "../columns/rundown/quick/quick.css";
 @import "../columns/lyrics/lyrics.css";
 @import "../columns/lyrics/stream/item-bar.css";
+@import "../columns/lyrics/stream/quick-edit.css";
 @import "../columns/lyrics/stream/lines.css";
 @import "../columns/lyrics/stream/screen-grid.css";
 @import "../columns/lyrics/stream/image-card.css";

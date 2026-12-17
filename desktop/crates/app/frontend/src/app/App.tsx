@@ -18,6 +18,7 @@ import ColumnDivider from '../columns/ColumnDivider';
 import RundownColumn from '../columns/rundown/RundownColumn';
 import LyricsColumn from '../columns/lyrics/LyricsColumn';
 import { useLyricScroll } from '../columns/lyrics/useLyricScroll';
+import { ServiceItemsContext } from '../columns/lyrics/sourceContext';
 import OutputsColumn from '../columns/outputs/OutputsColumn';
 import StartupNotices from './attention/StartupNotices';
 import Toasts from './attention/Toasts';
@@ -27,6 +28,8 @@ import { useCatalog } from './useCatalog';
 import { useSectionKeys } from './useSectionKeys';
 import { useShortcuts } from './useShortcuts';
 import type { Operator } from './operator';
+
+const NO_SOURCES: ServiceItem[] = [];
 
 export default function App() {
   const [outputConfig, setOutputConfig] = useOutputState('config', defaultOutputConfig);
@@ -79,7 +82,7 @@ export default function App() {
         onLoadService={loadService} onEditService={itemId => void run(() => dialogs.openService(itemId))} onOpenLibrary={() => void run(dialogs.openLibrary)}
         onServicesChanged={catalog.refreshServices} confirm={confirm} onError={setError} onCue={cueFromRundown}/>
       <ColumnDivider index={0} columns={divider}/>
-      <LyricsColumn streamRef={streamRef} items={live?.items} program={program} onSelect={cueItem} onEdit={editItem} onError={setError}/>
+      <ServiceItemsContext.Provider value={live?.service.items ?? NO_SOURCES}><LyricsColumn streamRef={streamRef} items={live?.items} program={program} onSelect={cueItem} onEdit={editItem} onError={setError}/></ServiceItemsContext.Provider>
       <ColumnDivider index={1} columns={divider}/>
       <OutputsColumn display={program?.display || 'live'} cleared={program?.cleared} frozen={program?.frozen}
         stage={program?.stage} loading={outputsLoading} items={live?.items} media={media}
