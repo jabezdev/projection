@@ -169,16 +169,15 @@ pub fn set_master_volume(config: tauri::State<ConfigStore>, media: tauri::State<
 
 pub const DATA_DIR_ENV: &str = "PALTO_DATA_DIR";
 
-pub fn data_dir(new_data_dir: std::path::PathBuf) -> std::path::PathBuf {
-    if let Some(dir) = std::env::var_os(DATA_DIR_ENV).filter(|dir| !dir.is_empty()) {
-        return PathBuf::from(dir);
+pub fn locate(default_dir: std::path::PathBuf) -> interchange::Location {
+    let environment = std::env::var_os(DATA_DIR_ENV).map(PathBuf::from);
+    let exe_dir = std::env::current_exe().ok().and_then(|exe| exe.parent().map(Path::to_path_buf));
+    let mut location = interchange::resolve_location(&default_dir, exe_dir.as_deref(), environment);
+    let legacy = default_dir.with_file_name("com.tauri.dev");
+    if location.source == interchange::LocationSource::Default && !default_dir.join(DB_FILENAME).exists() && legacy.join(DB_FILENAME).exists() {
+        location.dir = legacy;
     }
-    let legacy_data_dir = new_data_dir.with_file_name("com.tauri.dev");
-    if !new_data_dir.join(DB_FILENAME).exists() && legacy_data_dir.join(DB_FILENAME).exists() {
-        legacy_data_dir
-    } else {
-        new_data_dir
-    }
+    location
 }
 
 pub fn load_config(path: &Path) -> AppConfig {

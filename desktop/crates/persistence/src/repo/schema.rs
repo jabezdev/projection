@@ -3,7 +3,7 @@ use rusqlite::OptionalExtension;
 
 use super::Repository;
 
-const SCHEMA_VERSION: i64 = 5;
+pub const SCHEMA_VERSION: i64 = 5;
 
 impl Repository {
     pub(super) fn init_schema(&self) -> Result<()> {

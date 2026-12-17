@@ -9,7 +9,6 @@ use serde::Serialize;
 use persistence::Repository;
 use protocol::SessionItemKind;
 
-const SETTINGS_FILES: [&str; 4] = ["app-config.json", "output-settings.json", "output-displays.json", "input-bindings.json"];
 pub const FOLDER: &str = "backups";
 const AUTO_PREFIX: &str = "auto-";
 const AUTO_EVERY: Duration = Duration::from_secs(7 * 24 * 60 * 60);
@@ -79,7 +78,7 @@ pub fn write(db: &Repository, data_dir: &Path, logo_path: &str, dest: &Path) -> 
             let options = zip::write::SimpleFileOptions::default().compression_method(zip::CompressionMethod::Deflated);
             zip.start_file("app.db", options)?;
             std::io::copy(&mut std::fs::File::open(&database)?, &mut zip)?;
-            for name in SETTINGS_FILES {
+            for name in interchange::SETTINGS_FILES {
                 if let Ok(bytes) = std::fs::read(data_dir.join(name)) {
                     zip.start_file(name, options)?;
                     zip.write_all(&bytes)?;
@@ -92,6 +91,7 @@ pub fn write(db: &Repository, data_dir: &Path, logo_path: &str, dest: &Path) -> 
                 "version": env!("CARGO_PKG_VERSION"),
                 "created": chrono::Local::now().to_rfc3339(),
                 "missing_media": media.iter().filter(|m| !m.exists).count(),
+                "data_dir": data_dir.to_string_lossy(),
             });
             zip.start_file("manifest.json", options)?;
             zip.write_all(&serde_json::to_vec_pretty(&manifest)?)?;

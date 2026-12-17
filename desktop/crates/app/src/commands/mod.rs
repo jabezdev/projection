@@ -1,18 +1,31 @@
+mod data_folder;
+mod dialogs;
+mod export_songs;
 mod history;
+mod import_songs;
 mod media;
 use crate::output::displays;
 use crate::system::updates;
 mod missing_media;
 mod pdf;
+mod restore;
+mod service_packages;
 mod services;
 mod songs;
 mod templates;
+mod theme_files;
 mod themes;
 mod motion_preview;
 mod system;
 mod transport;
 
+pub use data_folder::*;
+pub use export_songs::*;
 pub use history::*;
+pub use import_songs::*;
+pub use restore::*;
+pub use service_packages::*;
+pub use theme_files::*;
 pub use media::*;
 pub use missing_media::*;
 pub use pdf::*;
@@ -71,7 +84,20 @@ pub fn handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static 
         preview_motion,
         preview_motion_frames,
         relink_media,
-        import_openlyrics,
+        import_songs,
+        clean_lyrics,
+        export_songs,
+        export_service_package,
+        import_service_package,
+        stage_backup_restore,
+        cancel_backup_restore,
+        finish_backup_restore,
+        restart_app,
+        get_data_folder,
+        change_data_folder,
+        open_data_folder,
+        export_theme,
+        import_themes,
         crate::input::get_input_bindings,
         crate::input::set_input_bindings,
         crate::input::reset_input_bindings,

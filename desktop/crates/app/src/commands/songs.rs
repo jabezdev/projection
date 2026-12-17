@@ -1,6 +1,3 @@
-use tauri::Manager;
-use tauri_plugin_dialog::DialogExt;
-
 use core_engine::EngineCommand;
 use protocol::model::{new_id, Song, SongVersion};
 
@@ -50,28 +47,4 @@ pub fn archive_song(state: tauri::State<AppState>, id: String, archived: bool) -
         db.save_song(&song, now_ms()).map_err(|e| e.to_string())?;
     }
     state.send(EngineCommand::RefreshService)
-}
-
-#[derive(serde::Serialize)]
-pub struct SongImport { imported: Vec<Song>, failed: Vec<String> }
-
-#[tauri::command]
-pub async fn import_openlyrics(app: tauri::AppHandle) -> Result<SongImport, String> {
-    let (sender, receiver) = tokio::sync::oneshot::channel();
-    app.dialog().file().set_title("Import OpenLyrics songs").add_filter("OpenLyrics", &["xml"]).pick_files(move |files| { let _ = sender.send(files); });
-    let files = receiver.await.map_err(|e| e.to_string())?.unwrap_or_default();
-    let mut result = SongImport { imported: Vec::new(), failed: Vec::new() };
-    for file in files {
-        let path = file.into_path().map_err(|e| e.to_string())?;
-        let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-        let parsed = std::fs::read_to_string(&path).map_err(anyhow::Error::from).and_then(|xml| core_engine::openlyrics::parse(&xml));
-        match parsed {
-            Ok(song) => {
-                app.state::<AppState>().db.lock().map_err(|e| e.to_string())?.insert_song(&song, now_ms()).map_err(|e| e.to_string())?;
-                result.imported.push(song);
-            }
-            Err(e) => result.failed.push(format!("{name}: {e:#}")),
-        }
-    }
-    Ok(result)
 }

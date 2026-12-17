@@ -39,6 +39,7 @@ pub struct UpdateStatus {
     state: UpdateState,
     earlier: Vec<String>,
     can_install: bool,
+    portable: bool,
 }
 
 fn installer_name(version: &str) -> String {
@@ -79,6 +80,10 @@ impl Updates {
     fn state(&self) -> UpdateState {
         self.state.lock().expect("update state poisoned").clone()
     }
+}
+
+fn portable(app: &tauri::AppHandle) -> bool {
+    app.try_state::<crate::commands::DataLocation>().is_some_and(|l| l.source == interchange::LocationSource::Portable)
 }
 
 fn outputs_shown(app: &tauri::AppHandle) -> bool {
@@ -192,7 +197,8 @@ pub fn get_update_status(app: tauri::AppHandle, updates: tauri::State<Updates>) 
         current_version: current,
         state: updates.state(),
         earlier: saved_versions(&updates.dir).into_iter().filter(|v| version_key(v) < version_key(current)).collect(),
-        can_install: !outputs_shown(&app),
+        can_install: !outputs_shown(&app) && !portable(&app),
+        portable: portable(&app),
     }
 }
 
@@ -203,6 +209,9 @@ pub async fn check_for_update(app: tauri::AppHandle) -> Result<(), String> {
 
 #[tauri::command]
 pub fn install_update(app: tauri::AppHandle, updates: tauri::State<Updates>) -> Result<(), String> {
+    if portable(&app) {
+        return Err("This is a portable copy: download the new portable zip from the releases page and unpack it over this folder.".into());
+    }
     if outputs_shown(&app) {
         return Err("Hide the outputs first: updates never install during a service.".into());
     }
@@ -214,6 +223,9 @@ pub fn install_update(app: tauri::AppHandle, updates: tauri::State<Updates>) -> 
 
 #[tauri::command]
 pub fn reinstall_version(app: tauri::AppHandle, updates: tauri::State<Updates>, version: String) -> Result<(), String> {
+    if portable(&app) {
+        return Err("This is a portable copy: download the older portable zip from the releases page instead.".into());
+    }
     if outputs_shown(&app) {
         return Err("Hide the outputs first: PALTO never reinstalls during a service.".into());
     }

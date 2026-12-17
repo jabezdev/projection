@@ -1,5 +1,6 @@
 mod automatic_backups;
 mod crash_recovery;
+mod data_folder;
 pub(crate) mod demo;
 mod event_bridge;
 mod notices;
@@ -25,7 +26,7 @@ use tokio::sync::{broadcast, watch};
 use crate::commands::{ChosenPdf, DataDir, StartupWarnings};
 use crate::engine_host::{EngineHandle, EngineLoop};
 use crate::output::media::{NativeMedia, NativeMediaBackend};
-use crate::settings::{data_dir, DB_FILENAME};
+use crate::settings::DB_FILENAME;
 use crate::{AppState, Db, Storage};
 use crate::input::midi;
 use crate::input::streamdeck;
@@ -62,10 +63,8 @@ impl Channels {
 }
 
 pub(crate) fn run(app: &mut tauri::App, channels: Channels) -> Result<(), Box<dyn Error>> {
-    let dir = data_dir(app.path().app_data_dir()?);
-    std::fs::create_dir_all(&dir)?;
-
-    let mut warnings = settings_files::load_output_and_input_settings(app, &dir);
+    let (dir, mut warnings) = data_folder::prepare(app)?;
+    warnings.extend(settings_files::load_output_and_input_settings(app, &dir));
     let (config, config_path) = settings_files::load_app_config(app, &dir, &channels.engine);
     let mut repo = Repository::new(dir.join(DB_FILENAME))?;
     let bundled_demo = match demo::install(&repo, &dir, crate::now_ms()) {
