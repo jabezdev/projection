@@ -26,6 +26,7 @@ export default function Canvas({ ed, snap }: { ed: LayoutEditorState; snap: bool
   function start(e: React.PointerEvent, element: Element, handle: Handle | null) {
     e.stopPropagation();
     ed.select(element.id);
+    box.current?.focus({ preventScroll: true });
     if (element.locked) return;
     drag.current = { id: element.id, handle, x: e.clientX, y: e.clientY, start: rectOf(element) };
     box.current?.setPointerCapture(e.pointerId);
@@ -43,7 +44,7 @@ export default function Canvas({ ed, snap }: { ed: LayoutEditorState; snap: bool
   }
 
   return <div className="me-stage"><div className="me-stage-view" onPointerDown={() => ed.select(null)}>
-    <div className="me-canvas le-canvas" ref={box} style={{ aspectRatio: '16 / 9' }} onPointerMove={track} onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }}>
+    <div className="me-canvas le-canvas" ref={box} tabIndex={-1} style={{ aspectRatio: '16 / 9' }} onPointerMove={track} onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }}>
       {native && <img src={url} alt="" draggable={false}/>}
       {!native && <div className="me-canvas-empty">{isTauri() ? 'Rendering preview…' : 'The real preview renders in the desktop app'}</div>}
       {ed.layout.elements.map(element => element.hidden ? null : (

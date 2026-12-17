@@ -112,6 +112,7 @@ fn scene(name: &str) -> Scene {
             transition_ms: 250.0,
             style: Default::default(),
             stage: Default::default(),
+            layout: None,
         }),
         "conf-stage" => match scene("conf-default") {
             Scene::Confidence(c) => Scene::Confidence(ConfidenceScene { stage: StageOverlay { message: "Two minutes left, please wrap up".into(), timer: Some(StageClock { remaining_ms: 95_000, ends_at_ms: None }) }, ..c }),

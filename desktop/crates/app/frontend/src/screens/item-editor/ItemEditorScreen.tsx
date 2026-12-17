@@ -17,7 +17,8 @@ const kindNames: Record<ServiceItem['content']['kind'], string> = { song: 'Song'
 
 function problem(item: ServiceItem) {
   const content = item.content;
-  if (content.kind === 'text' && !content.steps.some(step => step.trim())) return 'Type the text for at least one slide.';
+  if (content.kind === 'text' && content.layout && !content.layout.elements.length) return 'The slide design is empty. Add a box to it, or use the standard look.';
+  if (content.kind === 'text' && !content.layout && !content.steps.some(step => step.trim())) return 'Type the text for at least one slide.';
   if (content.kind === 'scripture' && !content.reference.trim()) return 'Type a Bible reference, like John 3:16.';
   if (content.kind === 'scripture' && !content.translation) return 'Choose a translation.';
   if (content.kind === 'presentation' && !content.slides.length) return 'Add at least one slide.';
@@ -49,6 +50,7 @@ export default function ItemEditorScreen({ item, songs, media, activeItemId, isN
     if (invalid) { invalid.reportValidity(); invalid.focus(); return; }
     const next = { ...draft, title: draft.title !== undefined && draft.content.kind !== 'song' ? draft.title.trim() || undefined : draft.title, notes: draft.notes?.trim() ? draft.notes : undefined };
     if (!dirty && !isNew) { onClose(); return; }
+    if (next.content.kind === 'text' && next.content.layout && !next.content.steps.length) next.content = { ...next.content, steps: [''] };
     const issue = problem(next);
     if (issue) { setError(issue); return; }
     setBusy(true); setError('');

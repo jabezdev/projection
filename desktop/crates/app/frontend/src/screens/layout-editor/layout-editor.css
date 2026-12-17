@@ -2,7 +2,7 @@
 .le-heading { padding: 0 12px; line-height: var(--control-h); }
 .le-snap { gap: 6px; }
 .le-snap input { accent-color: var(--select); }
-.le-canvas { position: relative; background: var(--bg-0); }
+.le-canvas { position: relative; background: var(--bg-0); outline: none; }
 .le-box { position: absolute; box-sizing: border-box; outline: 1px dashed #ffffff55; cursor: move; touch-action: none; }
 .le-box.locked { cursor: default; }
 .le-box.selected { outline: 2px solid var(--select); }

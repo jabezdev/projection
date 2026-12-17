@@ -52,6 +52,10 @@ One layout of placed text, image and field boxes, shared by slide designs, lower
 - The web library shows the slide text but cannot design layouts; Convex keeps `layout` as untyped JSON.
 - Clip-style stream lower thirds and alpha output wait for group 2.
 
+## Checks
+
+`bun run check` parts (ui, rust clippy with `-D warnings` including `obs`, web, mockup) and `cargo test --workspace` pass. `cargo xwin check` was not run: this machine has no `rustup`, so the Windows target is missing; no Windows-only code was touched. `media_engine`'s `standalone_audio_plays_on_the_audio_clock_and_ends` failed once under load and passed on the rerun (timing, unrelated).
+
 ## How to test by hand on the church PC
 
 1. Themes window, New lower third, pick "Name bar", change the name and role boxes, Save. Add a graphic to a song, pick the theme, fire it: the bar slides in and out.
