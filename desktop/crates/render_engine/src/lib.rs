@@ -26,7 +26,7 @@ mod yuv;
 pub use capture::Capture;
 pub use frame::{FramePixels, PixelFrame, SharedFrame, VideoFrames, VideoKey};
 pub use main_scene::{split_to_fit, LyricGeometry, SlideText};
-pub use media::MediaTextures;
+pub use media::{blurred_image, MediaTextures};
 pub use monitor::MonitorSpec;
 pub use output::{OutputRole, OutputStats, StatusSink};
 pub use paint::{css_color, Rgba, TextEffects};

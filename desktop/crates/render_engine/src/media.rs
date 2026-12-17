@@ -8,6 +8,23 @@ use crate::paint::GpuTexture;
 use crate::{Gpu, FRAME_CAPACITY};
 
 const MAX_IMAGE: u32 = 3840;
+const BLUR_WIDTH: u32 = 480;
+const BLUR_MARK: char = '\u{1f}';
+
+pub fn blurred_image(path: &str, percent: u8) -> String {
+    format!("{percent}{BLUR_MARK}{path}")
+}
+
+fn blur_request(key: &str) -> (&str, Option<u8>) {
+    match key.split_once(BLUR_MARK) {
+        Some((percent, path)) => (path, percent.parse::<u8>().ok().filter(|p| *p > 0)),
+        None => (key, None),
+    }
+}
+
+fn blur_sigma(percent: u8) -> f32 {
+    f32::from(percent.min(100)) / 100.0 * 14.0
+}
 
 pub enum ImageState {
     Loading,
@@ -91,8 +108,9 @@ impl MediaTextures {
     }
 }
 
-fn load_image(gpu: &Gpu, path: &str) -> anyhow::Result<(Arc<GpuTexture>, (u32, u32))> {
+fn load_image(gpu: &Gpu, key: &str) -> anyhow::Result<(Arc<GpuTexture>, (u32, u32))> {
     use image::ImageDecoder;
+    let (path, blur) = blur_request(key);
     let mut decoder = image::ImageReader::open(path)?.with_guessed_format()?.into_decoder()?;
     let orientation = decoder.orientation()?;
     let mut decoded = image::DynamicImage::from_decoder(decoder)?;
@@ -100,6 +118,9 @@ fn load_image(gpu: &Gpu, path: &str) -> anyhow::Result<(Arc<GpuTexture>, (u32, u
     let limit = MAX_IMAGE.min(gpu.device.limits().max_texture_dimension_2d);
     if decoded.width() > limit || decoded.height() > limit {
         decoded = decoded.resize(limit, limit, image::imageops::FilterType::Triangle);
+    }
+    if let Some(percent) = blur {
+        decoded = soften(decoded, percent);
     }
     let rgba = decoded.to_rgba8();
     let (width, height) = rgba.dimensions();
@@ -122,4 +143,33 @@ fn load_image(gpu: &Gpu, path: &str) -> anyhow::Result<(Arc<GpuTexture>, (u32, u
     gpu.queue.submit(None);
     let view = texture.create_view(&wgpu::TextureViewDescriptor::default());
     Ok((Arc::new(GpuTexture { id: GpuTexture::next_id(), view, owner: Some(texture) }), (width, height)))
+}
+
+fn soften(decoded: image::DynamicImage, percent: u8) -> image::DynamicImage {
+    let small = if decoded.width() > BLUR_WIDTH { decoded.resize(BLUR_WIDTH, BLUR_WIDTH * 4, image::imageops::FilterType::Triangle) } else { decoded };
+    image::DynamicImage::ImageRgba8(image::imageops::fast_blur(&small.to_rgba8(), blur_sigma(percent)))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_blurred_key_names_the_file_and_the_amount() {
+        assert_eq!(blur_request(&blurred_image("/media/hills.png", 40)), ("/media/hills.png", Some(40)));
+        assert_eq!(blur_request("/media/hills.png"), ("/media/hills.png", None));
+        assert_eq!(blur_request(&blurred_image("/media/hills.png", 0)).1, None);
+    }
+
+    #[test]
+    fn blurring_shrinks_the_picture_and_smooths_an_edge() {
+        let mut edge = image::RgbaImage::new(960, 540);
+        for (x, _, pixel) in edge.enumerate_pixels_mut() {
+            *pixel = if x < 480 { image::Rgba([0, 0, 0, 255]) } else { image::Rgba([255, 255, 255, 255]) };
+        }
+        let soft = soften(image::DynamicImage::ImageRgba8(edge), 60).to_rgba8();
+        assert_eq!(soft.width(), BLUR_WIDTH);
+        let middle = soft.get_pixel(soft.width() / 2, soft.height() / 2)[0];
+        assert!(middle > 40 && middle < 215, "the hard edge became a gradient: {middle}");
+    }
 }

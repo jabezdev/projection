@@ -23,7 +23,7 @@ pub fn main_scene(config: &OutputConfig, program: &ProgramState, service: Option
     let shows_media = matches!(item.map(|i| &i.kind), Some(SessionItemKind::Image { .. } | SessionItemKind::Video { .. } | SessionItemKind::Presentation { .. }));
     let capture = capture_on(item, program, false).map(|(key, fit)| MediaLayer { source: MediaSource::Video(key), fit });
     let background = capture.or_else(|| program.background.as_ref().and_then(|bg| match bg.kind {
-        BackgroundKind::Image => Some(MediaLayer { source: MediaSource::Image(bg.path.clone()), fit }),
+        BackgroundKind::Image => Some(MediaLayer { source: MediaSource::Image(image_source(config, &bg.path, shows_media)), fit }),
         BackgroundKind::Video if item_is_video => {
             foreground_video(item, playback).map(|key| MediaLayer { source: MediaSource::Video(key), fit })
         }
@@ -57,6 +57,11 @@ pub fn main_scene(config: &OutputConfig, program: &ProgramState, service: Option
         motion: motion_input(program, &program.motion, themes),
         layered: program.layered.iter().filter_map(|state| motion_input(program, state, themes)).collect(),
     }
+}
+
+fn image_source(config: &OutputConfig, path: &str, shows_media: bool) -> String {
+    let percent = config.background_blur.clamp(0.0, 100.0).round() as u8;
+    if shows_media || percent == 0 { path.to_string() } else { render_engine::blurred_image(path, percent) }
 }
 
 fn background_dim(config: &OutputConfig, shows_media: bool) -> f32 {

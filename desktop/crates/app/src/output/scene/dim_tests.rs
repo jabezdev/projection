@@ -1,4 +1,5 @@
 use protocol::model::Service;
+use render_engine::MediaSource;
 use protocol::{Background, BackgroundKind, LiveService, OutputConfig, ProgramState, SessionItem, SessionItemKind, VideoOptions};
 
 use super::*;
@@ -32,4 +33,22 @@ fn images_shown_as_items_are_never_dimmed() {
     let live = service(SessionItemKind::Image { path: "/bg/hills.png".into(), options: VideoOptions::default() });
     let config = OutputConfig { background_dim: 40.0, ..Default::default() };
     assert_eq!(main_scene(&config, &program(), Some(&live), None, &[]).background_dim, 0.0);
+}
+
+#[test]
+fn words_blur_picture_backgrounds_but_never_pictures_shown_on_their_own() {
+    let words = service(SessionItemKind::text(vec!["Amazing grace".into()]));
+    let config = OutputConfig { background_blur: 40.0, ..Default::default() };
+    let source = main_scene(&config, &program(), Some(&words), None, &[]).background.unwrap().source;
+    assert_eq!(source, MediaSource::Image(render_engine::blurred_image("/bg/hills.png", 40)));
+    let picture = service(SessionItemKind::Image { path: "/bg/hills.png".into(), options: VideoOptions::default() });
+    let source = main_scene(&config, &program(), Some(&picture), None, &[]).background.unwrap().source;
+    assert_eq!(source, MediaSource::Image("/bg/hills.png".into()));
+}
+
+#[test]
+fn no_blur_leaves_the_path_alone() {
+    let words = service(SessionItemKind::text(vec!["Amazing grace".into()]));
+    let source = main_scene(&OutputConfig::default(), &program(), Some(&words), None, &[]).background.unwrap().source;
+    assert_eq!(source, MediaSource::Image("/bg/hills.png".into()));
 }

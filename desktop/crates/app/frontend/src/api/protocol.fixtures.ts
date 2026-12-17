@@ -1237,6 +1237,8 @@ export const outputConfig = {
   "boxColor": "#000000",
   "boxOpacity": 0.0,
   "backgroundFit": "cover",
+  "backgroundDim": 0.0,
+  "backgroundBlur": 0.0,
   "transition": 250.0,
   "transitionKind": "fade",
   "transitionEasing": "linear",
