@@ -20,7 +20,7 @@ Built: one data model shared with Convex (song versions, service-only variations
 - [ ] **3. Live sources.** One source layer for anything that arrives as video: cameras, capture cards, phone cameras, NDI in, WebRTC screen sharing from other devices, web pages, YouTube, Canva and Google Slides. **Open:** CEF or a hidden webview; HTTPS, one sender or several, and audio for screen sharing.
 - [ ] **4. Slide and element model.** One layout of placed text, image and field boxes, shared by the slide editor, slide templates, lower thirds and the stage layout editor. Covers dynamic text and variables, QR codes, element builds, per-slide style overrides.
 - [ ] **5. Song model additions.** Optional fields only, in `protocol::model` and Convex: chords in the lyrics, a language per line, song and slide notes, timed lyrics, attached audio, song backgrounds, repeats stored as references, title and end slides.
-- [ ] **6. One list of actions.** Every input maps to named actions, and the API sends state, not toggles. Shortcuts, clickers, HID pedals, MIDI, Stream Deck and OSC move onto it; then a REST API, CLI, macros and triggers, an action log, a command palette, MCP, and remote roles, security and cloud remote on top.
+- [x] **6. One list of actions.** Built on branch `group-06-actions` (see `BRANCH.md`): named actions with state, shortcuts, clickers, USB pedals, MIDI, Stream Deck and OSC on them, REST API, `PALTO.exe` command line, macros, action log, command palette, MCP, remote roles and API tokens. Cloud remote is built on the Convex test backend only.
 
 ## Trust and plumbing
 
