@@ -1,9 +1,9 @@
 import type { EmphasisCue, LiveCue, SongItem, SongVersion } from '../api/models';
-import { resolveSong, slides } from './song';
+import { effectiveArrangement, resolveSong, slides } from './song';
 
 function sources(item: SongItem, version: SongVersion): (string | undefined)[] {
   const has = (id?: string) => !!id && version.sections.some(s => s.id === id);
-  if (!item.arrangement) return version.arrangement.filter(has);
+  if (!item.arrangement) return effectiveArrangement(version, item.arrangementId).filter(has);
   return item.arrangement.filter(e => !(e.sectionId && !has(e.sectionId) && !Object.values(e.variation ?? {}).some(v => v !== undefined))).map(e => e.sectionId);
 }
 
@@ -13,7 +13,7 @@ export function placeCues(item: SongItem, version: SongVersion): LiveCue[] {
   const sections = resolveSong(item, version);
   const origin = sources(item, version);
   const spans: { source?: string; start: number; count: number }[] = [];
-  let step = 0;
+  let step = version.titleSlide?.enabled ? 1 : 0;
   sections.forEach((section, i) => { const count = slides(section).length; spans.push({ source: origin[i], start: step, count }); step += count; });
   return cuesOf(item, version).map(cue => ({
     cue,

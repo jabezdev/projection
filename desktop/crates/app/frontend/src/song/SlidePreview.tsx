@@ -23,7 +23,7 @@ function VideoStill({ path, fit }: { path: string; fit: 'cover' | 'contain' }) {
   return poster ? <img className="preview-bg" src={poster} alt="" decoding="async" style={{ objectFit: fit }} draggable={false}/> : null;
 }
 
-export function SlidePreview({ text, parallel, background, className = '', config }: { text: string; parallel?: string; background: string; className?: string; config?: OutputConfig }) {
+export function SlidePreview({ text, parallel, lineLanguages, caption, background, className = '', config }: { text: string; parallel?: string; lineLanguages?: string[]; caption?: string; background: string; className?: string; config?: OutputConfig }) {
   const shared = useOutputConfig();
   const c = config ?? withDefaultLook(shared);
   const px = (value: number) => `${value / 16}cqw`;
@@ -39,9 +39,19 @@ export function SlidePreview({ text, parallel, background, className = '', confi
     textShadow: shadows || 'none',
     WebkitTextStroke: c.textOutline && c.outlineWidth > 0 ? `${px(c.outlineWidth * 2)} ${c.outlineColor}` : undefined, paintOrder: 'stroke fill',
   };
+  const primaryLang = lineLanguages?.[0] ?? '';
+  const hasSecondary = !!lineLanguages?.some(l => l && l !== primaryLang);
   return <div className={`slide-preview ${className}`}>
     <Background path={background}/>
-    {text && !parallel && <div className="slide-area" style={area}><div style={box}><p style={type}>{text}</p></div></div>}
+    {text && !parallel && <div className="slide-area" style={area}><div style={box}>
+      {hasSecondary
+        ? text.split('\n').map((line, i) => {
+          const secondary = !!lineLanguages?.[i] && lineLanguages[i] !== primaryLang;
+          return <p key={i} style={secondary ? { ...type, fontSize: `${c.size * 0.78}cqw`, fontStyle: 'italic', fontWeight: Math.min(c.weight, 600), opacity: 0.85, textTransform: 'none' } : type}>{line}</p>;
+        })
+        : <p style={type}>{text}</p>}
+      {caption && <p style={{ ...type, fontSize: `${c.size * 0.42}cqw`, fontWeight: 600, fontStyle: 'normal', textTransform: 'none', opacity: 0.8, marginTop: `${c.size * 0.25}cqw` }}>{caption}</p>}
+    </div></div>}
     {text && parallel && <div className="slide-area" style={area}><div className="slide-parallel" style={box}>{[text, parallel].map((t, i) => <p key={i} style={{ ...type, fontSize: `${c.size * 0.55}cqw` }}>{t}</p>)}</div></div>}
   </div>;
 }

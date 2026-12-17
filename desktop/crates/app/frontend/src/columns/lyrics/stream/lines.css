@@ -28,3 +28,4 @@
 .lyric-line.is-next { outline: 1px dashed var(--next); outline-offset: -2px; }
 .verse-line.is-twin .line-text.is-parallel { padding-left: 12px; margin-left: 12px; box-shadow: inset 1px 0 var(--seam); color: var(--fg-2); }
 .verse-line .line-code { color: var(--fg-1); }
+.slide-note { display: block; margin-top: 2px; color: var(--fg-3); font-size: 12px; font-style: italic; }

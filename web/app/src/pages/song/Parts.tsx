@@ -94,11 +94,22 @@ function PartCard({ section, uses, editable, onChange, onRemove }: { section: Se
         )}
       </header>
       <div className="grid gap-4 p-4 md:grid-cols-[1fr_15rem]">
-        {editable ? (
-          <EditableText multiline className="min-h-[6lh] border-transparent bg-sunk text-base" placeholder="Words. A blank line starts a new slide." value={section.lyrics} onSave={(lyrics) => onChange({ lyrics })} />
-        ) : (
-          <p className="text-base leading-relaxed whitespace-pre-line">{section.lyrics}</p>
-        )}
+        <div className="space-y-2">
+          {editable ? (
+            <EditableText multiline className="min-h-[6lh] border-transparent bg-sunk text-base" placeholder="Words. A blank line starts a new slide." value={section.lyrics} onSave={(lyrics) => onChange({ lyrics })} />
+          ) : (
+            <p className="text-base leading-relaxed whitespace-pre-line">{section.lyrics}</p>
+          )}
+          {(editable || section.notes) && (
+            <EditableText
+              className="bg-sunk text-xs text-muted"
+              placeholder="Part stage note (stage and operator only)…"
+              value={section.notes ?? ""}
+              readOnly={!editable}
+              onSave={(notes) => onChange({ notes: notes.trim() || undefined })}
+            />
+          )}
+        </div>
         <div className="hidden md:block">
           <SlidePreview lyrics={section.lyrics} color={color} />
         </div>

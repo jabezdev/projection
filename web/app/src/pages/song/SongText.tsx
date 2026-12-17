@@ -15,7 +15,7 @@ export function SongText({ content, save, onDone }: { content: Content; save: Sa
     <div className="grid gap-4 md:grid-cols-[1fr_14rem]">
       <div className="space-y-2">
         <p className="text-xs text-faint">
-          The whole song as text. A line in brackets, like <code className="text-muted">[Chorus]</code> or <code className="text-muted">[Verse 2]</code>, starts a part; a blank line inside a part starts a new slide.
+          The whole song as text. Use <code className="text-muted">[Chorus]</code> for parts, <code className="text-muted">[G]</code> for inline chords, <code className="text-muted">&gt; text</code> for translations, and <code className="text-muted">// note</code> for stage notes.
         </p>
         <textarea className="min-h-[60dvh] bg-sunk font-mono text-sm leading-relaxed" spellCheck value={text} onChange={(e) => setText(e.target.value)} />
         <div className="flex flex-wrap items-center gap-2">

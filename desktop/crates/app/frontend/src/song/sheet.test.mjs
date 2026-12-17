@@ -67,3 +67,27 @@ test('typed order codes map back to parts', () => {
   const parsed = parseSheet(paste);
   assert.equal(orderCodes(parsed.sections, orderFromCodes('v1 c c b', parsed.sections)), 'V1 C C BR');
 });
+
+test('inline chords, line languages, stage notes, and multilingual headings round-trip', () => {
+  const rich = '[Verso 1]\n// Acoustic intro\n\n// Softly\nAmazing [G]grace how [C]sweet\n>es: Sublime [D]gracia\n\n[Coro]\nHow sweet the sound';
+  const parsed = parseSheet(rich);
+  assert.equal(parsed.sections[0].kind, 'verse');
+  assert.equal(parsed.sections[1].kind, 'chorus');
+  assert.equal(parsed.sections[0].lyrics, 'Amazing grace how sweet\nSublime gracia');
+  assert.deepEqual(parsed.sections[0].chords, [
+    { slide: 0, line: 0, column: 8, chord: 'G' },
+    { slide: 0, line: 0, column: 18, chord: 'C' },
+    { slide: 0, line: 1, column: 8, chord: 'D' },
+  ]);
+  assert.deepEqual(parsed.sections[0].lineLanguages, ['', 'es']);
+  assert.equal(parsed.sections[0].notes, 'Acoustic intro');
+  assert.deepEqual(parsed.sections[0].slideNotes, ['Softly']);
+  const sheet = toSheet(parsed.sections, parsed.arrangement);
+  assert.match(sheet, /\/\/ Acoustic intro/);
+  assert.match(sheet, /Amazing \[G\]grace how \[C\]sweet/);
+  assert.match(sheet, />es: Sublime \[D\]gracia/);
+  const again = parseSheet(sheet, parsed.sections);
+  assert.deepEqual(again.sections[0].chords, parsed.sections[0].chords);
+  assert.deepEqual(again.sections[0].lineLanguages, parsed.sections[0].lineLanguages);
+  assert.equal(again.sections[0].notes, parsed.sections[0].notes);
+});

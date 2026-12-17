@@ -1,13 +1,29 @@
-import { sectionCode, sectionColor, sectionLabel, type Section } from "@magi/shared";
+import { expandAutoChorus, newId, sectionCode, sectionColor, sectionLabel, type NamedArrangement, type Section } from "@magi/shared";
 import { ChevronLeft, ChevronRight, Plus, X } from "lucide-react";
 import { useState } from "react";
 import { OrderStrip } from "../../components/OrderStrip";
 import type { Save } from "./SongPage";
 
-export function SongOrder({ sections, arrangement, editable, save }: { sections: Section[]; arrangement: string[]; editable: boolean; save: Save }) {
+export function SongOrder({
+  sections,
+  arrangement,
+  autoChorus = false,
+  arrangements = [],
+  editable,
+  save,
+}: {
+  sections: Section[];
+  arrangement: string[];
+  autoChorus?: boolean;
+  arrangements?: NamedArrangement[];
+  editable: boolean;
+  save: Save;
+}) {
   const [selected, setSelected] = useState<number | null>(null);
+  const [arrName, setArrName] = useState("");
   const byId = new Map(sections.map((s) => [s.id, s]));
-  const chips = arrangement.map((id, i) => {
+  const effective = autoChorus ? expandAutoChorus(sections, arrangement) : arrangement;
+  const chips = effective.map((id, i) => {
     const section = byId.get(id);
     return { key: String(i), code: section ? sectionCode(section) : "?", label: section ? sectionLabel(section) : "Missing part", color: section ? sectionColor(section) : "#74736e" };
   });
@@ -28,11 +44,11 @@ export function SongOrder({ sections, arrangement, editable, save }: { sections:
           Services follow this order unless they change it.{editable && " Drag to reorder, or tap a part to move or remove it."}
         </p>
       </div>
-      <OrderStrip
+        <OrderStrip
         chips={chips}
         selected={current === null ? null : String(current)}
-        onSelect={editable ? (key) => setSelected(key === null ? null : Number(key)) : undefined}
-        onMove={editable ? (from, to) => void move(from, to) : undefined}
+        onSelect={editable && !autoChorus ? (key) => setSelected(key === null ? null : Number(key)) : undefined}
+        onMove={editable && !autoChorus ? (from, to) => void move(from, to) : undefined}
         empty="No parts in the order yet."
       />
       {editable && current !== null && (
@@ -70,6 +86,47 @@ export function SongOrder({ sections, arrangement, editable, save }: { sections:
               <Plus size={12} style={{ color: sectionColor(section) }} />
               {sectionCode(section)}
             </button>
+          ))}
+        </div>
+      )}
+      {editable && sections.some((s) => s.kind === "chorus") && (
+        <label className="flex items-center gap-2 border-t border-line pt-3 text-sm text-muted">
+          <input type="checkbox" checked={autoChorus} onChange={(e) => void save({ autoChorus: e.target.checked })} />
+          Repeat primary chorus after each verse automatically
+        </label>
+      )}
+      {editable && (
+        <div className="space-y-2 border-t border-line pt-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              className="min-w-40 flex-1 bg-sunk px-2.5 py-1 text-sm"
+              placeholder="Save current order as named arrangement…"
+              value={arrName}
+              onChange={(e) => setArrName(e.target.value)}
+            />
+            <button
+              className="btn"
+              disabled={!arrName.trim() || !arrangement.length}
+              onClick={() => {
+                const name = arrName.trim();
+                if (!name) return;
+                setArrName("");
+                void save({ arrangements: [...arrangements, { id: newId(), name, sections: [...arrangement] }] });
+              }}
+            >
+              Save arrangement
+            </button>
+          </div>
+          {arrangements.map((arr) => (
+            <div key={arr.id} className="flex items-center gap-2 rounded-md bg-sunk px-2.5 py-1.5 text-sm">
+              <span className="font-medium">{arr.name}</span>
+              <span className="text-xs text-faint">{arr.sections.map((id) => { const s = byId.get(id); return s ? sectionCode(s) : "?"; }).join(" ")}</span>
+              <span className="grow" />
+              <button className="btn py-0.5 text-xs" onClick={() => void save({ arrangement: [...arr.sections] })}>Load</button>
+              <button className="btn-icon" aria-label={`Remove ${arr.name}`} onClick={() => void save({ arrangements: arrangements.filter((a) => a.id !== arr.id) })}>
+                <X size={14} />
+              </button>
+            </div>
           ))}
         </div>
       )}

@@ -8,10 +8,11 @@ import CreditsPopover from './CreditsPopover';
 import WordsPage from './words/WordsPage';
 import GraphicsPage from './graphics/GraphicsPage';
 import LookPage from './look/LookPage';
+import SetupPage from './setup/SetupPage';
 
 type Props = { song?: Song; backgrounds?: MediaFile[]; heading?: string; onClose: () => void; onSave: (song: Song) => Promise<void>; onStepped?: () => Promise<void> };
-type Page = 'Words' | 'Look' | 'Graphics';
-const pages: Page[] = ['Words', 'Look', 'Graphics'];
+type Page = 'Words' | 'Look' | 'Graphics' | 'Setup';
+const pages: Page[] = ['Words', 'Look', 'Graphics', 'Setup'];
 
 export default function SongEditor({ song, backgrounds = [], heading = 'Library song', onClose, onSave, onStepped }: Props) {
   const s = useSongState(song, onStepped);
@@ -45,6 +46,7 @@ export default function SongEditor({ song, backgrounds = [], heading = 'Library 
       {page === 'Words' && <WordsPage s={s} backgrounds={backgrounds}/>}
       {page === 'Look' && <LookPage s={s} backgrounds={backgrounds}/>}
       {page === 'Graphics' && <GraphicsPage s={s} backgrounds={backgrounds}/>}
+      {page === 'Setup' && <SetupPage s={s} media={backgrounds}/>}
     </div>
   </Modal>;
 }

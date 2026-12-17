@@ -44,6 +44,7 @@
 @import "../screens/song-editor/words/words.css";
 @import "../screens/song-editor/look/look.css";
 @import "../screens/song-editor/graphics/graphics.css";
+@import "../screens/song-editor/setup/setup.css";
 @import "../screens/item-editor/item-editor.css";
 @import "../screens/presentation/presentation.css";
 @import "../screens/settings/settings.css";

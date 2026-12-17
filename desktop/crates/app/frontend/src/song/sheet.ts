@@ -1,4 +1,5 @@
-import { newId, type Section, type SectionKind } from '../api/models.ts';
+import { newId, type ChordMark, type Section, type SectionKind } from '../api/models.ts';
+import { formatLineChords, parseLineChords } from './chords.ts';
 import { sectionCode, sectionLabel, slides as slidesOf } from './song.ts';
 
 export type Found = { id: string; code: string; label: string; auto: string | null; slides: number; line: number };
@@ -8,8 +9,13 @@ type Block = { heading?: Spec; slides: string[][]; line: number; lines: number[]
 
 const HEADING = /^\s*\[(.+?)\]\s*$/;
 const aliases: [RegExp, SectionKind][] = [
-  [/^(pre[- ]?chorus|pc)$/, 'pre_chorus'], [/^(verse|v)$/, 'verse'], [/^(chorus|c|refrain)$/, 'chorus'], [/^(bridge|b|br)$/, 'bridge'],
-  [/^(intro|i)$/, 'intro'], [/^(outro|o|ending)$/, 'outro'], [/^(tag|t)$/, 'tag'],
+  [/^(pre[- ]?chorus|pre[- ]?coro|pc)$/, 'pre_chorus'],
+  [/^(verse|verso|strophe|talata|куплет|v)$/, 'verse'],
+  [/^(chorus|coro|refrain|estribillo|koro|припев|c)$/, 'chorus'],
+  [/^(bridge|puente|tulay|бридж|b|br)$/, 'bridge'],
+  [/^(intro|i)$/, 'intro'],
+  [/^(outro|o|ending|coda|final)$/, 'outro'],
+  [/^(tag|t)$/, 'tag'],
 ];
 
 export function headingSpec(text: string): Spec {
@@ -23,6 +29,29 @@ export function headingSpec(text: string): Spec {
 
 const specKey = (s: Spec) => `${s.kind}|${s.number ?? ''}|${(s.name ?? '').toLowerCase()}`;
 
+export function formatSectionBody(section: Section): string {
+  const slideList = slidesOf(section);
+  const blocks: string[] = [];
+  if (section.notes?.trim()) blocks.push(`// ${section.notes.trim()}`);
+  let lineCursor = 0;
+  slideList.forEach((slide, slideIdx) => {
+    const lines: string[] = [];
+    const note = section.slideNotes?.[slideIdx]?.trim();
+    if (note) lines.push(`// ${note}`);
+    slide.split('\n').forEach((line, lineIdx) => {
+      const marks = (section.chords ?? []).filter(c => c.slide === slideIdx && c.line === lineIdx);
+      const withChords = formatLineChords(line, marks);
+      const lang = section.lineLanguages?.[lineCursor] ?? '';
+      lineCursor++;
+      if (lang === 'translation') lines.push(`> ${withChords}`);
+      else if (lang) lines.push(`>${lang}: ${withChords}`);
+      else lines.push(withChords);
+    });
+    blocks.push(lines.join('\n'));
+  });
+  return blocks.join('\n\n');
+}
+
 export function toSheet(sections: Section[], arrangement: string[]): string {
   const seen = new Set<string>();
   const order = [...arrangement, ...sections.map(s => s.id).filter(id => !arrangement.includes(id))];
@@ -32,7 +61,8 @@ export function toSheet(sections: Section[], arrangement: string[]): string {
     const heading = `[${sectionLabel(section)}]`;
     if (seen.has(id)) return [heading];
     seen.add(id);
-    return [`${heading}\n${slidesOf(section).join('\n\n')}`];
+    const body = formatSectionBody(section);
+    return [body ? `${heading}\n${body}` : heading];
   }).join('\n\n');
 }
 
@@ -79,10 +109,77 @@ function detect(blocks: Block[]): (Spec & { auto: string | null })[] {
   });
 }
 
-function rechunk(slides: string[][], perSlide: number | null): string[] {
-  if (!perSlide) return slides.map(s => s.join('\n')).filter(Boolean);
-  const lines = slides.flat();
-  return Array.from({ length: Math.ceil(lines.length / perSlide) }, (_, k) => lines.slice(k * perSlide, k * perSlide + perSlide).join('\n'));
+function extractSlides(rawSlides: string[][], perSlide: number | null): {
+  lyrics: string;
+  chords?: ChordMark[];
+  lineLanguages?: string[];
+  notes?: string;
+  slideNotes?: string[];
+} {
+  let sectionNote: string | undefined;
+  const parsedSlides: { lines: { text: string; lang: string }[]; note: string }[] = [];
+
+  for (const rawSlide of rawSlides) {
+    const lines: { text: string; lang: string }[] = [];
+    const blockNotes: string[] = [];
+    for (const rawLine of rawSlide) {
+      if (rawLine.startsWith('//')) {
+        const note = rawLine.slice(2).trim();
+        if (note) blockNotes.push(note);
+        continue;
+      }
+      const langMatch = /^>([a-zA-Z]{2,8}):\s*(.+)$/.exec(rawLine);
+      if (langMatch) {
+        lines.push({ text: langMatch[2].trim(), lang: langMatch[1].toLowerCase() });
+        continue;
+      }
+      if (rawLine.startsWith('>')) {
+        lines.push({ text: rawLine.slice(1).trim(), lang: 'translation' });
+        continue;
+      }
+      lines.push({ text: rawLine, lang: '' });
+    }
+    if (!lines.length && blockNotes.length && !parsedSlides.length) {
+      sectionNote = sectionNote ? `${sectionNote}\n${blockNotes.join('\n')}` : blockNotes.join('\n');
+    } else if (lines.length) {
+      parsedSlides.push({ lines, note: blockNotes.join('\n') });
+    }
+  }
+
+  let chunked = parsedSlides;
+  if (perSlide) {
+    const flat = parsedSlides.flatMap(s => s.lines);
+    chunked = Array.from({ length: Math.ceil(flat.length / perSlide) }, (_, k) => ({
+      lines: flat.slice(k * perSlide, k * perSlide + perSlide),
+      note: k === 0 ? parsedSlides[0]?.note ?? '' : '',
+    }));
+  }
+
+  const cleanSlides: string[] = [];
+  const chords: ChordMark[] = [];
+  const lineLanguages: string[] = [];
+  const slideNotes: string[] = [];
+
+  chunked.forEach((slide, slideIdx) => {
+    const cleanLines: string[] = [];
+    slide.lines.forEach((entry, lineIdx) => {
+      const parsed = parseLineChords(entry.text, slideIdx, lineIdx);
+      cleanLines.push(parsed.text);
+      chords.push(...parsed.chords);
+      lineLanguages.push(entry.lang);
+    });
+    cleanSlides.push(cleanLines.join('\n'));
+    slideNotes.push(slide.note);
+  });
+
+  while (slideNotes.length && !slideNotes.at(-1)) slideNotes.pop();
+  return {
+    lyrics: cleanSlides.join('\n\n'),
+    ...(chords.length ? { chords } : {}),
+    ...(lineLanguages.some(Boolean) ? { lineLanguages } : {}),
+    ...(sectionNote ? { notes: sectionNote } : {}),
+    ...(slideNotes.length ? { slideNotes } : {}),
+  };
 }
 
 export function parseSheet(text: string, previous: Section[] = [], perSlide: number | null = null): Parsed {
@@ -101,11 +198,21 @@ export function parseSheet(text: string, previous: Section[] = [], perSlide: num
     if (at === -1) {
       const prior = previous.find(p => !reused.has(p.id) && specKey({ kind: p.kind, number: p.number, name: p.name }) === specKey(spec));
       if (prior) reused.add(prior.id);
-      sections.push({ id: prior?.id ?? newId(), kind: spec.kind, ...(spec.number ? { number: spec.number } : {}), ...(spec.name ? { name: spec.name } : {}), ...(prior?.color ? { color: prior.color } : {}), lyrics: rechunk(block.slides, perSlide).join('\n\n') });
+      const rich = extractSlides(block.slides, perSlide);
+      sections.push({
+        id: prior?.id ?? newId(),
+        kind: spec.kind,
+        ...(spec.number ? { number: spec.number } : {}),
+        ...(spec.name ? { name: spec.name } : {}),
+        ...(prior?.color ? { color: prior.color } : {}),
+        ...(prior?.background ? { background: prior.background } : {}),
+        ...rich,
+      });
       keys.push(k); contentKey.push(words);
       at = sections.length - 1;
     } else if (!contentKey[at] && words) {
-      sections[at] = { ...sections[at], lyrics: rechunk(block.slides, perSlide).join('\n\n') };
+      const rich = extractSlides(block.slides, perSlide);
+      sections[at] = { ...sections[at], ...rich };
       contentKey[at] = words;
     }
     return sections[at].id;
