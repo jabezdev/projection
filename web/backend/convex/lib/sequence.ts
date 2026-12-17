@@ -1,7 +1,7 @@
 import { ConvexError, type Infer } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
-import type { emphasisCue, itemContent, section, songLook } from "../schema";
+import type { emphasisCue, endSlide, itemContent, lyricTiming, namedArrangement, section, songAudio, songLook, titleSlide } from "../schema";
 import { edits, newId } from "@magi/shared";
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
@@ -9,7 +9,19 @@ import { currentUser } from "./auth";
 import { nextSeq } from "./clock";
 
 export type Content = Infer<typeof itemContent>;
-export type SongContent = { sections: Infer<typeof section>[]; arrangement: string[]; background?: string; cues?: Infer<typeof emphasisCue>[]; look?: Infer<typeof songLook> };
+export type SongContent = {
+  sections: Infer<typeof section>[];
+  arrangement: string[];
+  background?: string;
+  cues?: Infer<typeof emphasisCue>[];
+  look?: Infer<typeof songLook>;
+  audio?: Infer<typeof songAudio> | null;
+  timings?: Infer<typeof lyricTiming>[];
+  arrangements?: Infer<typeof namedArrangement>[];
+  autoChorus?: boolean;
+  titleSlide?: Infer<typeof titleSlide> | null;
+  endSlide?: Infer<typeof endSlide> | null;
+};
 
 export async function songByUid(ctx: QueryCtx, uid: string): Promise<Doc<"songs"> | null> {
   return ctx.db.query("songs").withIndex("by_uid", (q) => q.eq("uid", uid)).unique();
@@ -62,7 +74,25 @@ export async function setSongContent(ctx: MutationCtx, song: Doc<"songs">, conte
   let versionUid = current.uid;
   const cues = content.cues ?? current.cues;
   const look = content.look ?? current.look;
-  const body = { sections: content.sections, arrangement: content.arrangement, background: content.background, cues: cues?.length ? cues : undefined, look: look && (look.id || Object.keys(look.changes ?? {}).length) ? look : undefined };
+  const audio = content.audio === undefined ? current.audio : content.audio ?? undefined;
+  const timings = content.timings ?? current.timings;
+  const arrangements = content.arrangements ?? current.arrangements;
+  const autoChorus = content.autoChorus ?? current.autoChorus;
+  const titleSlide = content.titleSlide === undefined ? current.titleSlide : content.titleSlide ?? undefined;
+  const endSlide = content.endSlide === undefined ? current.endSlide : content.endSlide ?? undefined;
+  const body = {
+    sections: content.sections,
+    arrangement: content.arrangement,
+    background: content.background,
+    cues: cues?.length ? cues : undefined,
+    look: look && (look.id || Object.keys(look.changes ?? {}).length) ? look : undefined,
+    audio: audio && audio.mediaId ? audio : undefined,
+    timings: timings?.length ? timings : undefined,
+    arrangements: arrangements?.length ? arrangements : undefined,
+    autoChorus: autoChorus || undefined,
+    titleSlide: titleSlide?.enabled ? titleSlide : undefined,
+    endSlide: endSlide?.enabled ? endSlide : undefined,
+  };
   if (pinned) {
     versionUid = newId();
     await ctx.db.insert("songVersions", { uid: versionUid, songUid: song.uid, number: current.number + 1, ...body });
@@ -109,8 +139,15 @@ export async function songRecord(ctx: QueryCtx, uid: string): Promise<edits.Song
   const song = await songByUid(ctx, uid);
   const version = song && (await versionByUid(ctx, song.currentVersion));
   if (!song || !version) return null;
-  const { title, archived, credits, key, tags } = song;
-  return { id: uid, title, archived, credits, key, tags, current: { sections: version.sections, arrangement: version.arrangement, background: version.background } };
+  const { title, archived, credits, key, tags, notes, languages } = song;
+  return {
+    id: uid, title, archived, credits, key, tags, notes, languages,
+    current: {
+      sections: version.sections, arrangement: version.arrangement, background: version.background,
+      cues: version.cues, look: version.look, audio: version.audio, timings: version.timings,
+      arrangements: version.arrangements, autoChorus: version.autoChorus, titleSlide: version.titleSlide, endSlide: version.endSlide,
+    },
+  };
 }
 
 export async function logged<T>(ctx: MutationCtx, kind: "service" | "song", uid: string, work: () => Promise<T>, actor?: Doc<"users">): Promise<T> {

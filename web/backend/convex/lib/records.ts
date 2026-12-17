@@ -7,7 +7,13 @@ import { nextSeq, revive } from "./clock";
 import { indexFields, itemsOf, logged, serviceByUid, setSongContent, songByUid, touch, versionByUid, type Content } from "./sequence";
 
 type Section = Infer<typeof section>;
-export type WireVersion = { id: string; number: number; sections: Section[]; arrangement: string[]; background?: string; cues?: Doc<"songVersions">["cues"]; look?: Doc<"songVersions">["look"] };
+export type WireVersion = {
+  id: string; number: number; sections: Section[]; arrangement: string[];
+  background?: string; cues?: Doc<"songVersions">["cues"]; look?: Doc<"songVersions">["look"];
+  audio?: Doc<"songVersions">["audio"]; timings?: Doc<"songVersions">["timings"];
+  arrangements?: Doc<"songVersions">["arrangements"]; autoChorus?: Doc<"songVersions">["autoChorus"];
+  titleSlide?: Doc<"songVersions">["titleSlide"]; endSlide?: Doc<"songVersions">["endSlide"];
+};
 export type WireSong = Omit<edits.SongRecord, "current"> & { current: WireVersion };
 export type WireMedia = { id: string; title: string; kind: Doc<"media">["kind"]; hash?: string; tags?: string[]; defaults?: Doc<"media">["defaults"] };
 
@@ -15,14 +21,32 @@ const VIDEO_DEFAULTS = { confidence: false, looping: false, start_ms: 0, end_ms:
 const CAPTURE_DEFAULTS = { projection: true, confidence: false, projection_fit: "fit", confidence_fit: "fit" };
 
 export function versionWire(doc: Doc<"songVersions">): WireVersion {
-  return { id: doc.uid, number: doc.number, sections: doc.sections, arrangement: doc.arrangement, ...(doc.background ? { background: doc.background } : {}), ...(doc.cues?.length ? { cues: doc.cues } : {}), ...(doc.look ? { look: doc.look } : {}) };
+  return {
+    id: doc.uid, number: doc.number, sections: doc.sections, arrangement: doc.arrangement,
+    ...(doc.background ? { background: doc.background } : {}),
+    ...(doc.cues?.length ? { cues: doc.cues } : {}),
+    ...(doc.look ? { look: doc.look } : {}),
+    ...(doc.audio ? { audio: doc.audio } : {}),
+    ...(doc.timings?.length ? { timings: doc.timings } : {}),
+    ...(doc.arrangements?.length ? { arrangements: doc.arrangements } : {}),
+    ...(doc.autoChorus ? { autoChorus: doc.autoChorus } : {}),
+    ...(doc.titleSlide?.enabled ? { titleSlide: doc.titleSlide } : {}),
+    ...(doc.endSlide?.enabled ? { endSlide: doc.endSlide } : {}),
+  };
 }
 
 export async function songWire(ctx: QueryCtx, doc: Doc<"songs">): Promise<WireSong | null> {
   const current = await versionByUid(ctx, doc.currentVersion);
   if (!current) return null;
-  const { uid, title, archived, credits, key, tags } = doc;
-  return { id: uid, title, archived, credits, ...(key ? { key } : {}), tags, current: versionWire(current) };
+  const { uid, title, archived, credits, key, tags, notes, languages } = doc;
+  return {
+    id: uid, title, archived, credits,
+    ...(key ? { key } : {}),
+    tags,
+    ...(notes ? { notes } : {}),
+    ...(languages?.length ? { languages } : {}),
+    current: versionWire(current),
+  };
 }
 
 export async function serviceWire(ctx: QueryCtx, doc: Doc<"services">): Promise<edits.ServiceRecord> {
@@ -37,7 +61,7 @@ export async function mediaWire(ctx: QueryCtx, doc: Doc<"media">) {
 
 export function cleanContent(raw: Record<string, unknown>): Content {
   const kind = raw.kind;
-  if (kind === "song") return strip({ kind, songId: String(raw.songId), versionId: raw.versionId, key: raw.key, arrangement: raw.arrangement, cues: raw.cues }) as Content;
+  if (kind === "song") return strip({ kind, songId: String(raw.songId), versionId: raw.versionId, key: raw.key, arrangement: raw.arrangement, arrangementId: raw.arrangementId, cues: raw.cues }) as Content;
   if (kind === "text") return { kind, steps: (raw.steps as string[]) ?? [] };
   if (kind === "media") return { kind, mediaId: String(raw.mediaId), options: { ...VIDEO_DEFAULTS, ...(raw.options as object) } } as Content;
   if (kind === "presentation") return strip({ kind, mediaId: raw.mediaId, sections: Array.isArray(raw.sections) && raw.sections.length ? raw.sections : undefined }) as Content;
@@ -84,8 +108,20 @@ export async function keepVersions(ctx: MutationCtx, songUid: string, versions: 
 
 export async function putSong(ctx: MutationCtx, record: WireSong, actor: Doc<"users">, adoptVersion?: string) {
   const existing = await songByUid(ctx, record.id);
-  const details = { title: record.title, archived: record.archived ?? false, credits: (record.credits ?? {}) as Doc<"songs">["credits"], key: record.key, tags: record.tags ?? [] };
-  const content = { sections: record.current.sections, arrangement: record.current.arrangement, background: record.current.background, cues: record.current.cues ?? [], look: record.current.look ?? {} };
+  const details = { title: record.title, archived: record.archived ?? false, credits: (record.credits ?? {}) as Doc<"songs">["credits"], key: record.key, tags: record.tags ?? [], notes: record.notes, languages: record.languages?.length ? record.languages : undefined };
+  const content = {
+    sections: record.current.sections,
+    arrangement: record.current.arrangement,
+    background: record.current.background,
+    cues: record.current.cues ?? [],
+    look: record.current.look ?? {},
+    audio: record.current.audio ?? null,
+    timings: record.current.timings ?? [],
+    arrangements: record.current.arrangements ?? [],
+    autoChorus: record.current.autoChorus ?? false,
+    titleSlide: record.current.titleSlide ?? null,
+    endSlide: record.current.endSlide ?? null,
+  };
   if (!existing) {
     await keepVersions(ctx, record.id, [record.current]);
     const id = await ctx.db.insert("songs", { uid: record.id, ...details, currentVersion: record.current.id, searchText: "", updatedAt: Date.now(), updatedBy: actor._id, seq: await nextSeq(ctx) });
@@ -98,7 +134,18 @@ export async function putSong(ctx: MutationCtx, record: WireSong, actor: Doc<"us
     const song = (await ctx.db.get(existing._id))!;
     if (adoptVersion && adoptVersion !== song.currentVersion && !(await versionByUid(ctx, adoptVersion))) {
       const last = await ctx.db.query("songVersions").withIndex("by_song", (q) => q.eq("songUid", record.id)).order("desc").first();
-      await ctx.db.insert("songVersions", { uid: adoptVersion, songUid: record.id, number: (last?.number ?? 0) + 1, ...content });
+      await ctx.db.insert("songVersions", {
+        uid: adoptVersion, songUid: record.id, number: (last?.number ?? 0) + 1,
+        sections: content.sections, arrangement: content.arrangement, background: content.background,
+        ...(content.cues.length ? { cues: content.cues } : {}),
+        ...(content.look.id || Object.keys(content.look.changes ?? {}).length ? { look: content.look } : {}),
+        ...(content.audio ? { audio: content.audio } : {}),
+        ...(content.timings.length ? { timings: content.timings } : {}),
+        ...(content.arrangements.length ? { arrangements: content.arrangements } : {}),
+        ...(content.autoChorus ? { autoChorus: content.autoChorus } : {}),
+        ...(content.titleSlide?.enabled ? { titleSlide: content.titleSlide } : {}),
+        ...(content.endSlide?.enabled ? { endSlide: content.endSlide } : {}),
+      });
       await ctx.db.patch(song._id, { currentVersion: adoptVersion });
       await touch(ctx, song._id, actor._id);
     } else {

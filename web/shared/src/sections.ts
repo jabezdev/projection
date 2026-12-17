@@ -1,9 +1,23 @@
+import type { ChordMark } from "./chords";
+
 export type SectionKind = "verse" | "pre_chorus" | "chorus" | "bridge" | "intro" | "outro" | "tag" | "other";
-export type Section = { id: string; kind: SectionKind; number?: number; name?: string; color?: string; lyrics: string };
+export type Section = {
+  id: string; kind: SectionKind; number?: number; name?: string; color?: string; lyrics: string;
+  chords?: ChordMark[]; lineLanguages?: string[]; notes?: string; slideNotes?: string[]; background?: string;
+};
 export type SectionPatch = Partial<Omit<Section, "id">>;
 export type Entry = { id: string; sectionId?: string; variation?: SectionPatch };
 export type EmphasisCue = { id: string; themeId: string; fields: Record<string, string>; autoOutMs?: number; sectionId?: string; slide: number; unit?: "line" | "slide" | "section"; line?: number; occurrence?: number; auto?: boolean; effects?: { in?: { kind: string; ms: number }; hold?: { kind: string; ms: number }; out?: { kind: string; ms: number } } };
-export type SongContent = { sections: Section[]; arrangement: string[]; background?: string; cues?: EmphasisCue[] };
+export type SongAudio = { mediaId: string; autoplay?: boolean; looping?: boolean; volume?: number; followLyrics?: boolean };
+export type LyricTiming = { entry: number; slide: number; atMs: number };
+export type NamedArrangement = { id: string; name: string; sections: string[] };
+export type TitleSlide = { enabled: boolean; subtitle?: string; showCredits?: boolean };
+export type EndSlideKind = "blank" | "marker" | "title";
+export type EndSlide = { enabled: boolean; kind: EndSlideKind; text?: string };
+export type SongContent = {
+  sections: Section[]; arrangement: string[]; background?: string; cues?: EmphasisCue[];
+  audio?: SongAudio; timings?: LyricTiming[]; arrangements?: NamedArrangement[]; autoChorus?: boolean; titleSlide?: TitleSlide; endSlide?: EndSlide;
+};
 
 export const SECTION_KINDS: { kind: SectionKind; label: string; code: string; color: string }[] = [
   { kind: "verse", label: "Verse", code: "V", color: "#4f91e8" },
@@ -31,12 +45,12 @@ export function sectionLabel(section: Pick<Section, "kind" | "number" | "name">)
 export const sectionColor = (section: Pick<Section, "kind" | "color">) => section.color || info(section.kind).color;
 
 const WORDS: [RegExp, SectionKind][] = [
-  [/^pre-?\s?chorus/i, "pre_chorus"],
-  [/^chorus|^refrain/i, "chorus"],
-  [/^verse/i, "verse"],
-  [/^bridge/i, "bridge"],
+  [/^pre-?\s?chorus|^pre-?\s?coro/i, "pre_chorus"],
+  [/^chorus|^refrain|^coro|^estribillo|^koro|^припев/i, "chorus"],
+  [/^verse|^verso|^strophe|^talata|^куплет/i, "verse"],
+  [/^bridge|^puente|^tulay|^бридж/i, "bridge"],
   [/^intro/i, "intro"],
-  [/^outro|^ending|^coda/i, "outro"],
+  [/^outro|^ending|^coda|^final/i, "outro"],
   [/^tag/i, "tag"],
 ];
 
@@ -58,17 +72,40 @@ export function applyPatch(id: string, patch: SectionPatch | undefined, base?: S
     name: patch?.name ?? base?.name,
     color: patch?.color ?? base?.color,
     lyrics: patch?.lyrics ?? base?.lyrics ?? "",
+    ...(patch?.chords ?? base?.chords ? { chords: patch?.chords ?? base?.chords } : {}),
+    ...(patch?.lineLanguages ?? base?.lineLanguages ? { lineLanguages: patch?.lineLanguages ?? base?.lineLanguages } : {}),
+    ...(patch?.notes ?? base?.notes ? { notes: patch?.notes ?? base?.notes } : {}),
+    ...(patch?.slideNotes ?? base?.slideNotes ? { slideNotes: patch?.slideNotes ?? base?.slideNotes } : {}),
+    ...(patch?.background ?? base?.background ? { background: patch?.background ?? base?.background } : {}),
   };
 }
 
-export function entriesOf(arrangement: Entry[] | undefined, version: SongContent): Entry[] {
-  return arrangement ?? version.arrangement.map((sectionId, index) => ({ id: `e${index}-${sectionId}`, sectionId }));
+export function expandAutoChorus(sections: Section[], arrangement: string[]): string[] {
+  const chorus = sections.find((s) => s.kind === "chorus");
+  if (!chorus) return [...arrangement];
+  const out: string[] = [];
+  for (let i = 0; i < arrangement.length; i++) {
+    const id = arrangement[i];
+    out.push(id);
+    const sec = sections.find((s) => s.id === id);
+    if (sec?.kind === "verse" && arrangement[i + 1] !== chorus.id) out.push(chorus.id);
+  }
+  return out;
+}
+
+export function effectiveArrangement(version: SongContent, arrangementId?: string): string[] {
+  const base = arrangementId ? version.arrangements?.find((a) => a.id === arrangementId)?.sections ?? version.arrangement : version.arrangement;
+  return version.autoChorus ? expandAutoChorus(version.sections, base) : [...base];
+}
+
+export function entriesOf(arrangement: Entry[] | undefined, version: SongContent, arrangementId?: string): Entry[] {
+  return arrangement ?? effectiveArrangement(version, arrangementId).map((sectionId, index) => ({ id: `e${index}-${sectionId}`, sectionId }));
 }
 
 export type Resolved = Section & { entryId: string; sectionId: string | null; isVariation: boolean };
 
-export function resolveEntries(arrangement: Entry[] | undefined, version: SongContent): Resolved[] {
-  return entriesOf(arrangement, version).flatMap((entry) => {
+export function resolveEntries(arrangement: Entry[] | undefined, version: SongContent, arrangementId?: string): Resolved[] {
+  return entriesOf(arrangement, version, arrangementId).flatMap((entry) => {
     const base = entry.sectionId ? version.sections.find((s) => s.id === entry.sectionId) : undefined;
     if (entry.sectionId && !base && empty(entry.variation)) return [];
     return [{ ...applyPatch(entry.id, entry.variation, base), entryId: entry.id, sectionId: base ? base.id : null, isVariation: !!base && !empty(entry.variation) }];

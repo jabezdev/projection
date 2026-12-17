@@ -20,11 +20,30 @@ export const sectionKind = v.union(
   v.literal("other"),
 );
 
+export const chordMark = v.object({ slide: v.number(), line: v.number(), column: v.number(), chord: v.string() });
+
 const sectionFields = {
   number: v.optional(v.number()),
   name: v.optional(v.string()),
   color: v.optional(v.string()),
+  chords: v.optional(v.array(chordMark)),
+  lineLanguages: v.optional(v.array(v.string())),
+  notes: v.optional(v.string()),
+  slideNotes: v.optional(v.array(v.string())),
+  background: v.optional(v.string()),
 };
+
+export const songAudio = v.object({
+  mediaId: v.string(),
+  autoplay: v.optional(v.boolean()),
+  looping: v.optional(v.boolean()),
+  volume: v.optional(v.number()),
+  followLyrics: v.optional(v.boolean()),
+});
+export const lyricTiming = v.object({ entry: v.number(), slide: v.number(), atMs: v.number() });
+export const namedArrangement = v.object({ id: v.string(), name: v.string(), sections: v.array(v.string()) });
+export const titleSlide = v.object({ enabled: v.boolean(), subtitle: v.optional(v.string()), showCredits: v.optional(v.boolean()) });
+export const endSlide = v.object({ enabled: v.boolean(), kind: v.union(v.literal("blank"), v.literal("marker"), v.literal("title")), text: v.optional(v.string()) });
 
 export const section = v.object({ id: v.string(), kind: sectionKind, ...sectionFields, lyrics: v.string() });
 export const sectionPatch = v.object({ kind: v.optional(sectionKind), ...sectionFields, lyrics: v.optional(v.string()) });
@@ -67,6 +86,7 @@ export const songContent = v.object({
   versionId: v.optional(v.string()),
   key: v.optional(v.string()),
   arrangement: v.optional(v.array(entry)),
+  arrangementId: v.optional(v.string()),
   cues: v.optional(v.array(emphasisCue)),
 });
 
@@ -109,6 +129,8 @@ export default defineSchema({
     credits,
     key: v.optional(v.string()),
     tags: v.array(v.string()),
+    notes: v.optional(v.string()),
+    languages: v.optional(v.array(v.string())),
     currentVersion: v.string(),
     searchText: v.string(),
     updatedAt: v.number(),
@@ -128,6 +150,12 @@ export default defineSchema({
     background: v.optional(v.string()),
     cues: v.optional(v.array(emphasisCue)),
     look: v.optional(songLook),
+    audio: v.optional(songAudio),
+    timings: v.optional(v.array(lyricTiming)),
+    arrangements: v.optional(v.array(namedArrangement)),
+    autoChorus: v.optional(v.boolean()),
+    titleSlide: v.optional(titleSlide),
+    endSlide: v.optional(endSlide),
   })
     .index("by_uid", ["uid"])
     .index("by_song", ["songUid", "number"]),

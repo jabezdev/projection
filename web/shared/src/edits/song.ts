@@ -2,7 +2,8 @@ import { json, same, stored } from "./json";
 import { diffList, insert, moveTo, predecessor, remove } from "./list";
 import type { Json, SongField, SongOp, SongRecord } from "./types";
 
-const FIELDS: SongField[] = ["title", "archived", "credits", "key", "tags", "background", "cues"];
+const FIELDS: SongField[] = ["title", "archived", "credits", "key", "tags", "notes", "languages", "background", "cues", "look", "audio", "timings", "arrangements", "autoChorus", "titleSlide", "endSlide"];
+const VERSION_FIELDS = new Set<SongField>(["background", "arrangement", "cues", "look", "audio", "timings", "arrangements", "autoChorus", "titleSlide", "endSlide"]);
 
 export function diffSong(before: SongRecord, after: SongRecord): SongOp[] {
   const ops: SongOp[] = FIELDS.flatMap((field) => setOp(before, after, field));
@@ -29,15 +30,23 @@ function get(song: SongRecord, field: SongField): Json {
     case "archived": return song.archived ?? false;
     case "credits": return json(song.credits ?? {});
     case "tags": return json(song.tags ?? []);
+    case "languages": return json(song.languages ?? []);
     case "background": return json(song.current.background);
     case "arrangement": return json(song.current.arrangement);
-    case "cues": return json(song.current.cues);
+    case "cues": return json(song.current.cues ?? []);
+    case "look": return json(song.current.look);
+    case "audio": return json(song.current.audio);
+    case "timings": return json(song.current.timings ?? []);
+    case "arrangements": return json(song.current.arrangements ?? []);
+    case "autoChorus": return song.current.autoChorus ?? false;
+    case "titleSlide": return json(song.current.titleSlide);
+    case "endSlide": return json(song.current.endSlide);
     default: return json(song[field]);
   }
 }
 
 function set(song: SongRecord, field: SongField, value: Json) {
-  const target = (field === "background" || field === "arrangement" || field === "cues" ? song.current : song) as Record<string, unknown>;
+  const target = (VERSION_FIELDS.has(field) ? song.current : song) as Record<string, unknown>;
   const next = stored(value);
   if (next === undefined) delete target[field]; else target[field] = next;
 }

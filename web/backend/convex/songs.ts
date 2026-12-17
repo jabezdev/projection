@@ -4,15 +4,23 @@ import { mutation, query, type QueryCtx } from "./_generated/server";
 import { requirePermission } from "./lib/auth";
 import { logged, requireSong, setSongContent, songByUid, touch, versionByUid } from "./lib/sequence";
 import { defined } from "./lib/util";
-import { credits, section } from "./schema";
+import { credits, endSlide, lyricTiming, namedArrangement, section, songAudio, titleSlide } from "./schema";
 import { nextSeq } from "./lib/clock";
 import { newId } from "@magi/shared";
 
 async function withVersion(ctx: QueryCtx, song: Doc<"songs">) {
   const current = await versionByUid(ctx, song.currentVersion);
   if (!current) throw new ConvexError("Song has no current version");
-  const { uid, title, archived, credits, key, tags } = song;
-  return { id: uid, title, archived, credits, key, tags, current: { id: current.uid, number: current.number, sections: current.sections, arrangement: current.arrangement, background: current.background, cues: current.cues, look: current.look } };
+  const { uid, title, archived, credits, key, tags, notes, languages } = song;
+  return {
+    id: uid, title, archived, credits, key, tags, notes, languages,
+    current: {
+      id: current.uid, number: current.number, sections: current.sections, arrangement: current.arrangement,
+      background: current.background, cues: current.cues, look: current.look, audio: current.audio,
+      timings: current.timings, arrangements: current.arrangements, autoChorus: current.autoChorus,
+      titleSlide: current.titleSlide, endSlide: current.endSlide,
+    },
+  };
 }
 
 export const list = query({
@@ -41,7 +49,14 @@ export const version = query({
   handler: async (ctx, { versionId }) => {
     await requirePermission(ctx, "view");
     const found = await versionByUid(ctx, versionId);
-    return found ? { id: found.uid, number: found.number, sections: found.sections, arrangement: found.arrangement, background: found.background, cues: found.cues, look: found.look } : null;
+    return found
+      ? {
+          id: found.uid, number: found.number, sections: found.sections, arrangement: found.arrangement,
+          background: found.background, cues: found.cues, look: found.look, audio: found.audio,
+          timings: found.timings, arrangements: found.arrangements, autoChorus: found.autoChorus,
+          titleSlide: found.titleSlide, endSlide: found.endSlide,
+        }
+      : null;
   },
 });
 
@@ -76,6 +91,8 @@ export const update = mutation({
     credits: v.optional(credits),
     key: v.optional(v.string()),
     tags: v.optional(v.array(v.string())),
+    notes: v.optional(v.string()),
+    languages: v.optional(v.array(v.string())),
   },
   handler: async (ctx, { songId, ...fields }) => {
     const user = await requirePermission(ctx, "editLibrary");
@@ -88,7 +105,18 @@ export const update = mutation({
 });
 
 export const setContent = mutation({
-  args: { songId: v.string(), sections: v.array(section), arrangement: v.array(v.string()), background: v.optional(v.string()) },
+  args: {
+    songId: v.string(),
+    sections: v.array(section),
+    arrangement: v.array(v.string()),
+    background: v.optional(v.string()),
+    audio: v.optional(songAudio),
+    timings: v.optional(v.array(lyricTiming)),
+    arrangements: v.optional(v.array(namedArrangement)),
+    autoChorus: v.optional(v.boolean()),
+    titleSlide: v.optional(titleSlide),
+    endSlide: v.optional(endSlide),
+  },
   handler: async (ctx, { songId, ...content }) => {
     const user = await requirePermission(ctx, "editLibrary");
     const song = await requireSong(ctx, songId);

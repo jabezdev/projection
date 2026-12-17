@@ -152,3 +152,56 @@ test("a service can carry its own graphics for a song", async () => {
   await push([{ type: "create", kind: "service", record: record("svc", "Sunday", [item]) }]);
   expect((await pull()).services[0].service.items[0].content).toEqual({ kind: "song", songId: "holy", cues });
 });
+
+test("song model additions sync cleanly and survive partial web edits", async () => {
+  const { admin, pull, push } = await paired();
+  const song = {
+    id: "rich",
+    title: "Amazing Grace",
+    archived: false,
+    credits: {},
+    tags: [],
+    notes: "Capo 2",
+    languages: ["en", "es"],
+    current: {
+      id: "rv1",
+      number: 1,
+      sections: [{
+        id: "v1",
+        kind: "verse",
+        number: 1,
+        lyrics: "Amazing grace\nSublime gracia",
+        chords: [{ slide: 0, line: 0, column: 8, chord: "G" }],
+        lineLanguages: ["en", "es"],
+        notes: "Acoustic",
+        slideNotes: ["Softly"],
+        background: "shader:aurora",
+      }],
+      arrangement: ["v1"],
+      audio: { mediaId: "m1", autoplay: true, volume: 80, followLyrics: true },
+      timings: [{ entry: 0, slide: 0, atMs: 4000 }],
+      arrangements: [{ id: "a1", name: "Short", sections: ["v1"] }],
+      autoChorus: true,
+      titleSlide: { enabled: true, subtitle: "Hymn", showCredits: true },
+      endSlide: { enabled: true, kind: "marker", text: "* * *" },
+    },
+  };
+  const [res] = await push([{ type: "create", kind: "song", record: { song, versions: [] } }]);
+  expect(res.conflicts).toEqual([]);
+  const pulled = (await pull()).songs.find((s) => s.song.id === "rich")!.song;
+  expect(pulled.notes).toBe("Capo 2");
+  expect(pulled.languages).toEqual(["en", "es"]);
+  expect(pulled.current.audio).toEqual(song.current.audio);
+  expect(pulled.current.timings).toEqual(song.current.timings);
+  expect(pulled.current.arrangements).toEqual(song.current.arrangements);
+  expect(pulled.current.autoChorus).toBe(true);
+  expect(pulled.current.titleSlide).toEqual(song.current.titleSlide);
+  expect(pulled.current.endSlide).toEqual(song.current.endSlide);
+  expect(pulled.current.sections[0].chords).toEqual(song.current.sections[0].chords);
+  expect(pulled.current.sections[0].lineLanguages).toEqual(["en", "es"]);
+  expect(pulled.current.sections[0].background).toBe("shader:aurora");
+  await admin.mutation(api.songs.setContent, { songId: "rich", sections: song.current.sections as never, arrangement: ["v1"] });
+  const after = (await admin.query(api.songs.get, { songId: "rich" }))!;
+  expect(after.current.audio).toEqual(song.current.audio);
+  expect(after.current.titleSlide).toEqual(song.current.titleSlide);
+});
