@@ -131,6 +131,7 @@ export default defineSchema({
     tags: v.array(v.string()),
     notes: v.optional(v.string()),
     languages: v.optional(v.array(v.string())),
+    music: v.optional(v.object({ capo: v.optional(v.number()), bpm: v.optional(v.number()), meter: v.optional(v.string()) })),
     currentVersion: v.string(),
     searchText: v.string(),
     updatedAt: v.number(),

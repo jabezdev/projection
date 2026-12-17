@@ -163,6 +163,7 @@ test("song model additions sync cleanly and survive partial web edits", async ()
     tags: [],
     notes: "Capo 2",
     languages: ["en", "es"],
+    music: { capo: 2, bpm: 72, meter: "3/4" },
     current: {
       id: "rv1",
       number: 1,
@@ -191,6 +192,7 @@ test("song model additions sync cleanly and survive partial web edits", async ()
   const pulled = (await pull()).songs.find((s) => s.song.id === "rich")!.song;
   expect(pulled.notes).toBe("Capo 2");
   expect(pulled.languages).toEqual(["en", "es"]);
+  expect(pulled.music).toEqual({ capo: 2, bpm: 72, meter: "3/4" });
   expect(pulled.current.audio).toEqual(song.current.audio);
   expect(pulled.current.timings).toEqual(song.current.timings);
   expect(pulled.current.arrangements).toEqual(song.current.arrangements);

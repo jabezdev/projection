@@ -9,6 +9,7 @@ const SONG_FIELDS = {
   tags: "Edit tags",
   notes: "Edit song notes",
   languages: "Edit languages",
+  music: "Edit tempo and capo",
   background: "Change background",
   cues: "Edit graphics",
   look: "Change look",

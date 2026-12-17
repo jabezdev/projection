@@ -10,7 +10,9 @@ import { useSafe } from "../../lib/errors";
 import { useMe } from "../../lib/me";
 import { Credits } from "./Credits";
 import { Parts } from "./Parts";
+import { ChordSheet } from "./ChordSheet";
 import { SongExtras } from "./SongExtras";
+import { SongMusic } from "./SongMusic";
 import { SongOrder } from "./SongOrder";
 import { SongText } from "./SongText";
 
@@ -77,6 +79,8 @@ export function SongPage() {
       </div>
 
       <SongOrder sections={sections} arrangement={arrangement} autoChorus={!!autoChorus} arrangements={arrangements ?? []} editable={editable} save={save} />
+      <SongMusic songKey={song.key} music={song.music} editable={editable} onUpdateSong={(patch) => safe(update)({ songId, ...patch })} />
+      <ChordSheet title={song.title} songKey={song.key} music={song.music} sections={sections} arrangement={arrangement} autoChorus={autoChorus} />
       <SongExtras
         notes={song.notes}
         languages={song.languages}

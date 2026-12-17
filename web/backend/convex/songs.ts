@@ -11,9 +11,9 @@ import { newId } from "@magi/shared";
 async function withVersion(ctx: QueryCtx, song: Doc<"songs">) {
   const current = await versionByUid(ctx, song.currentVersion);
   if (!current) throw new ConvexError("Song has no current version");
-  const { uid, title, archived, credits, key, tags, notes, languages } = song;
+  const { uid, title, archived, credits, key, tags, notes, languages, music } = song;
   return {
-    id: uid, title, archived, credits, key, tags, notes, languages,
+    id: uid, title, archived, credits, key, tags, notes, languages, music,
     current: {
       id: current.uid, number: current.number, sections: current.sections, arrangement: current.arrangement,
       background: current.background, cues: current.cues, look: current.look, audio: current.audio,
@@ -93,6 +93,7 @@ export const update = mutation({
     tags: v.optional(v.array(v.string())),
     notes: v.optional(v.string()),
     languages: v.optional(v.array(v.string())),
+    music: v.optional(v.object({ capo: v.optional(v.number()), bpm: v.optional(v.number()), meter: v.optional(v.string()) })),
   },
   handler: async (ctx, { songId, ...fields }) => {
     const user = await requirePermission(ctx, "editLibrary");

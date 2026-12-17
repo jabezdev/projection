@@ -5,6 +5,7 @@ export type Json = null | boolean | number | string | Json[] | { [key: string]: 
 export type ItemContentRecord = { kind: string; songId?: string; versionId?: string; key?: string; arrangement?: Entry[]; arrangementId?: string; cues?: EmphasisCue[]; [field: string]: unknown };
 export type ItemRecord = { id: string; title?: string; notes?: string; background?: string; content: ItemContentRecord };
 export type ServiceRecord = { id: string; scheduledAtMs: number; title: string; leader?: string; notes?: string; endedAtMs?: number; items: ItemRecord[] };
+export type SongMusic = { capo?: number; bpm?: number; meter?: string };
 export type SongRecord = {
   id: string;
   title: string;
@@ -14,6 +15,7 @@ export type SongRecord = {
   tags?: string[];
   notes?: string;
   languages?: string[];
+  music?: SongMusic;
   current: {
     sections: Section[];
     arrangement: string[];
@@ -39,6 +41,7 @@ export type SongField =
   | "tags"
   | "notes"
   | "languages"
+  | "music"
   | "background"
   | "cues"
   | "look"

@@ -5,3 +5,6 @@ export * as edits from "./edits";
 export * from "./templates";
 export * from "./songText";
 export * from "./bible";
+export * from "./chordMath";
+export * from "./chordSheet";
+export * from "./sheetHtml";

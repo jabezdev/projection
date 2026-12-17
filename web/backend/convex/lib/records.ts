@@ -38,13 +38,14 @@ export function versionWire(doc: Doc<"songVersions">): WireVersion {
 export async function songWire(ctx: QueryCtx, doc: Doc<"songs">): Promise<WireSong | null> {
   const current = await versionByUid(ctx, doc.currentVersion);
   if (!current) return null;
-  const { uid, title, archived, credits, key, tags, notes, languages } = doc;
+  const { uid, title, archived, credits, key, tags, notes, languages, music } = doc;
   return {
     id: uid, title, archived, credits,
     ...(key ? { key } : {}),
     tags,
     ...(notes ? { notes } : {}),
     ...(languages?.length ? { languages } : {}),
+    ...(music ? { music } : {}),
     current: versionWire(current),
   };
 }
@@ -108,7 +109,7 @@ export async function keepVersions(ctx: MutationCtx, songUid: string, versions: 
 
 export async function putSong(ctx: MutationCtx, record: WireSong, actor: Doc<"users">, adoptVersion?: string) {
   const existing = await songByUid(ctx, record.id);
-  const details = { title: record.title, archived: record.archived ?? false, credits: (record.credits ?? {}) as Doc<"songs">["credits"], key: record.key, tags: record.tags ?? [], notes: record.notes, languages: record.languages?.length ? record.languages : undefined };
+  const details = { title: record.title, archived: record.archived ?? false, credits: (record.credits ?? {}) as Doc<"songs">["credits"], key: record.key, tags: record.tags ?? [], notes: record.notes, languages: record.languages?.length ? record.languages : undefined, music: record.music };
   const content = {
     sections: record.current.sections,
     arrangement: record.current.arrangement,

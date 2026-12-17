@@ -139,9 +139,9 @@ export async function songRecord(ctx: QueryCtx, uid: string): Promise<edits.Song
   const song = await songByUid(ctx, uid);
   const version = song && (await versionByUid(ctx, song.currentVersion));
   if (!song || !version) return null;
-  const { title, archived, credits, key, tags, notes, languages } = song;
+  const { title, archived, credits, key, tags, notes, languages, music } = song;
   return {
-    id: uid, title, archived, credits, key, tags, notes, languages,
+    id: uid, title, archived, credits, key, tags, notes, languages, music,
     current: {
       sections: version.sections, arrangement: version.arrangement, background: version.background,
       cues: version.cues, look: version.look, audio: version.audio, timings: version.timings,

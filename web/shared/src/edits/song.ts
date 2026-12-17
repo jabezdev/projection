@@ -2,7 +2,7 @@ import { json, same, stored } from "./json";
 import { diffList, insert, moveTo, predecessor, remove } from "./list";
 import type { Json, SongField, SongOp, SongRecord } from "./types";
 
-const FIELDS: SongField[] = ["title", "archived", "credits", "key", "tags", "notes", "languages", "background", "cues", "look", "audio", "timings", "arrangements", "autoChorus", "titleSlide", "endSlide"];
+const FIELDS: SongField[] = ["title", "archived", "credits", "key", "tags", "notes", "languages", "music", "background", "cues", "look", "audio", "timings", "arrangements", "autoChorus", "titleSlide", "endSlide"];
 const VERSION_FIELDS = new Set<SongField>(["background", "arrangement", "cues", "look", "audio", "timings", "arrangements", "autoChorus", "titleSlide", "endSlide"]);
 
 export function diffSong(before: SongRecord, after: SongRecord): SongOp[] {
