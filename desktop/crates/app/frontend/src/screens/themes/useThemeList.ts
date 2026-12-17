@@ -7,6 +7,8 @@ let shared: Theme[] = [];
 let pending: Promise<Theme[]> | null = null;
 const fetchThemes = () => pending ??= listThemes().then(list => { shared = list; return list; }).finally(() => { pending = null; });
 
+export const isStageLayout = (theme: Theme) => theme.layout?.kind === 'stage';
+
 export function themesChanged() { window.dispatchEvent(new Event(EVENT)); }
 
 export function useThemeList(onError?: (message: string) => void) {

@@ -14,6 +14,7 @@ mod projection;
 mod style;
 
 pub use confidence::*;
+pub(crate) use elements::Context;
 use elements::*;
 pub use feed::*;
 pub use media_plan::*;

@@ -3,7 +3,7 @@ use std::time::Instant;
 
 use crossbeam::channel::Receiver;
 
-use crate::main_scene::MediaStage;
+use crate::main_scene::{MediaStage, MotionStage};
 use crate::scene::ConfidenceScene;
 use crate::text::TextLayout;
 
@@ -35,6 +35,7 @@ pub struct ConfidenceRenderer {
     clock: Option<(String, u32, Arc<TextLayout>)>,
     timer: Option<(String, u32, Arc<TextLayout>)>,
     message: Option<stage::StageText>,
+    motion: MotionStage,
 }
 
 impl Default for ConfidenceRenderer {
@@ -54,6 +55,7 @@ impl Default for ConfidenceRenderer {
             clock: None,
             timer: None,
             message: None,
+            motion: MotionStage::default(),
         }
     }
 }

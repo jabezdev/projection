@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use chrono::{Datelike, Local};
 use motion::Region;
-use protocol::model::{compile_layout, expand, program_vars, Layout, Theme, Vars};
+use protocol::model::{compile_layout, expand, program_vars, Layout, LayoutKind, Theme, Vars};
 use protocol::{DisplayMode, LiveService, MotionState, OutputConfig, ProgramState, SessionItem, SessionItemKind};
 use render_engine::{MotionSceneInput, PhaseEffect, PhaseEffects};
 
@@ -65,6 +65,16 @@ pub fn graphic_input(ctx: &Context, state: &MotionState) -> Option<MotionSceneIn
     fields.extend(state.fields.iter().map(|(k, v)| (k.clone(), v.clone())));
     expand_fields(&mut fields, &vars_for(ctx, layout));
     Some(MotionSceneInput { template, region: state.region, region_started_ms: state.region_started_ms, preview_time: None, fields, out_at_ms: state.out_at_ms, effects: motion_effects(state) })
+}
+
+pub fn stage_input(ctx: &Context) -> Option<MotionSceneInput> {
+    let id = ctx.config.stage_layout.trim();
+    let theme = ctx.themes.iter().find(|t| t.id == id && t.layout.as_ref().is_some_and(|l| l.kind == LayoutKind::Stage))?;
+    let layout = theme.layout.as_ref()?;
+    let template = compile_layout(ctx.config, layout, &theme.id, &theme.name);
+    let mut fields = defaults(&template);
+    expand_fields(&mut fields, &vars_for(ctx, Some(layout)));
+    Some(MotionSceneInput { template, region: Region::Hold, region_started_ms: 0, preview_time: None, fields, out_at_ms: None, effects: PhaseEffects::default() })
 }
 
 pub fn has_slide_layout(item: Option<&SessionItem>) -> bool {

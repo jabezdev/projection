@@ -1272,6 +1272,7 @@ export const outputConfig = {
   "confidenceTape": true,
   "confidenceTimerWarn": 2.0,
   "confidenceTransition": 250.0,
+  "stageLayout": "",
   "logoPath": "",
   "bibleLooks": [
     {

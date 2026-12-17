@@ -66,4 +66,5 @@ pub struct ConfidenceScene {
     pub transition_ms: f32,
     pub style: ConfidenceStyle,
     pub stage: StageOverlay,
+    pub layout: Option<super::MotionSceneInput>,
 }

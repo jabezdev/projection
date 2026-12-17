@@ -1,5 +1,6 @@
 import type { OutputConfig } from '../../../output/outputState';
 import { configFields } from './configFields';
+import StageLayoutFields from './StageLayoutFields';
 import StylePreview from './StylePreview';
 
 type Props = { config: OutputConfig; update: (patch: Partial<OutputConfig>) => void; onReset: () => void };
@@ -12,5 +13,6 @@ export default function ConfidenceTab({ config, update, onReset }: Props) {
     <fieldset><legend>Top bar</legend>{toggle('confidenceClock', 'Clock')}{toggle('confidenceClock24h', '24-hour clock')}{toggle('confidenceTape', 'Song part tape')}<small>With both off, the lyrics use the whole screen.</small></fieldset>
     <fieldset><legend>Countdown</legend>{range('confidenceTimerWarn', 'Turn orange with this many minutes left', 0, 10, .5)}<small>The countdown turns red once time runs out. 0 turns the orange warning off.</small></fieldset>
     <fieldset><legend>Video</legend>{range('confidenceTransition', 'Video fade (ms)', 0, 1500, 50)}<small>Videos appear here when their Confidence option is on.</small></fieldset>
+    <StageLayoutFields config={config} update={update}/>
     </div><StylePreview target="confidence-style" onReset={onReset} note="The confidence screen has its own style; changes apply live."/></div>;
 }

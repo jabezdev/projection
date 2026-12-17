@@ -15,7 +15,7 @@ export default function CueDialog({ cue, isNew, options, onSave, onDelete, onClo
   const [hover, setHover] = useState(false);
   const themes = useThemeList(onError);
   const theme = themes.find(t => t.id === draft.themeId) ?? null;
-  const fields = theme?.motion?.fields ?? [];
+  const fields = (theme?.motion?.fields ?? []).filter(f => !f.fixed);
   const set = (patch: Partial<EmphasisCue>) => setDraft(d => ({ ...d, ...patch }));
   const setField = (key: string, value: string) => set({ fields: { ...draft.fields, [key]: value } });
   const auto = draft.autoOutMs !== undefined;

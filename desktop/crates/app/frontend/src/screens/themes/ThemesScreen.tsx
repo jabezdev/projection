@@ -6,13 +6,13 @@ import type { Layout } from '../../api/layout';
 import { deleteTheme, layoutTheme, newTheme, saveTheme } from '../../api/themes';
 import StarterPicker from '../layout-editor/StarterPicker';
 import ThemeTile from './ThemeTile';
-import { themesChanged, useThemeList } from './useThemeList';
+import { isStageLayout, themesChanged, useThemeList } from './useThemeList';
 
 type Props = { confirm: (message: string, action: string) => Promise<boolean>; onEdit: (theme: Theme) => void; onClose: () => void };
 
 export default function ThemesScreen({ confirm, onEdit, onClose }: Props) {
   const [error, setError] = useState('');
-  const themes = useThemeList(setError);
+  const themes = useThemeList(setError).filter(t => !isStageLayout(t));
   const [selected, setSelected] = useState<string | null>(null);
   const [renaming, setRenaming] = useState<string | null>(null);
   const [name, setName] = useState('');

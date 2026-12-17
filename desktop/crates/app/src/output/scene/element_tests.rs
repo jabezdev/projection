@@ -50,8 +50,10 @@ fn clearing_the_slide_or_going_black_hides_the_layout() {
     let config = OutputConfig::default();
     let cleared = ProgramState { cleared: protocol::Cleared { slide: true, ..Default::default() }, ..on_air(0) };
     assert!(main_scene(&config, &cleared, Some(&live), None, &[]).layered.is_empty());
-    let black = ProgramState { display: DisplayMode::Black, ..on_air(0) };
-    assert!(main_scene(&config, &black, Some(&live), None, &[]).layered.is_empty());
+    for display in [DisplayMode::Black, DisplayMode::Logo, DisplayMode::Clear] {
+        let program = ProgramState { display, ..on_air(0) };
+        assert!(main_scene(&config, &program, Some(&live), None, &[]).layered.is_empty(), "{display:?}");
+    }
 }
 
 #[test]
@@ -92,4 +94,36 @@ fn a_layout_theme_follows_the_operators_font_and_size() {
     let config = OutputConfig { font: "Georgia".into(), ..OutputConfig::default() };
     let template = main_scene(&config, &program, None, None, &themes).motion.unwrap().template;
     assert!(matches!(&template.layers[0].kind, motion::LayerKind::Text { font, .. } if font == "Georgia"));
+}
+
+fn stage_theme() -> Theme {
+    let layout = Layout {
+        kind: protocol::model::LayoutKind::Stage,
+        elements: vec![Element::text("now", "Now", (30, 100, 940, 500), "{slide}"), Element::text("next", "Next", (30, 700, 940, 200), "Next: {next.slide|nothing}")],
+        ..Layout::default()
+    };
+    Theme::from_layout("stage1", "Stage", layout)
+}
+
+#[test]
+fn a_chosen_stage_layout_shows_the_current_and_next_slide() {
+    let live = project(vec![slide(None)]);
+    let config = OutputConfig { stage_layout: "stage1".into(), ..OutputConfig::default() };
+    let themes = [stage_theme()];
+    let (first, last) = (on_air(0), on_air(1));
+    let input = stage_input(&Context { config: &config, program: &first, service: Some(&live), themes: &themes }).expect("a stage layout");
+    assert_eq!((input.fields["e.now"].as_str(), input.fields["e.next"].as_str()), ("Hello", "Next: Again"));
+    let input = stage_input(&Context { config: &config, program: &last, service: Some(&live), themes: &themes }).expect("a stage layout");
+    assert_eq!((input.fields["e.now"].as_str(), input.fields["e.next"].as_str()), ("Again", "Next: nothing"));
+}
+
+#[test]
+fn no_stage_layout_is_used_unless_one_is_chosen_and_is_a_stage_layout() {
+    let config = OutputConfig::default();
+    let themes = [stage_theme()];
+    let program = ProgramState::default();
+    assert!(stage_input(&Context { config: &config, program: &program, service: None, themes: &themes }).is_none());
+    let lower = Theme::from_layout("lt", "LT", Layout::default());
+    let config = OutputConfig { stage_layout: "lt".into(), ..OutputConfig::default() };
+    assert!(stage_input(&Context { config: &config, program: &program, service: None, themes: &[lower] }).is_none());
 }

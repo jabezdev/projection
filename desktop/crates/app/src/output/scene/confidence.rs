@@ -31,6 +31,7 @@ pub fn confidence_sample_scene(config: &OutputConfig) -> ConfidenceScene {
         transition_ms: config.confidence_transition as f32,
         style: confidence_style(config),
         stage: StageOverlay::default(),
+        layout: None,
     }
 }
 
@@ -112,6 +113,7 @@ pub fn confidence_scene(config: &OutputConfig, program: &ProgramState, service: 
         transition_ms: config.confidence_transition as f32,
         style: confidence_style(config),
         stage: stage_overlay(program),
+        layout: None,
     }
 }
 

@@ -9,7 +9,7 @@ use super::*;
 pub fn main_scene(config: &OutputConfig, program: &ProgramState, service: Option<&LiveService>, playback: Option<&PlaybackState>, themes: &[Theme]) -> MainScene {
     let item = active_item(program, service);
     let ctx = Context { config, program, service, themes };
-    let slide = item.filter(|_| !program.cleared.slide && program.display != DisplayMode::Black && program.display != DisplayMode::Logo).filter(|i| has_slide_layout(Some(i))).and_then(|i| slide_input(&ctx, i));
+    let slide = item.filter(|_| !program.cleared.slide && program.display == DisplayMode::Live).filter(|i| has_slide_layout(Some(i))).and_then(|i| slide_input(&ctx, i));
     let looked = match (active_bible_look(program, service), item.and_then(|i| i.song.as_ref())) {
         (Some(id), _) => config.with_bible_look(Some(id)),
         (None, Some(song)) => config.for_song(song.look.as_ref()),

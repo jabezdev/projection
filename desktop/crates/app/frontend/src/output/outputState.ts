@@ -18,7 +18,7 @@ export type OutputConfig = {
   textGlow: boolean; glowSize: number; glowColor: string; glowOpacity: number;
   shaderColorA: string; shaderColorB: string; shaderSpeed: number; shaderAnimate: boolean;
   confidenceSize: number; confidenceFont: string; confidenceLineHeight: number; confidenceWeight: number; confidenceCaps: boolean;
-  confidenceFocus: number; confidenceTitles: boolean;
+  confidenceFocus: number; confidenceTitles: boolean; stageLayout: string;
   confidenceClock: boolean; confidenceClock24h: boolean; confidenceTape: boolean; confidenceTimerWarn: number; confidenceTransition: number;
   logoPath: string;
   bibleLooks: Look[];
@@ -34,7 +34,7 @@ export const defaultOutputConfig: OutputConfig = {
   textGlow: false, glowSize: 12, glowColor: '#ffffff', glowOpacity: 60,
   shaderColorA: '#14213d', shaderColorB: '#47c6bd', shaderSpeed: 1, shaderAnimate: true,
   confidenceSize: 4, confidenceFont: 'Geist', confidenceLineHeight: 1.35, confidenceWeight: 600, confidenceCaps: false,
-  confidenceFocus: 35, confidenceTitles: true,
+  confidenceFocus: 35, confidenceTitles: true, stageLayout: '',
   confidenceClock: true, confidenceClock24h: true, confidenceTape: true, confidenceTimerWarn: 2, confidenceTransition: 250,
   logoPath: '',
   bibleLooks: [

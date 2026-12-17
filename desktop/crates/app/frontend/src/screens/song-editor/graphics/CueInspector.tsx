@@ -15,7 +15,7 @@ const units: [string, CueUnit | null][] = [['Line', 'line'], ['Slide', 'slide'],
 export default function CueInspector({ cue, theme, step, line, onChange, onDelete, onError }: Props) {
   const [picking, setPicking] = useState(false);
   const set = (patch: Partial<EmphasisCue>) => onChange({ ...cue, ...patch });
-  const fields = theme?.motion?.fields ?? [];
+  const fields = (theme?.motion?.fields ?? []).filter(f => !f.fixed);
   const unit = cue.sectionId ? cue.unit ?? 'slide' : null;
   const effect = (phase: 'in' | 'hold' | 'out', next: CueEffect | undefined) => set({ effects: cleanEffects({ ...cue.effects, [phase]: next }) });
   const place = (to: CueUnit | null) => {

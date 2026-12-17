@@ -70,3 +70,20 @@ fn text_and_filled_boxes_follow_their_rectangles() {
     assert!(bright(&frame, 0, 288, 640, 324) > 20000);
     assert_eq!(bright(&frame, 0, 0, 640, 270), 0);
 }
+
+#[test]
+fn a_stage_layout_replaces_the_confidence_screen_and_draws_where_it_was_placed() {
+    let layout = Layout {
+        kind: LayoutKind::Stage,
+        elements: vec![Element::new("b", "Bar", (0, 800, 1000, 100), ElementContent::Shape { radius: 0 }).styled(&[("boxColor", "#ffffff"), ("boxOpacity", "100")])],
+        ..Layout::default()
+    };
+    let Ok(mut capture) = Capture::new(OutputRole::Confidence) else { return };
+    let template = compile_layout(&OutputConfig::default(), &layout, "s", "S");
+    let input = MotionSceneInput { template, region: motion::Region::Hold, region_started_ms: 0, preview_time: None, fields: Default::default(), out_at_ms: None, effects: Default::default() };
+    let now = Instant::now();
+    capture.set_scene(Scene::Confidence(render_engine::ConfidenceScene { size: 4.0, layout: Some(input), ..Default::default() }), now);
+    let frame = capture.settle(SIZE, now, Duration::from_secs(3)).0;
+    assert!(bright(&frame, 0, 288, 640, 324) > 20000);
+    assert_eq!(bright(&frame, 0, 0, 640, 270), 0);
+}

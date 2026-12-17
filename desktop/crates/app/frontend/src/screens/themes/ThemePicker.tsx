@@ -2,12 +2,12 @@ import { useState } from 'react';
 import { Icon } from '../../ui/Icons';
 import Modal from '../../ui/modal/Modal';
 import ThemeThumb from './ThemeThumb';
-import { useThemeList } from './useThemeList';
+import { isStageLayout, useThemeList } from './useThemeList';
 
 type Props = { current?: string; onPick: (themeId: string) => void; onClose: () => void; onError: (message: string) => void; onEditThemes?: () => void };
 
 export default function ThemePicker({ current, onPick, onClose, onError, onEditThemes }: Props) {
-  const themes = useThemeList(onError);
+  const themes = useThemeList(onError).filter(t => !isStageLayout(t));
   const [hover, setHover] = useState<string | null>(null);
   return <Modal onDismiss={onClose}><section className="theme-picker" role="dialog" aria-modal="true" aria-label="Choose a graphic theme">
     <header className="themes-head">

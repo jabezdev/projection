@@ -13,6 +13,7 @@ use super::*;
 impl ConfidenceRenderer {
     pub fn set_scene(&mut self, scene: ConfidenceScene, media: &MediaTextures, now: Instant) {
         self.video.set(scene.media.as_ref(), media, now, scene.transition_ms);
+        self.motion.set(scene.layout.iter().cloned().collect(), media);
         if scene.groups != self.scene.groups || scene.size != self.scene.size || scene.active != self.scene.active || scene.style != self.scene.style || scene.stage.is_empty() != self.scene.stage.is_empty() {
             self.revision += 1;
         }
@@ -26,6 +27,9 @@ impl ConfidenceRenderer {
         let marquee = self.message.as_ref().is_some_and(|m| m.scrolls);
         let built = self.building.as_ref().is_some_and(|(_, done)| !done.is_empty());
         let building = self.building.is_some();
+        if self.scene.layout.is_some() {
+            return self.motion.activity(crate::main_scene::now_ms());
+        }
         self.video.activity(now).and(Activity {
             redraw: scrolling || clock_changed || timer_changed || built || marquee,
             settled: !scrolling && !building,
@@ -68,6 +72,11 @@ impl ConfidenceRenderer {
     }
 
     pub fn frame(&mut self, fonts: &Arc<Fonts>, size: (u32, u32), now: Instant) -> DrawList {
+        if self.scene.layout.is_some() {
+            let mut list = DrawList::new();
+            list.fill(Rect::new(0.0, 0.0, size.0 as f32, size.1 as f32), rgb(BACKGROUND));
+            return list;
+        }
         self.video.update(now, self.scene.transition_ms);
         self.update_layout(fonts, size);
         let laid = self.layout.clone().expect("layout built");
@@ -109,5 +118,17 @@ impl ConfidenceRenderer {
             }
         }
         self.tape.scroll_to(target.clamp(0.0, (laid.tape_width - strip).max(0.0)), now, animate);
+    }
+}
+
+impl ConfidenceRenderer {
+    pub fn paint_motion(&mut self, gpu: &crate::Gpu, painter: &mut crate::paint::Painter, fonts: &Arc<Fonts>, encoder: &mut wgpu::CommandEncoder, view: &wgpu::TextureView, format: wgpu::TextureFormat, area: [u32; 4]) {
+        if !self.motion.active() {
+            return;
+        }
+        painter.clear = None;
+        self.motion.paint(crate::main_scene::MotionContext { gpu, painter: &mut *painter, fonts, encoder: &mut *encoder, view, format, area, now_ms: crate::main_scene::now_ms() });
+        crate::main_scene::flush(gpu, encoder);
+        painter.clear = Some(wgpu::Color::BLACK);
     }
 }
