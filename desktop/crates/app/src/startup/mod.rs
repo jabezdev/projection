@@ -27,8 +27,6 @@ use crate::engine_host::{EngineHandle, EngineLoop};
 use crate::output::media::{NativeMedia, NativeMediaBackend};
 use crate::settings::{data_dir, DB_FILENAME};
 use crate::{AppState, Db, Storage};
-use crate::input::midi;
-use crate::input::streamdeck;
 use crate::system::awake;
 use crate::system::updates;
 
@@ -101,22 +99,28 @@ pub(crate) fn run(app: &mut tauri::App, channels: Channels) -> Result<(), Box<dy
     app.manage(DataDir(dir.clone()));
     automatic_backups::start(app.handle().clone(), db.clone(), dir.clone())?;
     app.manage(awake::KeepAwake::start()?);
-    midi::start(app.handle().clone())?;
-    streamdeck::start(app.handle().clone())?;
+    let (macros, macros_aside) = crate::actions::Macros::load(&dir, crate::now_ms());
+    if let Some(aside) = macros_aside {
+        log::error!("macros.json was unreadable and was kept as {}", aside.display());
+    }
+    let actions = crate::actions::Dispatcher::new(channels.engine.clone(), channels.snapshot.clone(), macros);
+    app.manage(actions.clone());
+    crate::input::start_devices(app.handle())?;
 
-    app.manage(AppState { engine: channels.engine.clone(), snapshot: channels.snapshot.clone(), db: db.clone() });
+    app.manage(AppState { engine: channels.engine.clone(), snapshot: channels.snapshot.clone(), db: db.clone(), actions: actions.clone() });
     let fitter = db.fitter.clone();
     let store = Storage::start(db, channels.events.clone())?;
     app.manage(store.clone());
 
     operator_window::exit_app_on_close(app, &channels, config.clone(), config_path);
-    remote_server::start(app, &channels, &config, &dir);
+    remote_server::start(app, &channels, &config, &dir, actions.clone());
     event_bridge::forward_engine_events(app.handle().clone(), &channels);
     let media = outputs::start(app, &channels, &config, &dir)?;
     start_fitting(app, &fitter, &channels);
     start_engine_thread(channels, media, store)?;
     crate::sync::start(app.handle(), dir.clone())?;
     crate::system::check::start_if_due(app.handle(), &dir);
+    actions.start_macros();
     Ok(())
 }
 

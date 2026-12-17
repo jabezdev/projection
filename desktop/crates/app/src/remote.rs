@@ -6,7 +6,7 @@ use network_server::mdns::{self, Advert, Advertiser};
 use network_server::osc::{OscArg, OscListen, OscStatus};
 use network_server::pairing::Pairing;
 use network_server::{Identity, Listen, ServerStatus};
-use protocol::InputAction;
+use protocol::{Action, Role};
 use serde::{Deserialize, Serialize};
 use tokio::sync::watch;
 
@@ -50,22 +50,29 @@ impl RemoteState {
     }
 }
 
-pub fn osc_action(address: &str, args: &[OscArg]) -> Option<InputAction> {
-    let name = address.strip_prefix("/palto/")?;
-    if args.first().is_some_and(OscArg::is_release) {
-        return None;
+fn osc_value(arg: &OscArg) -> serde_json::Value {
+    match arg {
+        OscArg::Int(n) => serde_json::json!(n),
+        OscArg::Float(f) => serde_json::json!(f),
+        OscArg::Str(s) => serde_json::json!(s),
+        OscArg::Bool(b) => serde_json::json!(b),
     }
-    let name = match name {
-        "prev" => "previous",
-        other => other,
-    };
-    serde_json::from_value(serde_json::Value::String(name.to_string())).ok()
+}
+
+pub fn osc_action(address: &str, args: &[OscArg]) -> Result<Option<Action>, String> {
+    let Some(name) = address.strip_prefix("/palto/") else { return Err(format!("{address} is not a PALTO address")) };
+    if args.first().is_some_and(OscArg::is_release) {
+        return Ok(None);
+    }
+    let values: Vec<serde_json::Value> = args.iter().map(osc_value).collect();
+    Action::from_parts(name, &values).map(Some)
 }
 
 #[derive(Serialize)]
 pub struct DeviceInfo {
     id: String,
     name: String,
+    role: Role,
     paired_ms: i64,
     last_seen_ms: i64,
 }
@@ -91,6 +98,7 @@ pub struct RemoteStatus {
     address_urls: Vec<String>,
     qr_svg: Option<String>,
     pairing_code: Option<String>,
+    pairing_role: Option<Role>,
     pairing_seconds_left: u64,
     devices: Vec<DeviceInfo>,
     osc: OscInfo,
@@ -125,13 +133,14 @@ pub fn get_remote_status(remote: tauri::State<RemoteState>, config: tauri::State
         name_url: format!("http://{}:{}/", mdns::HOSTNAME, config.ws_port),
         qr_svg: address_urls.first().and_then(|url| network_server::qr_svg(url)),
         address_urls,
-        pairing_code: code.as_ref().map(|(code, _)| code.clone()),
-        pairing_seconds_left: code.map_or(0, |(_, left)| left.as_secs()),
+        pairing_code: code.as_ref().map(|(code, ..)| code.clone()),
+        pairing_role: code.as_ref().map(|(.., role)| *role),
+        pairing_seconds_left: code.map_or(0, |(_, left, _)| left.as_secs()),
         devices: remote
             .pairing
             .devices()
             .into_iter()
-            .map(|d| DeviceInfo { id: d.id, name: d.name, paired_ms: d.paired_ms, last_seen_ms: d.last_seen_ms })
+            .map(|d| DeviceInfo { id: d.id, name: d.name, role: d.role, paired_ms: d.paired_ms, last_seen_ms: d.last_seen_ms })
             .collect(),
         osc: OscInfo {
             enabled: config.osc_enabled,
@@ -191,8 +200,18 @@ pub fn set_remote_settings(remote: tauri::State<RemoteState>, config: tauri::Sta
 }
 
 #[tauri::command]
-pub fn start_pairing(remote: tauri::State<RemoteState>) -> String {
-    remote.pairing.start(Instant::now())
+pub fn start_pairing(remote: tauri::State<RemoteState>, role: Option<Role>) -> String {
+    remote.pairing.start(Instant::now(), role.unwrap_or_default())
+}
+
+#[tauri::command]
+pub fn set_device_role(remote: tauri::State<RemoteState>, id: String, role: Role) -> Result<(), String> {
+    remote.pairing.set_role(&id, role)
+}
+
+#[tauri::command]
+pub fn create_api_token(remote: tauri::State<RemoteState>, name: String, role: Role) -> Result<String, String> {
+    remote.pairing.create_token(&name, role, crate::now_ms())
 }
 
 #[tauri::command]
@@ -210,12 +229,17 @@ mod tests {
     use super::*;
 
     #[test]
-    fn osc_addresses_name_input_actions() {
-        assert_eq!(osc_action("/palto/next", &[]), Some(InputAction::Next));
-        assert_eq!(osc_action("/palto/prev", &[]), Some(InputAction::Previous));
-        assert_eq!(osc_action("/palto/play_pause", &[OscArg::Int(1)]), Some(InputAction::PlayPause));
-        assert_eq!(osc_action("/palto/black", &[OscArg::Float(0.0)]), None, "a release does nothing");
-        assert_eq!(osc_action("/palto/explode", &[]), None);
-        assert_eq!(osc_action("/other/next", &[]), None);
+    fn osc_addresses_name_actions() {
+        assert_eq!(osc_action("/palto/next", &[]), Ok(Some(Action::Next)));
+        assert_eq!(osc_action("/palto/prev", &[]), Ok(Some(Action::Previous)));
+        assert_eq!(osc_action("/palto/play_pause", &[OscArg::Int(1)]), Ok(Some(Action::PlayPause)));
+        assert_eq!(osc_action("/palto/black", &[OscArg::Int(1)]), Ok(Some(Action::Black { on: None })), "a button press toggles");
+        assert_eq!(osc_action("/palto/black/on", &[]), Ok(Some(Action::Black { on: Some(true) })), "an address can say the state");
+        assert_eq!(osc_action("/palto/freeze/off", &[OscArg::Float(1.0)]), Ok(Some(Action::Freeze { on: Some(false) })));
+        assert_eq!(osc_action("/palto/black", &[OscArg::Float(0.0)]), Ok(None), "a release does nothing");
+        assert_eq!(osc_action("/palto/timer_start", &[OscArg::Int(300)]), Ok(Some(Action::TimerStart { seconds: 300 })));
+        assert_eq!(osc_action("/palto/stage_message", &[OscArg::Str("Wrap up".into())]), Ok(Some(Action::StageMessage { text: "Wrap up".into() })));
+        assert!(osc_action("/palto/explode", &[]).is_err());
+        assert!(osc_action("/other/next", &[]).is_err());
     }
 }

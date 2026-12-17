@@ -33,6 +33,7 @@ base64 = "0.22"
 zip = { version = "9.0.5", default-features = false, features = ["deflate-flate2"] }
 chrono = { version = "0.4.45", default-features = false, features = ["clock"] }
 midir = "0.11"
+hidapi = "2.6"
 elgato-streamdeck = { version = "0.14", default-features = false }
 sysinfo = { version = "0.40", default-features = false, features = ["system", "disk"] }
 reqwest = { version = "0.13", default-features = false, features = ["json", "stream", "rustls-no-provider"] }
@@ -47,7 +48,7 @@ pipewire = "0.9"
 x11rb = { version = "0.13", features = ["randr", "composite", "shape"] }
 
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.61", features = ["Win32_System_Power", "Win32_Foundation", "Win32_System_LibraryLoader", "Win32_UI_WindowsAndMessaging", "Win32_Devices_Display", "Win32_Graphics_Gdi"] }
+windows-sys = { version = "0.61", features = ["Win32_System_Power", "Win32_System_Console", "Win32_Foundation", "Win32_System_LibraryLoader", "Win32_UI_WindowsAndMessaging", "Win32_Devices_Display", "Win32_Graphics_Gdi"] }
 windows-capture = "1.5"
 windows = { version = "0.61", features = ["Win32_Foundation", "Win32_Graphics_Direct3D", "Win32_Graphics_Direct3D11", "Win32_Graphics_Dxgi", "Win32_Graphics_Dxgi_Common"] }
 

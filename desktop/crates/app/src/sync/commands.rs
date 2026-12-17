@@ -18,6 +18,16 @@ struct Hello {
 }
 
 #[tauri::command]
+pub fn get_cloud_remote(config: tauri::State<'_, crate::settings::ConfigStore>) -> bool {
+    config.get().cloud_remote
+}
+
+#[tauri::command]
+pub fn set_cloud_remote(config: tauri::State<'_, crate::settings::ConfigStore>, enabled: bool) -> Result<(), String> {
+    config.update(|c| c.cloud_remote = enabled).map(|_| ())
+}
+
+#[tauri::command]
 pub fn get_sync_status(sync: tauri::State<'_, SyncHandle>) -> SyncStatus {
     let mut status = sync.0.status.read().map(|s| s.clone()).unwrap_or_default();
     let credentials = sync.0.credentials();

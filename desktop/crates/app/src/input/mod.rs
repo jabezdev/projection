@@ -1,30 +1,36 @@
+mod hid;
+mod hidapi;
 pub mod midi;
 pub mod streamdeck;
 
+use std::collections::HashMap;
 use std::path::PathBuf;
-use std::sync::{Mutex, RwLock};
+use std::sync::{Arc, Mutex, RwLock};
 use std::time::{Duration, Instant};
 
-use protocol::{DisplayMode, EngineCommand, InputAction, InputBindings, InputTrigger, Layer, MediaAction};
+use protocol::{Action, InputBindings, InputTrigger, Origin};
 use tauri::{Emitter, Manager};
 
+use crate::actions::Dispatcher;
 use crate::settings::{load_or_set_aside, write_atomic};
-use crate::AppState;
 
 pub const FILENAME: &str = "input-bindings.json";
 const LEARN_TIMEOUT: Duration = Duration::from_secs(30);
+const DEBOUNCE: Duration = Duration::from_millis(80);
 
 pub struct InputState {
     bindings: RwLock<InputBindings>,
     path: PathBuf,
     learning: Mutex<Option<Instant>>,
     devices: Mutex<InputDevices>,
+    pressed: Mutex<HashMap<InputTrigger, Instant>>,
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize)]
 pub struct InputDevices {
     pub midi: Vec<String>,
     pub stream_decks: Vec<String>,
+    pub hid: usize,
 }
 
 impl InputState {
@@ -36,7 +42,7 @@ impl InputState {
                 log::warn!("Saving upgraded input bindings: {e}");
             }
         }
-        let state = Self { bindings: RwLock::new(loaded.value), path, learning: Mutex::default(), devices: Mutex::default() };
+        let state = Self { bindings: RwLock::new(loaded.value), path, learning: Mutex::default(), devices: Mutex::default(), pressed: Mutex::default() };
         (state, loaded.set_aside)
     }
 
@@ -49,46 +55,30 @@ impl InputState {
             update(&mut devices);
         }
     }
-}
 
-pub fn commands(action: InputAction, display: DisplayMode, frozen: bool, playing: Option<bool>) -> Vec<EngineCommand> {
-    let toggle = |mode: DisplayMode| EngineCommand::SetDisplay { display: if display == mode { DisplayMode::Live } else { mode } };
-    match action {
-        InputAction::Next => vec![EngineCommand::Next],
-        InputAction::Previous => vec![EngineCommand::Prev],
-        InputAction::NextItem => vec![EngineCommand::NextItem],
-        InputAction::PreviousItem => vec![EngineCommand::PrevItem],
-        InputAction::Live => vec![EngineCommand::SetDisplay { display: DisplayMode::Live }],
-        InputAction::Black => vec![EngineCommand::ToggleBlack],
-        InputAction::Clear => vec![EngineCommand::ClearLayer { layer: Layer::Slide }],
-        InputAction::Logo => vec![toggle(DisplayMode::Logo)],
-        InputAction::PlayPause => match playing {
-            Some(true) => vec![EngineCommand::Media { session_id: None, action: MediaAction::Pause }],
-            Some(false) => vec![EngineCommand::Media { session_id: None, action: MediaAction::Play }],
-            None => Vec::new(),
-        },
-        InputAction::Stop => playing.map(|_| vec![EngineCommand::Media { session_id: None, action: MediaAction::Stop }]).unwrap_or_default(),
-        InputAction::ClearAll => vec![EngineCommand::ClearAll],
-        InputAction::ClearSlide => vec![EngineCommand::ClearLayer { layer: Layer::Slide }],
-        InputAction::ClearBackground => vec![EngineCommand::ClearLayer { layer: Layer::Background }],
-        InputAction::ClearAudio => vec![EngineCommand::ClearLayer { layer: Layer::Audio }],
-        InputAction::ClearMessages => vec![EngineCommand::ClearLayer { layer: Layer::Messages }],
-        InputAction::ClearGraphics => vec![EngineCommand::ClearLayer { layer: Layer::Graphics }],
-        InputAction::RestoreClears => vec![EngineCommand::RestoreClears],
-        InputAction::Freeze => vec![EngineCommand::SetFrozen { frozen: !frozen }],
+    fn repeated(&self, trigger: &InputTrigger, now: Instant) -> bool {
+        let Ok(mut pressed) = self.pressed.lock() else { return false };
+        if pressed.len() > 256 {
+            pressed.retain(|_, at| now.duration_since(*at) < DEBOUNCE);
+        }
+        pressed.insert(trigger.clone(), now).is_some_and(|before| now.duration_since(before) < DEBOUNCE)
     }
 }
 
-pub fn perform(app: &tauri::AppHandle, action: InputAction) -> Result<(), String> {
-    let state = app.state::<AppState>();
-    let (display, frozen, playing) = {
-        let snapshot = state.snapshot.read().map_err(|_| "snapshot lock poisoned")?;
-        (snapshot.program_state.display, snapshot.program_state.frozen, snapshot.playback.as_ref().map(|p| !p.paused))
-    };
-    for command in commands(action, display, frozen, playing) {
-        state.send(command)?;
+pub fn start_devices(app: &tauri::AppHandle) -> anyhow::Result<()> {
+    let api = Arc::new(hidapi::SharedApi::default());
+    midi::start(app.clone())?;
+    streamdeck::start(app.clone(), api.clone())?;
+    hid::start(app.clone(), api)
+}
+
+pub fn source_of(trigger: &InputTrigger) -> String {
+    match trigger {
+        InputTrigger::Key { .. } => "keyboard".into(),
+        InputTrigger::Midi { .. } => "MIDI".into(),
+        InputTrigger::StreamDeck { button } => format!("Stream Deck key {}", button + 1),
+        InputTrigger::Hid { name, .. } => format!("USB device {name}"),
     }
-    Ok(())
 }
 
 pub fn triggered(app: &tauri::AppHandle, trigger: InputTrigger) {
@@ -98,13 +88,14 @@ pub fn triggered(app: &tauri::AppHandle, trigger: InputTrigger) {
         let _ = app.emit_to("main", "input:learned", &trigger);
         return;
     }
-    let action = input.bindings.read().ok().and_then(|b| b.action_for(&trigger));
+    if input.repeated(&trigger, Instant::now()) {
+        log::debug!("Ignored a repeated press of {trigger:?}");
+        return;
+    }
+    let action = input.bindings.read().ok().and_then(|b| b.action_for(&trigger).cloned());
     match action {
         Some(action) => {
-            log::debug!("{trigger:?} → {action:?}");
-            if let Err(e) = perform(app, action) {
-                log::warn!("Input {action:?}: {e}");
-            }
+            let _ = app.state::<Dispatcher>().act(action, &Origin::local(source_of(&trigger)));
         }
         None => log::debug!("Unbound input {trigger:?}"),
     }
@@ -129,11 +120,6 @@ pub fn reset_input_bindings(app: tauri::AppHandle, input: tauri::State<InputStat
 }
 
 #[tauri::command]
-pub fn trigger_action(app: tauri::AppHandle, action: InputAction) -> Result<(), String> {
-    perform(&app, action)
-}
-
-#[tauri::command]
 pub fn learn_input(input: tauri::State<InputState>, learning: bool) -> Result<(), String> {
     *input.learning.lock().map_err(|e| e.to_string())? = learning.then(Instant::now);
     Ok(())
@@ -144,21 +130,39 @@ pub fn get_input_devices(input: tauri::State<InputState>) -> Result<InputDevices
     input.devices.lock().map(|d| d.clone()).map_err(|e| e.to_string())
 }
 
+#[tauri::command]
+pub fn get_hid_enabled(config: tauri::State<crate::settings::ConfigStore>) -> bool {
+    config.get().hid_enabled
+}
+
+#[tauri::command]
+pub fn set_hid_enabled(config: tauri::State<crate::settings::ConfigStore>, enabled: bool) -> Result<(), String> {
+    config.update(|c| c.hid_enabled = enabled).map(|_| ())
+}
+
+#[tauri::command]
+pub fn trigger_action(actions: tauri::State<Dispatcher>, action: Action) -> Result<bool, String> {
+    actions.act(action, &Origin::local("keyboard"))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
-    fn black_clear_and_logo_toggle_back_to_live() {
-        assert!(matches!(commands(InputAction::Black, DisplayMode::Live, false, None).as_slice(), [EngineCommand::ToggleBlack]));
-        assert!(matches!(commands(InputAction::Logo, DisplayMode::Black, false, None).as_slice(), [EngineCommand::SetDisplay { display: DisplayMode::Logo }]));
+    fn a_press_repeated_within_a_blink_is_ignored() {
+        let (state, _) = InputState::load(&std::env::temp_dir().join(format!("palto-input-{}", std::process::id())), 0);
+        let trigger = InputTrigger::StreamDeck { button: 1 };
+        let now = Instant::now();
+        assert!(!state.repeated(&trigger, now));
+        assert!(state.repeated(&trigger, now + Duration::from_millis(20)), "a bouncing clicker");
+        assert!(!state.repeated(&trigger, now + Duration::from_millis(400)));
+        assert!(!state.repeated(&InputTrigger::StreamDeck { button: 2 }, now + Duration::from_millis(401)), "another button");
     }
 
     #[test]
-    fn play_pause_follows_the_transport_and_needs_media() {
-        assert!(matches!(commands(InputAction::PlayPause, DisplayMode::Live, false, Some(true)).as_slice(), [EngineCommand::Media { action: MediaAction::Pause, .. }]));
-        assert!(matches!(commands(InputAction::PlayPause, DisplayMode::Live, false, Some(false)).as_slice(), [EngineCommand::Media { action: MediaAction::Play, .. }]));
-        assert!(commands(InputAction::PlayPause, DisplayMode::Live, false, None).is_empty());
-        assert!(commands(InputAction::Stop, DisplayMode::Live, false, None).is_empty());
+    fn triggers_name_where_they_came_from() {
+        assert_eq!(source_of(&InputTrigger::StreamDeck { button: 0 }), "Stream Deck key 1");
+        assert_eq!(source_of(&InputTrigger::Hid { name: "1a2b:3c4d".into(), report: "00".into() }), "USB device 1a2b:3c4d");
     }
 }

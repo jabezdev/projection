@@ -2,10 +2,11 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use elgato_streamdeck::{list_devices, new_hidapi, refresh_device_list, StreamDeck, StreamDeckInput};
+use elgato_streamdeck::{list_devices, refresh_device_list, StreamDeck, StreamDeckInput};
 use protocol::InputTrigger;
 use tauri::Manager;
 
+use super::hidapi::SharedApi;
 use crate::input::{self, InputState};
 
 const RESCAN: Duration = Duration::from_secs(3);
@@ -15,27 +16,15 @@ pub fn pressed(previous: &[bool], current: &[bool]) -> Vec<u8> {
     current.iter().enumerate().filter(|&(i, &down)| down && !previous.get(i).copied().unwrap_or(false)).map(|(i, _)| i as u8).collect()
 }
 
-pub fn start(app: tauri::AppHandle) -> anyhow::Result<()> {
-    std::thread::Builder::new().name("stream-deck".into()).spawn(move || run(app))?;
+pub fn start(app: tauri::AppHandle, api: Arc<SharedApi>) -> anyhow::Result<()> {
+    std::thread::Builder::new().name("stream-deck".into()).spawn(move || run(app, api))?;
     Ok(())
 }
 
-fn run(app: tauri::AppHandle) {
+fn run(app: tauri::AppHandle, api: Arc<SharedApi>) {
     let connected: Arc<Mutex<HashMap<String, String>>> = Arc::default();
-    let mut api = None;
-    let mut warned = false;
     loop {
-        if api.is_none() {
-            match new_hidapi() {
-                Ok(new) => api = Some(new),
-                Err(e) if !warned => {
-                    warned = true;
-                    log::warn!("Stream Deck support is unavailable: {e}");
-                }
-                Err(_) => {}
-            }
-        }
-        if let Some(api) = api.as_mut() {
+        api.with(|api| {
             let _ = refresh_device_list(api);
             for (kind, serial) in list_devices(api) {
                 if connected.lock().map(|c| c.contains_key(&serial)).unwrap_or(true) {
@@ -63,7 +52,7 @@ fn run(app: tauri::AppHandle) {
                     Err(e) => log::warn!("Cannot open Stream Deck {serial}: {e}"),
                 }
             }
-        }
+        });
         let names: Vec<String> = connected.lock().map(|c| c.values().cloned().collect()).unwrap_or_default();
         app.state::<InputState>().set_devices(|devices| devices.stream_decks = names);
         std::thread::sleep(RESCAN);
