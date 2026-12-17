@@ -1,3 +1,4 @@
+mod credit;
 mod fit;
 mod geometry;
 mod lyrics;

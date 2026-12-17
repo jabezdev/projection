@@ -54,7 +54,7 @@ impl MainRenderer {
             self.logo.clear();
         }
         let slide = if scene.display == Display::Live {
-            SlideText { text: scene.text.clone(), parallel: scene.parallel.clone(), caption: scene.caption.clone() }
+            SlideText { text: scene.text.clone(), parallel: scene.parallel.clone(), caption: scene.caption.clone(), credit: scene.credit.clone() }
         } else {
             SlideText::default()
         };
@@ -136,6 +136,17 @@ impl MainRenderer {
             }
             if sliding {
                 list.set_clip(None);
+            }
+            let credits: Vec<(&str, Arc<Fitted>, f32)> = visible.iter().zip(&layouts).fold(Vec::new(), |mut acc, ((slide, ..), (laid, progress, _))| {
+                match acc.iter_mut().find(|(credit, ..)| *credit == slide.credit) {
+                    Some(entry) => entry.2 = entry.2.max(*progress),
+                    None if !slide.credit.is_empty() => acc.push((&slide.credit, laid.clone(), *progress)),
+                    None => {}
+                }
+                acc
+            });
+            for (_, laid, progress) in credits {
+                geometry.credit.draw(list, laid.credit.as_ref(), progress);
             }
         }
         self.layouts.retain(|slide, _| visible.iter().any(|(s, ..)| s == slide));

@@ -1,6 +1,8 @@
 mod bible_look;
+mod credit;
 
 pub use bible_look::default_bible_looks;
+pub use credit::{CreditConfig, CreditShow};
 
 use serde::{Deserialize, Serialize};
 
@@ -123,6 +125,8 @@ pub struct OutputConfig {
     pub looks: Vec<crate::model::Look>,
     pub default_look: String,
     #[serde(flatten)]
+    pub credit: CreditConfig,
+    #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
@@ -184,6 +188,7 @@ impl Default for OutputConfig {
             bible_looks: crate::default_bible_looks(),
             looks: crate::model::preset_looks(),
             default_look: crate::model::STANDARD_LOOK.into(),
+            credit: CreditConfig::default(),
             extra: serde_json::Map::new(),
         }
     }
@@ -221,7 +226,7 @@ impl OutputConfig {
         if self.font.trim().is_empty() || self.confidence_font.trim().is_empty() {
             return Err("Choose a font".into());
         }
-        Ok(())
+        self.credit.validate()
     }
 }
 

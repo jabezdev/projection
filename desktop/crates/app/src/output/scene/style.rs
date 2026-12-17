@@ -42,6 +42,9 @@ pub fn lyric_style(config: &OutputConfig) -> LyricStyle {
             .then(|| Stroke { color: css_color(&config.outline_color, [0.0, 0.0, 0.0, 1.0]), size: config.outline_width as f32 }),
         glow: (config.text_glow && config.glow_size > 0.0)
             .then(|| Stroke { color: opacity(css_color(&config.glow_color, [1.0; 4]), config.glow_opacity), size: config.glow_size as f32 }),
+        credit_size: config.credit.size as f32,
+        credit_opacity: (config.credit.opacity as f32 / 100.0).clamp(0.0, 1.0),
+        credit_top: config.credit.top,
     }
 }
 

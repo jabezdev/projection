@@ -43,6 +43,9 @@ pub struct LyricStyle {
     pub shadow: Option<Shadow>,
     pub outline: Option<Stroke>,
     pub glow: Option<Stroke>,
+    pub credit_size: f32,
+    pub credit_opacity: f32,
+    pub credit_top: bool,
 }
 
 impl Default for LyricStyle {
@@ -66,6 +69,9 @@ impl Default for LyricStyle {
             shadow: None,
             outline: None,
             glow: None,
+            credit_size: 1.7,
+            credit_opacity: 0.85,
+            credit_top: false,
         }
     }
 }

@@ -41,6 +41,7 @@ pub fn main_scene(config: &OutputConfig, program: &ProgramState, service: Option
         text: text(&program.active_text),
         parallel: text(&program.active_parallel),
         caption: text(&program.active_caption),
+        credit: text(&credit_line(config, program, item)),
         display: match program.display {
             DisplayMode::Live => Display::Live,
             DisplayMode::Clear => Display::Clear,
@@ -59,7 +60,7 @@ pub fn main_scene(config: &OutputConfig, program: &ProgramState, service: Option
 
 pub fn style_sample_scene(config: &OutputConfig) -> MainScene {
     let program = ProgramState { active_text: "Your love never fails\nYour mercy remains".into(), ..ProgramState::default() };
-    MainScene { logo: None, ..main_scene(config, &program, None, None, &[]) }
+    MainScene { logo: None, credit: sample_credit(config), ..main_scene(config, &program, None, None, &[]) }
 }
 
 fn phase(effect: Option<&protocol::model::CueEffect>) -> Option<PhaseEffect> {

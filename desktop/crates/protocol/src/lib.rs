@@ -11,7 +11,7 @@ mod program;
 pub mod sync;
 
 pub use input::{InputAction, InputBinding, InputBindings, InputTrigger, MidiMessage, INPUT_BINDINGS_VERSION};
-pub use output_config::{default_bible_looks, BackgroundFit, Easing, OutputConfig, TextAlign, TransitionDirection, TransitionKind, VerticalAlign, OUTPUT_CONFIG_VERSION, SHADER_PRESETS};
+pub use output_config::{default_bible_looks, BackgroundFit, CreditConfig, CreditShow, Easing, OutputConfig, TextAlign, TransitionDirection, TransitionKind, VerticalAlign, OUTPUT_CONFIG_VERSION, SHADER_PRESETS};
 pub use commands::*;
 pub use events::*;
 pub use feed::*;

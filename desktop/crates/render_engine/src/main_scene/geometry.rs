@@ -1,4 +1,5 @@
 use crate::paint::{Rect, TextEffects};
+use super::credit::CreditGeometry;
 use crate::scene::{LyricStyle, Vertical};
 use crate::text::TextStyle;
 
@@ -11,6 +12,7 @@ pub struct LyricGeometry {
     pub text_style: TextStyle,
     pub text_width: f32,
     pub effects: TextEffects,
+    pub credit: CreditGeometry,
 }
 
 impl LyricGeometry {
@@ -38,7 +40,8 @@ impl LyricGeometry {
             glow: style.glow.map(|g| (g.color, g.size * px)),
             outline: style.outline.map(|o| (o.color, o.size * px)),
         };
-        Self { area, border, padding_x, padding_y, text_style, text_width, effects }
+        let credit = CreditGeometry::new(style, &text_style, area, size);
+        Self { area, border, padding_x, padding_y, text_style, text_width, effects, credit }
     }
 
     pub fn text_box(&self, vertical: Vertical, text_height: f32) -> Rect {

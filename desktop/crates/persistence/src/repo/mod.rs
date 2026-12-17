@@ -6,6 +6,7 @@ pub use history::History;
 pub use demo::DemoBundle;
 pub use remote::Applied;
 pub use sync::DirtyRecord;
+pub use usage::{UsageRecord, UsageReport, UsageSong};
 
 mod history;
 mod demo;
@@ -18,6 +19,7 @@ mod songs;
 mod sync;
 mod templates;
 mod themes;
+mod usage;
 
 #[cfg(test)]
 mod tests;

@@ -14,12 +14,14 @@ pub struct SlideText {
     pub text: String,
     pub parallel: String,
     pub caption: String,
+    pub credit: String,
 }
 
 pub struct Fitted {
     pub text: Arc<TextLayout>,
     pub parallel: Option<Arc<TextLayout>>,
     pub caption: Option<Arc<TextLayout>>,
+    pub credit: Option<Arc<TextLayout>>,
     pub body_height: f32,
     pub height: f32,
     pub fits: bool,
@@ -66,10 +68,15 @@ fn measure(fonts: &Fonts, geometry: &LyricGeometry, caps: bool, slide: &SlideTex
     let body_height = text.height.max(parallel.as_ref().map_or(0.0, |p| p.height));
     let height = body_height + caption.as_ref().map_or(0.0, |c| geometry.caption_gap() + c.height);
     let fits = height <= geometry.room() + 0.5;
-    Fitted { text, parallel, caption, body_height, height, fits }
+    Fitted { text, parallel, caption, credit: None, body_height, height, fits }
 }
 
 pub fn fit(fonts: &Fonts, geometry: &LyricGeometry, caps: bool, slide: &SlideText) -> Fitted {
+    let credit = (!slide.credit.trim().is_empty()).then(|| Arc::new(layout(fonts, &slide.credit, &geometry.credit.style, Some(geometry.credit.width))));
+    Fitted { credit, ..fit_text(fonts, geometry, caps, slide) }
+}
+
+fn fit_text(fonts: &Fonts, geometry: &LyricGeometry, caps: bool, slide: &SlideText) -> Fitted {
     let full = measure(fonts, geometry, caps, slide, 1.0);
     if full.fits || slide.text.trim().is_empty() {
         return full;
@@ -104,7 +111,7 @@ pub fn fit(fonts: &Fonts, geometry: &LyricGeometry, caps: bool, slide: &SlideTex
 
 pub fn split_to_fit(fonts: &Fonts, style: &LyricStyle, size: (u32, u32), slide: &SlideText) -> Vec<SlideText> {
     let geometry = LyricGeometry::new(style, size);
-    let fits = |text: &str, parallel: &str| fit(fonts, &geometry, style.caps, &SlideText { text: text.into(), parallel: parallel.into(), caption: slide.caption.clone() }).fits;
+    let fits = |text: &str, parallel: &str| fit(fonts, &geometry, style.caps, &SlideText { text: text.into(), parallel: parallel.into(), caption: slide.caption.clone(), credit: String::new() }).fits;
     if fits(&slide.text, &slide.parallel) {
         return vec![slide.clone()];
     }
@@ -113,7 +120,7 @@ pub fn split_to_fit(fonts: &Fonts, style: &LyricStyle, size: (u32, u32), slide: 
     }
     let needed = pieces(&slide.text, &|t| fits(t, ""), 0).len().max(pieces(&slide.parallel, &|t| fits("", t), 0).len()).max(2);
     let (texts, parallels) = (split_even(&slide.text, needed), split_even(&slide.parallel, needed));
-    texts.into_iter().zip(parallels).map(|(text, parallel)| SlideText { text, parallel, caption: slide.caption.clone() }).collect()
+    texts.into_iter().zip(parallels).map(|(text, parallel)| SlideText { text, parallel, caption: slide.caption.clone(), credit: slide.credit.clone() }).collect()
 }
 
 fn pieces(text: &str, fits: &dyn Fn(&str) -> bool, depth: usize) -> Vec<String> {

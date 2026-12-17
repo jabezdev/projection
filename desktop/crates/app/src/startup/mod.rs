@@ -106,6 +106,7 @@ pub(crate) fn run(app: &mut tauri::App, channels: Channels) -> Result<(), Box<dy
 
     app.manage(AppState { engine: channels.engine.clone(), snapshot: channels.snapshot.clone(), db: db.clone() });
     let fitter = db.fitter.clone();
+    let usage_db = db.clone();
     let store = Storage::start(db, channels.events.clone())?;
     app.manage(store.clone());
 
@@ -114,6 +115,7 @@ pub(crate) fn run(app: &mut tauri::App, channels: Channels) -> Result<(), Box<dy
     event_bridge::forward_engine_events(app.handle().clone(), &channels);
     let media = outputs::start(app, &channels, &config, &dir)?;
     start_fitting(app, &fitter, &channels);
+    crate::usage::start(app.handle().clone(), usage_db, channels.snapshot.clone(), channels.shutting_down.clone())?;
     start_engine_thread(channels, media, store)?;
     crate::sync::start(app.handle(), dir.clone())?;
     crate::system::check::start_if_due(app.handle(), &dir);

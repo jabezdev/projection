@@ -98,7 +98,7 @@ impl Fitter {
             let at = |list: &[String], i: usize| list.get(i).cloned().unwrap_or_default();
             let mut fitted = (Vec::new(), Vec::new(), Vec::new());
             for (i, text) in steps.iter().enumerate() {
-                for part in self.split(look, SlideText { text: text.clone(), parallel: at(parallel, i), caption: at(captions, i) }) {
+                for part in self.split(look, SlideText { text: text.clone(), parallel: at(parallel, i), caption: at(captions, i), credit: String::new() }) {
                     fitted.0.push(part.text);
                     fitted.1.push(part.parallel);
                     fitted.2.push(part.caption);
