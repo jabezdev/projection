@@ -11,6 +11,10 @@ pub struct ConfidenceGroup {
     pub color: Rgba,
     pub lines: Vec<String>,
     pub media: bool,
+    pub chords: Vec<Vec<(u32, u32, String)>>,
+    pub line_languages: Vec<Vec<String>>,
+    pub note: String,
+    pub slide_notes: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -24,12 +28,15 @@ pub struct ConfidenceStyle {
     pub clock: bool,
     pub clock_24h: bool,
     pub tape: bool,
+    pub chords: bool,
+    pub notes: bool,
+    pub primary_only: bool,
     pub timer_warn_ms: i64,
 }
 
 impl Default for ConfidenceStyle {
     fn default() -> Self {
-        Self { font: "Geist".into(), line_height: 1.35, weight: 600, caps: false, focus: 0.35, titles: true, clock: true, clock_24h: true, tape: true, timer_warn_ms: 120_000 }
+        Self { font: "Geist".into(), line_height: 1.35, weight: 600, caps: false, focus: 0.35, titles: true, clock: true, clock_24h: true, tape: true, chords: true, notes: true, primary_only: false, timer_warn_ms: 120_000 }
     }
 }
 

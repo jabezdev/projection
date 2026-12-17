@@ -10,7 +10,7 @@ fn cue(id: &str, auto_out_ms: Option<u32>) -> LiveCue {
 
 fn staged() -> Harness {
     let mut h = setup();
-    h.items()[0].song = Some(LiveSong { song_id: "s".into(), version_id: "v1".into(), sections: Vec::new(), title: "Song".into(), credits: Default::default(), cues: vec![cue("holy", None), cue("amen", Some(2_000))], look: None });
+    h.items()[0].song = Some(LiveSong { song_id: "s".into(), version_id: "v1".into(), title: "Song".into(), cues: vec![cue("holy", None), cue("amen", Some(2_000))], ..Default::default() });
     h.load();
     let motion = MotionTemplate { id: "m".into(), name: "m".into(), duration_in: 0.5, duration_out: 0.5, ..MotionTemplate::default() };
     h.send(EngineCommand::SaveTheme { theme: Theme { id: "t".into(), name: "T".into(), motion: Some(motion) } });
@@ -107,7 +107,7 @@ fn an_automatic_cue_fires_when_its_slide_goes_live_and_stays_put_on_repeat() {
     let mut auto = cue("rise", None);
     auto.cue.timing.auto = true;
     auto.steps = vec![1];
-    h.items()[0].song = Some(LiveSong { song_id: "s".into(), version_id: "v1".into(), sections: Vec::new(), title: "Song".into(), credits: Default::default(), cues: vec![auto], look: None });
+    h.items()[0].song = Some(LiveSong { song_id: "s".into(), version_id: "v1".into(), title: "Song".into(), cues: vec![auto], ..Default::default() });
     h.load();
     let motion_template = MotionTemplate { id: "m".into(), name: "m".into(), duration_in: 0.5, duration_out: 0.5, ..MotionTemplate::default() };
     h.send(EngineCommand::SaveTheme { theme: Theme { id: "t".into(), name: "T".into(), motion: Some(motion_template) } });
@@ -126,7 +126,7 @@ fn an_effect_sets_the_intro_length_used_for_auto_out() {
     let mut h = setup();
     let mut timed = cue("amen", Some(1_000));
     timed.cue.timing.effects = Some(protocol::model::CueEffects { enter: Some(protocol::model::CueEffect { kind: "fade".into(), ms: 200 }), hold: None, out: None });
-    h.items()[0].song = Some(LiveSong { song_id: "s".into(), version_id: "v1".into(), sections: Vec::new(), title: "Song".into(), credits: Default::default(), cues: vec![timed], look: None });
+    h.items()[0].song = Some(LiveSong { song_id: "s".into(), version_id: "v1".into(), title: "Song".into(), cues: vec![timed], ..Default::default() });
     h.load();
     let motion_template = MotionTemplate { id: "m".into(), name: "m".into(), duration_in: 0.5, duration_out: 0.5, ..MotionTemplate::default() };
     h.send(EngineCommand::SaveTheme { theme: Theme { id: "t".into(), name: "T".into(), motion: Some(motion_template) } });

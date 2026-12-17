@@ -42,6 +42,7 @@ fn group(key: &str, code: &str, title: &str, color: &str, lines: &[&str]) -> Con
         color: css_color(color, [1.0; 4]),
         lines: lines.iter().map(|l| l.to_string()).collect(),
         media: !key.contains('-'),
+        ..Default::default()
     }
 }
 

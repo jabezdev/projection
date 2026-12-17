@@ -1,8 +1,7 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, OnceLock};
 
-use protocol::model::split_slides;
-use protocol::model::{ItemContent, SongLook};
+use protocol::model::{ChordMark, ItemContent, Section, SongLook};
 use protocol::{LiveService, OutputConfig, SessionItemKind};
 
 use crate::output::scene::lyric_style;
@@ -80,25 +79,113 @@ impl Fitter {
             .collect();
         for item in &mut live.items {
             let look = looks.get(&item.id).map(String::as_str);
-            let SessionItemKind::Text { steps, parallel, captions } = &mut item.kind else { continue };
+            let SessionItemKind::Text { steps, parallel, captions, line_languages } = &mut item.kind else { continue };
             if let Some(song) = item.song.as_mut() {
-                let look = song.look.clone();
-                let key = song_key(look.as_ref());
-                for section in &mut song.sections {
-                    let slides: Vec<String> = split_slides(&section.lyrics)
-                        .into_iter()
-                        .flat_map(|text| self.split_with(key.clone(), look.as_ref(), SlideText { text, ..Default::default() }))
-                        .map(|s| s.text)
-                        .collect();
-                    section.lyrics = slides.join("\n\n");
+                let song_look = song.look.clone();
+                let key = song_key(song_look.as_ref());
+                let mut new_steps = Vec::new();
+                let mut new_captions = Vec::new();
+                let mut new_langs = Vec::new();
+                let mut new_bgs = Vec::new();
+                let mut step_map: Vec<u32> = Vec::with_capacity(steps.len());
+                let mut old_step = 0usize;
+
+                if song.has_title_slide && !steps.is_empty() {
+                    step_map.push(0);
+                    new_steps.push(steps[0].clone());
+                    new_captions.push(captions.first().cloned().unwrap_or_default());
+                    new_langs.push(Vec::new());
+                    new_bgs.push(song.step_backgrounds.first().cloned().flatten());
+                    old_step = 1;
                 }
-                *steps = song.sections.iter().flat_map(|s| split_slides(&s.lyrics)).collect();
+
+                for section in &mut song.sections {
+                    let orig_slides = section.slides();
+                    let orig_langs = section.slide_line_languages();
+                    let orig_chords = section.effective_chords();
+                    let orig_notes = std::mem::take(&mut section.slide_notes);
+                    let mut out_slides = Vec::new();
+                    let mut out_chords: Vec<ChordMark> = Vec::new();
+                    let mut out_langs: Vec<String> = Vec::new();
+                    let mut out_notes: Vec<String> = Vec::new();
+
+                    for (slide_idx, text) in orig_slides.into_iter().enumerate() {
+                        let first_new = new_steps.len() as u32;
+                        step_map.push(first_new);
+                        let langs = orig_langs.get(slide_idx).cloned().unwrap_or_default();
+                        let bg = song.step_backgrounds.get(old_step).cloned().flatten();
+                        let parts = self.split_with(key.clone(), song_look.as_ref(), SlideText { text, line_languages: langs, ..Default::default() });
+                        let slide_chords: Vec<&ChordMark> = orig_chords.iter().filter(|c| c.slide as usize == slide_idx).collect();
+                        let mut line_offset = 0u32;
+                        for (part_idx, part) in parts.into_iter().enumerate() {
+                            let new_slide_idx = out_slides.len() as u32;
+                            let part_lines = part.text.lines().count() as u32;
+                            for mark in &slide_chords {
+                                if mark.line >= line_offset && mark.line < line_offset + part_lines {
+                                    out_chords.push(ChordMark {
+                                        slide: new_slide_idx,
+                                        line: mark.line - line_offset,
+                                        column: mark.column,
+                                        chord: mark.chord.clone(),
+                                    });
+                                }
+                            }
+                            line_offset += part_lines;
+                            out_slides.push(part.text.clone());
+                            let part_langs = if part.line_languages.is_empty() {
+                                vec![String::new(); part_lines as usize]
+                            } else {
+                                part.line_languages.clone()
+                            };
+                            out_langs.extend(part_langs);
+                            out_notes.push(if part_idx == 0 { orig_notes.get(slide_idx).cloned().unwrap_or_default() } else { String::new() });
+                            new_steps.push(part.text);
+                            new_captions.push(String::new());
+                            new_langs.push(part.line_languages);
+                            new_bgs.push(bg.clone());
+                        }
+                        old_step += 1;
+                    }
+                    while out_notes.last().is_some_and(|n| n.is_empty()) {
+                        out_notes.pop();
+                    }
+                    section.lyrics = out_slides.join("\n\n");
+                    section.chords = out_chords;
+                    section.line_languages = if out_langs.iter().all(|l| l.is_empty()) { Vec::new() } else { out_langs };
+                    section.slide_notes = out_notes;
+                }
+
+                if song.has_end_slide && old_step < steps.len() {
+                    step_map.push(new_steps.len() as u32);
+                    new_steps.push(steps[old_step].clone());
+                    new_captions.push(captions.get(old_step).cloned().unwrap_or_default());
+                    new_langs.push(Vec::new());
+                    new_bgs.push(song.step_backgrounds.get(old_step).cloned().flatten());
+                }
+
+                for timing in &mut song.step_timings {
+                    if let Some(&mapped) = step_map.get(timing.step as usize) {
+                        timing.step = mapped;
+                    }
+                }
+                for cue in &mut song.cues {
+                    for s in &mut cue.steps {
+                        if let Some(&mapped) = step_map.get(*s as usize) {
+                            *s = mapped;
+                        }
+                    }
+                }
+                *steps = new_steps;
+                *captions = if new_captions.iter().all(String::is_empty) { Vec::new() } else { new_captions };
+                *line_languages = if new_langs.iter().all(Vec::is_empty) { Vec::new() } else { new_langs };
+                song.step_backgrounds = if new_bgs.iter().all(Option::is_none) { Vec::new() } else { new_bgs };
+                let _: &[Section] = &song.sections;
                 continue;
             }
             let at = |list: &[String], i: usize| list.get(i).cloned().unwrap_or_default();
             let mut fitted = (Vec::new(), Vec::new(), Vec::new());
             for (i, text) in steps.iter().enumerate() {
-                for part in self.split(look, SlideText { text: text.clone(), parallel: at(parallel, i), caption: at(captions, i) }) {
+                for part in self.split(look, SlideText { text: text.clone(), parallel: at(parallel, i), caption: at(captions, i), line_languages: Vec::new() }) {
                     fitted.0.push(part.text);
                     fitted.1.push(part.parallel);
                     fitted.2.push(part.caption);

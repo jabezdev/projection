@@ -55,6 +55,7 @@ pub struct Engine {
     restore: Option<Cleared>,
     preset_from: Option<Cleared>,
     held_session: Option<SessionId>,
+    last_timed_ms: Option<u64>,
 }
 
 impl Default for Engine {
@@ -69,7 +70,7 @@ impl Engine {
     }
 
     pub fn with_session_seed(seed: SessionId) -> Self {
-        Self { state: EngineSnapshot::default(), song_background: None, next_session_id: seed, autoplay: true, restore: None, preset_from: None, held_session: None }
+        Self { state: EngineSnapshot::default(), song_background: None, next_session_id: seed, autoplay: true, restore: None, preset_from: None, held_session: None, last_timed_ms: None }
     }
 
     pub fn snapshot(&self) -> &EngineSnapshot {
@@ -99,10 +100,10 @@ impl Engine {
     }
 
     pub fn handle_report(&mut self, report: PlaybackReport, ports: &mut Ports) -> Vec<EngineEvent> {
-        self.observe(ports, |engine, ports, _| {
-            let state = &mut engine.state;
+        self.observe(ports, |engine, ports, errors| {
             let matches = |p: &&mut PlaybackState| report.session_id == p.session_id && report.generation == p.generation;
-            let Some(playback) = state.playback.as_mut().filter(matches).or_else(|| state.music.as_mut().filter(matches)) else { return false };
+            let is_music = engine.state.music.as_ref().is_some_and(|p| report.session_id == p.session_id && report.generation == p.generation);
+            let Some(playback) = engine.state.playback.as_mut().filter(matches).or_else(|| engine.state.music.as_mut().filter(matches)) else { return false };
             playback.phase = report.phase;
             playback.position_ms = report.position_ms;
             playback.position_at_ms = ports.now_ms;
@@ -110,6 +111,9 @@ impl Engine {
             playback.error = report.error;
             if report.phase == PlaybackPhase::Ended && !playback.looping {
                 playback.paused = true;
+            }
+            if is_music {
+                engine.follow_song_timings(ports, errors);
             }
             false
         })

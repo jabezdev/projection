@@ -12,6 +12,7 @@ mod media;
 mod layers;
 mod motion;
 mod music;
+mod song_features;
 mod stage;
 mod timing;
 

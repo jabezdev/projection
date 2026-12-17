@@ -58,6 +58,15 @@ pub fn media_plan(config: &OutputConfig, main: &MainScene, program: &ProgramStat
             }
         }
     }
+    if let Some(song) = current.and_then(|i| items[i].song.as_ref()) {
+        for path in song.step_backgrounds.iter().flatten().filter(|b| !b.starts_with(protocol::SHADER_PREFIX)) {
+            if is_video(path) {
+                add(&mut plan.prepared_ambient, path);
+            } else {
+                add(&mut plan.images, path);
+            }
+        }
+    }
     let cueable = |item: &&SessionItem| item.kind.is_cueable();
     let neighbors = match current {
         Some(i) => vec![items.iter().skip(i + 1).find(cueable), items.iter().take(i).rev().find(cueable)],

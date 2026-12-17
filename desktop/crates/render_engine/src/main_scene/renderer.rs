@@ -54,7 +54,12 @@ impl MainRenderer {
             self.logo.clear();
         }
         let slide = if scene.display == Display::Live {
-            SlideText { text: scene.text.clone(), parallel: scene.parallel.clone(), caption: scene.caption.clone() }
+            SlideText {
+                text: scene.text.clone(),
+                parallel: scene.parallel.clone(),
+                caption: scene.caption.clone(),
+                line_languages: scene.line_languages.clone(),
+            }
         } else {
             SlideText::default()
         };
@@ -125,7 +130,14 @@ impl MainRenderer {
                 let (dx, dy) = if sliding { slide_offset(&transition, *incoming, *progress, inner) } else { (0.0, 0.0) };
                 let opacity = if sliding { 1.0 } else { *progress };
                 let (color, effects) = (with_alpha(style.color, opacity), geometry.effects.with_alpha(opacity));
-                list.text_with_effects(&laid.text, x + dx, y + dy, color, effects);
+                if !laid.styled_lines.is_empty() {
+                    for line in &laid.styled_lines {
+                        let line_color = if line.secondary { with_alpha(style.color, opacity * 0.85) } else { color };
+                        list.text_with_effects(&line.layout, x + dx, y + dy + line.y, line_color, effects);
+                    }
+                } else {
+                    list.text_with_effects(&laid.text, x + dx, y + dy, color, effects);
+                }
                 if let Some(parallel) = &laid.parallel {
                     list.text_with_effects(parallel, x + dx + geometry.column_width() + geometry.column_gap(), y + dy, color, effects);
                 }

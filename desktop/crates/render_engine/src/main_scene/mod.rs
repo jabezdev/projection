@@ -5,6 +5,7 @@ mod media_stage;
 mod motion;
 mod renderer;
 
+pub(crate) use fit::has_secondary_languages;
 pub use fit::{split_to_fit, SlideText};
 pub use geometry::LyricGeometry;
 pub(crate) use media_stage::MediaStage;

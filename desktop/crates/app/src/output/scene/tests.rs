@@ -16,12 +16,12 @@ fn project(items: Vec<SessionItem>) -> LiveService {
 }
 
 fn section(id: &str, kind: SectionKind, lyrics: &str) -> Section {
-    Section { id: id.into(), kind, number: Some(1), name: None, color: None, lyrics: lyrics.into() }
+    Section { id: id.into(), kind, number: Some(1), lyrics: lyrics.into(), ..Default::default() }
 }
 
 fn song_item(id: i64) -> SessionItem {
     let verse = section("v", SectionKind::Verse, "one\n\ntwo");
-    let song = LiveSong { song_id: "s".into(), version_id: "v1".into(), sections: vec![verse.clone(), section("c", SectionKind::Chorus, "chorus"), verse], title: "Song".into(), credits: Default::default(), cues: Vec::new(), look: None };
+    let song = LiveSong { song_id: "s".into(), version_id: "v1".into(), sections: vec![verse.clone(), section("c", SectionKind::Chorus, "chorus"), verse], title: "Song".into(), ..Default::default() };
     SessionItem {
         id: id.to_string(),
         title: Some("Song".into()),
@@ -327,4 +327,51 @@ fn a_bible_passage_on_air_uses_its_look() {
     assert_eq!(on("a").style, lyric_style(&config.with_bible_look(Some("bible-clean-white"))));
     assert_eq!(on("b").style, lyric_style(&config));
     assert_ne!(on("a").style, on("b").style);
+}
+
+#[test]
+fn confidence_groups_include_title_end_chords_notes_and_media_plan_preloads_section_backgrounds() {
+    use protocol::model::ChordMark;
+    let mut v1 = section("v1", SectionKind::Verse, "Amazing grace\nSublime gracia");
+    v1.chords = vec![ChordMark { slide: 0, line: 0, column: 8, chord: "G".into() }];
+    v1.line_languages = vec!["en".into(), "es".into()];
+    v1.notes = Some("Acoustic".into());
+    v1.slide_notes = vec!["Softly".into()];
+    let song = LiveSong {
+        song_id: "s".into(),
+        version_id: "v1".into(),
+        sections: vec![v1],
+        title: "Amazing Grace".into(),
+        notes: Some("Capo 2".into()),
+        step_backgrounds: vec![None, Some("/media/verse.mp4".into()), None],
+        has_title_slide: true,
+        has_end_slide: true,
+        ..Default::default()
+    };
+    let item = SessionItem {
+        id: "1".into(),
+        title: Some("Amazing Grace".into()),
+        kind: SessionItemKind::Text {
+            steps: vec!["Amazing Grace".into(), "Amazing grace\nSublime gracia".into(), String::new()],
+            parallel: Vec::new(),
+            captions: Vec::new(),
+            line_languages: vec![Vec::new(), vec!["en".into(), "es".into()], Vec::new()],
+        },
+        song: Some(song),
+        background: None,
+    };
+    let live = project(vec![item]);
+    let groups = confidence_groups(Some(&live));
+    assert_eq!(groups.iter().map(|(_, start, g)| (*start, g.code.as_str())).collect::<Vec<_>>(), [(0, "TTL"), (1, "V1"), (2, "END")]);
+    assert_eq!(groups[0].2.note, "Capo 2");
+    assert_eq!(groups[1].2.note, "Acoustic");
+    assert_eq!(groups[1].2.slide_notes, ["Softly"]);
+    assert_eq!(groups[1].2.chords, vec![vec![(0, 8, "G".into())]]);
+    assert_eq!(groups[2].2.lines, ["(End of song)"]);
+
+    let program = ProgramState { active_item_id: Some("1".into()), active_step_index: Some(0), ..ProgramState::default() };
+    let config = OutputConfig::default();
+    let main = main_scene(&config, &program, Some(&live), None, &[]);
+    let plan = media_plan(&config, &main, &program, Some(&live), None);
+    assert!(plan.prepared_ambient.contains(&"/media/verse.mp4".to_string()));
 }

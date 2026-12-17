@@ -90,6 +90,9 @@ pub fn confidence_style(config: &OutputConfig) -> ConfidenceStyle {
         clock: config.confidence_clock,
         clock_24h: config.confidence_clock24h,
         tape: config.confidence_tape,
+        chords: config.confidence_chords,
+        notes: config.confidence_notes,
+        primary_only: config.confidence_primary_only,
         timer_warn_ms: (config.confidence_timer_warn.max(0.0) * 60_000.0) as i64,
     }
 }

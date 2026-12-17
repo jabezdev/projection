@@ -30,3 +30,5 @@ pub(super) const NEXT: &str = "#d2d9df";
 pub(super) const INK: &str = "#0a0c0f";
 pub(super) const WARN: &str = "#ff8a1f";
 pub(super) const OVER: &str = "#d7263d";
+pub(super) const CHORD: &str = "#f0c453";
+pub(super) const NOTE: &str = "#64c7d6";

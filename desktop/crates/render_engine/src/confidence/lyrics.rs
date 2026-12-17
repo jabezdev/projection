@@ -52,17 +52,31 @@ pub(super) fn draw_lyrics(list: &mut DrawList, laid: &Layout, m: &Metrics, scrol
         if !rect.intersects(&viewport) {
             continue;
         }
-        let color = match active_row {
+        let (color, chord_color, note_color) = match active_row {
             Some(a) if index == a => {
                 list.fill(rect, rgb(ACTIVE_FILL));
                 list.fill(Rect::new(rect.x, rect.y, m.marker(), rect.h), laid.sections[row.group].color);
-                rgb("#ffffff")
+                (rgb("#ffffff"), rgb(CHORD), rgb(NOTE))
             }
-            Some(a) if index == a + 1 => rgb(NEXT),
-            Some(a) if index < a => rgb(PAST),
-            _ => rgb(UPCOMING),
+            Some(a) if index == a + 1 => (rgb(NEXT), mix(rgb(CHORD), 0.78, rgb(BACKGROUND)), mix(rgb(NOTE), 0.78, rgb(BACKGROUND))),
+            Some(a) if index < a => (rgb(PAST), mix(rgb(CHORD), 0.3, rgb(BACKGROUND)), mix(rgb(NOTE), 0.3, rgb(BACKGROUND))),
+            _ => (rgb(UPCOMING), mix(rgb(CHORD), 0.55, rgb(BACKGROUND)), mix(rgb(NOTE), 0.55, rgb(BACKGROUND))),
         };
-        list.text(&row.text, m.text_x(), rect.y + m.row_pad(), color);
+        let base_y = rect.y + m.row_pad();
+        if let Some(note) = &row.note {
+            list.text(note, m.text_x(), base_y, note_color);
+        }
+        if !row.lines.is_empty() {
+            for chord in &row.chords {
+                list.text(&chord.text, (m.text_x() + chord.x).round(), base_y + chord.y, chord_color);
+            }
+            for row_line in &row.lines {
+                let line_color = if row_line.secondary { mix(color, 0.72, rgb(BACKGROUND)) } else { color };
+                list.text(&row_line.text, m.text_x(), base_y + row_line.y, line_color);
+            }
+        } else {
+            list.text(&row.text, m.text_x(), base_y + row.text_y, color);
+        }
     }
     list.set_clip(None);
 }

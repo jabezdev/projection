@@ -49,6 +49,7 @@ pub struct MainScene {
     pub text: String,
     pub parallel: String,
     pub caption: String,
+    pub line_languages: Vec<String>,
     pub display: Display,
     pub background: Option<MediaLayer>,
     pub logo: Option<MediaSource>,

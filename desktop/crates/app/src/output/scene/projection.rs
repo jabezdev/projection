@@ -41,6 +41,7 @@ pub fn main_scene(config: &OutputConfig, program: &ProgramState, service: Option
         text: text(&program.active_text),
         parallel: text(&program.active_parallel),
         caption: text(&program.active_caption),
+        line_languages: if cleared.slide { Vec::new() } else { program.active_line_languages.clone() },
         display: match program.display {
             DisplayMode::Live => Display::Live,
             DisplayMode::Clear => Display::Clear,

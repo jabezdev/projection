@@ -7,7 +7,21 @@ use super::*;
 impl Engine {
     pub(super) fn item_background(&self, item: &SessionItem) -> Option<Background> {
         match &item.kind {
-            SessionItemKind::Text { .. } | SessionItemKind::Audio { .. } | SessionItemKind::Capture { .. } | SessionItemKind::Section {} => self.song_background.clone(),
+            SessionItemKind::Text { .. } => {
+                if let Some(step) = self.state.program_state.active_step_index {
+                    if let Some(path) = item
+                        .song
+                        .as_ref()
+                        .and_then(|s| s.step_backgrounds.get(step as usize))
+                        .and_then(|bg| bg.as_deref())
+                        .filter(|p| !p.is_empty())
+                    {
+                        return Some(Background { kind: background_kind(path), path: path.to_string() });
+                    }
+                }
+                self.song_background.clone()
+            }
+            SessionItemKind::Audio { .. } | SessionItemKind::Capture { .. } | SessionItemKind::Section {} => self.song_background.clone(),
             SessionItemKind::Image { path, .. } => Some(Background { kind: BackgroundKind::Image, path: path.clone() }),
             SessionItemKind::Video { path, .. } => Some(Background { kind: BackgroundKind::Video, path: path.clone() }),
             SessionItemKind::Presentation { path, slides, .. } => {

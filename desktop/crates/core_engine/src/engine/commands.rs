@@ -37,6 +37,7 @@ impl Engine {
                 program.active_text = text;
                 program.active_parallel.clear();
                 program.active_caption.clear();
+                program.active_line_languages.clear();
             }
             EngineCommand::SetStageMessage { text } => program.stage.message = text.trim().to_string(),
             EngineCommand::StageTimer { action } => program.stage.timer = stage_timer(program.stage.timer, action, ports.now_ms),

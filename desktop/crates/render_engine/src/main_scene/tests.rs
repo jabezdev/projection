@@ -54,9 +54,29 @@ fn short_slides_keep_their_size_and_long_ones_shrink_before_splitting() {
 fn a_long_verse_splits_at_a_sentence_and_keeps_its_caption() {
     let style = LyricStyle { font: "sans-serif".into(), ..LyricStyle::default() };
     let verse = "And the LORD God formed man of the dust of the ground, and breathed into his nostrils the breath of life. And man became a living soul, and the LORD God planted a garden eastward in Eden; and there he put the man whom he had formed, and out of the ground made the LORD God to grow every tree that is pleasant to the sight, and good for food.";
-    let parts = split_to_fit(&fonts(), &style, (1920, 1080), &SlideText { text: verse.into(), parallel: String::new(), caption: "Genesis 2:7 (KJV)".into() });
+    let parts = split_to_fit(&fonts(), &style, (1920, 1080), &SlideText { text: verse.into(), parallel: String::new(), caption: "Genesis 2:7 (KJV)".into(), line_languages: Vec::new() });
     assert!(parts.len() >= 2, "{parts:?}");
     assert!(parts.iter().all(|p| p.caption == "Genesis 2:7 (KJV)"));
-    let two = split_to_fit(&fonts(), &style, (1920, 1080), &SlideText { text: verse.into(), parallel: verse.into(), caption: String::new() });
+    let two = split_to_fit(&fonts(), &style, (1920, 1080), &SlideText { text: verse.into(), parallel: verse.into(), caption: String::new(), line_languages: Vec::new() });
     assert!(two.len() >= 2 && two.iter().all(|p| !p.parallel.is_empty()));
+}
+
+#[test]
+fn multilingual_slides_style_secondary_lines_and_keep_languages_when_split() {
+    let style = LyricStyle { font: "sans-serif".into(), ..LyricStyle::default() };
+    let g = LyricGeometry::new(&style, (1920, 1080));
+    let bilingual = SlideText {
+        text: "Amazing grace\nSublime gracia".into(),
+        line_languages: vec!["en".into(), "es".into()],
+        ..Default::default()
+    };
+    let fitted = fit::fit(&fonts(), &g, false, &bilingual);
+    assert_eq!(fitted.styled_lines.len(), 2);
+    assert!(!fitted.styled_lines[0].secondary && fitted.styled_lines[1].secondary);
+
+    let tall_text = (0..14).map(|i| if i % 2 == 0 { format!("English line {i}") } else { format!("Linea espanola {i}") }).collect::<Vec<_>>().join("\n");
+    let tall_langs: Vec<String> = (0..14).map(|i| if i % 2 == 0 { "en".into() } else { "es".into() }).collect();
+    let split = split_to_fit(&fonts(), &style, (1920, 1080), &SlideText { text: tall_text, line_languages: tall_langs, ..Default::default() });
+    assert!(split.len() >= 2);
+    assert_eq!(split.iter().map(|p| p.line_languages.len()).sum::<usize>(), 14);
 }
