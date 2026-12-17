@@ -91,8 +91,16 @@ impl MediaTextures {
     }
 }
 
+fn load_qr(gpu: &Gpu, data: &str) -> anyhow::Result<(Arc<GpuTexture>, (u32, u32))> {
+    let (rgba, side) = crate::qr::pixels(data).ok_or_else(|| anyhow::anyhow!("that text does not fit in a QR code"))?;
+    Ok((upload(gpu, &rgba, side, side), (side, side)))
+}
+
 fn load_image(gpu: &Gpu, path: &str) -> anyhow::Result<(Arc<GpuTexture>, (u32, u32))> {
     use image::ImageDecoder;
+    if let Some(data) = path.strip_prefix(crate::qr::PREFIX) {
+        return load_qr(gpu, data);
+    }
     let mut decoder = image::ImageReader::open(path)?.with_guessed_format()?.into_decoder()?;
     let orientation = decoder.orientation()?;
     let mut decoded = image::DynamicImage::from_decoder(decoder)?;
@@ -103,6 +111,10 @@ fn load_image(gpu: &Gpu, path: &str) -> anyhow::Result<(Arc<GpuTexture>, (u32, u
     }
     let rgba = decoded.to_rgba8();
     let (width, height) = rgba.dimensions();
+    Ok((upload(gpu, &rgba, width, height), (width, height)))
+}
+
+fn upload(gpu: &Gpu, rgba: &[u8], width: u32, height: u32) -> Arc<GpuTexture> {
     let texture = gpu.device.create_texture(&wgpu::TextureDescriptor {
         label: Some("Image"),
         size: wgpu::Extent3d { width, height, depth_or_array_layers: 1 },
@@ -115,11 +127,11 @@ fn load_image(gpu: &Gpu, path: &str) -> anyhow::Result<(Arc<GpuTexture>, (u32, u
     });
     gpu.queue.write_texture(
         wgpu::TexelCopyTextureInfo { texture: &texture, mip_level: 0, origin: wgpu::Origin3d::ZERO, aspect: wgpu::TextureAspect::All },
-        &rgba,
+        rgba,
         wgpu::TexelCopyBufferLayout { offset: 0, bytes_per_row: Some(width * 4), rows_per_image: Some(height) },
         wgpu::Extent3d { width, height, depth_or_array_layers: 1 },
     );
     gpu.queue.submit(None);
     let view = texture.create_view(&wgpu::TextureViewDescriptor::default());
-    Ok((Arc::new(GpuTexture { id: GpuTexture::next_id(), view, owner: Some(texture) }), (width, height)))
+    Arc::new(GpuTexture { id: GpuTexture::next_id(), view, owner: Some(texture) })
 }

@@ -59,7 +59,7 @@ impl MainRenderer {
             SlideText::default()
         };
         self.lyrics.set(&slide, now, fade, scene.transition);
-        self.motion.set(scene.motion.iter().chain(&scene.layered).cloned().collect());
+        self.motion.set(scene.motion.iter().chain(&scene.layered).cloned().collect(), media);
         self.scene = scene;
     }
 

@@ -6,7 +6,10 @@ mod text_cache;
 mod timing;
 
 use std::cell::RefCell;
+use std::collections::HashMap;
+use std::sync::Arc;
 
+use crate::media::{ImageSlot, MediaTextures};
 use crate::compositor::{CompositeParams, Compositor};
 use crate::paint::{DrawList, Painter};
 use crate::scene::{Activity, MotionSceneInput};
@@ -54,11 +57,13 @@ pub struct MotionContext<'a> {
 pub struct MotionStage {
     inputs: Vec<MotionSceneInput>,
     texts: RefCell<TextCache>,
+    images: HashMap<String, Arc<ImageSlot>>,
     gears: Option<Gears>,
 }
 
 impl MotionStage {
-    pub fn set(&mut self, inputs: Vec<MotionSceneInput>) {
+    pub fn set(&mut self, inputs: Vec<MotionSceneInput>, media: &MediaTextures) {
+        self.images = inputs.iter().flat_map(|i| i.image_sources()).map(|src| (src.to_string(), media.image(src))).collect();
         self.inputs = inputs;
     }
 
@@ -67,7 +72,9 @@ impl MotionStage {
     }
 
     pub fn activity(&self, now_ms: i64) -> Activity {
-        timing::activity(&self.inputs, now_ms)
+        let loading = self.images.values().any(|slot| slot.ready().is_none() && !slot.failed());
+        let own = timing::activity(&self.inputs, now_ms);
+        Activity { redraw: own.redraw || loading, settled: own.settled && !loading, loading, ..own }
     }
 
     pub fn paint(&mut self, ctx: MotionContext) {
@@ -102,7 +109,7 @@ impl MotionStage {
         let stage = gears.compositor.layer_target(encoder);
         let hidden = layers::hidden_mattes(&frame);
         let mut pending = DrawList::new();
-        let mut draw = Draw { gpu, painter, fonts, shapes: &mut gears.shapes, texts: &self.texts, scale };
+        let mut draw = Draw { gpu, painter, fonts, shapes: &mut gears.shapes, texts: &self.texts, images: &self.images, scale };
         for (index, layer) in frame.layers.iter().enumerate() {
             if hidden[index] || layer.opacity <= 0.0 {
                 continue;

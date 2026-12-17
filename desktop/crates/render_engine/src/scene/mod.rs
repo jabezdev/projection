@@ -83,6 +83,15 @@ pub struct MotionSceneInput {
     pub effects: PhaseEffects,
 }
 
+impl MotionSceneInput {
+    pub fn image_sources(&self) -> impl Iterator<Item = &str> {
+        self.template.layers.iter().filter(|l| !l.hidden).filter_map(|l| match &l.kind {
+            motion::LayerKind::Image { src, .. } if !src.is_empty() => Some(src.as_str()),
+            _ => None,
+        })
+    }
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub enum Scene {
     Main(MainScene),

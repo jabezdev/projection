@@ -15,6 +15,7 @@ mod monitor;
 mod output;
 mod paint;
 mod preview;
+mod qr;
 pub mod profile;
 pub mod scene;
 pub mod shapes;

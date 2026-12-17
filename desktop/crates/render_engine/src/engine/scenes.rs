@@ -137,6 +137,7 @@ pub(super) fn scene_sources(scene: &Scene) -> Vec<MediaSource> {
             .iter()
             .map(|layer| layer.source.clone())
             .chain(main.logo.clone().filter(|_| main.display == Display::Logo))
+            .chain(main.motion.iter().chain(&main.layered).flat_map(|m| m.image_sources()).map(|src| MediaSource::Image(src.to_string())))
             .collect(),
         Scene::Confidence(confidence) => confidence.media.iter().map(|layer| layer.source.clone()).collect(),
     }

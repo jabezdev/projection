@@ -4756,6 +4756,8 @@ dependencies = [
  "lyon",
  "motion",
  "pollster",
+ "protocol",
+ "qrcode",
  "wgpu",
 ]
 
