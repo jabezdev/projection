@@ -1,5 +1,6 @@
 pub mod bibles;
 pub mod fit;
+pub mod slideshow;
 pub mod storage;
 pub mod watch;
 

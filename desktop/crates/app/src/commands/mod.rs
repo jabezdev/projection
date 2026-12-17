@@ -6,6 +6,7 @@ use crate::system::updates;
 mod missing_media;
 mod pdf;
 mod services;
+mod slideshow;
 mod songs;
 mod templates;
 mod themes;
@@ -20,6 +21,7 @@ pub use media_jobs::*;
 pub use missing_media::*;
 pub use pdf::*;
 pub use services::*;
+pub use slideshow::*;
 pub use songs::*;
 pub use templates::*;
 pub use themes::*;
@@ -148,6 +150,7 @@ pub fn handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static 
         media_job_status,
         cancel_media_job,
         rotate_image,
+        choose_presentation_folder,
         list_media,
         create_media,
         choose_media_file
