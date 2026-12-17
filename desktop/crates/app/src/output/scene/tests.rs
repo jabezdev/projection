@@ -361,7 +361,7 @@ fn confidence_groups_include_title_end_chords_notes_and_media_plan_preloads_sect
         background: None,
     };
     let live = project(vec![item]);
-    let groups = confidence_groups(Some(&live));
+    let groups = confidence_groups(Some(&live), Default::default());
     assert_eq!(groups.iter().map(|(_, start, g)| (*start, g.code.as_str())).collect::<Vec<_>>(), [(0, "TTL"), (1, "V1"), (2, "END")]);
     assert_eq!(groups[0].2.note, "Capo 2");
     assert_eq!(groups[1].2.note, "Acoustic");
@@ -374,4 +374,35 @@ fn confidence_groups_include_title_end_chords_notes_and_media_plan_preloads_sect
     let main = main_scene(&config, &program, Some(&live), None, &[]);
     let plan = media_plan(&config, &main, &program, Some(&live), None);
     assert!(plan.prepared_ambient.contains(&"/media/verse.mp4".to_string()));
+}
+
+#[test]
+fn confidence_chords_follow_the_service_key_capo_and_style() {
+    use protocol::model::{ChordMark, ChordStyle, SongMusic};
+    let mut v1 = section("v1", SectionKind::Verse, "Amazing grace how sweet");
+    v1.chords = vec![
+        ChordMark { slide: 0, line: 0, column: 0, chord: "G".into() },
+        ChordMark { slide: 0, line: 0, column: 8, chord: "Em".into() },
+    ];
+    let song = LiveSong {
+        song_id: "s".into(),
+        version_id: "v1".into(),
+        sections: vec![v1],
+        key: Some("A".into()),
+        source_key: Some("G".into()),
+        music: Some(SongMusic { capo: Some(2), ..Default::default() }),
+        ..Default::default()
+    };
+    let item = SessionItem {
+        id: "1".into(),
+        title: None,
+        kind: SessionItemKind::Text { steps: vec!["Amazing grace how sweet".into()], parallel: Vec::new(), captions: Vec::new(), line_languages: Vec::new() },
+        song: Some(song),
+        background: None,
+    };
+    let live = project(vec![item]);
+    let chords = |style| confidence_groups(Some(&live), style)[0].2.chords[0].iter().map(|c| c.2.clone()).collect::<Vec<_>>();
+    assert_eq!(chords(ChordStyle::Letters), ["A", "F#m"]);
+    assert_eq!(chords(ChordStyle::Shapes), ["G", "Em"]);
+    assert_eq!(chords(ChordStyle::Nashville), ["1", "6m"]);
 }

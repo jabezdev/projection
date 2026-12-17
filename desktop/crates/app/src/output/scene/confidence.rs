@@ -1,3 +1,4 @@
+use protocol::model::{first_chord_of, ChordPlan, ChordStyle};
 use protocol::{
     DisplayMode, LiveService, OutputConfig, PlaybackState, ProgramState, SessionItemKind,
 };
@@ -38,7 +39,7 @@ pub fn confidence_sample_scene(config: &OutputConfig) -> ConfidenceScene {
     }
 }
 
-pub fn confidence_groups(service: Option<&LiveService>) -> Vec<(String, usize, ConfidenceGroup)> {
+pub fn confidence_groups(service: Option<&LiveService>, style: ChordStyle) -> Vec<(String, usize, ConfidenceGroup)> {
     let mut groups = Vec::new();
     for item in service.map(|s| s.items.as_slice()).unwrap_or_default() {
         let title = item.title.clone().filter(|t| !t.is_empty());
@@ -71,6 +72,7 @@ pub fn confidence_groups(service: Option<&LiveService>) -> Vec<(String, usize, C
             continue;
         };
         let mut first_step = 0;
+        let plan = song_chord_plan(song, style);
         let song_note = song.notes.as_deref().map(str::trim).filter(|n| !n.is_empty());
         if song.has_title_slide {
             let line = steps.first().cloned().unwrap_or_else(|| song.title.clone());
@@ -89,7 +91,7 @@ pub fn confidence_groups(service: Option<&LiveService>) -> Vec<(String, usize, C
         for (occurrence, section) in song.sections.iter().enumerate() {
             let lines = section.slides();
             let chords: Vec<Vec<(u32, u32, String)>> = (0..lines.len())
-                .map(|i| section.slide_chords(i).into_iter().map(|c| (c.line, c.column, c.chord)).collect())
+                .map(|i| section.slide_chords(i).into_iter().map(|c| (c.line, c.column, plan.apply(&c.chord))).collect())
                 .collect();
             let line_languages = section.slide_line_languages();
             let mut note = section.notes.as_deref().map(str::trim).unwrap_or("").to_string();
@@ -137,7 +139,7 @@ pub fn confidence_groups(service: Option<&LiveService>) -> Vec<(String, usize, C
 }
 
 pub fn confidence_scene(config: &OutputConfig, program: &ProgramState, service: Option<&LiveService>, playback: Option<&PlaybackState>) -> ConfidenceScene {
-    let groups = confidence_groups(service);
+    let groups = confidence_groups(service, config.confidence_chord_style);
     let step = program.active_step_index.unwrap_or(0) as usize;
     let active = program.active_item_id.as_ref().and_then(|id| {
         groups
@@ -175,4 +177,10 @@ pub fn stage_overlay(program: &ProgramState) -> StageOverlay {
         message: stage.message.clone(),
         timer: stage.timer.map(|t| StageClock { remaining_ms: t.remaining_ms, ends_at_ms: t.running_since_ms.map(|since| since + t.remaining_ms) }),
     }
+}
+
+fn song_chord_plan(song: &protocol::LiveSong, style: ChordStyle) -> ChordPlan {
+    let marks: Vec<String> = song.sections.iter().flat_map(|s| s.effective_chords()).map(|c| c.chord).collect();
+    let capo = song.music.as_ref().and_then(|m| m.capo).unwrap_or(0);
+    ChordPlan::new(style, song.source_key.as_deref(), song.key.as_deref(), capo, first_chord_of(marks.iter().map(String::as_str)))
 }

@@ -12,6 +12,7 @@ mod demo;
 mod media;
 mod remote;
 mod resolve;
+mod song_keys;
 mod schema;
 mod services;
 mod songs;

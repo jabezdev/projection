@@ -2,7 +2,7 @@ use std::path::PathBuf;
 
 use motion::{Ease, Effect, FieldDef, Keyframe, Layer as MotionLayer, LayerKind, MotionTemplate, Prop, TextAlign};
 use protocol::model::{
-    Author, AuthorRole, Change, ChordMark, Credits, EmphasisCue, EndSlide, EndSlideKind, Entry, ItemContent, LyricTiming, MediaFile, MediaKind, NamedArrangement, Section, SectionKind, SectionPatch, Service, ServiceItem, ServiceTemplate, Song, SongAudio, SongItem, SongVersion, Theme, TitleSlide,
+    Author, AuthorRole, Change, ChordMark, Credits, EmphasisCue, EndSlide, EndSlideKind, Entry, ItemContent, LyricTiming, MediaFile, MediaKind, NamedArrangement, Section, SectionKind, SectionPatch, Service, ServiceItem, ServiceTemplate, Song, SongAudio, SongItem, SongMusic, SongVersion, Theme, TitleSlide,
 };
 use protocol::sync::{Conflict, Push, RecordKind, SyncState, SyncStatus};
 use protocol::{
@@ -72,7 +72,7 @@ fn song() -> Song {
         end_slide: Some(EndSlide { enabled: true, kind: EndSlideKind::Marker, text: Some("* * *".into()) }),
     };
     let credits = Credits { authors: vec![Author { name: "John Newton".into(), role: Some(AuthorRole::Words) }, Author { name: "Anon".into(), role: None }], copyright: Some("Public Domain".into()), ccli: Some("22025".into()), publisher: None, year: Some(1779) };
-    Song { id: "song1".into(), title: "Amazing Grace".into(), archived: false, credits, key: Some("G".into()), tags: vec!["hymn".into()], notes: Some("Capo 2".into()), languages: vec!["en".into(), "es".into()], current }
+    Song { id: "song1".into(), title: "Amazing Grace".into(), archived: false, credits, key: Some("G".into()), tags: vec!["hymn".into()], notes: Some("Capo 2".into()), languages: vec!["en".into(), "es".into()], music: Some(SongMusic { capo: Some(2), bpm: Some(72), meter: Some("3/4".into()) }), current }
 }
 
 fn service(options: VideoOptions) -> Service {
@@ -173,7 +173,7 @@ fn generated() -> String {
             "items",
             "SessionItem[]",
             [
-                SessionItem { song: Some(LiveSong { song_id: "song1".into(), version_id: "ver1".into(), sections: song().current.sections, title: song().title, credits: song().credits, cues: vec![LiveCue { cue: cue(), steps: vec![1] }], look: None, notes: Some("Capo 2".into()), languages: vec!["en".into(), "es".into()], audio: Some(LiveSongAudio { path: "/media/track.mp3".into(), autoplay: true, looping: false, volume: Some(85), follow_lyrics: true }), step_timings: vec![StepTiming { step: 0, at_ms: 5_000 }], step_backgrounds: vec![Some("/media/loop.mp4".into())], has_title_slide: true, has_end_slide: true }), ..item(1, SessionItemKind::text(vec!["Line one".into()])) },
+                SessionItem { song: Some(LiveSong { song_id: "song1".into(), version_id: "ver1".into(), sections: song().current.sections, title: song().title, credits: song().credits, cues: vec![LiveCue { cue: cue(), steps: vec![1] }], look: None, notes: Some("Capo 2".into()), languages: vec!["en".into(), "es".into()], key: Some("A".into()), source_key: Some("G".into()), music: Some(SongMusic { capo: Some(2), bpm: Some(72), meter: Some("3/4".into()) }), audio: Some(LiveSongAudio { path: "/media/track.mp3".into(), autoplay: true, looping: false, volume: Some(85), follow_lyrics: true }), step_timings: vec![StepTiming { step: 0, at_ms: 5_000 }], step_backgrounds: vec![Some("/media/loop.mp4".into())], has_title_slide: true, has_end_slide: true }), ..item(1, SessionItemKind::text(vec!["Line one".into()])) },
                 item(2, SessionItemKind::Image { path: "/media/a.png".into(), options: options.clone() }),
                 item(3, SessionItemKind::Video { path: "/media/b.mp4".into(), options: options.clone() }),
                 item(4, SessionItemKind::Audio { path: "/media/c.mp3".into(), options }),

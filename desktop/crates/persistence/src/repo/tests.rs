@@ -1,5 +1,5 @@
 use protocol::model::{
-    new_id, ChordMark, EndSlide, EndSlideKind, Entry, ItemContent, LyricTiming, MediaFile, MediaKind, NamedArrangement, Section, SectionKind, SectionPatch, Service, ServiceItem, Song, SongAudio, SongItem, SongVersion, TitleSlide,
+    new_id, ChordMark, EndSlide, EndSlideKind, Entry, ItemContent, LyricTiming, MediaFile, MediaKind, NamedArrangement, Section, SectionKind, SectionPatch, Service, ServiceItem, Song, SongAudio, SongItem, SongMusic, SongVersion, TitleSlide,
 };
 use protocol::{CaptureKind, CaptureOptions, CaptureSource, SessionItemKind};
 
@@ -239,4 +239,25 @@ fn song_additions_persist_and_resolve() {
     assert_eq!(live_song.step_backgrounds[1].as_deref(), Some("/media/stars.png"));
     assert_eq!(live_song.step_backgrounds[2], None);
     assert_eq!(live_song.step_timings.iter().map(|t| (t.step, t.at_ms)).collect::<Vec<_>>(), [(1, 5_000), (2, 15_000)]);
+}
+
+#[test]
+fn the_service_key_tempo_and_capo_reach_the_live_song() {
+    let repo = Repository::new(":memory:").unwrap();
+    let mut song = grace();
+    song.key = Some("G".into());
+    song.music = Some(SongMusic { capo: Some(2), bpm: Some(72), meter: Some("3/4".into()) });
+    repo.insert_song(&song, 1).unwrap();
+    assert_eq!(repo.song(&song.id).unwrap().unwrap().music, song.music);
+
+    let mut moved = song_item(&song);
+    let ItemContent::Song(content) = &mut moved.content else { panic!("song") };
+    content.key = Some("A".into());
+    let svc = service("Sunday", NOV_1, vec![song_item(&song), moved]);
+    let live = repo.resolve_service(&svc).unwrap();
+    let first = live.items[0].song.as_ref().unwrap();
+    assert_eq!((first.source_key.as_deref(), first.key.as_deref()), (Some("G"), Some("G")));
+    let second = live.items[1].song.as_ref().unwrap();
+    assert_eq!((second.source_key.as_deref(), second.key.as_deref()), (Some("G"), Some("A")));
+    assert_eq!(second.music, song.music);
 }

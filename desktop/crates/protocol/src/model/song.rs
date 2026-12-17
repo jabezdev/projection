@@ -3,7 +3,7 @@ use serde::{Deserialize, Serialize};
 use super::song_extras::is_false;
 use super::{
     expand_auto_chorus, ChordMark, Credits, EmphasisCue, EndSlide, LyricTiming, NamedArrangement,
-    SongAudio, SongLook, TitleSlide,
+    SongAudio, SongLook, SongMusic, TitleSlide,
 };
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Default)]
@@ -23,6 +23,8 @@ pub struct Song {
     pub notes: Option<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub languages: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub music: Option<SongMusic>,
     pub current: SongVersion,
 }
 

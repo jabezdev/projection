@@ -87,6 +87,7 @@ pub enum SongField {
     Tags,
     Notes,
     Languages,
+    Music,
     Background,
     Cues,
     Look,

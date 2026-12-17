@@ -20,6 +20,23 @@ pub struct SongAudio {
     pub follow_lyrics: bool,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Default)]
+#[serde(default, rename_all = "camelCase")]
+pub struct SongMusic {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub capo: Option<u8>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub bpm: Option<u16>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub meter: Option<String>,
+}
+
+impl SongMusic {
+    pub fn is_empty(&self) -> bool {
+        self.capo.is_none() && self.bpm.is_none() && self.meter.is_none()
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct LyricTiming {

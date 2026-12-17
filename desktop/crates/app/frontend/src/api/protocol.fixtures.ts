@@ -332,6 +332,13 @@ export const items = [
         "en",
         "es"
       ],
+      "key": "A",
+      "source_key": "G",
+      "music": {
+        "capo": 2,
+        "bpm": 72,
+        "meter": "3/4"
+      },
       "audio": {
         "path": "/media/track.mp3",
         "autoplay": true,
@@ -878,6 +885,11 @@ export const song = {
     "en",
     "es"
   ],
+  "music": {
+    "capo": 2,
+    "bpm": 72,
+    "meter": "3/4"
+  },
   "current": {
     "id": "ver1",
     "number": 1,
@@ -1369,6 +1381,7 @@ export const outputConfig = {
   "confidenceClock24h": true,
   "confidenceTape": true,
   "confidenceChords": true,
+  "confidenceChordStyle": "letters",
   "confidenceNotes": true,
   "confidencePrimaryOnly": false,
   "confidenceTimerWarn": 2.0,

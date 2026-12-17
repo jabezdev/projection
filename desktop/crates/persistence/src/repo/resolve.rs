@@ -2,6 +2,7 @@ use anyhow::Result;
 use protocol::model::{credits_caption, EndSlideKind, ItemContent, MediaKind, Service, ServiceItem};
 use protocol::{LiveCue, LiveService, LiveSong, LiveSongAudio, SessionItem, SessionItemKind, StepTiming, SHADER_PREFIX};
 
+use super::song_keys::song_keys;
 use super::Repository;
 
 impl Repository {
@@ -36,9 +37,10 @@ impl Repository {
                         let has_end_slide = version.end_slide.as_ref().is_some_and(|e| e.enabled);
                         let cues = LiveCue::place_offset(song_item.cues(&version), &sourced, u32::from(has_title_slide));
                         let sections: Vec<_> = sourced.into_iter().map(|(_, section)| section).collect();
-                        let (title, credits, notes, languages) = library
-                            .map(|s| (s.title, s.credits, s.notes, s.languages))
+                        let (title, credits, notes, languages, library_key, music) = library
+                            .map(|s| (s.title, s.credits, s.notes, s.languages, s.key, s.music))
                             .unwrap_or_default();
+                        let keys = song_keys(library_key.as_deref(), song_item.key.as_deref(), &sections);
                         let display_title = item.title.clone().filter(|t| !t.trim().is_empty()).unwrap_or_else(|| title.clone());
                         let mut steps = Vec::new();
                         let mut captions = Vec::new();
@@ -117,6 +119,9 @@ impl Repository {
                             look: version.look.clone(),
                             notes,
                             languages,
+                            key: keys.play,
+                            source_key: keys.source,
+                            music: music.filter(|m| !m.is_empty()),
                             audio,
                             step_timings,
                             step_backgrounds,

@@ -5,7 +5,7 @@ use super::service::read;
 use super::{SongField, SongOp};
 use crate::model::Song;
 
-const FIELDS: [SongField; 17] = [
+const FIELDS: [SongField; 18] = [
     SongField::Title,
     SongField::Archived,
     SongField::Credits,
@@ -13,6 +13,7 @@ const FIELDS: [SongField; 17] = [
     SongField::Tags,
     SongField::Notes,
     SongField::Languages,
+    SongField::Music,
     SongField::Background,
     SongField::Cues,
     SongField::Look,
@@ -122,6 +123,7 @@ fn get(song: &Song, field: SongField) -> Value {
         SongField::Tags => json!(song.tags),
         SongField::Notes => json!(song.notes),
         SongField::Languages => json!(song.languages),
+        SongField::Music => json!(song.music),
         SongField::Background => json!(song.current.background),
         SongField::Arrangement => json!(song.current.arrangement),
         SongField::Cues => json!(song.current.cues),
@@ -144,6 +146,7 @@ fn set(song: &mut Song, field: SongField, value: &Value) -> bool {
         SongField::Tags => read(value).map(|v| song.tags = v).is_some(),
         SongField::Notes => read(value).map(|v| song.notes = v).is_some(),
         SongField::Languages => read(value).map(|v| song.languages = v).is_some(),
+        SongField::Music => read(value).map(|v| song.music = v).is_some(),
         SongField::Background => read(value).map(|v| song.current.background = v).is_some(),
         SongField::Arrangement => read(value).map(|v| song.current.arrangement = v).is_some(),
         SongField::Cues => read(value).map(|v| song.current.cues = v).is_some(),

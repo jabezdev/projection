@@ -4,6 +4,7 @@ import { invoke, isTauri, listen } from '../api/tauri';
 export type TransitionKind = 'fade' | 'cut' | 'slide';
 export type Easing = 'linear' | 'ease' | 'ease_in' | 'ease_out' | 'ease_in_out';
 export type TransitionDirection = 'left' | 'right' | 'up' | 'down';
+export type ChordStyle = 'letters' | 'shapes' | 'nashville';
 export type Look = { id: string; name: string; changes: Record<string, string> };
 export type OutputConfig = {
   version?: number;
@@ -19,7 +20,7 @@ export type OutputConfig = {
   shaderColorA: string; shaderColorB: string; shaderSpeed: number; shaderAnimate: boolean;
   confidenceSize: number; confidenceFont: string; confidenceLineHeight: number; confidenceWeight: number; confidenceCaps: boolean;
   confidenceFocus: number; confidenceTitles: boolean;
-  confidenceClock: boolean; confidenceClock24h: boolean; confidenceTape: boolean; confidenceChords: boolean; confidenceNotes: boolean; confidencePrimaryOnly: boolean; confidenceTimerWarn: number; confidenceTransition: number;
+  confidenceClock: boolean; confidenceClock24h: boolean; confidenceTape: boolean; confidenceChords: boolean; confidenceChordStyle: ChordStyle; confidenceNotes: boolean; confidencePrimaryOnly: boolean; confidenceTimerWarn: number; confidenceTransition: number;
   logoPath: string;
   bibleLooks: Look[];
   looks: Look[];
@@ -35,7 +36,7 @@ export const defaultOutputConfig: OutputConfig = {
   shaderColorA: '#14213d', shaderColorB: '#47c6bd', shaderSpeed: 1, shaderAnimate: true,
   confidenceSize: 4, confidenceFont: 'Geist', confidenceLineHeight: 1.35, confidenceWeight: 600, confidenceCaps: false,
   confidenceFocus: 35, confidenceTitles: true,
-  confidenceClock: true, confidenceClock24h: true, confidenceTape: true, confidenceChords: true, confidenceNotes: true, confidencePrimaryOnly: false, confidenceTimerWarn: 2, confidenceTransition: 250,
+  confidenceClock: true, confidenceClock24h: true, confidenceTape: true, confidenceChords: true, confidenceChordStyle: 'letters', confidenceNotes: true, confidencePrimaryOnly: false, confidenceTimerWarn: 2, confidenceTransition: 250,
   logoPath: '',
   bibleLooks: [
     { id: 'bible-lower-third', name: 'Lower third', changes: { vertical: 'bottom', align: 'left', size: '3.6', weight: '600', marginX: '6', marginY: '6', lineHeight: '1.3', boxColor: '#000000', boxOpacity: '70' } },

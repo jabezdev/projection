@@ -66,6 +66,7 @@ fn song(ops: &[SongOp]) -> String {
             SongField::Tags => "Edit tags",
             SongField::Notes => "Edit song notes",
             SongField::Languages => "Edit languages",
+            SongField::Music => "Edit tempo and capo",
             SongField::Background => "Change background",
             SongField::Arrangement | SongField::Arrangements | SongField::AutoChorus => "Change arrangement",
             SongField::Cues => "Edit graphics",

@@ -1,6 +1,6 @@
 use anyhow::{anyhow, Context, Result};
 use protocol::model::{
-    new_id, EmphasisCue, EndSlide, LyricTiming, NamedArrangement, Section, Song, SongAudio, SongLook, SongVersion, TitleSlide,
+    new_id, EmphasisCue, EndSlide, LyricTiming, NamedArrangement, Section, Song, SongAudio, SongLook, SongMusic, SongVersion, TitleSlide,
 };
 use rusqlite::{params, OptionalExtension};
 use serde::{Deserialize, Serialize};
@@ -45,6 +45,8 @@ struct SongMeta {
     notes: Option<String>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     languages: Vec<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    music: Option<SongMusic>,
 }
 
 impl Repository {
@@ -57,11 +59,11 @@ impl Repository {
 
     pub(super) fn write_song_meta(&self, song: &Song) -> Result<()> {
         self.song_meta_table()?;
-        if song.notes.is_none() && song.languages.is_empty() {
+        if song.notes.is_none() && song.languages.is_empty() && song.music.is_none() {
             self.conn.execute("DELETE FROM song_meta WHERE song_id = ?1", params![song.id])?;
             return Ok(());
         }
-        let body = serde_json::to_string(&SongMeta { notes: song.notes.clone(), languages: song.languages.clone() })?;
+        let body = serde_json::to_string(&SongMeta { notes: song.notes.clone(), languages: song.languages.clone(), music: song.music.clone() })?;
         self.conn
             .execute(
                 "INSERT INTO song_meta(song_id, body) VALUES (?1, ?2) ON CONFLICT(song_id) DO UPDATE SET body = ?2",
@@ -187,6 +189,7 @@ impl Repository {
             tags: serde_json::from_str(&tags)?,
             notes: meta.notes,
             languages: meta.languages,
+            music: meta.music,
             current,
         }))
     }

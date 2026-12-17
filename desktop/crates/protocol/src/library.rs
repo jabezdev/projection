@@ -59,6 +59,12 @@ pub struct LiveSong {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub languages: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub key: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source_key: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub music: Option<crate::model::SongMusic>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub audio: Option<LiveSongAudio>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub step_timings: Vec<StepTiming>,

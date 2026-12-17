@@ -117,7 +117,7 @@ fn named_arrangements_and_auto_chorus_resolve_repeats_as_references() {
 fn optional_song_fields_omit_when_empty_and_round_trip_when_set() {
     let minimal = Song { id: "s1".into(), title: "Grace".into(), current: version(), ..Default::default() };
     let json = serde_json::to_value(&minimal).unwrap();
-    for key in ["notes", "languages"] {
+    for key in ["notes", "languages", "music"] {
         assert!(json.get(key).is_none(), "unexpected {key}");
     }
     for key in ["audio", "timings", "arrangements", "autoChorus", "titleSlide", "endSlide"] {
