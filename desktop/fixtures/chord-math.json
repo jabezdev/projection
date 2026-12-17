@@ -1,0 +1,310 @@
+{
+  "transpose": [
+    {
+      "chord": "G",
+      "semitones": 2,
+      "flats": null,
+      "out": "A"
+    },
+    {
+      "chord": "Bb",
+      "semitones": 2,
+      "flats": null,
+      "out": "C"
+    },
+    {
+      "chord": "Bb",
+      "semitones": 1,
+      "flats": null,
+      "out": "B"
+    },
+    {
+      "chord": "F#m7",
+      "semitones": 1,
+      "flats": null,
+      "out": "Gm7"
+    },
+    {
+      "chord": "D/F#",
+      "semitones": 2,
+      "flats": null,
+      "out": "E/G#"
+    },
+    {
+      "chord": "A",
+      "semitones": 1,
+      "flats": true,
+      "out": "Bb"
+    },
+    {
+      "chord": "C",
+      "semitones": 1,
+      "flats": true,
+      "out": "Db"
+    },
+    {
+      "chord": "C",
+      "semitones": 1,
+      "flats": false,
+      "out": "C#"
+    },
+    {
+      "chord": "Cmaj7",
+      "semitones": 7,
+      "flats": null,
+      "out": "Gmaj7"
+    },
+    {
+      "chord": "G",
+      "semitones": -5,
+      "flats": null,
+      "out": "D"
+    },
+    {
+      "chord": "N.C.",
+      "semitones": 3,
+      "flats": null,
+      "out": "N.C."
+    },
+    {
+      "chord": "Dsus4",
+      "semitones": 12,
+      "flats": null,
+      "out": "Dsus4"
+    }
+  ],
+  "keys": [
+    {
+      "from": "G",
+      "to": "A",
+      "shift": 2
+    },
+    {
+      "from": "A",
+      "to": "G",
+      "shift": 10
+    },
+    {
+      "from": "Bb",
+      "to": "D",
+      "shift": 4
+    },
+    {
+      "from": "F#m",
+      "to": "Gm",
+      "shift": 1
+    },
+    {
+      "from": "G",
+      "to": "nonsense",
+      "shift": null
+    }
+  ],
+  "nashville": [
+    {
+      "key": "G",
+      "chord": "G",
+      "out": "1"
+    },
+    {
+      "key": "G",
+      "chord": "C",
+      "out": "4"
+    },
+    {
+      "key": "G",
+      "chord": "D",
+      "out": "5"
+    },
+    {
+      "key": "G",
+      "chord": "Em",
+      "out": "6m"
+    },
+    {
+      "key": "G",
+      "chord": "D/F#",
+      "out": "5/7"
+    },
+    {
+      "key": "G",
+      "chord": "Bm7",
+      "out": "3m7"
+    },
+    {
+      "key": "G",
+      "chord": "Eb",
+      "out": "b6"
+    },
+    {
+      "key": "Em",
+      "chord": "Em",
+      "out": "6m"
+    },
+    {
+      "key": "Em",
+      "chord": "G",
+      "out": "1"
+    },
+    {
+      "key": "Em",
+      "chord": "N.C.",
+      "out": "N.C."
+    }
+  ],
+  "plans": [
+    {
+      "style": "letters",
+      "source": "G",
+      "play": "A",
+      "capo": 0,
+      "first": null,
+      "chord": "G",
+      "out": "A"
+    },
+    {
+      "style": "letters",
+      "source": "G",
+      "play": "A",
+      "capo": 0,
+      "first": null,
+      "chord": "Bb",
+      "out": "C"
+    },
+    {
+      "style": "letters",
+      "source": "G",
+      "play": "Bb",
+      "capo": 0,
+      "first": null,
+      "chord": "G",
+      "out": "Bb"
+    },
+    {
+      "style": "letters",
+      "source": "G",
+      "play": "Bb",
+      "capo": 0,
+      "first": null,
+      "chord": "C",
+      "out": "Eb"
+    },
+    {
+      "style": "letters",
+      "source": "G",
+      "play": "Bb",
+      "capo": 0,
+      "first": null,
+      "chord": "Em",
+      "out": "Gm"
+    },
+    {
+      "style": "letters",
+      "source": "G",
+      "play": "Bb",
+      "capo": 3,
+      "first": null,
+      "chord": "Em",
+      "out": "Gm"
+    },
+    {
+      "style": "letters",
+      "source": "Em",
+      "play": "Gm",
+      "capo": 0,
+      "first": null,
+      "chord": "C",
+      "out": "Eb"
+    },
+    {
+      "style": "letters",
+      "source": null,
+      "play": "A",
+      "capo": 0,
+      "first": "G",
+      "chord": "C",
+      "out": "D"
+    },
+    {
+      "style": "letters",
+      "source": null,
+      "play": "A",
+      "capo": 0,
+      "first": null,
+      "chord": "C",
+      "out": "C"
+    },
+    {
+      "style": "letters",
+      "source": "G",
+      "play": null,
+      "capo": 0,
+      "first": null,
+      "chord": "Bb",
+      "out": "Bb"
+    },
+    {
+      "style": "shapes",
+      "source": "G",
+      "play": "A",
+      "capo": 2,
+      "first": null,
+      "chord": "C",
+      "out": "C"
+    },
+    {
+      "style": "shapes",
+      "source": "E",
+      "play": "E",
+      "capo": 4,
+      "first": null,
+      "chord": "E",
+      "out": "C"
+    },
+    {
+      "style": "shapes",
+      "source": "E",
+      "play": "E",
+      "capo": 4,
+      "first": null,
+      "chord": "C#m",
+      "out": "Am"
+    },
+    {
+      "style": "shapes",
+      "source": "E",
+      "play": "E",
+      "capo": 4,
+      "first": null,
+      "chord": "B",
+      "out": "G"
+    },
+    {
+      "style": "nashville",
+      "source": "G",
+      "play": "A",
+      "capo": 2,
+      "first": null,
+      "chord": "Em",
+      "out": "6m"
+    },
+    {
+      "style": "nashville",
+      "source": null,
+      "play": null,
+      "capo": 0,
+      "first": "G",
+      "chord": "C",
+      "out": "4"
+    },
+    {
+      "style": "nashville",
+      "source": null,
+      "play": null,
+      "capo": 0,
+      "first": null,
+      "chord": "C",
+      "out": "C"
+    }
+  ]
+}

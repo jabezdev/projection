@@ -1,3 +1,5 @@
+mod chord_math;
+mod chord_plan;
 mod chords;
 mod credits;
 mod cue;
@@ -12,6 +14,8 @@ mod song_extras;
 mod template;
 mod theme;
 
+pub use chord_math::{format_key, infer_key, key_prefers_flats, key_shift, nashville_chord, parse_key, shift_key, spell, transpose_chord, Key, Note};
+pub use chord_plan::{first_chord_of, ChordPlan, ChordStyle};
 pub use chords::{format_inline_chords, is_chord, parse_inline_chords, strip_chords, ChordMark};
 pub use credits::{Author, AuthorRole, Credits};
 pub use cue::{CueEffect, CueEffects, CueTiming, CueUnit, EmphasisCue};
@@ -26,6 +30,8 @@ pub use song_extras::{credits_caption, expand_auto_chorus, format_lrc_time, pars
 pub use theme::Theme;
 pub use template::{ServiceTemplate, TemplatePart, DEFAULT_TEMPLATE_ID};
 
+#[cfg(test)]
+mod chord_tests;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]
