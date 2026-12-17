@@ -1,95 +1,67 @@
-# Branch `group-05-song-model`
+# Branch `group-12-chords`
+
+Status: done
 
 ## Goal
 
-Add the Group 5 song model foundations as optional fields in `protocol::model` and Convex, wired end to end through SQLite persistence, service resolution, slide fitting, `core_engine`, native wgpu projection and confidence rendering, the desktop Song Editor, the operator Lyrics column, and the web library editor, without breaking released wire formats or altering the settled control-window layout.
+Group 12 (Chords and musicians) on top of the group 5 song model: show chords in the right key, let each musician pick their own key, capo and numbers, print chord sheets, and give the band a metronome, without touching the settled control-window layout.
 
 ## Features covered
 
-- **Chords in lyrics** ([research/features/chords.md](research/features/chords.md)) — **built**: optional `Section.chords` (`ChordMark`), inline ChordPro `[G]` parsing/formatting in desktop and web editors, OpenLyrics `<chord name="..."/>` import, defensive chord stripping on audience projection and OBS feed, and aligned chord rendering above lyrics on the confidence screen (toggled via `OutputConfig.confidenceChords`).
-- **Multilingual lyrics (language per line)** ([research/features/multilingual-lyrics.md](research/features/multilingual-lyrics.md)) — **built**: optional `Song.languages` and `Section.lineLanguages`, inline `> text` and `>code: text` markers in editors, stacked primary + secondary (78% size, italic, softened opacity) rendering on projection, primary-only toggle on confidence (`OutputConfig.confidencePrimaryOnly`), and language-preserving splits in the slide fitter.
-- **Song and slide notes** ([research/features/song-notes.md](research/features/song-notes.md)) — **built**: optional `Song.notes`, `Section.notes`, and `Section.slideNotes`, inline `// note` parsing/formatting plus Song Notes inputs in desktop and web editors, OpenLyrics `<comment>` import, confidence screen rendering (toggled via `OutputConfig.confidenceNotes`), and muted inline notes in the operator Lyrics column. Never shown on audience projection or OBS.
-- **Timed lyrics** ([research/features/timed-lyrics.md](research/features/timed-lyrics.md)) — **built**: optional `SongVersion.timings` (`LyricTiming { entry, slide, atMs }`) resolved to `LiveSong.step_timings` (preserving title-slide offset and slide-fitter splits), LRC `mm:ss.cc` paste/import and live tap-timing UI in the Song Editor Setup tab, and reactive audio-driven slide advance in `core_engine` that respects manual operator jumps.
-- **Attached audio** ([research/features/song-audio.md](research/features/song-audio.md)) — **built**: optional `SongVersion.audio` (`SongAudio { mediaId, autoplay, looping, volume, followLyrics }`) resolved to `LiveSong.audio`, audio library picker and options in the Song Editor Setup tab, optional autoplay on the music layer in `core_engine`, one-click "Play track" button in the song's `ItemBar` strip, and library media deletion protection.
-- **Per-song and per-section backgrounds** ([research/features/song-backgrounds.md](research/features/song-backgrounds.md)) — **built**: existing `SongVersion.background` extended with optional `Section.background` (and `SectionPatch.background`), resolved into `LiveSong.step_backgrounds`, live per-step background switching with restoration to the song default in `core_engine`, preloading in `media_plan`, media deletion protection, and per-section background picker in the Song Editor.
-- **Repeats stored as references and auto-chorus** ([research/features/auto-chorus.md](research/features/auto-chorus.md), [research/decisions/03-content-model.md](research/decisions/03-content-model.md)) — **built**: existing `SongVersion.arrangement` references extended with optional `SongVersion.autoChorus` (non-destructive primary chorus interleaving after verses), optional `SongVersion.arrangements` (`NamedArrangement`), and optional `SongItem.arrangementId`, with controls in `OrderBar`, Setup tab, `SongItemEditor`, and web `SongOrder`.
-- **Title and end slides** ([research/features/title-and-end-slides.md](research/features/title-and-end-slides.md)) — **built**: optional `SongVersion.titleSlide` (subtitle and formatted credits caption) and `SongVersion.endSlide` (`blank`, `marker`, or `title`), resolved with accurate step offsets for emphasis cues, timings, OBS feed section names, confidence groups (`TTL` / `END`), slide fitting, and operator `SongCard` rows.
-- **Song section labels** ([research/features/song-sections.md](research/features/song-sections.md)) — **built**: multilingual heading recognition (Spanish, German, Russian, Tagalog/Filipino, French, English) in both desktop `sheet.ts` and `web/shared/src/sections.ts`, while preserving the 8 wire `SectionKind` variants for compatibility with released clients and `desktop/fixtures/sections.json`.
+- **Chords display** ([chords](research/features/chords.md)): built. Group 5 already stored and drew chords on the confidence screen; this branch adds the chord style setting (letters, capo shapes, Nashville numbers) to Settings, Output, Confidence.
+- **Chord transpose** ([chord-transpose](research/features/chord-transpose.md)): built. The service key (`SongItem.key`, already in the item editor) transposes; a new key control in the song bar of the Lyrics column steps it by semitones for this service only. The library song is never changed. Songs without a key infer it from the first chord.
+- **Per-device transpose** ([per-device-transpose](research/features/per-device-transpose.md)): built. The phone remote has a Chords tab; key, capo, numbers and text size are chosen on that device and saved in its browser.
+- **Capo** ([capo](research/features/capo.md)): built. `Song.music.capo` is edited in the song editor (Setup tab) and on the web song page; the confidence screen, phone page and chord sheet can show capo shapes.
+- **Nashville numbers** ([nashville-numbers](research/features/nashville-numbers.md)): built on the confidence screen, phone page and chord sheet. Minor keys use the relative major.
+- **Chord sheets** ([chord-printing](research/features/chord-printing.md)): built. Desktop: Service actions, Chord sheet… (preview, key style, text size, print). Web: a Chord sheet card on the song page with a key picker.
+- **Metronome** ([metronome](research/features/metronome.md)): partial. Tempo and time signature are stored per song and edited on desktop and web. The click and flash run on the musician's phone (Chords tab). No click through the projection computer, and no visual beat on the confidence screen.
+- **Multitracks** ([multitracks](research/features/multitracks.md)): skipped. A song can already play one attached backing track on the music layer (group 5). Stems, a mixer and licensed track libraries need a multi-channel decoder and content PALTO does not have.
+- **Sheet music** ([sheet-music](research/features/sheet-music.md)): skipped. Needs a notation renderer or per-song score images; neither fits the light, native output rule yet. The chord sheet covers the volunteer band's need.
 
 ## What was built
 
-- **Protocol & shared edit engine**:
-  - `desktop/crates/protocol/src/model/chords.rs`, `song_extras.rs`, `song.rs`, `section.rs`, `service.rs`
-  - `desktop/crates/protocol/src/model/edit/{mod.rs,song.rs,service.rs,label.rs}`
-  - `desktop/crates/protocol/src/{library.rs,program.rs,feed.rs,output_config/mod.rs}`
-  - `desktop/crates/protocol/tests/typescript.rs` and `desktop/crates/app/frontend/src/api/protocol.fixtures.ts`
-- **Web shared & Convex backend**:
-  - `web/shared/src/{chords.ts,chords.test.ts,sections.ts,songText.ts}` and `web/shared/src/edits/{types.ts,song.ts,service.ts,label.ts}`
-  - `web/backend/convex/{schema.ts,songs.ts,lib/records.ts,lib/sequence.ts,sync.test.ts}`
-- **Persistence, resolution & OpenLyrics**:
-  - `desktop/crates/persistence/src/repo/{songs.rs,remote.rs,resolve.rs,tests.rs}` (`song_meta` table for optional song-level `notes`/`languages`, JSON `VersionBody` for version additions)
-  - `desktop/crates/core_engine/src/openlyrics.rs` (`<chord>` and `<comment>` import)
-  - `desktop/crates/app/src/commands/media.rs` (`media_in_use` checks song audio and section backgrounds)
-- **Engine playback, fitting & rendering**:
-  - `desktop/crates/core_engine/src/engine/{mod.rs,selection.rs,background.rs,music.rs,commands.rs,tests/song_features.rs}`
-  - `desktop/crates/app/src/library/fit.rs`
-  - `desktop/crates/app/src/output/scene/{projection.rs,confidence.rs,style.rs,media_plan.rs,tests.rs}`
-  - `desktop/crates/render_engine/src/main_scene/{fit.rs,renderer.rs,tests.rs}`
-  - `desktop/crates/render_engine/src/confidence/{layout.rs,lyrics.rs,palette.rs,tests.rs}`
-- **Desktop & web editors**:
-  - Desktop: `desktop/crates/app/frontend/src/song/{chords.ts,song.ts,sheet.ts,cues.ts,SlidePreview.tsx}`, `screens/song-editor/{SongEditor.tsx,useSongState.ts,words/OrderBar.tsx,words/WordsPage.tsx,setup/SetupPage.tsx,setup/TimingSection.tsx,setup/setup.css}`, `screens/settings/output/ConfidenceTab.tsx`, `screens/item-editor/kinds/SongItemEditor.tsx`, `columns/lyrics/stream/{SongCard.tsx,lines.css}`
-  - Web: `web/app/src/pages/song/{SongPage.tsx,SongOrder.tsx,SongExtras.tsx,Parts.tsx,SongText.tsx}`
+- **Chord maths**: `desktop/crates/protocol/src/model/chord_math.rs` (notes, keys, transpose, Nashville), `chord_plan.rs` (`ChordStyle`, `ChordPlan`), tests in `chord_tests.rs`, all driven by `desktop/fixtures/chord-math.json`.
+- **Song model**: optional `Song.music` (`SongMusic { capo, bpm, meter }`) and `SongField::Music` edit op; stored in the `song_meta` table (no schema bump); `LiveSong` gains optional `key`, `source_key`, `music` (`persistence/src/repo/song_keys.rs`, `resolve.rs`).
+- **Outputs**: `OutputConfig.confidenceChordStyle`; `app/src/output/scene/confidence.rs` applies the plan per song.
+- **Desktop UI**: `song/chordMath.ts`, `song/keyStep.ts`, `song/chordSheet.ts`, `song/sheetHtml.ts`; `columns/lyrics/stream/KeyShift.tsx` (in `SongCard`); `screens/song-editor/setup/MusicSection.tsx`; `modals/chord-sheet/`; Settings confidence tab select; Service actions menu entry.
+- **Phone remote**: `network_server/remote/{chords,metronome,musician}.js`, new tab in `index.html`, styles in `remote.css`.
+- **Web**: `web/shared/src/{chordMath,chordSheet,sheetHtml}.ts`, Convex `songs.music` (schema, records, sequence, songs.ts), `pages/song/{SongMusic,ChordSheet}.tsx`.
+- **Tests**: fixture-driven in Rust, desktop (`chordMath.test.mjs`, `chordSheet.test.mjs`, `remoteChords.test.mjs` which also loads the phone page script), web (`chordMath.test.ts`), persistence and confidence scene tests.
 
 ## Decisions and assumptions
 
-- **Clean `Section.lyrics` + companion fields (`chords`, `lineLanguages`, `notes`, `slideNotes`)**
-  - *Why*: Keeps existing search indexing, OBS feed, and older released desktop clients free of `[G]`, `>`, or `//` markup, while giving Group 12 structured chord tokens for transposition, capo, and Nashville numbers.
-  - *Alternative not taken*: Storing raw ChordPro/markers directly in `Section.lyrics`, which would leak chord brackets onto older projectors and pollute Convex full-text search.
-- **`song_meta` SQLite table (matching `media_meta`) instead of bumping `SCHEMA_VERSION`**
-  - *Why*: Existing SQLite installs create `song_meta` lazily with zero risk of losing user data or needing `ALTER TABLE` migration logic; all `SongVersion` additions live in `song_version.body` JSON.
-  - *Alternative not taken*: Adding columns to `song` with manual migration branches.
-- **Keeping `SectionKind` to its 8 existing wire variants**
-  - *Why*: Released clients deserialize `SectionKind` without `#[serde(other)]` and `desktop/fixtures/sections.json` pins `other` with `name: "interlude"`. Custom section names work via `Other` + `name`, and multilingual paste aliases map into the standard kinds.
-  - *Alternative not taken*: Adding new enum variants to `SectionKind`, which would fail deserialization on older binaries syncing from Convex.
-- **Per-occurrence `LyricTiming { entry, slide, atMs }` on `SongVersion`**
-  - *Why*: Repeated sections (like Chorus 1 vs Chorus 2) happen at different timestamps in a backing track; indexing by `(entry, slide)` handles repeats cleanly without duplicating section text.
-  - *Alternative not taken*: Putting timings on `Section`, which cannot distinguish repeated choruses.
-- **Reactive `PlaybackReport`-driven timed lyrics that never fight manual navigation**
-  - *Why*: Tracks `last_timed_ms` so slides only auto-advance when a new timestamp threshold is crossed (and re-arms on backward seek); if the volunteer operator clicks ahead manually, playback does not snap them backward. Zero extra threads or timers.
-  - *Alternative not taken*: Continuous position-to-slide locking, which fights live operators when a band or track drifts.
-- **UI placement (minimal additions inside settled layout)**
-  - *Why*: Control-window layout stayed untouched; added only a "Play track" button in the song `ItemBar` strip (when audio is attached) and subtle italic slide notes inside `part-lines`. Added a 4th `Setup` tab inside the existing `SongEditor` tab bar for Title/End slides, Named arrangements, Attached audio, and Timed lyrics, plus 3 checkboxes in Settings -> Output -> Confidence.
-  - *Alternative not taken*: Adding a new toolbar strip or panel in the main operator window.
+- **Chords stay stored as written; every view derives its own.** Why: one stored truth, no drift between a transposed copy and the original. Not taken: saving transposed chords into the song.
+- **The service key is the transpose control** (existing `SongItem.key`), stepped from the Lyrics column song bar. Why: it syncs, undoes and survives restarts like any other service edit, and needs no new wire field. Not taken: a separate live transpose state in the engine.
+- **Capo shapes are a style, not a second setting**: letters, capo shapes or numbers. Why: the three views are mutually exclusive for a musician. Not taken: independent transpose, capo and number toggles on the confidence screen.
+- **Per-device transposition is a phone-only, browser-stored offset per song**, relative to the service key. Why: nothing is sent to PALTO, so it can never disturb the service or the outputs. Not taken: a server-side per-device registry.
+- **Source key is the library key, else inferred from the first chord** (minor when the first chord is minor). Why: most imported songs have no key. A wrong guess only shifts spelling, not harmony.
+- **Flats or sharps follow the target key** (F, Bb, Eb, Ab, Db, Gb majors and their relative minors use flats). German `H` reads as B natural and is written back as B.
+- **Metronome on the phone, not the PC.** Why: a click through the house speakers is wrong in almost every church; a phone with headphones is how bands run one. Not taken: a click in the engine's audio mixer.
+- **Chord sheet printing through a print preview iframe** (works in WebView2 and the browser, no PDF dependency). Not taken: a PDF writer in Rust.
+- **Duplicate chord maths in Rust, desktop TS, web TS and the phone script**, because the phone page has no build step. A shared fixture is the guard.
+- **`SongMusic` is one optional struct**, so only one new field crosses Convex and the edit ops.
 
 ## Not done and follow-ups
 
-- Transposition, capo, Nashville numbers, chord sheets, and per-device musician views belong to **Group 12 (Chords and musicians)** and build directly on `Section.chords`.
-- Per-output language selection (e.g., Spanish on projector, English on livestream) belongs to **Group 1 (Output model)** and builds directly on `Section.lineLanguages` and `Song.languages`.
-- Inline audio waveform scrubbing / live playback inside the Song Editor Setup tab can build on `SongVersion.timings` once media preview transport is shared with dialogs.
-- Demo browser sandbox (`desktop/crates/app/frontend/src/demo/`) was kept lightweight and does not simulate timed audio playback.
+- Visual beat and click-through on the confidence screen or operator PC.
+- Multitracks (stems, pads, MIDI cues) and sheet music.
+- Chord sets per part, chord diagrams, hide-bass option, German/Latin chord names, Roman numerals.
+- Saving a transposed key back to the library from the operator column (use the song editor Key field).
+- The browser UI sandbox (`dev:ui`) does not simulate `music` or the chord style.
+- Not hand-tested on a phone or a printer; automated checks only.
 
 ## How to test by hand on the church PC
 
-1. Open a song in the Song Editor (`Words` tab):
-   - Type inline chords like `Amazing [G]grace how [C]sweet`, a translation line `>es: Sublime [D]gracia`, and a stage note `// Acoustic only` under `[Verse 1]`.
-   - Pick a section background for Verse 1 different from the song background, add Song notes, and toggle **Auto chorus** in the Order bar.
-2. Switch to the `Setup` tab:
-   - Enable the opening **Title slide** (with credits) and closing **End slide** (Blank or Marker).
-   - Save a **Named arrangement** (e.g. "Short") and attach an imported MP3 under **Attached audio** with **Autoplay** and **Advance timed lyrics** checked; use **Tap timing** or **Paste LRC** to enter timestamps for slides 1–3.
-   - Save the song and add it to a service.
-3. Verify live outputs on the 1080p projector and 720p confidence screen:
-   - Projector shows clean lyrics with NO chords and NO notes, renders secondary translation lines smaller/italicized beneath primary lines, shows the Title slide with credits caption and End slide cleanly, and smoothly switches backgrounds when entering/leaving Verse 1.
-   - Confidence screen shows `TTL`, section codes, `END`, gold chords aligned above lyrics, cyan stage notes, and responds live to the three toggles in Settings -> Output -> Confidence (`Chords above lyrics`, `Stage notes`, `Primary language only`).
-   - Attached audio autoplays on the music layer when the song goes live (or starts from "Play track" in the song's header bar), and timed lyrics step forward automatically while still allowing manual click-ahead.
-4. Pair with the web library and confirm the song syncs with all fields intact to the web `SongPage` and back without conflicts.
+1. Song Editor, Setup tab, Key and tempo: set key G, capo 2, 72 BPM, 3/4. Put chords in the lyrics (`[G]`, `[Em]`) and save.
+2. Add the song to a service. In the Lyrics column, press the key arrows (‹ ›) in the song bar: the key changes for this service only; the library song stays in G.
+3. Settings, Output, Confidence, Chord style: switch between letters, capo shapes and Nashville numbers and check the confidence screen.
+4. Service actions menu, Chord sheet…: check the preview in each style, then Print (or a PDF printer).
+5. On a phone, pair with the remote, open the Chords tab: step the key, set Capo, toggle the number button, press Metronome with Click on (use headphones). Reload the page: the choices stay.
+6. Web library, song page: set tempo and capo, check they appear on the desktop after sync, and print a chord sheet in another key.
 
 ## Merge notes
 
-- **Base branch**: `main` (`874aa06`).
-- **Files likely to conflict with other groups**:
-  - `desktop/crates/protocol/src/model/{song.rs,section.rs,service.rs,edit/*}` and `desktop/crates/protocol/src/{library.rs,program.rs,output_config/mod.rs}` (Group 1 Output model, Group 4 Slide model, Group 6 Actions)
-  - `desktop/crates/app/frontend/src/api/{models.ts,protocol.fixtures.ts}` (regenerate `protocol.fixtures.ts` after merging with `UPDATE_PROTOCOL_FIXTURES=1 cargo test -p protocol --test typescript`)
-  - `desktop/crates/persistence/src/repo/resolve.rs` and `desktop/crates/app/src/library/fit.rs` (Group 1 per-output fitting, Group 4 slide elements)
-  - `desktop/crates/render_engine/src/confidence/{layout.rs,lyrics.rs}` and `desktop/crates/app/src/output/scene/confidence.rs` (Group 13 Stage screen)
-  - `web/backend/convex/{schema.ts,lib/records.ts,lib/sequence.ts}`
-  - `ROADMAP.md` and `ARCHITECTURE.md` (append-only lines)
+- Base: `group-05-song-model` (`e0e353b`). This branch needs it; merge it first.
+- Likely conflicts: `protocol/src/model/{song.rs,song_extras.rs,mod.rs,edit/*}`, `protocol/src/library.rs` (LiveSong), `protocol/src/output_config/mod.rs`, `persistence/src/repo/{songs.rs,resolve.rs}`, `app/src/output/scene/confidence.rs`, `network_server/remote/{index.html,remote.js,remote.css}` (stage and remote groups), `web/backend/convex/{schema.ts,songs.ts,lib/*}`, `web/shared/src/{index.ts,edits/*}`, `ServiceMenu.tsx`/`RundownColumn.tsx`/`useDialogs.ts` (one new prop and entry each).
+- Regenerate `protocol.fixtures.ts` after merging: `UPDATE_PROTOCOL_FIXTURES=1 cargo test -p protocol --test typescript`.
+- `ARCHITECTURE.md` decision 18 and the `ROADMAP.md` line 12 are append and replace edits.
