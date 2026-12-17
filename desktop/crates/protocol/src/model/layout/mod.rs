@@ -46,6 +46,8 @@ pub struct Layout {
     pub style: LookChanges,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub variables: BTreeMap<String, String>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub slide_styles: BTreeMap<String, LookChanges>,
     #[serde(default)]
     pub elements: Vec<Element>,
 }
@@ -66,6 +68,18 @@ impl Layout {
             element.set_text(value);
         }
         layout
+    }
+
+    pub fn for_step(&self, step: Option<u32>) -> Layout {
+        let mut layout = self.clone();
+        if let Some(changes) = step.and_then(|s| self.slide_styles.get(&s.to_string())) {
+            layout.style.extend(changes.iter().map(|(k, v)| (k.clone(), v.clone())));
+        }
+        layout
+    }
+
+    pub fn primary_field(&self) -> Option<&str> {
+        self.fields().map(|(key, _)| key).find(|key| *key == "text").or_else(|| self.fields().next().map(|(key, _)| key))
     }
 
     pub fn with_overrides(&self, overrides: &BTreeMap<String, LookChanges>) -> Layout {

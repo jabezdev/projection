@@ -38,7 +38,7 @@ export async function mediaWire(ctx: QueryCtx, doc: Doc<"media">) {
 export function cleanContent(raw: Record<string, unknown>): Content {
   const kind = raw.kind;
   if (kind === "song") return strip({ kind, songId: String(raw.songId), versionId: raw.versionId, key: raw.key, arrangement: raw.arrangement, cues: raw.cues }) as Content;
-  if (kind === "text") return { kind, steps: (raw.steps as string[]) ?? [] };
+  if (kind === "text") return strip({ kind, steps: (raw.steps as string[]) ?? [], layout: raw.layout }) as Content;
   if (kind === "media") return { kind, mediaId: String(raw.mediaId), options: { ...VIDEO_DEFAULTS, ...(raw.options as object) } } as Content;
   if (kind === "presentation") return strip({ kind, mediaId: raw.mediaId, sections: Array.isArray(raw.sections) && raw.sections.length ? raw.sections : undefined }) as Content;
   if (kind === "capture") return { kind, options: { ...CAPTURE_DEFAULTS, ...(raw.options as object) } } as Content;

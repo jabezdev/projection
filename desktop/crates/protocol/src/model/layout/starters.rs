@@ -8,7 +8,7 @@ pub struct StarterLayout {
 }
 
 fn layout(kind: LayoutKind, style: &[(&str, &str)], elements: Vec<Element>) -> Layout {
-    Layout { kind, style: style.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect(), variables: Default::default(), elements }
+    Layout { kind, style: style.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect(), variables: Default::default(), slide_styles: Default::default(), elements }
 }
 
 fn bar(id: &str, rect: (i32, i32, i32, i32), color: &str, build: Build) -> Element {

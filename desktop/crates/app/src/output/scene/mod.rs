@@ -5,12 +5,16 @@ use protocol::{
 use render_engine::{Fit, VideoKey};
 
 mod confidence;
+#[cfg(test)]
+mod element_tests;
+mod elements;
 mod feed;
 mod media_plan;
 mod projection;
 mod style;
 
 pub use confidence::*;
+use elements::*;
 pub use feed::*;
 pub use media_plan::*;
 pub use projection::*;

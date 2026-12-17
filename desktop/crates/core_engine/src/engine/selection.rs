@@ -30,6 +30,9 @@ impl Engine {
         }
         program.active_parallel = sel.parallel;
         program.active_caption = sel.caption;
+        if item_changed || step_changed {
+            program.slide_started_ms = ports.now_ms;
+        }
 
         if item_changed {
             program.advance_at_ms = match active_item.as_ref().map(|it| &it.kind) {

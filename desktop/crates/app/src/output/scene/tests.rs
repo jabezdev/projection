@@ -28,6 +28,7 @@ fn song_item(id: i64) -> SessionItem {
         kind: SessionItemKind::text(vec!["one".into(), "two".into(), "chorus".into(), "one".into(), "two".into()]),
         song: Some(song),
         background: None,
+        layout: None,
         }
 }
 
@@ -38,6 +39,7 @@ fn video_item(id: i64, confidence: bool) -> SessionItem {
         kind: SessionItemKind::Video { path: "/v/clip.mp4".into(), options: VideoOptions { confidence, ..Default::default() } },
         song: None,
         background: None,
+        layout: None,
         }
 }
 
@@ -88,6 +90,7 @@ fn plain_text_items_are_one_group_of_their_steps() {
         kind: SessionItemKind::text(vec!["first".into(), "second".into()]),
         song: None,
         background: None,
+        layout: None,
         };
     let project = project(vec![legacy]);
     let program = ProgramState { active_item_id: Some("5".into()), active_step_index: Some(1), ..Default::default() };
@@ -168,14 +171,14 @@ fn effects_and_transitions_follow_the_settings() {
 }
 
 fn image_item(id: i64, path: &str) -> SessionItem {
-    SessionItem { id: id.to_string(), title: None, kind: SessionItemKind::Image { path: path.into(), options: Default::default() }, song: None, background: None }
+    SessionItem { id: id.to_string(), title: None, kind: SessionItemKind::Image { path: path.into(), options: Default::default() }, song: None, layout: None, background: None }
 }
 
 #[test]
 fn the_cues_either_side_are_prepared() {
     let mut song = song_item(2);
     song.background = Some("/bg/next-loop.mp4".into());
-    let slides = SessionItem { id: "4".into(), title: None, kind: SessionItemKind::Presentation { path: "/s/1.png".into(), slides: vec!["/s/1.png".into(), "/s/2.png".into(), "/s/3.png".into()], sections: vec![] }, song: None, background: None };
+    let slides = SessionItem { id: "4".into(), title: None, kind: SessionItemKind::Presentation { path: "/s/1.png".into(), slides: vec!["/s/1.png".into(), "/s/2.png".into(), "/s/3.png".into()], sections: vec![] }, song: None, layout: None, background: None };
     let project = project(vec![image_item(1, "/i/before.png"), video_item(3, false), song, slides]);
     let config = OutputConfig { logo_path: "/logo/spin.mov".into(), ..Default::default() };
 
@@ -217,7 +220,7 @@ fn box_opacity_applies_to_the_box_color() {
 fn a_capture_shows_on_the_screens_it_is_routed_to() {
     use protocol::{CaptureFit, CaptureKind, CaptureOptions, CaptureSource};
     let source = CaptureSource { kind: CaptureKind::Window, id: "window:app|Slides".into(), name: "Slides".into() };
-    let capture = |options: CaptureOptions| SessionItem { id: "9".into(), title: None, kind: SessionItemKind::Capture { source: source.clone(), options, inputs: vec![] }, song: None, background: None };
+    let capture = |options: CaptureOptions| SessionItem { id: "9".into(), title: None, kind: SessionItemKind::Capture { source: source.clone(), options, inputs: vec![] }, song: None, layout: None, background: None };
     let config = OutputConfig::default();
     let song_bg = Background { kind: BackgroundKind::Image, path: "/bg.png".into() };
     let program = ProgramState { active_item_id: Some("9".into()), background: Some(song_bg), ..ProgramState::default() };
@@ -263,7 +266,7 @@ fn cleared_layers_drop_out_of_the_scenes() {
 
 #[test]
 fn clearing_the_words_hides_a_presentation_slide() {
-    let slides = SessionItem { id: "1".into(), title: None, kind: SessionItemKind::Presentation { path: "/p/1.png".into(), slides: vec!["/p/1.png".into()], sections: vec![] }, song: None, background: None };
+    let slides = SessionItem { id: "1".into(), title: None, kind: SessionItemKind::Presentation { path: "/p/1.png".into(), slides: vec!["/p/1.png".into()], sections: vec![] }, song: None, layout: None, background: None };
     let project = project(vec![slides]);
     let mut program = ProgramState { active_item_id: Some("1".into()), active_step_index: Some(0), background: Some(Background { kind: BackgroundKind::Image, path: "/p/1.png".into() }), ..Default::default() };
     program.cleared.background = true;
@@ -319,7 +322,7 @@ fn an_emphasis_graphic_shows_only_while_its_layer_and_the_live_picture_are_up() 
 fn a_bible_passage_on_air_uses_its_look() {
     use protocol::model::{ItemContent, ServiceItem};
     let scripture = |id: &str, look: Option<&str>| ServiceItem { id: id.into(), title: None, notes: None, background: None, content: ItemContent::Scripture { reference: "John 3:16".into(), translation: "kjv".into(), parallel: None, look: look.map(Into::into) } };
-    let text = |id: &str| SessionItem { id: id.into(), title: None, kind: SessionItemKind::text(vec!["For God so loved".into()]), song: None, background: None };
+    let text = |id: &str| SessionItem { id: id.into(), title: None, kind: SessionItemKind::text(vec!["For God so loved".into()]), song: None, layout: None, background: None };
     let mut live = project(vec![text("a"), text("b")]);
     live.service.items = vec![scripture("a", Some("bible-clean-white")), scripture("b", None)];
     let config = OutputConfig::default();

@@ -51,7 +51,7 @@ fn next_and_previous_skip_audio_items() {
 #[test]
 fn music_mixes_with_a_video_and_media_commands_reach_the_right_session() {
     let mut h = video_setup();
-    h.items().push(SessionItem { song: None, background: None, id: "40".into(), title: None, kind: SessionItemKind::Audio { path: "bed.mp3".into(), options: VideoOptions::default() } });
+    h.items().push(SessionItem { song: None, layout: None, background: None, id: "40".into(), title: None, kind: SessionItemKind::Audio { path: "bed.mp3".into(), options: VideoOptions::default() } });
     h.load();
     h.send(EngineCommand::GoToItem { item_id: "20".into() });
     h.send(EngineCommand::Cue { item_id: "40".into(), index: 0 });

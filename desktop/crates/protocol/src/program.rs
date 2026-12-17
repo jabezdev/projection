@@ -116,6 +116,12 @@ pub struct ProgramState {
     pub layered: Vec<MotionState>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub advance_at_ms: Option<i64>,
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub slide_started_ms: i64,
+}
+
+fn is_zero(n: &i64) -> bool {
+    *n == 0
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Default)]
@@ -161,6 +167,7 @@ impl Default for ProgramState {
             motion: MotionState::default(),
             layered: Vec::new(),
             advance_at_ms: None,
+            slide_started_ms: 0,
         }
     }
 }

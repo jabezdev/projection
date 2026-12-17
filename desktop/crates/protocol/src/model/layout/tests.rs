@@ -136,3 +136,45 @@ fn old_layouts_without_newer_fields_still_load() {
     let layout: Layout = serde_json::from_str(r#"{"elements":[{"id":"a","name":"A","x":0,"y":0,"w":10,"h":10,"content":{"type":"shape"}}]}"#).unwrap();
     assert_eq!((layout.kind, layout.elements[0].opacity), (LayoutKind::Slide, 100));
 }
+
+fn song_item(id: &str, title: &str, steps: &[&str]) -> crate::SessionItem {
+    let song = crate::LiveSong {
+        song_id: "s".into(),
+        version_id: "v".into(),
+        sections: Vec::new(),
+        title: title.into(),
+        credits: crate::model::Credits { authors: vec![crate::model::Author { name: "John Newton".into(), role: None }], copyright: Some("Public domain".into()), ccli: Some("22025".into()), publisher: None, year: None },
+        cues: Vec::new(),
+        look: None,
+    };
+    crate::SessionItem { id: id.into(), title: Some(title.into()), kind: crate::SessionItemKind::text(steps.iter().map(|s| s.to_string()).collect()), song: Some(song), background: None, layout: None }
+}
+
+#[test]
+fn program_variables_name_the_service_song_and_neighbouring_slides() {
+    let live = crate::LiveService {
+        service: crate::model::Service { id: "1".into(), scheduled_at_ms: 0, title: "Sunday".into(), leader: Some("Mark".into()), notes: None, ended_at_ms: None, items: Vec::new() },
+        items: vec![song_item("a", "Amazing Grace", &["one", "two", "three"]), song_item("b", "How Great", &["x"])],
+    };
+    let program = crate::ProgramState { active_item_id: Some("a".into()), next_item_id: Some("b".into()), active_step_index: Some(1), active_text: "two".into(), ..Default::default() };
+    let v = program_vars(&program, Some(&live));
+    let get = |k: &str| v.get(k).map(String::as_str);
+    assert_eq!((get("service.title"), get("service.leader"), get("song.title"), get("song.authors")), (Some("Sunday"), Some("Mark"), Some("Amazing Grace"), Some("John Newton")));
+    assert_eq!((get("song.ccli"), get("slide"), get("next.slide"), get("slide.number")), (Some("22025"), Some("two"), Some("three"), Some("2")));
+    assert_eq!((get("slide.count"), get("item.number"), get("item.count"), get("next.item")), (Some("3"), Some("1"), Some("2"), Some("How Great")));
+}
+
+#[test]
+fn without_a_service_only_the_slide_and_message_are_known() {
+    let v = program_vars(&crate::ProgramState { active_text: "hi".into(), ..Default::default() }, None);
+    assert_eq!(v.keys().map(String::as_str).collect::<Vec<_>>(), ["message", "slide"]);
+}
+
+#[test]
+fn a_slides_style_override_applies_only_to_that_step_and_a_field_is_picked_for_its_text() {
+    let mut layout = two_boxes();
+    layout.slide_styles.insert("2".into(), changes(&[("size", "9")]));
+    assert_eq!(layout.for_step(Some(2)).style["size"], "9");
+    assert!(layout.for_step(Some(1)).style.is_empty());
+    assert_eq!(layout.primary_field(), Some("name"));
+}

@@ -152,3 +152,13 @@ test("a service can carry its own graphics for a song", async () => {
   await push([{ type: "create", kind: "service", record: record("svc", "Sunday", [item]) }]);
   expect((await pull()).services[0].service.items[0].content).toEqual({ kind: "song", songId: "holy", cues });
 });
+
+test("a slide with its own layout syncs whole and survives a web text edit", async () => {
+  const { admin, pull, push } = await paired();
+  const layout = { kind: "slide", elements: [{ id: "a", name: "Title", x: 100, y: 100, w: 800, h: 200, opacity: 100, content: { type: "text", text: "Welcome", field: "text" } }] };
+  const slide = { id: "s", title: "Welcome", content: { kind: "text", steps: ["Hello"], layout } };
+  await push([{ type: "create", kind: "service", record: record("svc", "Sunday", [slide]) }]);
+  expect((await pull()).services[0].service.items[0].content).toEqual(slide.content);
+  await admin.mutation(api.services.updateItem, { itemId: "s", steps: ["Hello there"] });
+  expect((await pull()).services[0].service.items[0].content).toEqual({ ...slide.content, steps: ["Hello there"] });
+});

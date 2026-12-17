@@ -36,7 +36,7 @@ fn playback(kind: PlaybackKind) -> PlaybackState {
 }
 
 fn item(id: i64, kind: SessionItemKind) -> SessionItem {
-    SessionItem { id: id.to_string(), title: Some("Item".into()), kind, song: None, background: None }
+    SessionItem { id: id.to_string(), title: Some("Item".into()), kind, song: None, layout: None, background: None }
 }
 
 fn section(id: &str, kind: SectionKind, lyrics: &str) -> Section {
@@ -61,7 +61,7 @@ fn service(options: VideoOptions) -> Service {
             entry("e2", Some("v1"), SectionPatch { lyrics: Some("Softly".into()), ..Default::default() }),
             entry("e3", None, SectionPatch { kind: Some(SectionKind::Tag), number: Some(2), name: Some("End".into()), color: Some("#ffffff".into()), lyrics: Some("Amen".into()) }),
         ]), cues: Some(vec![EmphasisCue { auto_out_ms: None, section_id: None, slide: 0, ..cue() }]) }),
-        ItemContent::Text { steps: vec!["Welcome".into()] },
+        ItemContent::Text { steps: vec!["Welcome".into()], layout: None },
         ItemContent::Media { media_id: "med1".into(), options },
         ItemContent::Presentation { media_id: Some("med2".into()), slides: vec!["/media/p1.png".into()], sections: vec![SlideSection { name: "Intro".into(), start: 0 }] },
         ItemContent::Capture {

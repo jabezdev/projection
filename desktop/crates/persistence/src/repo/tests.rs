@@ -178,3 +178,16 @@ fn scripture_items_resolve_to_verse_slides_with_references() {
     assert_eq!(live.items[0].title.as_deref(), Some("Psalms 23:1–2 (KJV, ADB1905)"));
     assert!(live.items[1].title.as_deref().unwrap().contains("No book called"));
 }
+
+#[test]
+fn a_slide_keeps_its_layout_through_saving_and_resolving() {
+    use protocol::model::{Element, Layout};
+    let repo = Repository::new(std::env::temp_dir().join(format!("palto-layout-{}.db", new_id()))).unwrap();
+    let layout = Layout { elements: vec![Element::field_box("a", "Title", (0, 0, 500, 200), "text", "Welcome")], ..Layout::default() };
+    let sunday = service("Sunday", NOV_1, vec![item(ItemContent::Text { steps: vec!["Hello".into()], layout: Some(layout.clone()) })]);
+    repo.save_service(&sunday, 1).unwrap();
+    let stored = repo.service(&sunday.id).unwrap().unwrap();
+    assert!(matches!(&stored.items[0].content, ItemContent::Text { layout: Some(l), .. } if *l == layout));
+    let live = repo.resolve_service(&stored).unwrap();
+    assert_eq!(live.items[0].layout.as_ref(), Some(&layout));
+}

@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use super::{EmphasisCue, Section, SectionPatch, SongVersion};
+use super::{EmphasisCue, Layout, Section, SectionPatch, SongVersion};
 use crate::{CaptureInput, CaptureOptions, CaptureSource, SlideSection, VideoOptions};
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -42,7 +42,11 @@ pub struct ServiceItem {
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum ItemContent {
     Song(SongItem),
-    Text { steps: Vec<String> },
+    Text {
+        steps: Vec<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        layout: Option<Layout>,
+    },
     Media {
         #[serde(rename = "mediaId")]
         media_id: String,

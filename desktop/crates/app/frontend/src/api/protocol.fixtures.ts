@@ -623,6 +623,7 @@ export const theme = {
             1.0
           ],
           "align": "center",
+          "vertical": "middle",
           "lineHeight": 1.2,
           "tracking": 0.0,
           "boxWidth": 1600.0
@@ -726,6 +727,7 @@ export const motionCommands = [
                   1.0
                 ],
                 "align": "center",
+                "vertical": "middle",
                 "lineHeight": 1.2,
                 "tracking": 0.0,
                 "boxWidth": 1600.0

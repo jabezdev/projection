@@ -9,7 +9,7 @@ fn header(id: &str, title: &str) -> ServiceItem {
 }
 
 fn text(id: &str) -> ServiceItem {
-    ServiceItem { id: id.into(), title: Some("Offering".into()), notes: None, background: None, content: ItemContent::Text { steps: vec!["Give".into()] } }
+    ServiceItem { id: id.into(), title: Some("Offering".into()), notes: None, background: None, content: ItemContent::Text { steps: vec!["Give".into()], layout: None } }
 }
 
 #[test]

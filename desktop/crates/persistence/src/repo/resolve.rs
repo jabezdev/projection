@@ -12,6 +12,7 @@ impl Repository {
 
     fn resolve_item(&self, item: &ServiceItem) -> Result<SessionItem> {
         let mut background = None;
+        let mut layout = None;
         let mut song = None;
         let mut fallback_title = None;
         let kind = match &item.content {
@@ -35,7 +36,10 @@ impl Repository {
                     None => SessionItemKind::text(Vec::new()),
                 }
             }
-            ItemContent::Text { steps } => SessionItemKind::text(steps.clone()),
+            ItemContent::Text { steps, layout: own } => {
+                layout = own.clone();
+                SessionItemKind::text(steps.clone())
+            }
             ItemContent::Media { media_id, options } => {
                 let media = self.media_file(media_id)?;
                 let path = media.as_ref().and_then(|m| m.path.clone()).unwrap_or_default();
@@ -81,6 +85,6 @@ impl Repository {
             None => None,
         };
         let title = item.title.clone().filter(|t| !t.trim().is_empty()).or(fallback_title).or_else(|| song.as_ref().and_then(|s: &LiveSong| self.song(&s.song_id).ok().flatten().map(|s| s.title)));
-        Ok(SessionItem { id: item.id.clone(), title, kind, song, background })
+        Ok(SessionItem { id: item.id.clone(), title, kind, song, background, layout })
     }
 }

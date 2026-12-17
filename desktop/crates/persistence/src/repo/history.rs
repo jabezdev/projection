@@ -197,7 +197,7 @@ impl Repository {
             ItemContent::Media { media_id, .. } => self.media_file(media_id).ok().flatten().map(|m| m.title).unwrap_or_else(|| "a media item".into()),
             ItemContent::Presentation { .. } => "a presentation".into(),
             ItemContent::Capture { .. } => "a capture".into(),
-            ItemContent::Text { steps } => steps.first().map(|s| s.lines().next().unwrap_or_default().to_string()).filter(|s| !s.is_empty()).unwrap_or_else(|| "a text item".into()),
+            ItemContent::Text { steps, .. } => steps.first().map(|s| s.lines().next().unwrap_or_default().to_string()).filter(|s| !s.is_empty()).unwrap_or_else(|| "a text item".into()),
             ItemContent::Scripture { reference, .. } => if reference.trim().is_empty() { "a Bible passage".into() } else { reference.trim().to_string() },
             ItemContent::Header => "a header".into(),
         }
