@@ -81,6 +81,10 @@ impl MainRenderer {
         let full = Rect::new(0.0, 0.0, w, h);
         let mut list = DrawList::new();
         self.background.draw(&mut list, full, now);
+        let dim = self.scene.background_dim.clamp(0.0, 1.0) * self.background.opacity(now);
+        if dim > 0.0 {
+            list.fill(full, [0.0, 0.0, 0.0, dim]);
+        }
         if matches!(self.scene.display, Display::Black | Display::Logo) {
             list.fill(full, [0.0, 0.0, 0.0, 1.0]);
         }
