@@ -15,6 +15,7 @@ import {
   type MediaAction,
 } from '../../../api/playback';
 import type { Cleared, LayerCommand } from '../../../api/useEngine';
+import { formatRecordingClock } from '../../../api/recording';
 import PlaylistEditorModal from '../../../modals/playlist/PlaylistEditorModal';
 import { Icon } from '../../../ui/Icons';
 import FadeOptions from './FadeOptions';
@@ -23,14 +24,16 @@ import MusicPicker from './MusicPicker';
 import MusicStatus from './MusicStatus';
 import { musicChoices, musicKey } from './musicSources';
 import PlaylistQueue from './PlaylistQueue';
+import RecordSheet from './RecordSheet';
 import { useAudioLevels } from './useAudioLevels';
 import { useFadeOut } from './useFadeOut';
 import { useFadeSettings } from './useFadeSettings';
 import { useMasterVolume } from './useMasterVolume';
 import { usePlaylists } from './usePlaylists';
+import { useRecording } from './useRecording';
 
 type Props = { items?: SessionItem[]; media: MediaFile[]; cleared?: Cleared; onLayer: (command: LayerCommand) => void; onOpenSettings?: () => void; onError: (message: string) => void };
-type View = 'mixer' | 'pick' | 'fade' | 'queue';
+type View = 'mixer' | 'pick' | 'fade' | 'queue' | 'record';
 
 export default function AudioPanel({ items, media, cleared, onLayer, onOpenSettings, onError }: Props) {
   const music = useContext(MusicContext);
@@ -44,6 +47,7 @@ export default function AudioPanel({ items, media, cleared, onLayer, onOpenSetti
   const { fading, fadeOut } = useFadeOut(onError);
   const { playlists } = usePlaylists(onError);
   const [view, setView] = useState<View>('mixer');
+  const recording = useRecording(view === 'record', onError);
   const [choice, setChoice] = useState('');
   const [editing, setEditing] = useState<{ playlist: AudioPlaylist | null } | null>(null);
   const choices = musicChoices(items, media, music);
@@ -70,6 +74,16 @@ export default function AudioPanel({ items, media, cleared, onLayer, onOpenSetti
     <header className="output-bar">
       <h2>Audio</h2>
       <span className="output-bar-fill"/>
+      <button
+        className={`audio-bar-btn${recording.status.active ? ' is-recording' : ''}`}
+        aria-pressed={view === 'record'}
+        aria-label={recording.status.active ? 'Recording active' : 'Record audio'}
+        title={recording.status.active ? `Recording (${formatRecordingClock(recording.status.elapsed_ms)})` : 'Record sermon or service audio'}
+        onClick={() => toggle('record')}
+      >
+        <Icon name="record"/>
+        <span className="tabular">{recording.status.active ? formatRecordingClock(recording.status.elapsed_ms) : 'Rec'}</span>
+      </button>
       {onOpenSettings && <button className="audio-bar-btn" aria-label="Audio settings" title="Audio devices, channels and recording" onClick={onOpenSettings}><Icon name="settings"/></button>}
     </header>
     <div className="audio-console">
@@ -95,6 +109,16 @@ export default function AudioPanel({ items, media, cleared, onLayer, onOpenSetti
       onJump={orderIndex => void jumpMusicTrack(orderIndex).catch(report)}
       onCrossfade={ms => void updateMusicPlaylist({ crossfade_ms: ms }).catch(report)}
       onEdit={editingActive ? () => { setEditing({ playlist: editingActive }); setView('mixer'); } : undefined}
+      onDone={() => setView('mixer')}
+    />}
+    {view === 'record' && <RecordSheet
+      status={recording.status}
+      busy={recording.busy}
+      onStart={recording.start}
+      onTogglePause={recording.togglePause}
+      onStop={recording.stop}
+      onMark={recording.mark}
+      onSettings={onOpenSettings}
       onDone={() => setView('mixer')}
     />}
     {(view === 'mixer' || (view === 'queue' && !playlist)) && <>

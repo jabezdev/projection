@@ -351,3 +351,45 @@ fn test_chime_plays_and_leaves_the_mixer_when_drained() {
     assert!(heard > 0.1);
     assert!(audio.is_leaving() && audio.silent());
 }
+
+#[test]
+fn crash_safe_wav_writer_checkpoints_header_and_measures_duration() {
+    let path = std::env::temp_dir().join(format!("palto-wav-{}.wav", std::process::id()));
+    let mut writer = CrashSafeWavWriter::create(&path, 48_000, 2).unwrap();
+    let half_second = vec![0.5f32; 48_000];
+    writer.write_f32(&half_second).unwrap();
+    writer.checkpoint().unwrap();
+
+    assert_eq!(read_wav_duration_ms(&path), Some(500));
+    writer.write_f32(&half_second).unwrap();
+    let total = writer.finalize().unwrap();
+    assert_eq!(total, 44 + 48_000 * 4);
+    assert_eq!(read_wav_duration_ms(&path), Some(1_000));
+    let bytes = std::fs::read(&path).unwrap();
+    assert_eq!(&bytes[0..4], b"RIFF");
+    assert_eq!(&bytes[8..12], b"WAVE");
+    assert_eq!(u32::from_le_bytes(bytes[40..44].try_into().unwrap()), 48_000 * 4);
+    let _ = std::fs::remove_file(&path);
+}
+
+#[test]
+fn program_recorder_writes_wav_and_holds_elapsed_while_paused() {
+    let path = std::env::temp_dir().join(format!("palto-rec-{}.wav", std::process::id()));
+    let ring = Arc::new(crate::ring::SampleRing::new(96_000));
+    let recorder = AudioRecorder::start_program(ring.clone(), 48_000, 2, &path).unwrap();
+    ring.push(&vec![0.4f32; 9_600]);
+    std::thread::sleep(Duration::from_millis(80));
+    assert_eq!(recorder.elapsed_ms(), 100);
+    assert!(recorder.take_level() > 0.3);
+
+    recorder.set_paused(true);
+    ring.push(&vec![0.7f32; 9_600]);
+    std::thread::sleep(Duration::from_millis(80));
+    assert_eq!(recorder.elapsed_ms(), 100, "elapsed time holds while paused");
+    assert!(recorder.take_level() > 0.6, "meter stays live while paused");
+
+    let bytes = recorder.stop();
+    assert_eq!(bytes, 44 + 9_600 * 2);
+    assert_eq!(read_wav_duration_ms(&path), Some(100));
+    let _ = std::fs::remove_file(&path);
+}

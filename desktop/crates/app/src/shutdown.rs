@@ -5,6 +5,7 @@ use tauri::Manager;
 
 use crate::output::media::NativeMedia;
 use crate::output::NativeOutputs;
+use crate::recording::RecorderState;
 use crate::{capture, remote, Storage};
 use crate::output::monitor_window;
 use crate::system::awake;
@@ -26,6 +27,9 @@ pub(crate) fn shutdown_native<R: tauri::Runtime>(app: &tauri::AppHandle<R>) {
     }
     if let Some(awake) = app.try_state::<awake::KeepAwake>() {
         awake.set(false);
+    }
+    if let (Some(recorder), Some(media)) = (app.try_state::<Arc<RecorderState>>(), app.try_state::<Arc<NativeMedia>>()) {
+        let _ = recorder.stop(&media);
     }
     if let Some(media) = app.try_state::<Arc<NativeMedia>>() {
         media.shutdown();

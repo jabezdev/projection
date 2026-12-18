@@ -21,6 +21,7 @@ import { invoke } from '../../../api/tauri';
 import { usePlaylists } from '../../../columns/outputs/audio/usePlaylists';
 import PlaylistEditorModal from '../../../modals/playlist/PlaylistEditorModal';
 import { Icon } from '../../../ui/Icons';
+import RecordingSettings from './RecordingSettings';
 
 type Props = { onError: (message: string) => void };
 
@@ -41,6 +42,7 @@ function statusLine(route: BusRoute, status?: BusStatus): { text: string; proble
 
 export default function AudioSettings({ onError }: Props) {
   const [outputs, setOutputs] = useState<AudioDeviceInfo[]>([]);
+  const [inputs, setInputs] = useState<AudioDeviceInfo[]>([]);
   const [routing, setRouting] = useState<AudioRouting>(DEFAULT_AUDIO_ROUTING);
   const [status, setStatus] = useState<AudioRoutingStatus | null>(null);
   const [loading, setLoading] = useState(true);
@@ -51,7 +53,7 @@ export default function AudioSettings({ onError }: Props) {
 
   const load = useCallback(async () => {
     const [devices, state, files] = await Promise.all([getAudioDevices(), getAudioRouting(), invoke<MediaFile[]>('list_media')]);
-    return { outputs: devices.outputs, routing: state.routing, status: state.status, files: files ?? [] };
+    return { outputs: devices.outputs, inputs: devices.inputs, routing: state.routing, status: state.status, files: files ?? [] };
   }, []);
 
   useEffect(() => {
@@ -59,6 +61,7 @@ export default function AudioSettings({ onError }: Props) {
     void load().then(data => {
       if (cancelled) return;
       setOutputs(data.outputs);
+      setInputs(data.inputs);
       setRouting(data.routing);
       setStatus(data.status);
       setMedia(data.files);
@@ -75,6 +78,7 @@ export default function AudioSettings({ onError }: Props) {
     try {
       const data = await load();
       setOutputs(data.outputs);
+      setInputs(data.inputs);
       setRouting(data.routing);
       setStatus(data.status);
       setMedia(data.files);
@@ -178,6 +182,7 @@ export default function AudioSettings({ onError }: Props) {
         </li>)}
       </ul> : <small>No walk-in playlists yet.</small>}
     </fieldset>
+    <RecordingSettings inputs={inputs} onError={onError}/>
     {editing && <PlaylistEditorModal initial={editing.playlist} media={media} onClose={() => setEditing(null)} onError={onError}/>}
   </div>;
 }

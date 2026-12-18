@@ -81,3 +81,20 @@
 .playlist-pick-edit { display: grid; place-items: center; padding: 0; background: var(--bg-3); color: var(--fg-3); }
 .playlist-pick-edit:hover { background: var(--bg-4); color: var(--fg-1); }
 .playlist-pick-edit .ui-icon { width: 12px; height: 12px; }
+.record-readout { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; padding: 8px; background: var(--bg-1); }
+.record-clock { font-size: 16px; color: var(--fg-1); }
+.record-clock.is-live { color: var(--live); }
+.record-meta { font-size: 11px; color: var(--fg-3); }
+.record-meter { height: 8px; background: var(--bg-0); }
+.record-meter > span { display: block; height: 100%; background: var(--select); transition: width 80ms linear; }
+.record-meter > span.is-hot { background: var(--live); }
+.record-source { margin: 0; padding: 6px 8px; background: var(--bg-2); color: var(--fg-2); font-size: 11px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.audio-choices button.record-start { background: var(--live); color: var(--bg-0); }
+.record-marker-box { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px; background: var(--seam); }
+.record-marker-box input { min-width: 0; height: 32px; padding: 0 6px; background: var(--bg-0); color: var(--fg-1); font-size: 11px; }
+.record-marker-box button { display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 8px; background: var(--bg-4); color: var(--fg-1); font-size: 11px; font-weight: 600; }
+.record-marker-box button:hover:not(:disabled) { background: var(--bg-5); }
+.record-marker-box .ui-icon { width: 12px; height: 12px; }
+.record-last-marker { margin: 0; padding: 6px 8px; background: var(--bg-2); color: var(--fg-3); font-size: 11px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.audio-sheet-sub { flex: none; height: 32px; background: var(--bg-3); color: var(--fg-2); font-size: 11px; font-weight: 600; }
+.audio-sheet-sub:hover { background: var(--bg-4); color: var(--fg-1); }

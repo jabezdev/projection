@@ -13,9 +13,9 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
 pub use audio::{
-    audio_recoveries, describe_devices, list_input_devices, list_output_devices, opened_outputs, route_frame, test_chime_samples,
-    AudioBusKind, AudioChannelRoute, AudioDeviceInfo, AudioOutput, AudioRouter, BusConfig, DeviceFormat, Mixer, MixerLevels, OutputStatus,
-    SessionAudio, INTERNAL_FORMAT,
+    audio_recoveries, describe_devices, list_input_devices, list_output_devices, opened_outputs, read_wav_duration_ms, route_frame,
+    test_chime_samples, AudioBusKind, AudioChannelRoute, AudioDeviceInfo, AudioOutput, AudioRecorder, AudioRouter, BusConfig,
+    CrashSafeWavWriter, DeviceFormat, Mixer, MixerLevels, OutputStatus, SessionAudio, INTERNAL_FORMAT,
 };
 pub use clock::now_us;
 pub use decoder::{active_decoders, fit_within, Clip, MAX_FRAME, MAX_YUV_FRAME};

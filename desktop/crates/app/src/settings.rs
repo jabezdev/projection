@@ -66,6 +66,7 @@ pub struct AppConfig {
     pub media_autoplay: bool,
     pub master_volume: u8,
     pub audio_routing: protocol::AudioRouting,
+    pub recording: protocol::RecordingConfig,
     pub decoder_chosen: bool,
     pub system_check_version: String,
 }
@@ -85,6 +86,7 @@ impl Default for AppConfig {
             media_autoplay: true,
             master_volume: 100,
             audio_routing: protocol::AudioRouting::default(),
+            recording: protocol::RecordingConfig::default(),
             decoder_chosen: false,
             system_check_version: String::new(),
         }

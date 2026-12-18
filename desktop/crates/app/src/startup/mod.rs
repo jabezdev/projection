@@ -25,6 +25,7 @@ use tokio::sync::{broadcast, watch};
 use crate::commands::{ChosenPdf, DataDir, StartupWarnings};
 use crate::engine_host::{EngineHandle, EngineLoop};
 use crate::output::media::{NativeMedia, NativeMediaBackend};
+use crate::recording::RecorderState;
 use crate::settings::{data_dir, DB_FILENAME};
 use crate::{AppState, Db, Storage};
 use crate::input::midi;
@@ -112,6 +113,9 @@ pub(crate) fn run(app: &mut tauri::App, channels: Channels) -> Result<(), Box<dy
     operator_window::exit_app_on_close(app, &channels, config.clone(), config_path);
     remote_server::start(app, &channels, &config, &dir);
     event_bridge::forward_engine_events(app.handle().clone(), &channels);
+    let recorder = Arc::new(RecorderState::default());
+    app.manage(recorder.clone());
+    watch_recording_markers(&channels, recorder);
     let media = outputs::start(app, &channels, &config, &dir)?;
     start_fitting(app, &fitter, &channels);
     start_engine_thread(channels, media, store)?;
@@ -137,4 +141,31 @@ fn start_engine_thread(channels: Channels, media: Arc<NativeMedia>, store: Stora
         EngineLoop { inputs: engine_inputs, assets: Files, media, store, snapshot, events, shutdown: shutting_down }.run()
     })?;
     Ok(())
+}
+
+fn watch_recording_markers(channels: &Channels, recorder: Arc<RecorderState>) {
+    let mut events = channels.events.subscribe();
+    let snapshot = channels.snapshot.clone();
+    tauri::async_runtime::spawn(async move {
+        loop {
+            match events.recv().await {
+                Ok(EngineEvent::ProgramChanged { program_state, .. }) => {
+                    let Some(item_id) = program_state.active_item_id else { continue };
+                    let title = snapshot.read().ok().and_then(|snap| {
+                        snap.service.as_ref()?.item(&item_id).and_then(|item| {
+                            item.title
+                                .clone()
+                                .filter(|t| !t.trim().is_empty())
+                                .or_else(|| item.song.as_ref().map(|s| s.title.clone()))
+                        })
+                    });
+                    if let Some(title) = title {
+                        recorder.record_program_item(&item_id, &title);
+                    }
+                }
+                Ok(_) | Err(tokio::sync::broadcast::error::RecvError::Lagged(_)) => {}
+                Err(tokio::sync::broadcast::error::RecvError::Closed) => break,
+            }
+        }
+    });
 }

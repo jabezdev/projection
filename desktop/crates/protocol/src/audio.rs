@@ -116,3 +116,68 @@ pub struct PlaylistPlaybackState {
     pub shuffle: bool,
     pub crossfade_ms: u32,
 }
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum RecordingSource {
+    Input {
+        #[serde(default)]
+        device: Option<String>,
+    },
+    Program,
+}
+
+impl Default for RecordingSource {
+    fn default() -> Self {
+        Self::Input { device: None }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct RecordingMarker {
+    pub at_ms: u64,
+    pub label: String,
+    pub kind: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(default)]
+pub struct RecordingConfig {
+    pub source: RecordingSource,
+    pub folder: Option<String>,
+    #[serde(default = "default_true")]
+    pub auto_markers: bool,
+}
+
+impl Default for RecordingConfig {
+    fn default() -> Self {
+        Self {
+            source: RecordingSource::default(),
+            folder: None,
+            auto_markers: true,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Default)]
+pub struct RecordingStatus {
+    pub active: bool,
+    pub paused: bool,
+    pub elapsed_ms: u64,
+    pub bytes_written: u64,
+    pub level: f32,
+    pub file_path: Option<String>,
+    pub source_label: String,
+    pub markers: Vec<RecordingMarker>,
+    pub error: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct RecordingEntry {
+    pub file_name: String,
+    pub path: String,
+    pub bytes: u64,
+    pub duration_ms: u64,
+    pub modified_ms: i64,
+    pub markers: Vec<RecordingMarker>,
+}

@@ -18,3 +18,11 @@
 .audio-playlist-actions button { padding: 5px 10px; background: var(--bg-4); color: var(--fg-1); font-size: 12px; font-weight: 600; }
 .audio-playlist-actions button:hover:not(:disabled) { background: var(--bg-5); }
 .audio-playlist-actions button:disabled { opacity: .4; }
+.recording-folder-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.recording-folder-row > small { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.recording-entry { display: grid !important; gap: 8px; }
+.recording-entry-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.recording-entry-head > div:first-child { display: grid; gap: 2px; min-width: 0; }
+.recording-marker-list { list-style: none; margin: 0; padding: 6px 8px; display: grid; gap: 3px; background: var(--bg-0); font-size: 12px; color: var(--fg-2); }
+.recording-marker-list li { display: flex; gap: 10px; padding: 0; background: transparent; justify-content: flex-start; }
+.recording-marker-list li > span:first-child { color: var(--fg-3); flex-shrink: 0; }

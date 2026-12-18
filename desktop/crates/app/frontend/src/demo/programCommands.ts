@@ -3,6 +3,7 @@ import type { UiOnlyProgramState } from './types';
 import type { LayerCommand, TimerAction } from '../api/useEngine';
 import type { AudioPlaylist, AudioRouting } from '../api/audio';
 import { DEFAULT_AUDIO_ROUTING } from '../api/audio';
+import type { RecordingConfig } from '../api/recording';
 import type { MusicSource } from '../api/playback';
 import { runThemeCommand } from './themes';
 import { runEmphasis } from './emphasis';
@@ -80,6 +81,24 @@ export function runProgramCommand(engine: UiOnlyEngine, command: string, args: R
       engine.music.playlists = engine.music.playlists.filter(p => p.id !== id);
       return { done: true };
     }
+    case 'get_recording_config': return { done: true, value: engine.music.recordingConfig };
+    case 'set_recording_config': {
+      engine.music.recordingConfig = (args?.recording as RecordingConfig | undefined) ?? engine.music.recordingConfig;
+      return { done: true, value: engine.music.recordingConfig };
+    }
+    case 'get_recording_status': return { done: true, value: engine.music.recordingStatus(now) };
+    case 'start_recording': return { done: true, value: engine.music.startRecording(now) };
+    case 'set_recording_paused': return { done: true, value: engine.music.setRecordingPaused(Boolean(args?.paused), now) };
+    case 'add_recording_marker': return { done: true, value: engine.music.addRecordingMarker(String(args?.label ?? ''), now) };
+    case 'stop_recording': return { done: true, value: engine.music.stopRecording(now) };
+    case 'list_recordings': return { done: true, value: structuredClone(engine.music.recordings) };
+    case 'delete_recording': {
+      const name = String(args?.fileName ?? '');
+      engine.music.recordings = engine.music.recordings.filter(r => r.file_name !== name);
+      return { done: true };
+    }
+    case 'open_recordings_folder': return { done: true };
+    case 'choose_recordings_folder': return { done: true, value: null };
     case 'get_media_autoplay': return { done: true, value: engine.autoplay };
     case 'set_media_autoplay': engine.autoplay = Boolean(args?.enabled); return { done: true };
     default: return { done: false };

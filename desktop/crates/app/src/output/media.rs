@@ -87,6 +87,10 @@ impl NativeMedia {
         self.engine.play_test_chime(kind)
     }
 
+    pub fn set_program_tap(&self, tap: Option<Arc<media_engine::SampleRing>>) {
+        self.engine.set_program_tap(tap);
+    }
+
     pub fn shutdown(&self) {
         self.running.store(false, Ordering::Release);
         if let Some(thread) = self.reporter.lock().expect("reporter poisoned").take() {
