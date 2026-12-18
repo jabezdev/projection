@@ -16,7 +16,7 @@ Built: one data model shared with Convex (song versions, service-only variations
 ## Foundations
 
 - [x] **1. Output model.** Built on branch `group-01-output-model` (see `BRANCH.md`).
-- [ ] **2. Outputs without a window.** Draw an output off-screen and read it back: transparent and key/fill, chroma key, lower-third output, NDI, browser source, recording, output to phones, SDI, OMT, Spout, text-file output. **Open:** "streaming the outputs" is not planned; decide whether NDI and recording still count as that.
+- [x] **2. Outputs without a window.** Built on branch `group-02-offscreen-outputs` (see `BRANCH.md`): feeds, NDI, browser and phone pages, recording, text file. Transparent windows, SDI, OMT and Spout are not built.
 - [ ] **3. Live sources.** One source layer for anything that arrives as video: cameras, capture cards, phone cameras, NDI in, WebRTC screen sharing from other devices, web pages, YouTube, Canva and Google Slides. **Open:** CEF or a hidden webview; HTTPS, one sender or several, and audio for screen sharing.
 - [ ] **4. Slide and element model.** One layout of placed text, image and field boxes, shared by the slide editor, slide templates, lower thirds and the stage layout editor. Covers dynamic text and variables, QR codes, element builds, per-slide style overrides.
 - [ ] **5. Song model additions.** Optional fields only, in `protocol::model` and Convex: chords in the lyrics, a language per line, song and slide notes, timed lyrics, attached audio, song backgrounds, repeats stored as references, title and end slides.
