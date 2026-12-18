@@ -62,6 +62,7 @@ fn run(resources: &Resources, spec: &FeedSpec, pending: &Pending, woken: &Receiv
     let frame_gap = Duration::from_micros(1_000_000 / u64::from(spec.fps.clamp(1, 120)));
     let id: Arc<str> = Arc::from(spec.id.as_str());
     let transparent = spec.backdrop[3] < 255;
+    let straight = transparent && spec.straight_alpha;
     let mut renderer = Renderer::for_role(spec.role);
     let mut painter = Painter::new(&gpu.device, FORMAT);
     painter.clear = Some(clear_color(spec.backdrop));
@@ -106,19 +107,19 @@ fn run(resources: &Resources, spec: &FeedSpec, pending: &Pending, woken: &Receiv
             let mut pixels = paint_to_rgba(gpu, &mut painter, &resources.fonts, &list, size, FORMAT, &mut |painter, encoder, view| {
                 renderer.paint_motion(gpu, painter, &resources.fonts, encoder, view, FORMAT, [0, 0, size.0, size.1]);
             });
-            if spec.straight_alpha && transparent {
+            if straight {
                 to_straight(&mut pixels);
             }
             let pixels = Arc::new(pixels);
             last = Some(pixels.clone());
             last_sent = Instant::now();
             seq += 1;
-            (spec.sink)(FeedFrame { id: id.clone(), width: size.0, height: size.1, pixels, transparent, repeat: false, seq });
+            (spec.sink)(FeedFrame { id: id.clone(), width: size.0, height: size.1, pixels, transparent, straight, repeat: false, seq });
         } else if let Some(pixels) = &last {
             if last_sent.elapsed() >= KEEP_ALIVE && !due {
                 last_sent = Instant::now();
                 seq += 1;
-                (spec.sink)(FeedFrame { id: id.clone(), width: size.0, height: size.1, pixels: pixels.clone(), transparent, repeat: true, seq });
+                (spec.sink)(FeedFrame { id: id.clone(), width: size.0, height: size.1, pixels: pixels.clone(), transparent, straight, repeat: true, seq });
             }
         }
     }

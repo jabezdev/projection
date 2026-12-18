@@ -77,7 +77,7 @@ impl FeedDef {
         if !(FEED_MIN_SIDE..=FEED_MAX_WIDTH).contains(&self.width) || !(FEED_MIN_SIDE..=FEED_MAX_HEIGHT).contains(&self.height) {
             return Err(format!("A feed must be between {FEED_MIN_SIDE} by {FEED_MIN_SIDE} and {FEED_MAX_WIDTH} by {FEED_MAX_HEIGHT} pixels"));
         }
-        if self.width % 2 != 0 || self.height % 2 != 0 {
+        if !self.width.is_multiple_of(2) || !self.height.is_multiple_of(2) {
             return Err("A feed width and height must be even numbers".into());
         }
         if !(FEED_MIN_FPS..=FEED_MAX_FPS).contains(&self.fps) {

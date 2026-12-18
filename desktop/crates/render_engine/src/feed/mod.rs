@@ -19,6 +19,7 @@ pub struct FeedFrame {
     pub height: u32,
     pub pixels: Arc<Vec<u8>>,
     pub transparent: bool,
+    pub straight: bool,
     pub repeat: bool,
     pub seq: u64,
 }

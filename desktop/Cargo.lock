@@ -1670,6 +1670,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "feeds"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "chrono",
+ "crossbeam",
+ "ffmpeg-next",
+ "image",
+ "libloading 0.8.9",
+ "log",
+ "network_server",
+ "protocol",
+ "render_engine",
+ "serde",
+ "tempfile",
+ "tokio",
+]
+
+[[package]]
 name = "ffmpeg-next"
 version = "9.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"

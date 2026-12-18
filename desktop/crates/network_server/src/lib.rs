@@ -3,6 +3,7 @@ mod feed;
 pub mod http;
 pub mod mdns;
 pub mod osc;
+pub mod pages;
 pub mod pairing;
 mod throttle;
 
@@ -59,6 +60,7 @@ pub struct RemoteServer {
     identity: Identity,
     status: Arc<Mutex<ServerStatus>>,
     shutdown: watch::Receiver<bool>,
+    pages: Option<Arc<dyn pages::OutputPages>>,
 }
 
 struct Shared {
@@ -69,6 +71,7 @@ struct Shared {
     identity: Identity,
     status: Arc<Mutex<ServerStatus>>,
     listen: watch::Receiver<Listen>,
+    pages: Option<Arc<dyn pages::OutputPages>>,
 }
 
 fn now_ms() -> i64 {
@@ -85,7 +88,12 @@ impl RemoteServer {
         identity: Identity,
         shutdown: watch::Receiver<bool>,
     ) -> Self {
-        Self { listen, commands, events, snapshot, pairing, identity, status: Arc::default(), shutdown }
+        Self { listen, commands, events, snapshot, pairing, identity, status: Arc::default(), shutdown, pages: None }
+    }
+
+    pub fn with_pages(mut self, pages: Arc<dyn pages::OutputPages>) -> Self {
+        self.pages = Some(pages);
+        self
     }
 
     pub fn status(&self) -> Arc<Mutex<ServerStatus>> {
@@ -101,6 +109,7 @@ impl RemoteServer {
             identity: self.identity,
             status: self.status,
             listen: self.listen.clone(),
+            pages: self.pages,
         });
         let mut listen = self.listen;
         let mut shutdown = self.shutdown;

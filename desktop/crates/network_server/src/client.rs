@@ -53,6 +53,10 @@ pub(crate) async fn handle(stream: TcpStream, peer: SocketAddr, shared: std::syn
         return http::forbidden(stream).await;
     }
     if !request.is_websocket() {
+        if let Some(pages) = shared.pages.as_deref().filter(|_| crate::pages::wants(&request)) {
+            let reply = pages.reply(&request.path, &request);
+            return crate::pages::serve_reply(stream, reply).await;
+        }
         return http::serve(stream, request, &shared.pairing, &shared.identity, now_ms).await;
     }
     let client = if local && local_origin(request.header("origin")) {

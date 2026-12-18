@@ -3,6 +3,7 @@ members = [
     "crates/app",
     "crates/bible",
     "crates/core_engine",
+    "crates/feeds",
     "crates/network_server",
     "crates/persistence",
     "crates/protocol",
