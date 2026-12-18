@@ -52,6 +52,10 @@ pub struct Retries {
 }
 
 impl Retries {
+    pub fn succeeded(&mut self) {
+        self.failures = 0;
+    }
+
     pub fn failed(&mut self, reached: bool) -> (Duration, bool) {
         self.failures = if reached { 1 } else { self.failures + 1 };
         (backoff(self.failures - 1), self.failures == 1)
