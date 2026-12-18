@@ -35,7 +35,14 @@ export type ItemContent =
   | { kind: 'presentation'; mediaId?: string; slides: string[]; sections?: SlideSection[] }
   | { kind: 'capture'; options: CaptureOptions; source?: CaptureSource; inputs?: CaptureInput[] }
   | { kind: 'scripture'; reference: string; translation: string; parallel?: string; look?: string }
+  | { kind: 'widget'; widget: Widget }
   | { kind: 'header' };
+export type QuizQuestion = { prompt: string; choices: string[]; answer?: number };
+export type Widget =
+  | { type: 'quiz'; questions: QuizQuestion[] }
+  | { type: 'feed'; url: string; count?: number }
+  | { type: 'weather'; place: string; days?: number; fahrenheit?: boolean }
+  | { type: 'giving'; label: string; url: string; note?: string };
 export type ServiceItem = { id: string; title?: string; notes?: string; background?: string; content: ItemContent };
 export type Service = { id: string; scheduledAtMs: number; title: string; leader?: string; notes?: string; endedAtMs?: number; items: ServiceItem[] };
 

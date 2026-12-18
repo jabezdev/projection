@@ -6,11 +6,12 @@ import ServiceItemEditor from './ServiceItemEditor';
 import PresentationEditor from '../presentation/PresentationEditor';
 import Modal from '../../ui/modal/Modal';
 import AlertDialog from '../../ui/modal/AlertDialog';
+import { widgetIssue } from '../../service/widgets';
 
 
 type Props = { item: ServiceItem; songs: Song[]; media: MediaFile[]; activeItemId?: string | null; isNew?: boolean; onSave: (item: ServiceItem) => Promise<void>; onClose: () => void };
 
-const kindNames: Record<ServiceItem['content']['kind'], string> = { song: 'Song', text: 'Text', media: 'Media', presentation: 'Presentation', capture: 'Screen capture', scripture: 'Bible passage', header: 'Section' };
+const kindNames: Record<ServiceItem['content']['kind'], string> = { song: 'Song', text: 'Text', media: 'Media', presentation: 'Presentation', capture: 'Screen capture', scripture: 'Bible passage', widget: 'Quiz, news, weather or giving', header: 'Section' };
 
 function problem(item: ServiceItem) {
   const content = item.content;
@@ -19,6 +20,7 @@ function problem(item: ServiceItem) {
   if (content.kind === 'scripture' && !content.translation) return 'Choose a translation.';
   if (content.kind === 'presentation' && !content.slides.length) return 'Add at least one slide.';
   if (content.kind === 'presentation' && !item.title?.trim()) return 'Give the presentation a title.';
+  if (content.kind === 'widget') { const widgetProblem = widgetIssue(content.widget); if (widgetProblem) return widgetProblem; }
   if (content.kind === 'header' && !item.title?.trim()) return 'Give the section a name.';
   if (content.kind === 'media' && content.options.end_ms !== null && content.options.end_ms <= content.options.start_ms) return 'The end time must be after the start time.';
   return '';

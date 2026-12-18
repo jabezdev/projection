@@ -1,6 +1,7 @@
 import type { LiveService, MediaFile, Service, ServiceItem, SessionItem, SessionItemKind, Song, SongVersion } from './models';
 import { resolveSong, slides } from '../song/song';
 import { placeCues } from '../song/cues';
+import { widgetSteps, widgetTitle } from '../service/widgets';
 
 export type Catalog = { songs: Map<string, Song>; versions: Map<string, SongVersion>; media: Map<string, MediaFile> };
 
@@ -50,6 +51,7 @@ export function resolveItem(item: ServiceItem, { songs, versions, media }: Catal
       break;
     }
     case 'scripture': kind = { kind: 'text', data: { steps: [] } }; title ??= scriptureTitle(content); break;
+    case 'widget': kind = { kind: 'text', data: { steps: widgetSteps(content.widget) } }; title ??= widgetTitle(content.widget); break;
     case 'header': kind = { kind: 'section', data: {} }; break;
   }
   const path = backgroundPath(background, media);

@@ -3,7 +3,7 @@ import type { InputBindings } from '../../api/input';
 import type { MediaFile, ServiceItem, Song } from '../../api/models';
 import type { OutputConfig } from '../../output/outputState';
 import { readPreference } from '../../api/bible';
-import { captureItem, mediaItem, scriptureItem, songItem, textItem } from '../../service/serviceItems';
+import { captureItem, mediaItem, scriptureItem, songItem, textItem, widgetItem } from '../../service/serviceItems';
 import { mergeDetails } from '../../service/serviceDetails';
 import type { SearchResult } from '../../library/search';
 import SettingsScreen from '../../screens/settings/SettingsScreen';
@@ -41,7 +41,7 @@ export default function Dialogs({ operator, dialogs, config, onConfig, bindings 
       return;
     }
     const preference = readPreference();
-    const item = choice.kind === 'text' ? textItem() : choice.kind === 'scripture' ? scriptureItem('', preference.translation, preference.parallel, preference.look, preference.background) : captureItem(choice.source);
+    const item = choice.kind === 'text' ? textItem() : choice.kind === 'widget' ? widgetItem() : choice.kind === 'scripture' ? scriptureItem('', preference.translation, preference.parallel, preference.look, preference.background) : captureItem(choice.source);
     dialogs.setInsertion(null);
     dialogs.setItemEditor({ item, serviceId: destination.serviceId, creating: destination });
   }

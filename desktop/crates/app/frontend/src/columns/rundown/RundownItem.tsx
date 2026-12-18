@@ -23,7 +23,7 @@ export default memo(function RundownItem({ item, source, media, active, busy, st
   const kind = item.kind;
   const title = item.title || 'Untitled item';
   const canExpand = kind.kind === 'text' || kind.kind === 'presentation';
-  const icon: IconName = source?.content.kind === 'scripture' ? 'bible' : item.song ? 'audio' : kind.kind === 'capture' ? 'capture' : kind.kind === 'audio' ? 'audio' : 'text';
+  const icon: IconName = source?.content.kind === 'scripture' ? 'bible' : source?.content.kind === 'widget' ? 'widget' : item.song ? 'audio' : kind.kind === 'capture' ? 'capture' : kind.kind === 'audio' ? 'audio' : 'text';
   const thumbnail = kind.kind === 'image' || kind.kind === 'video' || kind.kind === 'presentation';
   const parts = expanded && kind.kind === 'text' ? occurrences(item) : [];
   const dragProps = dragPropsFor(item.id, busy, handlers);

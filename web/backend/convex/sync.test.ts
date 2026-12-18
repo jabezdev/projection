@@ -131,6 +131,15 @@ test("Bible passages from a computer keep their reference and translations", asy
   expect(pulled.services[0].service.items[0].content).toEqual(verse.content);
 });
 
+test("widget items from a computer keep their settings", async () => {
+  const { pull, push } = await paired();
+  const quiz = { id: "q", content: { kind: "widget", widget: { type: "quiz", questions: [{ prompt: "Who built the ark?", choices: ["Moses", "Noah"], answer: 1 }] } } };
+  const feed = { id: "f", content: { kind: "widget", widget: { type: "feed", url: "https://news.example/rss", count: 5 } } };
+  await push([{ type: "create", kind: "service", record: record("svc", "Sunday", [quiz, feed]) }]);
+  const items = (await pull()).services[0].service.items;
+  expect(items.map((item: { content: unknown }) => item.content)).toEqual([quiz.content, feed.content]);
+});
+
 test("song graphics sync from a computer, survive a web lyric edit, and can be removed again", async () => {
   const { admin, pull, push } = await paired();
   const cue = { id: "c1", themeId: "preset.fade", fields: { line: "HOLY" }, autoOutMs: 4000, sectionId: "v", slide: 0 };

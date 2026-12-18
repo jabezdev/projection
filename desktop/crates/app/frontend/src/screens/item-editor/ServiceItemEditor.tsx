@@ -5,6 +5,7 @@ import TextItemEditor from './kinds/TextItemEditor';
 import CaptureItemEditor from './kinds/CaptureItemEditor';
 import PresentationItemEditor from './kinds/PresentationItemEditor';
 import ScriptureEditor from './kinds/ScriptureEditor';
+import WidgetEditor from './kinds/WidgetEditor';
 import SectionItemEditor from './kinds/SectionItemEditor';
 import MediaItemEditor from './kinds/MediaItemEditor';
 import type { Change, ContentChange } from './kinds/types';
@@ -25,6 +26,7 @@ export default function ServiceItemEditor({ item, songs, media, onChange, onEdit
     <ScriptureEditor item={item} content={content} onTitle={setTitle} onContent={next => setContent(() => next)}/>
     <div className="item-layout item-notes-layout">{notes}</div>
   </>;
+  if (content.kind === 'widget') return <WidgetEditor content={content} title={title} notes={notes} onContent={setContent}/>;
   if (content.kind === 'header') return <SectionItemEditor title={item.title} notes={notes} onTitle={setTitle}/>;
   return <MediaItemEditor content={content} media={media} title={title} notes={notes} onContent={setContent}/>;
 }

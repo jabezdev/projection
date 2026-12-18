@@ -43,6 +43,7 @@ export function cleanContent(raw: Record<string, unknown>): Content {
   if (kind === "presentation") return strip({ kind, mediaId: raw.mediaId, sections: Array.isArray(raw.sections) && raw.sections.length ? raw.sections : undefined }) as Content;
   if (kind === "capture") return { kind, options: { ...CAPTURE_DEFAULTS, ...(raw.options as object) } } as Content;
   if (kind === "scripture") return strip({ kind, reference: String(raw.reference ?? ""), translation: String(raw.translation ?? "kjv"), parallel: raw.parallel ? String(raw.parallel) : undefined, look: raw.look ? String(raw.look) : undefined }) as Content;
+  if (kind === "widget" && raw.widget && typeof raw.widget === "object") return { kind, widget: raw.widget } as Content;
   return { kind: "header" };
 }
 

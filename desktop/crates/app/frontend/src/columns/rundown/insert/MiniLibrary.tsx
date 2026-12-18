@@ -9,7 +9,7 @@ import { MediaThumb } from '../../../library/Thumbs';
 import { SlidePreview } from '../../../song/SlidePreview';
 import { useCaptureSources } from './useCaptureSources';
 
-export type LibraryPick = { kind: 'song'; song: Song } | { kind: 'media'; media: MediaFile } | { kind: 'capture'; source: CaptureSource } | { kind: 'text' } | { kind: 'scripture' };
+export type LibraryPick = { kind: 'song'; song: Song } | { kind: 'media'; media: MediaFile } | { kind: 'capture'; source: CaptureSource } | { kind: 'text' } | { kind: 'scripture' } | { kind: 'widget' };
 type Filter = 'all' | 'song' | 'video' | 'image' | 'audio' | 'capture';
 
 export default function MiniLibrary({ top, left, where, songs, media, onPick, onImport, onSlides, onNewSong, onClose }: {
@@ -62,6 +62,7 @@ export default function MiniLibrary({ top, left, where, songs, media, onPick, on
       <button disabled={busy} onClick={onSlides}><Icon name="plus"/>Slides from PDF or images…</button>
       <button disabled={busy} onClick={() => void pick({ kind: 'scripture' })}><Icon name="bible"/>Bible passage</button>
       <button disabled={busy} onClick={() => void pick({ kind: 'text' })}><Icon name="text"/>Text slides</button>
+      <button disabled={busy} onClick={() => void pick({ kind: 'widget' })}><Icon name="widget"/>Quiz, news, weather, giving</button>
     </div>
   </div>;
 }

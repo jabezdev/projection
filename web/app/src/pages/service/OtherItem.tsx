@@ -1,7 +1,7 @@
 import { api } from "@magi/backend/api";
 import { parseReference, splitSlidesText } from "@magi/shared";
 import { useMutation } from "convex/react";
-import { ArrowDown, ArrowUp, BookOpen, FileText, Film, Monitor, Presentation, Type, X } from "lucide-react";
+import { ArrowDown, ArrowUp, BookOpen, FileText, Film, Monitor, Presentation, Shapes, Type, X } from "lucide-react";
 import { useState } from "react";
 import { EditableText } from "../../components/EditableText";
 import { useSafe } from "../../lib/errors";
@@ -15,6 +15,7 @@ const KINDS = {
   presentation: ["Slides, added in PALTO", Presentation],
   capture: ["Screen capture, set up in PALTO", Monitor],
   scripture: ["Bible passage", BookOpen],
+  widget: ["Quiz, news, weather or giving link, edited in PALTO", Shapes],
   song: ["Song", FileText],
 } as const;
 

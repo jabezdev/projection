@@ -1,0 +1,7 @@
+.quiz-list { display: grid; gap: 10px; }
+.quiz-question { display: grid; gap: 6px; margin: 0; padding: 10px; border: 1px solid var(--seam); }
+.quiz-question legend { padding: 0 6px; color: var(--fg-3); font-size: 12px; font-weight: 600; }
+.quiz-row { display: flex; align-items: center; gap: 8px; }
+.quiz-row > input:not([type="radio"]) { flex: 1; min-width: 0; padding: 7px 9px; background: var(--bg-0); color: var(--fg-1); }
+.widget-check { display: flex; align-items: center; gap: 8px; color: var(--fg-2); font-size: 13px; }
+.widget-preview small { max-width: 90%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -1,5 +1,6 @@
 import type { ServiceItem, SessionItem } from '../../api/models';
 import type { DisplayMode } from '../../api/useEngine';
+import { widgetLabel } from '../../service/widgets';
 
 export type RundownGroup = { section: SessionItem | null; items: SessionItem[] };
 
@@ -26,6 +27,7 @@ export function itemSummary(item: SessionItem, source?: ServiceItem): string[] {
   if (kind.kind === 'text') {
     const content = source?.content;
     if (content?.kind === 'scripture') return [content.translation, count(kind.data.steps.length, 'slide')];
+    if (content?.kind === 'widget') return [widgetLabel(content.widget), count(kind.data.steps.length, 'slide')];
     if (item.song) return [count(item.song.sections.length, 'part')];
     return [count(kind.data.steps.length, 'slide')];
   }

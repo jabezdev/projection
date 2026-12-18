@@ -77,6 +77,7 @@ export const itemContent = v.union(
   v.object({ kind: v.literal("presentation"), mediaId: v.optional(v.string()), sections: v.optional(v.array(v.object({ name: v.string(), start: v.number() }))) }),
   v.object({ kind: v.literal("capture"), options: captureOptions }),
   v.object({ kind: v.literal("scripture"), reference: v.string(), translation: v.string(), parallel: v.optional(v.string()), look: v.optional(v.string()) }),
+  v.object({ kind: v.literal("widget"), widget: v.any() }),
   v.object({ kind: v.literal("header") }),
 );
 
