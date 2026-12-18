@@ -16,6 +16,8 @@ import ItemEditorScreen from '../../screens/item-editor/ItemEditorScreen';
 import PresentationEditor from '../../screens/presentation/PresentationEditor';
 import ServiceDetailsDialog from '../../modals/service-details/ServiceDetailsDialog';
 import QuickSearch from '../../modals/quick-search/QuickSearch';
+import RoomDialog from '../../modals/room/RoomDialog';
+import type { RoomSummary } from '../../api/room';
 import BibleDialog from '../../modals/bible/BibleDialog';
 import ThemesScreen from '../../screens/themes/ThemesScreen';
 import { themesChanged } from '../../screens/themes/useThemeList';
@@ -28,10 +30,10 @@ import type { Dialogs as DialogState } from './useDialogs';
 type Props = {
   operator: Operator; dialogs: DialogState; config: OutputConfig; onConfig: (config: OutputConfig) => Promise<void>;
   bindings: InputBindings | null; outputs: OutputsConfig; screens: Screens; subStep: number; subSteps: number;
-  onStepSubSlide: (delta: number) => void;
+  onStepSubSlide: (delta: number) => void; roomSummary: RoomSummary;
 };
 
-export default function Dialogs({ operator, dialogs, config, onConfig, bindings, outputs, screens, subStep, subSteps, onStepSubSlide }: Props) {
+export default function Dialogs({ operator, dialogs, config, onConfig, bindings, outputs, screens, subStep, subSteps, onStepSubSlide, roomSummary }: Props) {
   const { live, program, serviceRef, media, outputsShown, run, actions, confirm, catalog } = operator;
   const { settings, songEditor, itemEditor, details, insertion, slides } = dialogs;
 
@@ -78,7 +80,11 @@ export default function Dialogs({ operator, dialogs, config, onConfig, bindings,
     {insertion && <MiniLibrary top={insertion.top} left={insertion.left} where={insertion.where} songs={catalog.songs} media={media} onClose={() => dialogs.setInsertion(null)} onPick={choice => pick(choice, insertion)}
       onImport={async () => { await invoke<MediaFile[]>('import_media_files'); await catalog.refresh(); }}
       onSlides={() => { dialogs.setSlides(insertion); dialogs.setInsertion(null); }} onNewSong={() => { dialogs.setSongEditor({ destination: insertion }); dialogs.setInsertion(null); }}/>}
-    {slides && <PresentationEditor images={media} onClose={() => dialogs.setSlides(null)} onSave={async item => { await actions.insert(slides.serviceId, [item], slides.after); dialogs.setSlides(null); }}/>}
+    {dialogs.room && <RoomDialog summary={roomSummary} canAdd={!!live} onClose={() => dialogs.setRoom(false)}
+      onSettings={() => { dialogs.setRoom(false); dialogs.setSettings({ tab: 'remote' }); }}
+      onMedia={async (file, toService) => { await catalog.refresh(); if (toService) await appendToService(mediaItem(file), 'Select a service first.'); }}
+      onPdf={name => { const current = serviceRef.current; if (!current) return; dialogs.setRoom(false); dialogs.setSlides({ serviceId: current.id, after: current.items.at(-1)?.id ?? null, pdf: name }); }}/>}
+    {slides && <PresentationEditor pdfName={slides.pdf} images={media} onClose={() => dialogs.setSlides(null)} onSave={async item => { await actions.insert(slides.serviceId, [item], slides.after); dialogs.setSlides(null); }}/>}
     {dialogs.quickSearch && <QuickSearch songs={catalog.songs} media={media} canAdd={!!live} bindings={bindings} onClose={() => dialogs.setQuickSearch(false)} onAdd={addResult}/>}
     {dialogs.library && <div hidden={!!songEditor}><LibraryScreen songs={catalog.songs} media={media} confirm={confirm} onClose={() => dialogs.setLibrary(false)} onCatalogChanged={catalog.refresh}
       onNewSong={() => dialogs.setSongEditor({})} onEditSong={id => void run(() => dialogs.editLibrarySong(id))} onAdd={live ? addResult : undefined}/></div>}

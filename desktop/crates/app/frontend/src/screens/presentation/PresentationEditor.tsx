@@ -1,11 +1,11 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { invoke, invokeBytes, isTauri } from '../../api/tauri';
 import { Icon } from '../../ui/Icons';
 import { useMediaUrl } from '../../library/useMediaUrl';
 import { newId, type MediaFile, type ServiceItem } from '../../api/models';
 import Modal from '../../ui/modal/Modal';
 function Thumbnail({ path }: { path: string }) { const url = useMediaUrl(path); return <img src={url || undefined} alt=""/>; }
-export default function PresentationEditor({ images, item, onClose, onSave }: { images: MediaFile[]; item?: ServiceItem; onClose: () => void; onSave: (item: ServiceItem) => Promise<void> }) {
+export default function PresentationEditor({ images, item, pdfName, onClose, onSave }: { images: MediaFile[]; item?: ServiceItem; pdfName?: string; onClose: () => void; onSave: (item: ServiceItem) => Promise<void> }) {
   const [title, setTitle] = useState(item?.title || 'Image presentation');
   const [paths, setPaths] = useState<string[]>(item?.content.kind === 'presentation' ? item.content.slides : []);
   const [error, setError] = useState('');
@@ -30,15 +30,19 @@ export default function PresentationEditor({ images, item, onClose, onSave }: { 
     } catch (e) { setError(`Importing ${name}: ${String(e)}`); }
     finally { setBusy(false); setProgress(''); }
   }
-  async function choosePdf() {
+  async function loadPdf(name: string) {
     try {
-      const name = await invoke<string | null>('choose_pdf');
-      if (!name) return;
       const data = new Uint8Array(await invoke<ArrayBuffer>('read_chosen_pdf'));
       const stem = name.replace(/\.pdf$/i, '');
       await importPdf(name, data, async (png, index) => invokeBytes<string>('save_slide_image', new Uint8Array(await png.arrayBuffer()), { 'x-slide-name': `${stem} p${index}.png` }));
     } catch (e) { setError(String(e)); }
   }
+  async function choosePdf() {
+    const name = await invoke<string | null>('choose_pdf').catch(e => { setError(String(e)); return null; });
+    if (name) await loadPdf(name);
+  }
+  const started = useRef(false);
+  useEffect(() => { if (pdfName && !started.current) { started.current = true; void loadPdf(pdfName); } });
   return <Modal onDismiss={() => { if (!busy) onClose(); }}><form className="presentation-editor" role="dialog" aria-modal="true" aria-label="Image presentation" onSubmit={e => { e.preventDefault(); setBusy(true); void onSave({ ...item, id: item?.id ?? newId(), title: title.trim(), content: { kind: 'presentation', mediaId: item?.content.kind === 'presentation' ? item.content.mediaId : undefined, slides: paths } }).catch(e => { setError(String(e)); setBusy(false); }); }}>
     <header className="surface-header"><div><input aria-label="Presentation title" value={title} onChange={e => setTitle(e.target.value)} autoFocus/></div><button type="button" className="icon-button" aria-label="Close presentation editor" disabled={busy} onClick={onClose}><Icon name="close"/></button></header>
     {error && <p role="alert" className="ui-error">{error}</p>}

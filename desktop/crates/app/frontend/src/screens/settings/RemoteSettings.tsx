@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { invoke } from '../../api/tauri';
 import type { Role } from '../../api/input';
 import ApiTokens from './ApiTokens';
+import RoomSettings from './room/RoomSettings';
 import { RoleSelect } from './RoleSelect';
 import { roleHelp } from './roleHelp';
 
@@ -55,7 +56,7 @@ export default function RemoteSettings() {
       {status.address_urls[0] && <code className="remote-url">{status.address_urls[0]}</code>}
       {status.address_urls.length > 1 && <details><summary><small>Other addresses ({status.address_urls.length - 1})</small></summary>{status.address_urls.slice(1).map(url => <code key={url} className="remote-url">{url}</code>)}</details>}
       {status.qr_svg && <div className="remote-qr" aria-label={`QR code for ${status.address_urls[0]}`} dangerouslySetInnerHTML={{ __html: status.qr_svg }}/>}
-      <small>Scan the code with the phone's camera. Some phones do not open palto.local addresses; use the numbered address then.</small>
+      <small>Scan the code with the phone's camera. While a pairing code is showing below, the code also carries it, so the phone only needs one tap on Pair. Some phones do not open palto.local addresses; use the numbered address then.</small>
     </fieldset>}
     {status.lan_enabled && <fieldset><legend>Pairing</legend>
       {status.pairing_code
@@ -63,6 +64,7 @@ export default function RemoteSettings() {
         : <><label>The new device can<RoleSelect value={role} onChange={setRole} label="Role of the new device"/></label><small>{roleHelp[role]}</small><button onClick={() => run('start_pairing', { role })}>Pair a device</button><small>Shows a code for 5 minutes. Each device pairs once and is remembered.</small></>}
       {status.devices.length > 0 && <ul className="remote-devices">{status.devices.map(d => <li key={d.id}><span>{d.name}<small>Last used {ago(Math.max(0, loadedAt - d.last_seen_ms))}</small></span><RoleSelect value={d.role} onChange={next => run('set_device_role', { id: d.id, role: next })} label={`Role of ${d.name}`}/><button onClick={() => run('remove_remote_device', { id: d.id })}>Remove</button></li>)}</ul>}
     </fieldset>}
+    <RoomSettings onError={setError}/>
     <ApiTokens port={status.port} lan={status.lan_enabled} onChange={load} onError={setError}/>
     <fieldset><legend>OBS (livestream computer)</legend>
       <label className="setting-check"><input type="checkbox" checked={status.feed.enabled} onChange={e => void save({ feed_enabled: e.target.checked })}/>Share lyrics with OBS on this network</label>

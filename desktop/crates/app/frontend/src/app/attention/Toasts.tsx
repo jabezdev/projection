@@ -4,12 +4,12 @@ import { Icon } from '../../ui/Icons';
 import { useSyncStatus } from '../../screens/settings/sync/useSyncStatus';
 import { useUpdateReady } from './useUpdateReady';
 
-type Props = { issue: Issue | null; onDismissIssue: () => void; onSettings: (tab: string) => void };
+type Props = { issue: Issue | null; onDismissIssue: () => void; onSettings: (tab: string) => void; room: { title: string; detail: string; open: () => void; dismiss: () => void } | null };
 type Toast = { id: string; tone: 'error' | 'notice'; title: string; detail: string; action?: [string, () => void]; dismiss: () => void };
 
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
 
-export default function Toasts({ issue, onDismissIssue, onSettings }: Props) {
+export default function Toasts({ issue, onDismissIssue, onSettings, room }: Props) {
   const [updateReady, dismissUpdate] = useUpdateReady();
   const [syncStatus] = useSyncStatus();
   const [seenConflicts, setSeenConflicts] = useState(0);
@@ -19,6 +19,7 @@ export default function Toasts({ issue, onDismissIssue, onSettings }: Props) {
     conflicts > 0 && conflicts !== seenConflicts && { id: 'sync', tone: 'notice' as const, title: `${plural(conflicts, 'change clashes', 'changes clash')} with the online copy`,
       detail: 'The same thing was changed on this computer and online at the same time. Choose which version to keep.',
       action: ['Review', () => onSettings('sync')] as [string, () => void], dismiss: () => setSeenConflicts(conflicts) },
+    room && { id: 'room', tone: 'notice' as const, title: room.title, detail: room.detail, action: ['Open', room.open] as [string, () => void], dismiss: room.dismiss },
     updateReady && { id: 'update', tone: 'notice' as const, title: `PALTO ${updateReady} is ready to install`,
       detail: 'Install it from Settings, System once the service is over.', action: ['Open', () => onSettings('system')] as [string, () => void], dismiss: dismissUpdate },
   ].filter(Boolean) as Toast[];

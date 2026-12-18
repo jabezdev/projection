@@ -1,0 +1,3 @@
+.guest-links li { align-items: flex-start; }
+.guest-links .remote-url { font-size: 12px; }
+.guest-links .remote-qr { margin-top: 6px; }

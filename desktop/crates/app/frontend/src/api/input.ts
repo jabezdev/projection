@@ -30,7 +30,7 @@ export type InputBindings = { version: number; bindings: InputBinding[] };
 export type StateDigest = {
   service: string | null; item_id: string | null; item: string | null; next_item: string | null; text: string;
   black: boolean; logo: boolean; frozen: boolean;
-  cleared: { background: boolean; slide: boolean; audio: boolean; messages: boolean; graphics: boolean };
+  cleared: { background: boolean; slide: boolean; audio: boolean; messages: boolean; graphics: boolean; lower_third: boolean; overlays: boolean };
   media: { paused: boolean; position_ms: number; duration_ms: number | null } | null;
   music: boolean; stage_message: string; timer_ms: number | null; version: number;
 };

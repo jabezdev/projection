@@ -107,7 +107,14 @@ impl Room {
     }
 
     pub fn summary(&self) -> Summary {
-        self.read(|s| Summary { unread: s.chat.unread(), uploads: s.inbox.count(), questions: s.audience.waiting(), last_message: s.chat.latest_unread().map(|m| (m.name.clone(), m.text.clone())) })
+        self.read(State::summary)
+    }
+}
+
+impl State {
+    pub fn summary(&self) -> Summary {
+        let latest = self.chat.latest_unread();
+        Summary { unread: self.chat.unread(), uploads: self.inbox.count(), questions: self.audience.waiting(), last_id: latest.map_or(0, |m| m.id), last_message: latest.map(|m| (m.name.clone(), m.text.clone())) }
     }
 }
 
@@ -116,6 +123,7 @@ pub struct Summary {
     pub unread: usize,
     pub uploads: usize,
     pub questions: usize,
+    pub last_id: u64,
     pub last_message: Option<(String, String)>,
 }
 

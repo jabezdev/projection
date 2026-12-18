@@ -58,6 +58,11 @@ pub struct Upload {
     pub path: PathBuf,
 }
 
+pub struct Sender {
+    pub from: String,
+    pub guest: bool,
+}
+
 pub struct Incoming {
     pub id: u64,
     pub kind: Kind,
@@ -127,7 +132,7 @@ impl Inbox {
         Ok(Incoming { id: self.next, kind, part: self.dir.join(format!("{}.part", self.next)) })
     }
 
-    pub fn finish(&mut self, incoming: &Incoming, name: &str, size: u64, head: &[u8], from: &str, guest: bool, now_ms: i64) -> Result<Upload, String> {
+    pub fn finish(&mut self, incoming: &Incoming, name: &str, size: u64, head: &[u8], sender: &Sender, now_ms: i64) -> Result<Upload, String> {
         self.reserved.retain(|(id, _)| *id != incoming.id);
         if !incoming.kind.looks_right(head) {
             let _ = std::fs::remove_file(&incoming.part);
@@ -136,7 +141,7 @@ impl Inbox {
         let name = safe_name(name);
         let path = self.dir.join(format!("{}-{name}", incoming.id));
         std::fs::rename(&incoming.part, &path).map_err(|e| format!("Keeping the file: {e}"))?;
-        let upload = Upload { id: incoming.id, name, kind: incoming.kind, size, from: from.into(), guest, at_ms: now_ms, path };
+        let upload = Upload { id: incoming.id, name, kind: incoming.kind, size, from: sender.from.clone(), guest: sender.guest, at_ms: now_ms, path };
         self.items.push(upload.clone());
         Ok(upload)
     }
@@ -179,7 +184,7 @@ mod tests {
     fn upload(inbox: &mut Inbox, name: &str, body: &[u8]) -> Result<Upload, String> {
         let incoming = inbox.begin(name, body.len() as u64)?;
         std::fs::write(&incoming.part, body).unwrap();
-        inbox.finish(&incoming, name, body.len() as u64, body, "Choir phone", false, 5)
+        inbox.finish(&incoming, name, body.len() as u64, body, &Sender { from: "Choir phone".into(), guest: false }, 5)
     }
 
     #[test]

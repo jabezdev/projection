@@ -1,4 +1,4 @@
-use room::inbox::{safe_name, Upload};
+use room::inbox::{safe_name, Sender, Upload};
 use room::Room;
 use tokio::fs::File;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
@@ -28,7 +28,7 @@ pub(super) async fn receive(stream: &mut TcpStream, request: &Request, room: &Ro
         room.write(|s| s.inbox.abandon(&incoming));
         return Err(e);
     }
-    let finished = room.write(|s| s.inbox.finish(&incoming, &name, length as u64, &head, from, guest, now_ms()));
+    let finished = room.write(|s| s.inbox.finish(&incoming, &name, length as u64, &head, &Sender { from: from.into(), guest }, now_ms()));
     Ok(finished.map_err(|message| bad(&message)))
 }
 

@@ -6,6 +6,8 @@ pub enum Step {
     Text(String),
 }
 
+type Layer = (bool, bool, fn(Option<bool>) -> Action);
+
 fn set(on: bool) -> Option<bool> {
     Some(on)
 }
@@ -23,7 +25,7 @@ pub fn plan(before: &ProgramState, now: &ProgramState) -> Vec<Step> {
         steps.push(Step::Do(Action::Logo { on: set(now.display == DisplayMode::Logo) }));
     }
     let (was, is) = (before.cleared, now.cleared);
-    let layers: [(bool, bool, fn(Option<bool>) -> Action); 7] = [
+    let layers: [Layer; 7] = [
         (was.slide, is.slide, |on| Action::ClearSlide { on }),
         (was.background, is.background, |on| Action::ClearBackground { on }),
         (was.audio, is.audio, |on| Action::ClearAudio { on }),

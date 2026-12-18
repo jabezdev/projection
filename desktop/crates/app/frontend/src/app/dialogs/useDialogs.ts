@@ -16,7 +16,8 @@ export function useDialogs({ live, serviceRef, catalog }: Operator) {
   const [itemEditor, setItemEditor] = useState<ItemEditing | null>(null);
   const [details, setDetails] = useState<Service | null>(null);
   const [insertion, setInsertion] = useState<Insertion | null>(null);
-  const [slides, setSlides] = useState<Destination | null>(null);
+  const [slides, setSlides] = useState<(Destination & { pdf?: string }) | null>(null);
+  const [room, setRoom] = useState(false);
   const [quickSearch, setQuickSearch] = useState(false);
   const [bible, setBible] = useState(false);
   const [multiview, setMultiview] = useState(false);
@@ -52,7 +53,7 @@ export function useDialogs({ live, serviceRef, catalog }: Operator) {
   return {
     settings, setSettings, library, setLibrary, songEditor, setSongEditor, itemEditor, setItemEditor,
     details, setDetails, insertion, setInsertion, slides, setSlides, quickSearch, setQuickSearch, bible, setBible,
-    multiview, setMultiview,
+    multiview, setMultiview, room, setRoom,
     themes, setThemes, themeEditor, setThemeEditor,
     openLibrary, openQuickSearch, openService, openInsert, addSection, editLibrarySong,
   };

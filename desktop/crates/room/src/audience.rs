@@ -178,7 +178,7 @@ impl Audience {
         let counts = self.counts(poll);
         let total: usize = counts.iter().sum();
         let lines = poll.options.iter().zip(&counts).map(|(option, count)| {
-            let percent = if total == 0 { 0 } else { (count * 100 + total / 2) / total };
+            let percent = (count * 100 + total / 2).checked_div(total).unwrap_or(0);
             format!("{option}: {percent}%")
         });
         Some(std::iter::once(poll.question.clone()).chain(lines).collect::<Vec<_>>().join("\n"))

@@ -39,6 +39,8 @@ type Props = {
   onOpenSearch: () => void;
   onOpenBible: () => void;
   onOpenThemes: () => void;
+  roomCount: number;
+  onOpenRoom: () => void;
   onLoadService: (serviceId: string) => Promise<boolean>;
   onEditService: (itemId?: string) => void;
   onOpenLibrary: () => void;
@@ -50,7 +52,7 @@ type Props = {
 
 const anchorFor = (root: HTMLElement | null, id: string | null | undefined) => [...(root?.querySelectorAll<HTMLElement>('[data-rundown-item]') ?? [])].find(element => element.dataset.rundownItem === id);
 
-export default function RundownColumn({ live, pending, projectionShown, serviceRef, services, media, program, run, persist, actions, onInsert, onAddSection, onOpenSettings, onOpenSearch, onOpenBible, onOpenThemes, onLoadService, onEditService, onOpenLibrary, onServicesChanged, confirm, onError, onCue }: Props) {
+export default function RundownColumn({ live, pending, projectionShown, serviceRef, services, media, program, run, persist, actions, onInsert, onAddSection, onOpenSettings, onOpenSearch, onOpenBible, onOpenThemes, roomCount, onOpenRoom, onLoadService, onEditService, onOpenLibrary, onServicesChanged, confirm, onError, onCue }: Props) {
   const [collapsed, setCollapsed] = useCollapsed();
   const [removing, setRemoving] = useState<Removal | null>(null);
   const [templates, setTemplates] = useState<ServiceTemplate[]>([]);
@@ -149,7 +151,7 @@ export default function RundownColumn({ live, pending, projectionShown, serviceR
     </div>
     {dragged && <div className="rundown-drag-notice" role="status">{draggedSection ? `Moving section and ${draggedSection.end - draggedSection.start - 1} items together` : 'Drop between items to reorder'}</div>}
     {actions.notice && <div className="schedule-notice" role="status"><span>{actions.notice}</span>{actions.history.undo && <button disabled={actions.busy} onClick={() => void run(() => actions.step(false))}>Undo</button>}</div>}
-    <SessionFooter onOpenLibrary={onOpenLibrary} onOpenBible={onOpenBible} onOpenThemes={onOpenThemes} onOpenSearch={onOpenSearch}/>
+    <SessionFooter onOpenLibrary={onOpenLibrary} onOpenBible={onOpenBible} onOpenThemes={onOpenThemes} onOpenSearch={onOpenSearch} roomCount={roomCount} onOpenRoom={onOpenRoom}/>
     {live && quickOpen && <QuickPanel live={live} program={program} target={target} onTarget={setPicked} onApply={applyWords} onCue={(item, index) => handlers.cue(item, index)} onEdit={onEditService} onClose={() => { setPicked(null); setQuickOpen(false); }}/>}
     {removing && <RemoveSectionDialog removal={removing} onClose={() => setRemoving(null)} onRemove={withItems => void run(() => withItems ? actions.remove(removing.id, true) : actions.remove(removing.id))}/>}
   </section>;

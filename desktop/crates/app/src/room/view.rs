@@ -26,7 +26,7 @@ pub struct RoomView {
 
 pub fn view(room: &Room, pairing: &network_server::pairing::Pairing) -> RoomView {
     room.read(|s| RoomView {
-        summary: Summary { unread: s.chat.unread(), uploads: s.inbox.count(), questions: s.audience.waiting(), last_message: s.chat.latest_unread().map(|m| (m.name.clone(), m.text.clone())) },
+        summary: s.summary(),
         chat: s.chat.all(),
         uploads: s.inbox.list(),
         audience: s.audience.for_operator(),
@@ -43,6 +43,7 @@ pub struct GuestView {
     expires_ms: i64,
     max_files: u32,
     used: u32,
+    open: bool,
 }
 
 #[derive(Serialize)]
@@ -84,7 +85,7 @@ pub fn settings(room: &Arc<Room>, config: &ConfigStore, follow: room::follow::St
             .into_iter()
             .map(|g| {
                 let url = base.as_ref().map(|base| format!("{base}/guest/{}", g.token));
-                GuestView { qr_svg: url.as_deref().and_then(network_server::qr_svg), url, id: g.id, label: g.label, expires_ms: g.expires_ms, max_files: g.max_files, used: g.used }
+                GuestView { open: g.open(crate::now_ms()), qr_svg: url.as_deref().and_then(network_server::qr_svg), url, id: g.id, label: g.label, expires_ms: g.expires_ms, max_files: g.max_files, used: g.used }
             })
             .collect(),
         following: following.map(|f| FollowView { name: f.name, address: f.address, enabled: f.enabled }),

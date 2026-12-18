@@ -25,6 +25,8 @@ import StartupNotices from './attention/StartupNotices';
 import Toasts from './attention/Toasts';
 import Dialogs from './dialogs/Dialogs';
 import { useDialogs } from './dialogs/useDialogs';
+import { roomCount, useRoomSummary } from '../api/room';
+import { useRoomAlert } from '../modals/room/useRoomAlert';
 import { useCatalog } from './useCatalog';
 import { useShortcuts } from './useShortcuts';
 import type { Operator } from './operator';
@@ -73,6 +75,8 @@ export default function App() {
   const operator: Operator = { live, program, serviceRef, saveQueue, media, outputsShown, run, actions, confirm, catalog };
   const dialogs = useDialogs(operator);
   const { streamRef, scrollToCue } = useLyricScroll();
+  const roomSummary = useRoomSummary();
+  const [roomAlert, dismissRoomAlert] = useRoomAlert(roomSummary, dialogs.room);
   useShortcuts({ run, quickSearch: dialogs.openQuickSearch, bible: () => dialogs.setBible(true) });
 
   const select = useCallback(async (item: SessionItem, index = 0) => { await invoke('cue', { itemId: item.id, index }); }, []);
@@ -104,7 +108,7 @@ export default function App() {
     <div ref={panesRef} className="operator-panes" style={panesStyle}>
       <RundownColumn live={live} pending={outputsLoading.projection} projectionShown={projectionShown} serviceRef={serviceRef} services={services} media={media} program={program} run={run} persist={persist} actions={actions}
         onInsert={(after, anchor) => void run(() => dialogs.openInsert(after, anchor))} onAddSection={dialogs.addSection}
-        onOpenSettings={tab => dialogs.setSettings({ tab })} onOpenSearch={() => void run(dialogs.openQuickSearch)} onOpenBible={() => dialogs.setBible(true)} onOpenThemes={() => dialogs.setThemes(true)}
+        onOpenSettings={tab => dialogs.setSettings({ tab })} onOpenSearch={() => void run(dialogs.openQuickSearch)} onOpenBible={() => dialogs.setBible(true)} onOpenThemes={() => dialogs.setThemes(true)} roomCount={roomCount(roomSummary)} onOpenRoom={() => dialogs.setRoom(true)}
         onLoadService={loadService} onEditService={itemId => void run(() => dialogs.openService(itemId))} onOpenLibrary={() => void run(dialogs.openLibrary)}
         onServicesChanged={catalog.refreshServices} confirm={confirm} onError={setError} onCue={cueFromRundown}/>
       <ColumnDivider index={0} columns={divider}/>
@@ -116,9 +120,9 @@ export default function App() {
         onDisplay={setDisplay} onLayer={sendLayer} onOpenMultiview={() => dialogs.setMultiview(true)} onStepSubSlide={stepSubSlide} onError={setError}/>
     </div>
     <StartupNotices onSettings={tab => dialogs.setSettings({ tab })} onError={setError}/>
-    <Dialogs operator={operator} dialogs={dialogs} config={outputConfig} onConfig={setOutputConfig} bindings={bindings}
+    <Dialogs operator={operator} dialogs={dialogs} roomSummary={roomSummary} config={outputConfig} onConfig={setOutputConfig} bindings={bindings}
       outputs={outputsConfig} screens={screens} subStep={program?.output_sub_step ?? 0} subSteps={subSteps} onStepSubSlide={stepSubSlide}/>
-    <Toasts issue={issue} onDismissIssue={() => setError('')} onSettings={tab => dialogs.setSettings({ tab })}/>
+    <Toasts issue={issue} onDismissIssue={() => setError('')} onSettings={tab => dialogs.setSettings({ tab })} room={roomAlert && { ...roomAlert, open: () => { dismissRoomAlert(); dialogs.setRoom(true); }, dismiss: dismissRoomAlert }}/>
     {confirmDialog}
   </div></MusicContext.Provider></OutputConfigContext.Provider>;
 }

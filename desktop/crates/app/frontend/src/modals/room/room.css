@@ -1,0 +1,37 @@
+.room-dialog { width: min(760px, 100%); height: min(640px, 90dvh); display: flex; flex-direction: column; background: var(--bg-2); box-shadow: 0 24px 60px #000c; overflow: hidden; }
+.room-dialog .settings-tabs { flex-shrink: 0; }
+.room-body { flex: 1; min-height: 0; overflow: auto; display: grid; align-content: start; gap: 1px; background: var(--seam); }
+.room-body > * { background: var(--bg-2); }
+.room-error { margin: 0; padding: 8px 14px; }
+.room-chat { display: flex; flex-direction: column; gap: 1px; min-height: 100%; }
+.room-messages { flex: 1; min-height: 160px; margin: 0; padding: 12px; list-style: none; overflow: auto; display: flex; flex-direction: column; gap: 6px; background: var(--bg-1); }
+.room-messages li { max-width: 80%; padding: 7px 10px; background: var(--bg-3); display: grid; gap: 2px; }
+.room-messages li[data-from=operator] { align-self: flex-end; background: var(--bg-4); }
+.room-messages p { margin: 0; overflow-wrap: anywhere; font-size: 13px; }
+.room-messages small { color: var(--fg-3); font-size: 11px; }
+.room-messages li.room-empty { max-width: none; align-self: stretch; background: transparent; color: var(--fg-3); font-size: 12px; }
+.room-quick { display: flex; flex-wrap: wrap; gap: 1px; background: var(--seam); }
+.room-quick button { flex: 1 1 auto; min-height: 32px; padding: 0 10px; background: var(--bg-3); font-size: 12px; color: var(--fg-2); }
+.room-quick button:hover, .room-files button:hover, .room-questions button:hover, .room-row button:hover { background: var(--bg-4); color: var(--fg-1); }
+.room-compose { display: grid; grid-template-columns: 140px minmax(0, 1fr) auto; gap: 1px; background: var(--seam); }
+.room-compose select, .room-compose input, .room-compose button { min-height: 34px; padding: 0 10px; background: var(--bg-0); font-size: 13px; }
+.room-sound { display: flex; align-items: center; gap: 8px; padding: 8px 12px; font-size: 12px; color: var(--fg-2); }
+.room-empty { margin: 0; padding: 18px; font-size: 12px; color: var(--fg-3); line-height: 1.5; }
+.room-files, .room-questions { margin: 0; padding: 0; list-style: none; display: grid; gap: 1px; background: var(--seam); }
+.room-files li, .room-questions li { display: flex; align-items: center; gap: 1px; background: var(--bg-2); }
+.room-files li > span, .room-questions li > span { flex: 1; min-width: 0; display: grid; gap: 2px; padding: 8px 12px; font-size: 13px; overflow-wrap: anywhere; }
+.room-files small, .room-questions small { color: var(--fg-3); font-size: 11px; }
+.room-files button, .room-questions button, .room-row button { align-self: stretch; padding: 0 12px; min-height: 36px; background: var(--bg-3); font-size: 12px; font-weight: 600; }
+.room-files .primary-action, .room-questions .primary-action, .room-panel .primary-action { background: var(--select); color: var(--select-ink); }
+.room-questions li[data-status=hidden] > span { opacity: .5; }
+.room-questions li[data-status=answered] > span strong { color: var(--fg-3); }
+.room-panel { display: grid; gap: 10px; padding: 14px; }
+.room-panel h3 { margin: 0; font-size: 13px; font-weight: 600; color: var(--fg-1); }
+.room-panel input, .room-panel textarea { padding: 7px 8px; background: var(--bg-0); color: inherit; font: inherit; font-size: 13px; width: 100%; }
+.room-panel small { color: var(--fg-3); font-size: 11px; }
+.room-panel > .primary-action { min-height: 34px; font-weight: 600; font-size: 12px; justify-self: start; padding: 0 14px; }
+.room-row { display: flex; flex-wrap: wrap; gap: 1px; background: var(--seam); align-self: start; }
+.room-results { margin: 0; padding: 0; list-style: none; display: grid; gap: 1px; background: var(--seam); }
+.room-results li { position: relative; display: flex; justify-content: space-between; gap: 10px; padding: 8px 12px; background: var(--bg-3); font-size: 13px; }
+.room-results li > span, .room-results li > b { position: relative; }
+.room-bar { position: absolute !important; inset: 0 auto 0 0; background: var(--bg-5); }
