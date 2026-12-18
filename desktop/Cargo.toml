@@ -5,6 +5,7 @@ members = [
     "crates/core_engine",
     "crates/feeds",
     "crates/network_server",
+    "crates/room",
     "crates/persistence",
     "crates/protocol",
     "crates/render_engine",
