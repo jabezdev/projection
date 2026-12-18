@@ -21,8 +21,8 @@ pub struct RemoteState {
     pub advertiser: Advertiser,
 }
 
-pub fn listen(config: &AppConfig) -> Listen {
-    Listen { lan: config.lan_enabled, feed: config.feed_enabled, port: config.ws_port }
+pub fn listen(config: &AppConfig, signage: bool) -> Listen {
+    Listen { lan: config.lan_enabled, feed: config.feed_enabled, signage, port: config.ws_port }
 }
 
 pub fn identity() -> Identity {
@@ -44,7 +44,12 @@ impl RemoteState {
     }
 
     pub fn apply(&self, config: &AppConfig) {
-        self.listen.send_replace(listen(config));
+        let signage = self.listen.borrow().signage;
+        self.apply_with_signage(config, signage);
+    }
+
+    pub fn apply_with_signage(&self, config: &AppConfig, signage: bool) {
+        self.listen.send_replace(listen(config, signage));
         self.osc.send_replace(osc_listen(config));
         self.advertiser.set(Some(Advert { port: config.ws_port, remote: config.lan_enabled, feed: config.feed_enabled }));
     }

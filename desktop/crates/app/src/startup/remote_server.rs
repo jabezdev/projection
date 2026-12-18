@@ -14,16 +14,26 @@ use crate::{input, remote};
 
 pub(super) fn start(app: &tauri::App, channels: &Channels, config: &RwLock<AppConfig>, dir: &Path) {
     let saved = config.read().expect("config lock poisoned").clone();
+    let signage_enabled = app.state::<crate::output::overlays_store::OverlaysStore>().snapshot().signage.enabled;
     let pairing = Arc::new(Pairing::load(dir.join(pairing::FILENAME)));
-    let (listen, listen_rx) = watch::channel(remote::listen(&saved));
+    let (listen, listen_rx) = watch::channel(remote::listen(&saved, signage_enabled));
     let (osc, osc_rx) = watch::channel(remote::osc_listen(&saved));
 
     let engine = channels.engine.clone();
     let sink: CommandSink = Arc::new(move |command| engine.command(command));
     let snapshot = channels.snapshot.clone();
     let snapshot_provider: Arc<dyn Fn() -> EngineSnapshot + Send + Sync> = Arc::new(move || snapshot.read().expect("snapshot lock poisoned").clone());
+    let signage_app = app.handle().clone();
+    let signage_snap = channels.snapshot.clone();
+    let signage_provider: network_server::SignageProvider = Arc::new(move || {
+        let overlays = signage_app.state::<crate::output::overlays_store::OverlaysStore>().snapshot();
+        let output = signage_app.state::<crate::settings::OutputState>().config.lock().map(|c| c.clone()).unwrap_or_default();
+        let snap = signage_snap.read().expect("snapshot lock poisoned").clone();
+        crate::output::overlays_store::build_signage_payload(&overlays, &output, &snap)
+    });
     let identity = remote::identity();
-    let server = RemoteServer::new(listen_rx, sink, channels.events.clone(), snapshot_provider, pairing.clone(), identity.clone(), channels.shutdown_rx.clone());
+    let server = RemoteServer::new(listen_rx, sink, channels.events.clone(), snapshot_provider, pairing.clone(), identity.clone(), channels.shutdown_rx.clone())
+        .with_signage(signage_provider);
 
     let state = remote::RemoteState {
         pairing,
@@ -34,7 +44,7 @@ pub(super) fn start(app: &tauri::App, channels: &Channels, config: &RwLock<AppCo
         advertiser: mdns::Advertiser::new(identity),
     };
     let osc_status = state.osc_status.clone();
-    state.apply(&saved);
+    state.apply_with_signage(&saved, signage_enabled);
     app.manage(state);
 
     tauri::async_runtime::spawn(async move {

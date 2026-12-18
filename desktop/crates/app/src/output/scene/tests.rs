@@ -372,3 +372,78 @@ fn overlays_layer_gates_layered_graphics_independently_of_primary_graphics() {
     let (no_overlays, _) = output_main_scene(&config, &out, (1920, 1080), None, &program, None, None, &themes);
     assert!(no_overlays.motion.is_some() && no_overlays.layered.is_empty());
 }
+
+#[test]
+fn audience_messages_props_announcements_and_idle_logo_route_per_output() {
+    use protocol::{
+        ActiveAnnouncement, ActiveAudienceMessage, ActiveProp, MessagePosition, MessageSeverity, MessageStyle,
+        OutputDef, OutputKind, OverlayTargets, OverlaysConfig, MAIN_AUDIENCE,
+    };
+
+    let mut overlays = OverlaysConfig::default();
+    overlays.logo.show_when_idle = true;
+    overlays.logo.standby_text = "Grace Church".into();
+    overlays.logo.watermark_enabled = true;
+    overlays.announcements[0].slides[0].image_path = Some("/media/welcome.png".into());
+
+    let config = OutputConfig { logo_path: "/media/logo.png".into(), ..OutputConfig::default() };
+    let main_out = OutputDef::new(MAIN_AUDIENCE, "Projection", OutputKind::Audience);
+    let lt_out = OutputDef::new("output-3", "Lower third", OutputKind::LowerThird);
+    let lobby_out = OutputDef::new("output-4", "Lobby TV", OutputKind::Audience);
+
+    let mut program = ProgramState {
+        audience_message: Some(ActiveAudienceMessage {
+            id: "m1".into(),
+            text: "Parent of child #42".into(),
+            style: MessageStyle::Corner,
+            position: MessagePosition::TopRight,
+            severity: MessageSeverity::Notice,
+            started_at_ms: 1_000,
+            expires_at_ms: Some(46_000),
+            ticker_passes: 0,
+            ticker_speed: 120,
+            targets: OverlayTargets::AudienceOnly,
+        }),
+        active_props: vec![
+            ActiveProp { prop_id: "prop-clock".into(), locked: true, started_at_ms: 1_000, expires_at_ms: None },
+            ActiveProp { prop_id: "prop-welcome-strap".into(), locked: false, started_at_ms: 1_000, expires_at_ms: None },
+        ],
+        announcements: vec![ActiveAnnouncement {
+            loop_id: "loop-preservice".into(),
+            slide_index: 0,
+            slide_count: 3,
+            playing: true,
+            interval_ms: 8_000,
+            slide_durations_ms: vec![],
+            next_advance_at_ms: Some(9_000),
+            shuffle: false,
+            stop_on_cue: true,
+            targets: OverlayTargets::Selected(vec!["output-4".into()]),
+        }],
+        ..ProgramState::default()
+    };
+
+    let (main_scene, _) = output_main_scene_with_overlays(&config, &overlays, &main_out, (1920, 1080), None, &program, None, None, &[]);
+    assert_eq!(main_scene.display, render_engine::Display::Logo, "idle logo activates when nothing is cued");
+    assert_eq!(main_scene.logo_style.standby_text, "Grace Church");
+    assert_eq!(main_scene.audience_message.as_ref().unwrap().text, "Parent of child #42");
+    assert!(main_scene.announcement.is_none(), "lobby-only announcement does not appear on Projection");
+    assert_eq!(main_scene.props.len(), 2, "clock and welcome strap show on Projection");
+
+    let (lt_scene, _) = output_main_scene_with_overlays(&config, &overlays, &lt_out, (1920, 1080), None, &program, None, None, &[]);
+    assert!(lt_scene.audience_message.is_none(), "AudienceOnly nursery call never leaks onto livestream lower third");
+
+    let (lobby_scene, _) = output_main_scene_with_overlays(&config, &overlays, &lobby_out, (1920, 1080), None, &program, None, None, &[]);
+    assert_eq!(lobby_scene.announcement.as_ref().unwrap().title, "Welcome to Sunday Service");
+
+    program.active_text = "Amazing Grace".into();
+    program.cleared.overlays = true;
+    let (cleared_main, _) = output_main_scene_with_overlays(&config, &overlays, &main_out, (1920, 1080), None, &program, None, None, &[]);
+    assert!(cleared_main.props.iter().any(|p| p.id == "prop-clock"), "locked prop survives Clear Overlays");
+    assert!(!cleared_main.props.iter().any(|p| p.id == "prop-welcome-strap"), "unlocked prop clears");
+    assert!(cleared_main.props.iter().any(|p| p.id == "__watermark"), "watermark renders on live output");
+
+    let mut plan = MediaPlan::default();
+    extend_media_plan_for_overlays(&mut plan, &overlays, &program);
+    assert!(plan.images.contains(&"/media/welcome.png".to_string()));
+}

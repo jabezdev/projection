@@ -11,6 +11,7 @@ use crate::output::displays::hotplug::HotplugWatcher;
 use crate::output::displays::{show_outputs_if_requested, WINDOWED_SIZE};
 use crate::output::media::NativeMedia;
 use crate::output::outputs_store::{role_for_kind, OutputsStore};
+use crate::output::overlays_store::OverlaysStore;
 use crate::output::scene::SceneFeed;
 use crate::output::NativeOutputs;
 use crate::settings::{AppConfig, OutputState};
@@ -50,6 +51,7 @@ pub(super) fn start(app: &tauri::App, channels: &Channels, config: &Arc<RwLock<A
 fn start_scene_feed(app: &tauri::App, channels: &Channels, media: &Arc<NativeMedia>, captures: Arc<Captures>, fitter: Arc<Fitter>) -> anyhow::Result<SceneFeed> {
     let style_source = app.handle().clone();
     let outputs_source = app.handle().clone();
+    let overlays_source = app.handle().clone();
     let size_source = app.handle().clone();
     let outputs = app.handle().clone();
     let media = media.clone();
@@ -57,6 +59,7 @@ fn start_scene_feed(app: &tauri::App, channels: &Channels, media: &Arc<NativeMed
         channels.snapshot.clone(),
         move || style_source.state::<OutputState>().config.lock().map(|c| c.clone()).unwrap_or_default(),
         move || outputs_source.state::<OutputsStore>().snapshot(),
+        move || overlays_source.state::<OverlaysStore>().snapshot(),
         move |id| {
             size_source
                 .try_state::<NativeOutputs>()

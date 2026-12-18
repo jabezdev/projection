@@ -2,6 +2,7 @@ mod history;
 mod media;
 use crate::output::displays;
 use crate::output::outputs_store;
+use crate::output::overlays_store;
 use crate::system::updates;
 mod missing_media;
 mod pdf;
@@ -41,6 +42,17 @@ pub fn handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static 
         outputs_store::set_output_pattern,
         outputs_store::get_output_patterns,
         outputs_store::identify_outputs,
+        overlays_store::get_overlays_config,
+        overlays_store::save_overlays_config,
+        overlays_store::send_audience_message,
+        overlays_store::dismiss_audience_message,
+        overlays_store::remove_queued_message,
+        overlays_store::clear_audience_queue,
+        overlays_store::toggle_prop,
+        overlays_store::clear_props,
+        overlays_store::start_announcement_loop,
+        overlays_store::control_announcement_loop,
+        overlays_store::get_signage_status,
         get_startup_warnings,
         crate::library::bibles::list_bibles,
         crate::library::bibles::bible_passage,

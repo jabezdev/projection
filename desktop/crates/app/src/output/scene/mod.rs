@@ -7,12 +7,14 @@ use render_engine::{Fit, VideoKey};
 mod confidence;
 mod feed;
 mod media_plan;
+mod overlays;
 mod projection;
 mod style;
 
 pub use confidence::*;
 pub use feed::*;
 pub use media_plan::*;
+pub use overlays::*;
 pub use projection::*;
 pub use style::*;
 

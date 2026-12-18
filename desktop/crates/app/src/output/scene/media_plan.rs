@@ -18,6 +18,18 @@ pub fn ambient_videos(scene: &MainScene) -> Vec<String> {
             paths.push(path.clone());
         }
     }
+    if let Some(MediaSource::Video(VideoKey::Ambient(path))) = scene.announcement.as_ref().and_then(|a| a.image.as_ref()) {
+        if !paths.contains(path) {
+            paths.push(path.clone());
+        }
+    }
+    for prop in &scene.props {
+        if let render_engine::PropLayerKind::Image { source: MediaSource::Video(VideoKey::Ambient(path)), .. } = &prop.kind {
+            if !paths.contains(path) {
+                paths.push(path.clone());
+            }
+        }
+    }
     paths
 }
 
@@ -97,4 +109,18 @@ pub fn media_plan_for_scenes(config: &OutputConfig, mains: &[MainScene], program
     }
     plan.prepared_ambient.retain(|path| !plan.ambient.contains(path));
     plan
+}
+
+pub fn extend_media_plan_for_overlays(plan: &mut MediaPlan, overlays: &protocol::OverlaysConfig, program: &ProgramState) {
+    let (images, ambient) = overlay_media_paths(overlays, program);
+    for path in images {
+        if !plan.images.contains(&path) {
+            plan.images.push(path);
+        }
+    }
+    for path in ambient {
+        if !plan.ambient.contains(&path) && !plan.prepared_ambient.contains(&path) {
+            plan.prepared_ambient.push(path);
+        }
+    }
 }

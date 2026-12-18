@@ -2,7 +2,7 @@ use std::collections::HashMap;
 use std::sync::{Arc, RwLock};
 
 use crossbeam::channel::{unbounded, Receiver, Sender};
-use protocol::{EngineSnapshot, OutputConfig, OutputKind, OutputsConfig, ProgramState};
+use protocol::{EngineSnapshot, OutputConfig, OutputKind, OutputsConfig, OverlaysConfig, ProgramState};
 use render_engine::{ConfidenceScene, MainScene, Scene};
 
 use crate::library::fit::Fitter;
@@ -15,10 +15,12 @@ pub struct SceneFeed {
 }
 
 impl SceneFeed {
+    #[allow(clippy::too_many_arguments)]
     pub fn start(
         snapshot: Arc<RwLock<EngineSnapshot>>,
         config: impl Fn() -> OutputConfig + Send + 'static,
         outputs: impl Fn() -> OutputsConfig + Send + 'static,
+        overlays: impl Fn() -> OverlaysConfig + Send + 'static,
         sizes: impl Fn(&str) -> (u32, u32) + Send + 'static,
         fitter: Arc<Fitter>,
         apply: impl Fn(Vec<(String, Scene)>, &MediaPlan, u32) + Send + 'static,
@@ -26,7 +28,7 @@ impl SceneFeed {
         let (refresh, requests) = unbounded();
         std::thread::Builder::new()
             .name("scene-feed".into())
-            .spawn(move || run(&requests, &snapshot, config, outputs, sizes, &fitter, apply))?;
+            .spawn(move || run(&requests, &snapshot, config, outputs, overlays, sizes, &fitter, apply))?;
         let feed = Self { refresh };
         feed.refresh();
         Ok(feed)
@@ -37,11 +39,13 @@ impl SceneFeed {
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 pub(super) fn run(
     requests: &Receiver<()>,
     snapshot: &RwLock<EngineSnapshot>,
     config: impl Fn() -> OutputConfig,
     outputs: impl Fn() -> OutputsConfig,
+    overlays: impl Fn() -> OverlaysConfig,
     sizes: impl Fn(&str) -> (u32, u32),
     fitter: &Fitter,
     apply: impl Fn(Vec<(String, Scene)>, &MediaPlan, u32),
@@ -54,6 +58,7 @@ pub(super) fn run(
         while requests.try_recv().is_ok() {}
         let config = config();
         let outputs_cfg = outputs();
+        let overlays_cfg = overlays();
         let (built, plan, max_sub_steps) = {
             let state = snapshot.read().expect("snapshot poisoned");
             let (program, project, playback) = (&state.program_state, state.service.as_ref(), state.playback.as_ref());
@@ -64,7 +69,7 @@ pub(super) fn run(
                     OutputKind::Stage => Scene::Confidence(output_confidence_scene(&config, output, program, project, playback)),
                     OutputKind::Audience | OutputKind::LowerThird => {
                         let size = sizes(&output.id);
-                        let (main, sub_steps) = output_main_scene(&config, output, size, Some(fitter), program, project, playback, &state.themes);
+                        let (main, sub_steps) = output_main_scene_with_overlays(&config, &overlays_cfg, output, size, Some(fitter), program, project, playback, &state.themes);
                         max_sub_steps = max_sub_steps.max(sub_steps);
                         Scene::Main(main)
                     }
@@ -79,7 +84,8 @@ pub(super) fn run(
                     Scene::Confidence(_) => None,
                 })
                 .collect();
-            let plan = media_plan_for_scenes(&config, &mains, program, project, playback);
+            let mut plan = media_plan_for_scenes(&config, &mains, program, project, playback);
+            extend_media_plan_for_overlays(&mut plan, &overlays_cfg, program);
             (effective, plan, max_sub_steps)
         };
         let mut changed = Vec::new();

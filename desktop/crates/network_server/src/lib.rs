@@ -4,6 +4,7 @@ pub mod http;
 pub mod mdns;
 pub mod osc;
 pub mod pairing;
+pub mod signage;
 mod throttle;
 
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
@@ -19,6 +20,7 @@ use pairing::Pairing;
 
 pub type CommandSink = Arc<dyn Fn(EngineCommand) -> Result<(), String> + Send + Sync>;
 pub type SnapshotProvider = Arc<dyn Fn() -> EngineSnapshot + Send + Sync>;
+pub type SignageProvider = Arc<dyn Fn() -> signage::SignagePayload + Send + Sync>;
 
 const REBIND: Duration = Duration::from_secs(5);
 
@@ -26,12 +28,13 @@ const REBIND: Duration = Duration::from_secs(5);
 pub struct Listen {
     pub lan: bool,
     pub feed: bool,
+    pub signage: bool,
     pub port: u16,
 }
 
 impl Listen {
     pub fn addr(&self) -> SocketAddr {
-        let ip = if self.lan || self.feed { IpAddr::V4(Ipv4Addr::UNSPECIFIED) } else { IpAddr::V4(Ipv4Addr::LOCALHOST) };
+        let ip = if self.lan || self.feed || self.signage { IpAddr::V4(Ipv4Addr::UNSPECIFIED) } else { IpAddr::V4(Ipv4Addr::LOCALHOST) };
         SocketAddr::new(ip, self.port)
     }
 }
@@ -55,6 +58,7 @@ pub struct RemoteServer {
     commands: CommandSink,
     events: broadcast::Sender<EngineEvent>,
     snapshot: SnapshotProvider,
+    signage: SignageProvider,
     pairing: Arc<Pairing>,
     identity: Identity,
     status: Arc<Mutex<ServerStatus>>,
@@ -65,6 +69,7 @@ struct Shared {
     commands: CommandSink,
     events: broadcast::Sender<EngineEvent>,
     snapshot: SnapshotProvider,
+    signage: SignageProvider,
     pairing: Arc<Pairing>,
     identity: Identity,
     status: Arc<Mutex<ServerStatus>>,
@@ -85,7 +90,22 @@ impl RemoteServer {
         identity: Identity,
         shutdown: watch::Receiver<bool>,
     ) -> Self {
-        Self { listen, commands, events, snapshot, pairing, identity, status: Arc::default(), shutdown }
+        Self {
+            listen,
+            commands,
+            events,
+            snapshot,
+            signage: Arc::new(signage::SignagePayload::default),
+            pairing,
+            identity,
+            status: Arc::default(),
+            shutdown,
+        }
+    }
+
+    pub fn with_signage(mut self, provider: SignageProvider) -> Self {
+        self.signage = provider;
+        self
     }
 
     pub fn status(&self) -> Arc<Mutex<ServerStatus>> {
@@ -97,6 +117,7 @@ impl RemoteServer {
             commands: self.commands,
             events: self.events,
             snapshot: self.snapshot,
+            signage: self.signage,
             pairing: self.pairing,
             identity: self.identity,
             status: self.status,

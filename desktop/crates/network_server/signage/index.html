@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PALTO Signage</title>
+  <link rel="stylesheet" href="/signage.css">
+</head>
+<body>
+  <div id="alert" class="alert" hidden></div>
+  <div class="shell">
+    <header class="topbar" id="topbar">
+      <div class="brand">
+        <img id="logo" class="logo" alt="" hidden>
+        <div class="brand-text">
+          <h1 id="title">Welcome</h1>
+          <p id="tagline" hidden></p>
+        </div>
+      </div>
+      <div class="status-group">
+        <span id="live-status" class="live-status" hidden></span>
+        <time id="clock" class="clock" hidden></time>
+      </div>
+    </header>
+    <main class="stage" id="stage">
+      <div id="slide-view" class="slide-view">
+        <img id="slide-image" class="slide-image" alt="" hidden>
+        <div id="slide-card" class="slide-card">
+          <div class="slide-accent"></div>
+          <div class="slide-copy">
+            <h2 id="slide-title"></h2>
+            <p id="slide-body"></p>
+          </div>
+        </div>
+        <div id="slide-counter" class="slide-counter" hidden></div>
+      </div>
+      <div id="mirror-view" class="mirror-view" hidden>
+        <div id="mirror-text" class="mirror-text"></div>
+        <div id="mirror-caption" class="mirror-caption" hidden></div>
+      </div>
+    </main>
+  </div>
+  <script src="/signage.js" defer></script>
+</body>
+</html>

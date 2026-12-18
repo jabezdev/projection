@@ -41,13 +41,20 @@ pub(crate) async fn refuse_websocket(stream: TcpStream, status: u16, message: &s
 pub(crate) async fn handle(stream: TcpStream, peer: SocketAddr, shared: std::sync::Arc<Shared>) -> anyhow::Result<()> {
     let request = http::peek_request(&stream).await?;
     let local = peer.ip().is_loopback();
-    let Listen { lan, feed, .. } = *shared.listen.borrow();
+    let Listen { lan, feed, signage, .. } = *shared.listen.borrow();
     if request.path == protocol::FEED_PATH && request.is_websocket() {
         if !local && !feed {
             refuse_websocket(stream, 403, "Lyrics sharing with OBS is off in PALTO").await;
             return Ok(());
         }
         return feed::serve(stream, peer, shared).await;
+    }
+    if crate::signage::is_signage_path(&request.path) && !request.is_websocket() {
+        if !local && !signage {
+            return http::signage_forbidden(stream).await;
+        }
+        let payload = (shared.signage)();
+        return http::serve_signage(stream, request, payload).await;
     }
     if !local && !lan && request.path != "/api/check" {
         return http::forbidden(stream).await;

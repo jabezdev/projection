@@ -4,6 +4,7 @@ use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
 
 use crate::pairing::Pairing;
+use crate::signage::{self, SignagePayload};
 use crate::Identity;
 
 const MAX_HEAD: usize = 16 * 1024;
@@ -18,6 +19,13 @@ const FILES: &[(&str, &str, &[u8])] = &[
     ("/manifest.webmanifest", "application/manifest+json", include_bytes!("../remote/manifest.webmanifest")),
     ("/icon.svg", "image/svg+xml", include_bytes!("../remote/icon.svg")),
     ("/geist.woff2", "font/woff2", include_bytes!("../remote/geist.woff2")),
+];
+
+const SIGNAGE_FILES: &[(&str, &str, &[u8])] = &[
+    ("/signage", "text/html; charset=utf-8", include_bytes!("../signage/index.html")),
+    ("/signage/", "text/html; charset=utf-8", include_bytes!("../signage/index.html")),
+    ("/signage.css", "text/css; charset=utf-8", include_bytes!("../signage/signage.css")),
+    ("/signage.js", "text/javascript; charset=utf-8", include_bytes!("../signage/signage.js")),
 ];
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -102,6 +110,39 @@ struct PairRequest {
 
 pub async fn forbidden(mut stream: TcpStream) -> anyhow::Result<()> {
     respond(&mut stream, "403 Forbidden", "text/plain", b"Turn on network access in PALTO").await
+}
+
+pub async fn signage_forbidden(mut stream: TcpStream) -> anyhow::Result<()> {
+    respond(&mut stream, "403 Forbidden", "text/plain", b"Turn on digital signage in PALTO").await
+}
+
+pub async fn serve_signage(mut stream: TcpStream, request: Request, payload: SignagePayload) -> anyhow::Result<()> {
+    let mut head = vec![0u8; request.head_len];
+    tokio::time::timeout(READ_TIMEOUT, stream.read_exact(&mut head)).await??;
+    if request.method != "GET" {
+        return respond(&mut stream, "405 Method Not Allowed", "text/plain", b"Method not allowed").await;
+    }
+    if request.path == "/api/signage" {
+        let body = serde_json::to_vec(&payload)?;
+        return respond(&mut stream, "200 OK", "application/json", &body).await;
+    }
+    if request.path == "/api/signage/logo" {
+        if let Some((ct, bytes)) = payload.show_logo.then_some(payload.logo_path.as_deref()).flatten().and_then(signage::read_allowed_image) {
+            return respond(&mut stream, "200 OK", ct, &bytes).await;
+        }
+        return respond(&mut stream, "404 Not Found", "text/plain", b"Not found").await;
+    }
+    if let Some(id) = request.path.strip_prefix("/api/signage/image/") {
+        let slide = payload.slides.iter().find(|s| s.id == id);
+        if let Some((ct, bytes)) = slide.and_then(|s| s.image_path.as_deref()).and_then(signage::read_allowed_image) {
+            return respond(&mut stream, "200 OK", ct, &bytes).await;
+        }
+        return respond(&mut stream, "404 Not Found", "text/plain", b"Not found").await;
+    }
+    match SIGNAGE_FILES.iter().find(|(p, ..)| *p == request.path) {
+        Some((_, ct, body)) => respond(&mut stream, "200 OK", ct, body).await,
+        None => respond(&mut stream, "404 Not Found", "text/plain", b"Not found").await,
+    }
 }
 
 pub fn check(identity: &Identity, paired: bool) -> Vec<u8> {

@@ -3,6 +3,7 @@ pub mod displays;
 pub mod media;
 pub mod monitor_window;
 pub mod outputs_store;
+pub mod overlays_store;
 pub mod scene;
 
 use std::collections::HashMap;

@@ -1,6 +1,7 @@
 use protocol::model::Theme;
 use protocol::{
-    BackgroundFit, BackgroundKind, DisplayMode, LiveService, OutputConfig, OutputDef, OutputKind, PlaybackState, ProgramState, SessionItemKind, MAIN_AUDIENCE,
+    BackgroundFit, BackgroundKind, DisplayMode, LiveService, OutputConfig, OutputDef, OutputKind, OverlaysConfig,
+    PlaybackState, ProgramState, SessionItemKind, MAIN_AUDIENCE,
 };
 use render_engine::{
     Display, MainScene, MediaLayer, MediaSource, MotionSceneInput, PhaseEffect, PhaseEffects, SlideText, VideoKey,
@@ -18,6 +19,21 @@ pub fn main_scene(config: &OutputConfig, program: &ProgramState, service: Option
 #[allow(clippy::too_many_arguments)]
 pub fn output_main_scene(
     config: &OutputConfig,
+    output: &OutputDef,
+    size: (u32, u32),
+    fitter: Option<&Fitter>,
+    program: &ProgramState,
+    service: Option<&LiveService>,
+    playback: Option<&PlaybackState>,
+    themes: &[Theme],
+) -> (MainScene, u32) {
+    output_main_scene_with_overlays(config, &OverlaysConfig::default(), output, size, fitter, program, service, playback, themes)
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn output_main_scene_with_overlays(
+    config: &OutputConfig,
+    overlays: &OverlaysConfig,
     output: &OutputDef,
     size: (u32, u32),
     fitter: Option<&Fitter>,
@@ -90,16 +106,32 @@ pub fn output_main_scene(
         Vec::new()
     };
 
-    let scene = MainScene {
-        text: slide_text.text,
-        parallel: slide_text.parallel,
-        caption: slide_text.caption,
-        display: match program.display {
+    let idle_logo = overlays.logo.show_when_idle
+        && program.display == DisplayMode::Live
+        && output.shows_background()
+        && !is_black_preset(program)
+        && program.active_item_id.is_none()
+        && program.active_text.trim().is_empty()
+        && background.is_none();
+    let effective_display = if idle_logo {
+        Display::Logo
+    } else {
+        match program.display {
             DisplayMode::Live => Display::Live,
             DisplayMode::Clear => Display::Clear,
             DisplayMode::Black => Display::Black,
             DisplayMode::Logo => Display::Logo,
-        },
+        }
+    };
+    let announcement = build_announcement(overlays, output, program);
+    let props = build_props(config, overlays, output, program, effective_display == Display::Logo);
+    let audience_message = build_audience_message(output, program);
+
+    let scene = MainScene {
+        text: slide_text.text,
+        parallel: slide_text.parallel,
+        caption: slide_text.caption,
+        display: effective_display,
         background,
         logo,
         style: lyric_style(&looked),
@@ -107,6 +139,10 @@ pub fn output_main_scene(
         transition: transition(&looked),
         motion,
         layered,
+        logo_style: build_logo_style(overlays),
+        audience_message,
+        props,
+        announcement,
     };
     (scene, sub_steps)
 }
