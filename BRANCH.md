@@ -1,10 +1,68 @@
 # Group 24: Phones in the room (`group-24-phones-in-room`)
 
-Status: unfinished (work in progress)
+Status: done (`bun run check` and `bun run test:rust` green) for the features below ( behaviour proven by unit and integration tests only, never run on the church PC, real phones or two real computers). Quizzes, media transfer between computers and controller mode are skipped.
+
+## Goal
+
+People in the room use their phones with PALTO: the congregation follows the words, phones message the operator, phones and guest speakers send files, the audience answers polls and asks questions, and a second computer can copy the first.
+
+## Features covered
+
+- Congregation view: [congregation-devices](research/features/congregation-devices.md): built (words only; no chords, no translation switch).
+- Operator chat: [remote-messaging](research/features/remote-messaging.md): built (text, quick phrases and replies, read and seen marks, chime and card). Voice, files in chat and channels skipped.
+- Uploads from phones: [remote-upload](research/features/remote-upload.md): built, with operator approval.
+- Guest uploads: [guest-upload](research/features/guest-upload.md): built. Google Slides and Canva links skipped.
+- Polls and Q&A: [audience-interaction](research/features/audience-interaction.md): built (poll, moderated questions with upvotes, show on screen, export). Quizzes, draw lots and history export skipped.
+- Several computers: [multi-machine](research/features/multi-machine.md): partial. One computer follows another (screen state and slide), found by mDNS or typed address. No media transfer, no controller mode, no takeover if the first fails.
+- QR pairing: [qr-pairing](research/features/qr-pairing.md): partial. The pairing QR now carries the code; the congregation and guest links have QR codes. One-use and role-bound QR skipped.
+- Phone remote: [web-remote](research/features/web-remote.md): partial. Added a Chat tab and sending a picture or file. Bible search, editing and mark-then-project skipped.
+
+## What was built
+
+- `crates/room`: the whole state, no engine code. `chat.rs` (bounded messages, rate limit, read and seen), `inbox.rs` (upload list, size and count limits, extension and magic-byte checks, safe names), `guests.rs`, `audience.rs` (poll, questions, votes), `follow/` (plan from one screen state to the next, pairing client, connect and retry loop), `lib.rs` (`Room`: saved settings in `room.json`, a version channel).
+- `network_server/src/room_http/`: `congregation.rs` (page, events, vote, ask, upvote), `guest.rs`, `phone.rs` (token routes for chat and uploads), `upload.rs` (streams a body to disk), `sse.rs` (one stream loop, 150 viewers at most), `live.rs` (what is on screen, built from engine events). Pages and scripts in `network_server/remote/`: `room.*`, `guest.*`, `chat.js`, a Chat tab in `index.html`. `discover.rs` finds other PALTO computers.
+- App: `app/src/room/` (Tauri commands, approval into the library, notifier that emits `room:changed`, `Followed` which feeds a followed screen into the dispatcher). `remote.rs`: the QR carries the pairing code.
+- Control window: `modals/room/` (Room window with Messages, Files and Audience), `screens/settings/room/` (congregation, guest links, follow, inside Settings, Remote), `api/room.ts`.
+
+## Decisions and assumptions
+
+- The Room is a button in the footer under the first column, next to Library, Bible, Themes and Search, with a count badge, and a floating card plus a short chime when a phone writes. Why: the existing pattern for tools; no new space. Not taken: a top bar or a fourth column.
+- The congregation page needs no pairing, only an unguessable link, and is off until the operator turns it on. Why: nobody should install or pair anything in a pew. It shows only the words on screen and nothing while black, logo or cleared. Not taken: a password or a six digit code (people would type it wrong, and the QR holds the key anyway).
+- Everything sent to the operator waits for approval and is bounded: 30 files and 600 MB waiting, 25 MB pictures, 60 MB PDFs, 80 MB audio, 300 MB video, 200 messages, 200 questions, 150 viewers. Why: a weak PC must not fill its disk or memory on a Sunday. Files are streamed to disk, never held in memory. The waiting list is cleared at start.
+- Only paired presenters and operators may upload; a viewer may chat. Guests need a link that expires (default 48 hours) and runs out (default 5 files).
+- PDFs are not turned into slides on the computer: accepting one opens the existing presentation editor with the PDF loaded, so rendering stays where it already was.
+- Poll and question text go on screen through the existing free-text command, not a new graphic. Why: keeps the engine untouched. Not taken: a poll results graphic.
+- Following another PALTO replays screen state as actions (cue by item and slide number, black, logo, freeze, clears, stage message), not video. The follower needs the same service in its own library (cloud sync). Why: light and works with media on each computer. Not taken: sending files by hash to the other computer, which is heavy and needs its own approvals.
+- The pairing token for a followed computer is stored in `room.json` in the data folder, in plain text, like other saved settings. It is a viewer token, and removing the device on the other computer stops it.
+- Merging the two bases: `Action` gained `ClearLowerThird` and `ClearOverlays` (F7 and F9 keys), `StepSubSlide` is a navigate command for phones, the input bindings file is version 5 and adds only those two keys to older files. ARCHITECTURE decisions 17 and 18 stay, group 6's became 19 and 20.
+
+## Not done and follow-ups
+
+- Not run on a real network: SSE behind a router with client isolation, many phones at once, iOS Safari.
+- No Windows check: `cargo xwin` is not installed on this machine. The code has no platform-specific parts.
+- The congregation page shows words only: no chords, no second language, no whole-service view. Lyrics on personal devices may need a licence; the settings text says so.
+- Quizzes, draw lots, leaderboards, poll history, voice chat, files in chat.
+- Several computers: no media transfer, no controller mode, no takeover; the stage timer is not followed.
+- The browser demo (`bun run dev:ui`) has no room; its buttons do nothing.
+
+## How to test by hand on the church PC
+
+1. Settings, Remote: allow the network. On a phone on the same Wi-Fi, scan the QR while Pair a device shows a code, tap Pair. Open the Chat tab: tap Mic issue. The Room button gets a badge, a card appears and a chime plays. Answer with a quick reply; the phone shows it and then "seen".
+2. On the phone, choose Send a picture or file with a photo. Room, Files: Add to service. Try a PDF: Open as slides. Try a .exe renamed to .png: it is refused.
+3. Settings, Remote, Congregation view: turn it on, scan the code with another phone. Cue a song: the words follow. Press black: they clear. Press Freeze: they hold.
+4. Room, Audience: start a poll, vote from two phones, Show results on screen. Turn on questions, ask from a phone, Approve, Show.
+5. Make a guest link, open it on a laptop, send slides. Stop the link and try again: refused.
+6. On a second PALTO computer with the same service: Settings, Remote, Follow another PALTO computer; pair with a viewer code. Cue slides on the first.
+
+## Merge notes
+
+- Bases: `group-02-offscreen-outputs` and `group-06-actions`; merge those first.
+- Likely conflicts: `ARCHITECTURE.md` (line 21), `ROADMAP.md`, `desktop/Cargo.toml` members, `network_server/src/lib.rs` and `client.rs` (route order), `network_server/remote/index.html`, `remote.js` and `remote.css` (a fourth tab), `app/src/commands/mod.rs` (command list), `columns/rundown/SessionFooter.tsx` and `session-foot.css` (five buttons), `app/dialogs/*`, `app/attention/Toasts.tsx`, `screens/settings/RemoteSettings.tsx`, `styles/index.css`, `screens/presentation/PresentationEditor.tsx`.
+- No Convex or protocol type changes beyond the base merge. The remote `Host` trait is unchanged.
 
 ## Bases
 
-Stacked on two branches: `group-02-offscreen-outputs` and `group-06-actions`. Their notes follow, with headings pushed one level down.
+Stacked on two branches. Their notes, with headings pushed one level down.
 
 ## Group 2: Outputs without a window (`group-02-offscreen-outputs`)
 
