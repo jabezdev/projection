@@ -39,6 +39,8 @@ export function runLibraryCommand(engine: UiOnlyEngine, command: string, args: R
     case 'import_media_files': return { done: true, value: [] };
     case 'get_watch_folders': case 'add_watch_folder': case 'remove_watch_folder': return { done: true, value: [] };
     case 'scan_watch_folders': return { done: true, value: { imported: 0, folders: 0, relinked: 0, unreachable: [] } };
+    case 'get_stock_keys': case 'set_stock_keys': return { done: true, value: { pexels: '', pixabay: '' } };
+    case 'search_stock_media': return { done: true, value: { items: [], hasMore: false } };
 
     case 'list_songs': return { done: true, value: Object.values(engine.store.songs).filter(s => args?.includeArchived || !s.archived).sort((a, b) => a.title.localeCompare(b.title)) };
     case 'get_song': {

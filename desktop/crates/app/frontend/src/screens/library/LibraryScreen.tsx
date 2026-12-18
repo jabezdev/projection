@@ -15,6 +15,7 @@ import { Info, Playback, Player } from './inspector/MediaPages';
 import type { CropBox } from './inspector/ImageCrop';
 import { Collections, UsedIn } from './inspector/SharedPages';
 import WatchFoldersDialog from './WatchFolders';
+import StockMediaDialog from './StockMediaDialog';
 import { scanNotice, type WatchScan } from './watchScan';
 import { useMediaJob, type JobStatus } from './mediaJob';
 
@@ -42,6 +43,7 @@ export default function LibraryScreen({ songs, media: allMedia, onClose, onCatal
   const [missing, setMissing] = useState<MissingMedia[]>([]);
   const [services, setServices] = useState<Service[]>([]);
   const [watching, setWatching] = useState(false);
+  const [stockOpen, setStockOpen] = useState(false);
   const job = useMediaJob(finished);
   const media = useMemo(() => allMedia.filter(m => m.kind !== 'presentation'), [allMedia]);
   const loadServices = async () => setServices(await invoke<Service[]>('list_services'));
@@ -163,6 +165,7 @@ export default function LibraryScreen({ songs, media: allMedia, onClose, onCatal
           <button role="menuitem" disabled={!isTauri()} onClick={() => void run(importFiles)}><Icon name="import"/>Import files…</button>
           <button role="menuitem" disabled={!isTauri()} onClick={() => void run(importOpenLyrics)}><Icon name="import"/>Import OpenLyrics…</button>
           <button role="menuitem" disabled={!isTauri()} onClick={() => setWatching(true)}><Icon name="import"/>Watched folders…</button>
+          <button role="menuitem" disabled={!isTauri()} onClick={() => setStockOpen(true)}><Icon name="search"/>Stock media…</button>
         </ActionMenu>
         <button className="icon-button" aria-label="Close library" disabled={busy} onClick={onClose}><Icon name="close"/></button>
       </header>
@@ -183,5 +186,6 @@ export default function LibraryScreen({ songs, media: allMedia, onClose, onCatal
       </div>
     </section>
     {watching && <WatchFoldersDialog onScanned={watched} onClose={() => setWatching(false)}/>}
+    {stockOpen && <StockMediaDialog onImported={async item => { await onCatalogChanged(); setNotice(`Imported ${item.title} into the library.`); setSelected(`m${item.id}`); }} onClose={() => setStockOpen(false)}/>}
   </Modal>;
 }

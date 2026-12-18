@@ -11,6 +11,7 @@ mod remote;
 mod settings;
 mod shutdown;
 mod startup;
+mod stock;
 mod sync;
 mod system;
 

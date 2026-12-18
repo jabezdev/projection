@@ -8,6 +8,7 @@ mod pdf;
 mod services;
 mod slideshow;
 mod songs;
+mod stock;
 mod templates;
 mod themes;
 mod motion_preview;
@@ -23,6 +24,7 @@ pub use pdf::*;
 pub use services::*;
 pub use slideshow::*;
 pub use songs::*;
+pub use stock::*;
 pub use templates::*;
 pub use themes::*;
 pub use motion_preview::*;
@@ -152,6 +154,10 @@ pub fn handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static 
         extract_audio,
         rotate_image,
         crop_image,
+        get_stock_keys,
+        set_stock_keys,
+        search_stock_media,
+        import_stock_media,
         choose_presentation_folder,
         list_media,
         create_media,
