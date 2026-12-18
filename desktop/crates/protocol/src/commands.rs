@@ -80,6 +80,48 @@ pub enum EngineCommand {
 
     PlayMusic { source: MusicSource },
     CloseMusic,
+
+    ShowAudienceMessage {
+        message: AudienceMessageRequest,
+        #[serde(default)]
+        immediate: bool,
+    },
+    DismissAudienceMessage,
+    RemoveQueuedMessage {
+        id: String,
+    },
+    ClearAudienceQueue,
+
+    SetPropActive {
+        prop_id: String,
+        active: bool,
+        #[serde(default)]
+        locked: bool,
+        #[serde(default)]
+        auto_clear_ms: Option<u64>,
+    },
+    ClearProps {
+        #[serde(default)]
+        include_locked: bool,
+    },
+
+    StartAnnouncement {
+        loop_id: String,
+        slide_count: usize,
+        interval_ms: u64,
+        #[serde(default)]
+        slide_durations_ms: Vec<u64>,
+        #[serde(default)]
+        shuffle: bool,
+        #[serde(default)]
+        stop_on_cue: bool,
+        #[serde(default)]
+        targets: OverlayTargets,
+    },
+    AnnouncementAction {
+        loop_id: String,
+        action: AnnouncementControl,
+    },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]

@@ -113,6 +113,29 @@ impl Engine {
         }
     }
 
+    pub(super) fn unclear_messages(&mut self, ports: &mut Ports) {
+        let mut cleared = self.state.program_state.cleared;
+        if cleared.messages {
+            cleared.messages = false;
+            self.restore = None;
+            self.apply_clears(cleared, ports);
+        }
+    }
+
+    pub(super) fn unclear_overlays(&mut self, ports: &mut Ports) {
+        let old = self.state.program_state.cleared;
+        if visual(old) == BLACK || !old.overlays {
+            return;
+        }
+        let mut cleared = old;
+        cleared.overlays = false;
+        self.restore = None;
+        if !is_preset(cleared) {
+            self.preset_from = None;
+        }
+        self.apply_clears(cleared, ports);
+    }
+
     pub(super) fn set_frozen(&mut self, frozen: bool, ports: &mut Ports) {
         if self.state.program_state.frozen == frozen {
             return;

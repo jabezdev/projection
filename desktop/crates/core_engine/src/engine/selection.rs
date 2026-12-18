@@ -44,6 +44,7 @@ impl Engine {
         self.unclear_for_navigation(item_changed, step_changed, ports);
         self.sync_session(active_item.as_ref(), ports);
         if item_changed || step_changed {
+            self.stop_cue_announcements();
             self.fire_auto_cues(ports);
         }
 

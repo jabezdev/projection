@@ -130,6 +130,14 @@ pub struct ProgramState {
     pub layered: Vec<MotionState>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub advance_at_ms: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub audience_message: Option<ActiveAudienceMessage>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub audience_queue: Vec<AudienceMessageRequest>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub active_props: Vec<ActiveProp>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub announcements: Vec<ActiveAnnouncement>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Default)]
@@ -176,6 +184,10 @@ impl Default for ProgramState {
             motion: MotionState::default(),
             layered: Vec::new(),
             advance_at_ms: None,
+            audience_message: None,
+            audience_queue: Vec::new(),
+            active_props: Vec::new(),
+            announcements: Vec::new(),
         }
     }
 }

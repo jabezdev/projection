@@ -4,7 +4,7 @@ use motion::{Ease, Effect, FieldDef, Keyframe, Layer as MotionLayer, LayerKind, 
 use protocol::model::{EmphasisCue, Theme, Author, AuthorRole, Change, Credits, Entry, ItemContent, MediaFile, MediaKind, Section, SectionKind, SectionPatch, Service, ServiceItem, ServiceTemplate, Song, SongItem, SongVersion};
 use protocol::sync::{Conflict, Push, RecordKind, SyncState, SyncStatus};
 use protocol::{
-    CaptureFit, CaptureInput, CaptureKind, CaptureOptions, CaptureSource, Cleared, EngineCommand, EngineEvent, InputBinding, InputBindings, InputTrigger, Layer, LiveCue, LiveService, LiveSong, MediaAction, MediaDirective, MediaFit, MidiMessage, MotionState, MusicSource, OutputConfig, OutputKind, OutputsConfig, PlaybackKind, PlaybackPhase, PlaybackReport, PlaybackState, ProgramState, SessionItem, SessionItemKind, SlideSection, StageState, StageTimer, TimerAction, VideoOptions,
+    CaptureFit, CaptureInput, CaptureKind, CaptureOptions, CaptureSource, Cleared, EngineCommand, EngineEvent, InputBinding, InputBindings, InputTrigger, Layer, LiveCue, LiveService, LiveSong, MediaAction, MediaDirective, MediaFit, MidiMessage, MotionState, MusicSource, OutputConfig, OutputKind, OutputsConfig, OverlaysConfig, PlaybackKind, PlaybackPhase, PlaybackReport, PlaybackState, ProgramState, SessionItem, SessionItemKind, SlideSection, StageState, StageTimer, TimerAction, VideoOptions,
 };
 use serde::Serialize;
 
@@ -235,6 +235,7 @@ fn generated() -> String {
             outputs.add(OutputKind::LowerThird).unwrap();
             outputs
         }),
+        sample("overlaysConfig", "OverlaysConfig", OverlaysConfig::default()),
         sample("inputBindings", "InputBindings", {
             let mut map = InputBindings::default();
             map.bindings.push(InputBinding { trigger: InputTrigger::Midi { message: MidiMessage::Control, channel: 2, number: 64 }, action: protocol::InputAction::Stop });
@@ -266,6 +267,7 @@ fn generated() -> String {
          import type { Conflict, LiveService, MediaFile, Service, ServiceTemplate, SessionItem, Song, SyncStatus } from './models';\n\
          import type { OutputConfig } from '../output/outputState';\n\
          import type { OutputsConfig } from '../output/outputs';\n\
+         import type { OverlaysConfig } from '../output/overlays';\n\
          import type { InputBindings } from './input';\n\
          import type { MotionCommand, Theme } from './motion';\n\
          import type { LayerCommand, ProgramState, TimerAction } from './useEngine';\n\n",

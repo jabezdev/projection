@@ -9,6 +9,7 @@ mod layers;
 mod motion;
 mod music;
 mod navigation;
+mod overlays;
 mod selection;
 mod session;
 mod themes;
@@ -88,13 +89,21 @@ impl Engine {
     }
 
     pub fn tick(&mut self, ports: &mut Ports) -> Vec<EngineEvent> {
-        let due = self.state.program_state.advance_at_ms.is_some_and(|at| ports.now_ms >= at);
-        if !due {
+        let advance_due = self.state.program_state.advance_at_ms.is_some_and(|at| ports.now_ms >= at);
+        let overlays_due = self.overlays_due(ports.now_ms);
+        if !advance_due && !overlays_due {
             return Vec::new();
         }
         self.observe(ports, |engine, ports, errors| {
-            engine.state.program_state.advance_at_ms = None;
-            engine.apply(EngineCommand::NextItem, ports, errors)
+            if overlays_due {
+                engine.tick_overlays(ports.now_ms);
+            }
+            if advance_due {
+                engine.state.program_state.advance_at_ms = None;
+                engine.apply(EngineCommand::NextItem, ports, errors)
+            } else {
+                false
+            }
         })
     }
 

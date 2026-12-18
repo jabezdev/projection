@@ -73,6 +73,16 @@ impl Engine {
             EngineCommand::HideEmphasis => self.hide_emphasis(ports.now_ms),
             EngineCommand::PlayMusic { source } => self.play_music(source, ports, errors),
             EngineCommand::CloseMusic => self.close_music(ports),
+            EngineCommand::ShowAudienceMessage { message, immediate } => self.show_audience_message(message, immediate, ports),
+            EngineCommand::DismissAudienceMessage => self.dismiss_audience_message(ports.now_ms),
+            EngineCommand::RemoveQueuedMessage { id } => self.remove_queued_message(&id),
+            EngineCommand::ClearAudienceQueue => self.clear_audience_queue(),
+            EngineCommand::SetPropActive { prop_id, active, locked, auto_clear_ms } => self.set_prop_active(prop_id, active, locked, auto_clear_ms, ports),
+            EngineCommand::ClearProps { include_locked } => self.clear_props(include_locked),
+            EngineCommand::StartAnnouncement { loop_id, slide_count, interval_ms, slide_durations_ms, shuffle, stop_on_cue, targets } => {
+                self.start_announcement(loop_id, slide_count, interval_ms, slide_durations_ms, shuffle, stop_on_cue, targets, ports);
+            }
+            EngineCommand::AnnouncementAction { loop_id, action } => self.announcement_action(&loop_id, action, ports.now_ms),
             EngineCommand::Cue { item_id, .. } | EngineCommand::GoToItem { item_id } if self.audio_item(&item_id).is_some() => {
                 self.play_music(MusicSource::Item { item_id }, ports, errors);
             }
