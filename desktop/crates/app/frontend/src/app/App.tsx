@@ -21,6 +21,7 @@ import { useLyricScroll } from '../columns/lyrics/useLyricScroll';
 import OutputsColumn from '../columns/outputs/OutputsColumn';
 import StartupNotices from './attention/StartupNotices';
 import Toasts from './attention/Toasts';
+import OnAirAnnouncer from './attention/OnAirAnnouncer';
 import Dialogs from './dialogs/Dialogs';
 import { useDialogs } from './dialogs/useDialogs';
 import { useCatalog } from './useCatalog';
@@ -75,7 +76,7 @@ export default function App() {
     const key = historyKey(event);
     if (key) { event.preventDefault(); void run(() => actions.step(key === 'redo')); }
   }}>
-    <div ref={panesRef} className="operator-panes" style={panesStyle}>
+    <div ref={panesRef} className="operator-panes" style={panesStyle} role="main" aria-label="PALTO control window">
       <RundownColumn live={live} pending={outputsLoading.projection} projectionShown={projectionShown} serviceRef={serviceRef} services={services} media={media} program={program} run={run} persist={persist} actions={actions}
         onInsert={(after, anchor) => void run(() => dialogs.openInsert(after, anchor))} onAddSection={dialogs.addSection}
         onOpenSettings={tab => dialogs.setSettings({ tab })} onOpenHelp={() => setHelp({})} onOpenSearch={() => void run(dialogs.openQuickSearch)} onOpenBible={() => dialogs.setBible(true)} onOpenThemes={() => dialogs.setThemes(true)}
@@ -88,6 +89,7 @@ export default function App() {
         stage={program?.stage} loading={outputsLoading} items={live?.items} media={media}
         onDisplay={setDisplay} onLayer={sendLayer} onError={setError}/>
     </div>
+    <OnAirAnnouncer live={live} program={program}/>
     <StartupNotices onSettings={tab => dialogs.setSettings({ tab })} onError={setError}/>
     <Dialogs operator={operator} dialogs={dialogs} config={outputConfig} onConfig={setOutputConfig} bindings={bindings}/>
     <Toasts issue={issue} onDismissIssue={() => setError('')} onSettings={tab => dialogs.setSettings({ tab })}/>

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { overlayOpen } from '../ui/overlayOpen';
+import { columnIndex, focusColumn } from './focusColumn';
 
 type Shortcuts = { run: (work: () => Promise<unknown>) => Promise<void>; quickSearch: () => Promise<void>; bible: () => void; help: () => void };
 
@@ -15,6 +16,8 @@ export function useShortcuts({ run, quickSearch, bible, help }: Shortcuts) {
       if ((event.ctrlKey || event.metaKey) && event.key === '/') { event.preventDefault(); latest.current.help(); return; }
       if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
       const key = event.key.toLowerCase();
+      const column = columnIndex(key);
+      if (column !== null) { event.preventDefault(); focusColumn(column); return; }
       if (key === 'k') { event.preventDefault(); void run(() => latest.current.quickSearch()); }
       if (key === 'b') { event.preventDefault(); latest.current.bible(); }
     };
