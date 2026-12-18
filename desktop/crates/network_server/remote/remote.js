@@ -23,6 +23,9 @@ function el(tag, props = {}, ...children) {
   return node;
 }
 
+const startCode = new URLSearchParams(location.search).get('code');
+if (startCode) { $('code').value = startCode.replace(/\D/g, '').slice(0, 6); history.replaceState(null, '', location.pathname); }
+
 function show(screen) {
   $('pair').hidden = screen !== 'pair';
   $('remote').hidden = screen !== 'remote';
@@ -38,6 +41,7 @@ async function check() {
     document.body.dataset.role = info.role || 'operator';
   } catch {}
   show('remote');
+  PaltoChat.start(token);
   connect();
 }
 
@@ -290,6 +294,8 @@ function setTab(tab) {
   $('view-live').hidden = tab !== 'live';
   $('view-order').hidden = tab !== 'order';
   $('view-stage').hidden = tab !== 'stage';
+  $('view-chat').hidden = tab !== 'chat';
+  PaltoChat.setVisible(tab === 'chat');
   if (tab === 'order') requestAnimationFrame(() => document.querySelector('.item.current')?.scrollIntoView({ block: 'center' }));
 }
 
@@ -320,6 +326,6 @@ document.addEventListener('keydown', event => {
   if (event.key === 'ArrowLeft' || event.key === 'PageUp') { event.preventDefault(); send('prev'); }
 });
 
-setTab(['order', 'stage'].includes(storage.get(TAB)) ? storage.get(TAB) : 'live');
+setTab(['order', 'stage', 'chat'].includes(storage.get(TAB)) ? storage.get(TAB) : 'live');
 setStatus('Connecting…', false);
 check();

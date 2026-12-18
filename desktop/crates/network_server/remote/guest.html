@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0c0d">
+  <meta name="robots" content="noindex">
+  <title>Send to the service</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/room.css">
+</head>
+<body>
+  <header class="top"><h1 id="church">Send to the service</h1></header>
+  <section class="card">
+    <h2 id="who">Send your slides or pictures</h2>
+    <p class="note">Choose a picture, a PDF of your slides, a video or a sound file. The person running the service looks at it before it is used.</p>
+    <form id="send" class="stack">
+      <input id="name" maxlength="40" placeholder="Your name (optional)" autocomplete="name">
+      <label class="file-button">Choose a file<input id="file" type="file" accept="image/*,video/*,audio/*,application/pdf,.pdf"></label>
+      <p id="chosen" class="note"></p>
+      <div class="meter" id="meter" hidden><span id="bar"></span></div>
+      <button class="primary" id="go" type="submit" disabled>Send</button>
+    </form>
+    <p id="note" class="error" role="alert"></p>
+    <small id="left"></small>
+  </section>
+  <script src="/guest.js"></script>
+</body>
+</html>

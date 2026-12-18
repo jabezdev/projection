@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0c0d">
+  <meta name="robots" content="noindex">
+  <title>Service words</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/room.css">
+</head>
+<body>
+  <header class="top">
+    <h1 id="church">Service</h1>
+    <div class="tools">
+      <button id="smaller" aria-label="Smaller text">A−</button>
+      <button id="bigger" aria-label="Bigger text">A+</button>
+      <button id="theme" aria-label="Switch between dark and light">Light</button>
+    </div>
+  </header>
+  <main id="words" aria-live="polite">
+    <p id="title"></p>
+    <p id="text" class="quiet">Connecting…</p>
+    <p id="parallel"></p>
+  </main>
+  <section id="poll" class="card" hidden>
+    <h2 id="poll-question"></h2>
+    <div id="poll-options" class="options"></div>
+    <small id="poll-note"></small>
+  </section>
+  <section id="qa" class="card" hidden>
+    <h2>Questions</h2>
+    <form id="ask" class="stack">
+      <input id="ask-name" maxlength="40" placeholder="Your name (optional)" autocomplete="given-name">
+      <textarea id="ask-text" maxlength="280" placeholder="Type your question" required></textarea>
+      <button class="primary" type="submit">Send question</button>
+    </form>
+    <p id="ask-note" class="note"></p>
+    <ul id="questions" class="questions"></ul>
+  </section>
+  <script src="/room.js"></script>
+</body>
+</html>

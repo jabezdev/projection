@@ -7,6 +7,7 @@ pub mod mdns;
 pub mod osc;
 pub mod pages;
 pub mod pairing;
+mod room_http;
 mod throttle;
 
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
@@ -66,6 +67,7 @@ pub struct RemoteServer {
     status: Arc<Mutex<ServerStatus>>,
     shutdown: watch::Receiver<bool>,
     pages: Option<Arc<dyn pages::OutputPages>>,
+    room: Option<Arc<room::Room>>,
 }
 
 struct Shared {
@@ -77,6 +79,7 @@ struct Shared {
     status: Arc<Mutex<ServerStatus>>,
     listen: watch::Receiver<Listen>,
     pages: Option<Arc<dyn pages::OutputPages>>,
+    room: Option<Arc<room::Room>>,
 }
 
 fn now_ms() -> i64 {
@@ -92,11 +95,16 @@ impl RemoteServer {
         identity: Identity,
         shutdown: watch::Receiver<bool>,
     ) -> Self {
-        Self { listen, host, events, pairing, identity, status: Arc::default(), shutdown, pages: None }
+        Self { listen, host, events, pairing, identity, status: Arc::default(), shutdown, pages: None, room: None }
     }
 
     pub fn with_pages(mut self, pages: Arc<dyn pages::OutputPages>) -> Self {
         self.pages = Some(pages);
+        self
+    }
+
+    pub fn with_room(mut self, room: Arc<room::Room>) -> Self {
+        self.room = Some(room);
         self
     }
 
@@ -114,6 +122,7 @@ impl RemoteServer {
             status: self.status,
             listen: self.listen.clone(),
             pages: self.pages,
+            room: self.room,
         });
         let mut listen = self.listen;
         let mut shutdown = self.shutdown;

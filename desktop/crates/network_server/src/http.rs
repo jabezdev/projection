@@ -17,6 +17,10 @@ const FILES: &[(&str, &str, &[u8])] = &[
     ("/remote.css", "text/css; charset=utf-8", include_bytes!("../remote/remote.css")),
     ("/manifest.webmanifest", "application/manifest+json", include_bytes!("../remote/manifest.webmanifest")),
     ("/icon.svg", "image/svg+xml", include_bytes!("../remote/icon.svg")),
+    ("/room.js", "text/javascript; charset=utf-8", include_bytes!("../remote/room.js")),
+    ("/guest.js", "text/javascript; charset=utf-8", include_bytes!("../remote/guest.js")),
+    ("/room.css", "text/css; charset=utf-8", include_bytes!("../remote/room.css")),
+    ("/chat.js", "text/javascript; charset=utf-8", include_bytes!("../remote/chat.js")),
     ("/geist.woff2", "font/woff2", include_bytes!("../remote/geist.woff2")),
 ];
 

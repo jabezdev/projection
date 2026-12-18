@@ -34,6 +34,7 @@
       <button role="tab" id="tab-live" aria-selected="true" data-tab="live">Live</button>
       <button role="tab" id="tab-order" aria-selected="false" data-tab="order">Service</button>
       <button role="tab" id="tab-stage" aria-selected="false" data-tab="stage">Stage</button>
+      <button role="tab" id="tab-chat" aria-selected="false" data-tab="chat">Chat</button>
     </nav>
     <p id="display-banner" class="banner" hidden></p>
 
@@ -89,6 +90,14 @@
       </article>
     </section>
 
+    <section id="view-chat" class="view chat-view" hidden>
+      <ul id="chat-list" class="chat-list" aria-live="polite"></ul>
+      <div id="chat-phrases" class="chat-phrases"></div>
+      <form id="chat-form" class="stage-form"><input id="chat-text" maxlength="300" placeholder="Message the operator" autocomplete="off"><button type="submit">Send</button></form>
+      <label id="chat-upload" class="file-button">Send a picture or file<input id="chat-file" type="file" accept="image/*,video/*,audio/*,application/pdf,.pdf"></label>
+      <p id="chat-note" class="chat-note" role="status"></p>
+    </section>
+
     <footer class="controls">
       <nav class="modes" aria-label="Projector shows">
         <button data-display="live">Live</button>
@@ -111,6 +120,7 @@
     </footer>
   </main>
   <script src="/slides.js"></script>
+  <script src="/chat.js"></script>
   <script src="/remote.js"></script>
 </body>
 </html>

@@ -61,6 +61,9 @@ pub(crate) async fn handle(stream: TcpStream, peer: SocketAddr, shared: std::syn
     if !local && !lan && request.path != "/api/check" {
         return http::forbidden(stream).await;
     }
+    if crate::room_http::wants(&request) {
+        return crate::room_http::serve(stream, peer, request, &shared).await;
+    }
     if request.path.starts_with(api::PREFIX) {
         return api::serve(stream, peer, request, &shared).await;
     }

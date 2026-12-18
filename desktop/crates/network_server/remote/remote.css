@@ -26,7 +26,7 @@ form button { background: var(--live); border-color: var(--live); color: #1b0a05
 .status.ok { color: var(--fg-2); }
 .status.ok::before { background: var(--ok); }
 
-.tabs { display: grid; grid-template-columns: 1fr 1fr 1fr; background: var(--bg-2); border: 1px solid var(--line); border-radius: 10px; padding: 3px; gap: 3px; }
+.tabs { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--bg-2); border: 1px solid var(--line); border-radius: 10px; padding: 3px; gap: 3px; }
 .tabs button { border: 0; background: transparent; color: var(--fg-2); padding: 8px; border-radius: 7px; font: 600 .85rem/1 var(--label); letter-spacing: .12em; text-transform: uppercase; }
 .tabs button[aria-selected="true"] { background: var(--bg-4); color: var(--fg-1); }
 .banner { margin: 0; padding: 8px 12px; border-radius: 8px; background: var(--live-wash); border: 1px solid #ff5a3666; color: #ffb4a3; font-weight: 600; font-size: .92rem; }
@@ -128,3 +128,17 @@ form button { background: var(--live); border-color: var(--live); color: #1b0a05
 body[data-role="presenter"] .modes, body[data-role="presenter"] #graphics, body[data-role="presenter"] #tab-stage, body[data-role="presenter"] #view-stage { display: none; }
 body[data-role="viewer"] .controls, body[data-role="viewer"] #graphics, body[data-role="viewer"] #tab-stage, body[data-role="viewer"] #view-stage, body[data-role="viewer"] #media .media-buttons { display: none; }
 body[data-role="viewer"] .order { pointer-events: none; }
+
+.tabs button[data-unread]:not([data-unread=""])::after { content: attr(data-unread); margin-left: 6px; padding: 1px 6px; border-radius: 9px; background: var(--live); color: #1b0a05; font-size: .7rem; }
+.chat-view { display: flex; flex-direction: column; gap: 8px; }
+.chat-list { flex: 1; min-height: 120px; overflow: auto; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.chat-list li { max-width: 86%; padding: 8px 10px; border-radius: 10px; background: var(--bg-3); border: 1px solid var(--line); }
+.chat-list li.from-me { align-self: flex-end; background: var(--bg-4); }
+.chat-list p { margin: 0; overflow-wrap: anywhere; }
+.chat-list small { color: var(--fg-3); }
+.chat-phrases { display: flex; flex-wrap: wrap; gap: 6px; }
+.chat-phrases button { padding: 8px 10px; font-size: .9rem; }
+.chat-note { margin: 0; min-height: 1.2em; color: var(--fg-2); font-size: .9rem; }
+.chat-note.error { color: var(--error); }
+.file-button { display: flex; justify-content: center; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-3); padding: 12px; font-weight: 600; cursor: pointer; }
+.file-button input { display: none; }
