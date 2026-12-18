@@ -172,6 +172,13 @@ export function runBibleCommand(command: string, args: Record<string, unknown> =
     case 'step_bible_reference': return { done: true, value: stepDemo(String(args.reference ?? ''), String(args.translation ?? 'kjv'), args.action as VerseStep) };
     case 'list_bible_catalogue': return { done: true, value: [] };
     case 'download_bible': return { done: true, value: BIBLES[0] };
+    case 'get_online_bible_settings': return { done: true, value: { hasEsvKey: false, hasApiBibleKey: false, enabled: [] } };
+    case 'save_online_bible_keys': return { done: true, value: { hasEsvKey: false, hasApiBibleKey: false, enabled: [] } };
+    case 'browse_online_bibles': return { done: true, value: [] };
+    case 'enable_online_bible': return { done: true, value: BIBLES[0] };
+    case 'disable_online_bible': return { done: true };
+    case 'clear_online_bible_cache': return { done: true, value: 0 };
+    case 'update_bible_license': return { done: true, value: BIBLES[0] };
     default: return { done: false };
   }
 }

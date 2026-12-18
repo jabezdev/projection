@@ -63,11 +63,24 @@ pub fn list_bibles(app: tauri::AppHandle) -> Vec<BibleInfo> {
 #[tauri::command]
 pub async fn bible_passage(app: tauri::AppHandle, reference: String, translation: String, parallel: Option<String>) -> Result<PassageView, String> {
     let bibles = store(&app);
+    let mut online_warning = None;
+    if let Err(err) = crate::library::bible_online::ensure_online_chapters(&bibles, &reference, &translation).await {
+        online_warning = Some(err);
+    }
+    if let Some(ref p) = parallel {
+        let _ = crate::library::bible_online::ensure_online_chapters(&bibles, &reference, p).await;
+    }
     tauri::async_runtime::spawn_blocking(move || {
         let found = bible::passage(&bibles, &reference, &translation, parallel.as_deref());
+        let warning = match (found.warning, online_warning) {
+            (Some(a), Some(b)) => Some(format!("{a}. {b}")),
+            (Some(a), None) => Some(a),
+            (None, Some(b)) => Some(b),
+            (None, None) => None,
+        };
         PassageView {
             title: found.title,
-            warning: found.warning,
+            warning,
             slides: found
                 .slides
                 .into_iter()

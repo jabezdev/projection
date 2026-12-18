@@ -1,4 +1,5 @@
 pub mod bible_download;
+pub mod bible_online;
 pub mod bibles;
 pub mod fit;
 pub mod scripture_format;

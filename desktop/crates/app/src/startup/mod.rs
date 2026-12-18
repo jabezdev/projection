@@ -85,8 +85,9 @@ pub(crate) fn run(app: &mut tauri::App, channels: Channels) -> Result<(), Box<dy
     repo.seed_themes(presets, crate::now_ms())?;
     let bibles = Arc::new(bible::Bibles::new(Some(dir.join(crate::library::bibles::BIBLE_FOLDER))));
     repo.set_bibles(bibles.clone());
-    app.manage(crate::library::bibles::BibleStore(bibles));
+    app.manage(crate::library::bibles::BibleStore(bibles.clone()));
     let db = Db::new(repo);
+    db.fitter.set_bibles(bibles);
     if let Some(service_id) = bundled_demo {
         channels.engine.command(core_engine::EngineCommand::LoadService { service_id })?;
     }

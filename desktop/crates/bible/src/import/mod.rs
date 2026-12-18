@@ -159,6 +159,7 @@ fn finish(parsed: Parsed, stem: &str) -> Result<Bible> {
         copyright: None,
         publisher: None,
         licensed: false,
+        online: false,
     };
     let mut bible = Bible::new(info, parsed.verses);
     bible.info.versification = crate::versification::detect_versification(&bible);

@@ -69,8 +69,14 @@ export const isPast = (service: Service, todayStartsAt = startOfToday()) => serv
 export type Versification = 'english' | 'synodal' | 'vulgate' | 'hebrew';
 export type BibleInfo = {
   id: string; name: string; abbreviation: string; language: string; bundled: boolean;
-  versification?: Versification; license?: string; copyright?: string; publisher?: string; licensed?: boolean;
+  versification?: Versification; license?: string; copyright?: string; publisher?: string; licensed?: boolean; online?: boolean;
 };
+export type OnlineSourceKind = 'hello_ao' | 'api_bible' | 'esv';
+export type OnlineBible = {
+  id: string; source: OnlineSourceKind; remoteId: string; name: string; abbreviation: string;
+  language: string; licensed: boolean; copyright?: string;
+};
+export type OnlineBibleSettings = { hasEsvKey: boolean; hasApiBibleKey: boolean; enabled: OnlineBible[] };
 export type BibleCatalogueItem = {
   id: string; name: string; abbreviation: string; language: string; languageName: string;
   license: string; copyright: string; url: string; versification: Versification; sizeKb: number; installed: boolean;

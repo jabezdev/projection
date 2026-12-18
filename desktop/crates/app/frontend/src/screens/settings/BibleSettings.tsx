@@ -7,6 +7,7 @@ import { Icon } from '../../ui/Icons';
 import type { OutputConfig } from '../../output/outputState';
 import BibleLooks from './BibleLooks';
 import BibleCatalogue from './BibleCatalogue';
+import BibleOnline from './BibleOnline';
 
 const VERSIFICATIONS: [Versification, string][] = [
   ['english', 'English / KJV'],
@@ -31,7 +32,10 @@ export default function BibleSettings({ config, update }: { config: OutputConfig
     } catch (e) { setMessage(String(e)); } finally { setBusy(false); }
   }
   async function remove(bible: BibleInfo) {
-    try { await invoke('remove_bible', { id: bible.id }); setRevision(r => r + 1); } catch (e) { setMessage(String(e)); }
+    try {
+      await invoke(bible.online ? 'disable_online_bible' : 'remove_bible', { id: bible.id });
+      setRevision(r => r + 1);
+    } catch (e) { setMessage(String(e)); }
   }
   async function setVersification(bible: BibleInfo, versification: Versification) {
     try {
@@ -52,8 +56,8 @@ export default function BibleSettings({ config, update }: { config: OutputConfig
           aria-label={starred ? `Unpin ${b.name}` : `Pin ${b.name} first`} title={starred ? 'Pinned first' : 'Pin first in translation bar'} onClick={() => void favBibles.toggle(b.id)}>
           <Icon name="star"/>
         </button>
-        <strong>{b.abbreviation}</strong><span>{b.name}</span><small className="metadata-row"><span>{b.bundled ? 'Included' : 'Imported'}</span><span>{b.language}</span></small>
-        {!b.bundled ? <select aria-label={`${b.name} versification`} value={b.versification ?? 'english'} onChange={e => void setVersification(b, e.target.value as Versification)}>
+        <strong>{b.abbreviation}</strong><span>{b.name}</span><small className="metadata-row"><span>{b.bundled ? 'Included' : b.online ? 'Online' : b.licensed ? 'Licensed' : 'Imported'}</span><span>{b.language}</span></small>
+        {!b.bundled && !b.online ? <select aria-label={`${b.name} versification`} value={b.versification ?? 'english'} onChange={e => void setVersification(b, e.target.value as Versification)}>
           {VERSIFICATIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select> : <span/>}
         {!b.bundled ? <button className="icon-button" aria-label={`Remove ${b.name}`} onClick={() => void remove(b)}><Icon name="trash"/></button> : <span/>}
@@ -63,6 +67,7 @@ export default function BibleSettings({ config, update }: { config: OutputConfig
     <p className="field-hint">OSIS, USFX, Zefania, OpenSong, Beblia, USFM (file or zip), or a .palto-bible pack. Only import translations the church has a license for. Imported Bibles stay on this computer and never sync.</p>
     {message && <p role="status" className="field-hint">{message}</p>}
     <BibleCatalogue revision={revision} onInstalled={info => { setMessage(`Downloaded ${info.name} (${info.abbreviation}).`); setRevision(r => r + 1); }}/>
+    <BibleOnline revision={revision} onChanged={msg => { setMessage(msg); setRevision(r => r + 1); }}/>
     <BibleLooks config={config} update={update}/>
   </div>;
 }

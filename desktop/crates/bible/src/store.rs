@@ -1,10 +1,17 @@
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
+use std::time::{SystemTime, UNIX_EPOCH};
+
 use anyhow::{bail, Context, Result};
 
 use crate::bible::{Bible, BibleInfo};
+use crate::online_cache::{load_cached_bible, load_online_config, OnlineBible};
 use crate::versification::Versification;
+
+fn now_ms() -> i64 {
+    SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_millis() as i64
+}
 
 const BUNDLED: &[(&str, &[u8])] = &[("kjv", include_bytes!("../data/kjv.tsv.gz")), ("adb1905", include_bytes!("../data/adb1905.tsv.gz"))];
 const KEEP_LOADED: usize = 3;
@@ -38,6 +45,11 @@ impl Bibles {
                     }
                 }
             }
+            for online in load_online_config(dir).enabled {
+                if !list.iter().any(|i| i.id == online.id) {
+                    list.push(online.to_bible_info());
+                }
+            }
         }
         *infos = Some(list.clone());
         list
@@ -60,8 +72,56 @@ impl Bibles {
         if let Some((_, bytes)) = BUNDLED.iter().find(|(b, _)| *b == id) {
             return Bible::from_tsv_gz(bytes, true);
         }
+        if let Some(dir) = &self.dir {
+            if let Some(online) = load_online_config(dir).enabled.into_iter().find(|o| o.id == id) {
+                return Ok(load_cached_bible(dir, &online, now_ms()));
+            }
+        }
         let path = self.path(id).context("no folder for imported Bibles")?;
         Bible::from_tsv_gz(&std::fs::read(&path).with_context(|| format!("read {}", path.display()))?, false)
+    }
+
+    pub fn dir(&self) -> Option<&Path> {
+        self.dir.as_deref()
+    }
+
+    pub fn invalidate(&self, id: Option<&str>) {
+        if let Some(id) = id {
+            self.loaded.lock().expect("bibles poisoned").retain(|b| b.info.id != id);
+        } else {
+            self.loaded.lock().expect("bibles poisoned").clear();
+        }
+        *self.infos.lock().expect("bibles poisoned") = None;
+    }
+
+    pub fn find_online(&self, id: &str) -> Option<OnlineBible> {
+        let dir = self.dir.as_ref()?;
+        load_online_config(dir).enabled.into_iter().find(|o| o.id == id)
+    }
+
+    pub fn update_license(
+        &self,
+        id: &str,
+        license: Option<String>,
+        copyright: Option<String>,
+        publisher: Option<String>,
+        licensed: bool,
+    ) -> Result<BibleInfo> {
+        if BUNDLED.iter().any(|(b, _)| *b == id) {
+            bail!("Bundled Bibles are public domain");
+        }
+        let dir = self.dir.as_ref().context("no folder for imported Bibles")?;
+        let path = self.path(id).context("no folder for imported Bibles")?;
+        let mut bible = self.read(id)?;
+        bible.info.license = license.filter(|s| !s.trim().is_empty());
+        bible.info.copyright = copyright.filter(|s| !s.trim().is_empty());
+        bible.info.publisher = publisher.filter(|s| !s.trim().is_empty());
+        bible.info.licensed = licensed;
+        let tmp = dir.join(format!("{id}.tsv.gz.tmp"));
+        std::fs::write(&tmp, bible.to_tsv_gz()?)?;
+        std::fs::rename(&tmp, &path)?;
+        self.forget(id);
+        Ok(bible.info)
     }
 
     fn path(&self, id: &str) -> Option<PathBuf> {
@@ -95,7 +155,7 @@ impl Bibles {
     }
 
     pub fn is_licensed(&self, id: &str) -> bool {
-        self.list().iter().find(|b| b.id == id).is_some_and(|b| b.licensed)
+        self.list().iter().find(|b| b.id == id).is_some_and(|b| b.licensed || b.online)
     }
 
     pub fn set_versification(&self, id: &str, versification: Versification) -> Result<BibleInfo> {
@@ -153,6 +213,7 @@ fn header(bytes: &[u8], bundled: bool) -> Result<BibleInfo> {
         copyright: None,
         publisher: None,
         licensed: false,
+        online: false,
     };
     let reader = BufReader::new(flate2::read::GzDecoder::new(bytes));
     for line in reader.lines() {

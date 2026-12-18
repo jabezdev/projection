@@ -110,7 +110,11 @@ pub fn passage(bibles: &Bibles, reference: &str, translation: &str, parallel: Op
         }
     }
     if slides.is_empty() && warnings.is_empty() {
-        warnings.push(format!("{} has no verses for {}", primary.info.abbreviation, reference.trim()));
+        if primary.info.online {
+            warnings.push(format!("{} is online and {} is not cached yet", primary.info.abbreviation, reference.trim()));
+        } else {
+            warnings.push(format!("{} has no verses for {}", primary.info.abbreviation, reference.trim()));
+        }
     }
     Passage { title: format!("{} ({names})", format_reference(&spans, &language)), slides, warning: (!warnings.is_empty()).then(|| warnings.join(". ")) }
 }

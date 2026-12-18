@@ -166,6 +166,7 @@ fn versification_detects_synodal_and_aligns_parallel_passages() {
         copyright: None,
         publisher: None,
         licensed: false,
+        online: false,
     };
     let mut syn = Bible::new(syn_info, verses);
     syn.info.versification = detect_versification(&syn);
@@ -333,4 +334,81 @@ fn opensong_beblia_usfx_and_catalogue_load_cleanly() {
     assert!(list.len() >= 10);
     assert!(catalogue_entry("web").is_some());
     assert!(catalogue_entry("synodal").is_some_and(|e| e.versification == Versification::Synodal));
+}
+
+#[test]
+fn online_parsers_and_local_cache_work_offline_and_licensed_packs_enforce_flags() {
+    let helloao = r#"{"chapter":{"content":[{"type":"verse","number":16,"content":[{"text":"For God so loved the world","wordsOfJesus":true}]}]}}"#;
+    let hv = parse_helloao_chapter(42, 3, helloao).unwrap();
+    assert_eq!(hv.len(), 1);
+    assert_eq!(hv[0].text, "For God so loved the world");
+    assert_eq!(hv[0].red_letter, vec![(0, 26)]);
+
+    let esv = r#"{"passages":["[16] For God so loved the world. [17] For God did not send his Son."]}"#;
+    let ev = parse_esv_response(42, 3, esv).unwrap();
+    assert_eq!(ev.len(), 2);
+    assert_eq!(ev[0].verse, 16);
+    assert_eq!(ev[1].verse, 17);
+
+    let apib = r#"{"data":{"content":"[1] The LORD is my shepherd; I shall not want. [2] He makes me lie down."}}"#;
+    let av = parse_api_bible_chapter(18, 23, apib).unwrap();
+    assert_eq!(av.len(), 2);
+    assert_eq!(av[0].text, "The LORD is my shepherd; I shall not want.");
+
+    let dir = std::env::temp_dir().join(format!("bible-online-test-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let cfg = OnlineSourcesConfig {
+        esv_key: "test-token".into(),
+        api_bible_key: String::new(),
+        enabled: vec![OnlineBible {
+            id: "online:esv".into(),
+            source: OnlineSourceKind::Esv,
+            remote_id: "esv".into(),
+            name: "English Standard Version".into(),
+            abbreviation: "ESV".into(),
+            language: "en".into(),
+            licensed: true,
+            copyright: Some("ESV Copyright".into()),
+        }],
+    };
+    save_online_config(&dir, &cfg).unwrap();
+    store_cached_chapter(&dir, "online:esv", 42, 3, &ev, 0).unwrap();
+
+    let store = Bibles::new(Some(dir.clone()));
+    assert!(store.is_licensed("online:esv"));
+    assert!(store.list().iter().any(|b| b.id == "online:esv" && b.online && b.licensed));
+    let p = passage(&store, "John 3:16-17", "online:esv", None);
+    assert_eq!(p.slides.len(), 2);
+    assert_eq!(p.slides[0].text, "For God so loved the world.");
+
+    let cleared = clear_online_cache(&dir).unwrap();
+    assert_eq!(cleared, 1);
+    store.invalidate(Some("online:esv"));
+    let uncached = passage(&store, "John 3:16", "online:esv", None);
+    assert!(uncached.slides.is_empty());
+    assert!(uncached.warning.unwrap().contains("not cached yet"));
+
+    let mut zip_buf = std::io::Cursor::new(Vec::new());
+    {
+        use std::io::Write;
+        let mut zw = zip::ZipWriter::new(&mut zip_buf);
+        let opts = zip::write::SimpleFileOptions::default();
+        zw.start_file("manifest.json", opts).unwrap();
+        zw.write_all(br#"{"id":"niv-pack","name":"New International Version","abbreviation":"NIV","language":"en","license":"Licensed","copyright":"NIV Copyright","publisher":"Biblica","licensed":true}"#).unwrap();
+        zw.start_file("43JHN.usfm", opts).unwrap();
+        let mut usfm = String::from("\\id JHN\n\\c 3\n");
+        for v in 1..=120 {
+            usfm.push_str(&format!("\\v {v} Licensed verse {v}\n"));
+        }
+        zw.write_all(usfm.as_bytes()).unwrap();
+        zw.finish().unwrap();
+    }
+    let pack = import_bytes(zip_buf.get_ref(), "pack").unwrap();
+    let info = store.install(pack, None).unwrap();
+    assert_eq!(info.id, "niv-pack");
+    assert!(info.licensed);
+    assert_eq!(info.publisher.as_deref(), Some("Biblica"));
+    assert!(store.is_licensed("niv-pack"));
+    std::fs::remove_dir_all(&dir).unwrap();
 }

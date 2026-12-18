@@ -46,6 +46,7 @@ fn from_slide_spans(spans: &[SlideSpan]) -> Vec<TextSpan> {
 #[derive(Default)]
 pub struct Fitter {
     fonts: OnceLock<Arc<Fonts>>,
+    bibles: OnceLock<Arc<bible::Bibles>>,
     state: Mutex<(Styles, Splits)>,
     config: Mutex<OutputConfig>,
 }
@@ -53,6 +54,10 @@ pub struct Fitter {
 impl Fitter {
     pub fn set_fonts(&self, fonts: Arc<Fonts>) {
         let _ = self.fonts.set(fonts);
+    }
+
+    pub fn set_bibles(&self, bibles: Arc<bible::Bibles>) {
+        let _ = self.bibles.set(bibles);
     }
 
     pub fn set_config(&self, config: &OutputConfig) -> bool {
@@ -101,18 +106,20 @@ impl Fitter {
             return;
         }
         let base_config = self.config.lock().expect("fitter poisoned").clone();
-        let scriptures: HashMap<String, Option<String>> = live
+        let scriptures: HashMap<String, (Option<String>, String, Option<String>)> = live
             .service
             .items
             .iter()
             .filter_map(|i| match &i.content {
-                ItemContent::Scripture { look, .. } => Some((i.id.clone(), look.clone())),
+                ItemContent::Scripture { look, translation, parallel, .. } => {
+                    Some((i.id.clone(), (look.clone(), translation.clone(), parallel.clone())))
+                }
                 _ => None,
             })
             .collect();
         for item in &mut live.items {
-            let scripture_look = scriptures.get(&item.id);
-            let look = scripture_look.and_then(|l| l.as_deref());
+            let scripture = scriptures.get(&item.id);
+            let look = scripture.and_then(|(l, ..)| l.as_deref());
             let SessionItemKind::Text { steps, parallel, captions, spans, parallel_spans } = &mut item.kind else { continue };
             if let Some(song) = item.song.as_mut() {
                 let look = song.look.clone();
@@ -128,9 +135,12 @@ impl Fitter {
                 *steps = song.sections.iter().flat_map(|s| split_slides(&s.lyrics)).collect();
                 continue;
             }
-            if scripture_look.is_some() {
+            if let Some((_, tr, par)) = scripture {
+                let keep_name = self.bibles.get().is_some_and(|b| {
+                    b.is_licensed(tr) || par.as_deref().is_some_and(|p| b.is_licensed(p))
+                });
                 let effective = base_config.with_bible_look(look);
-                let formatted = format_scripture(steps, parallel, captions, spans, parallel_spans, &effective, false);
+                let formatted = format_scripture(steps, parallel, captions, spans, parallel_spans, &effective, keep_name);
                 *steps = formatted.steps;
                 *parallel = formatted.parallel;
                 *captions = formatted.captions;

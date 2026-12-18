@@ -28,6 +28,8 @@ pub struct BibleInfo {
     pub publisher: Option<String>,
     #[serde(default)]
     pub licensed: bool,
+    #[serde(default)]
+    pub online: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -141,6 +143,7 @@ impl Bible {
             copyright: None,
             publisher: None,
             licensed: false,
+            online: false,
         };
         let mut has_versification = false;
         let mut verses = Vec::new();
