@@ -10,6 +10,7 @@ import { SlidePreview } from '../../../song/SlidePreview';
 import { KIND_ICON, KIND_NAME } from '../../../library/liveSources';
 import { useCaptureSources } from './useCaptureSources';
 import WebAddressForm from './WebAddressForm';
+import { chooseSlideshow } from '../../../api/presentations';
 
 export type LibraryPick = { kind: 'song'; song: Song } | { kind: 'media'; media: MediaFile } | { kind: 'capture'; source: CaptureSource } | { kind: 'text' } | { kind: 'scripture' };
 type Filter = 'all' | 'song' | 'video' | 'image' | 'audio' | 'capture';
@@ -58,13 +59,14 @@ export default function MiniLibrary({ top, left, where, songs, media, onPick, on
       {mediaMatches.filter(m => m.kind !== 'presentation' && show(m.kind)).map(m => <button key={`m${m.id}`} className="mini-tile" disabled={busy} onClick={() => void pick({ kind: 'media', media: m })}><MediaThumb kind={m.kind} path={m.path ?? ''}/><strong>{m.title}</strong><span>{{ image: 'Image', video: 'Video', audio: 'Audio', presentation: 'Slides' }[m.kind]}</span></button>)}
       {show('capture') && captureMatches.map(s => <button key={`c${s.id}`} className="mini-tile" disabled={busy} onClick={() => void sources.choose(s).then(chosen => pick({ kind: 'capture', source: chosen })).catch(e => setError(String(e)))}><div className="thumb"><span className="thumb-tile"><Icon name={KIND_ICON[s.kind]}/><small>{KIND_NAME[s.kind]}</small></span></div><strong>{s.name}</strong><span>Live source</span></button>)}
       {show('capture') && !q && <button className="mini-tile" disabled={busy} aria-pressed={web} onClick={() => setWeb(!web)}><div className="thumb"><span className="thumb-tile"><Icon name="web"/><small>Address</small></span></div><strong>Web page…</strong><span>YouTube, Slides, Canva</span></button>}
+      {show('capture') && !q && isTauri() && <button className="mini-tile" disabled={busy} onClick={() => void chooseSlideshow().then(s => { if (s) void pick({ kind: 'capture', source: s }); }).catch(e => setError(String(e instanceof Error ? e.message : e)))}><div className="thumb"><span className="thumb-tile"><Icon name="live"/><small>PowerPoint</small></span></div><strong>PowerPoint show…</strong><span>Played by PowerPoint</span></button>}
       {show('capture') && sources.picker && (['screen', 'window'] as CaptureKind[]).map(kind => <button key={kind} className="mini-tile" disabled={busy} onClick={() => void sources.pick(kind).then(s => { if (s) void pick({ kind: 'capture', source: s }); }).catch(e => setError(String(e)))}><div className="thumb"><span className="thumb-tile"><Icon name="capture"/><small>Choose…</small></span></div><strong>Choose a {kind}…</strong><span>Screen capture</span></button>)}
       {empty && <p className="mini-empty">{q ? 'Nothing matches. Song lyrics are searched too.' : 'Nothing here yet. Import files below, or add songs in the Library.'}</p>}
     </div>
     <div className="mini-foot">
       {onNewSong && <button disabled={busy} onClick={onNewSong}><Icon name="plus"/>New song…</button>}
       <button disabled={busy || !isTauri()} title={isTauri() ? 'Images, videos and audio' : 'Needs the desktop app'} onClick={() => { setBusy(true); setError(''); void onImport().catch(e => setError(String(e))).finally(() => setBusy(false)); }}><Icon name="plus"/>{busy ? 'Importing…' : 'Import files…'}</button>
-      <button disabled={busy} onClick={onSlides}><Icon name="plus"/>Slides from PDF or images…</button>
+      <button disabled={busy} onClick={onSlides}><Icon name="plus"/>Slides from PDF, PowerPoint or images…</button>
       <button disabled={busy} onClick={() => void pick({ kind: 'scripture' })}><Icon name="bible"/>Bible passage</button>
       <button disabled={busy} onClick={() => void pick({ kind: 'text' })}><Icon name="text"/>Text slides</button>
     </div>

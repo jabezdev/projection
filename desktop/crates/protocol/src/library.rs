@@ -162,6 +162,7 @@ pub enum CaptureKind {
     Ndi,
     Phone,
     Web,
+    Slideshow,
 }
 
 impl CaptureKind {

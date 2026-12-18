@@ -53,6 +53,10 @@ fn libreoffice() -> Option<PathBuf> {
     on_path.chain(installed).find_map(|folder| names.iter().map(|n| folder.join(n)).find(|p| p.is_file()))
 }
 
+pub fn powerpoint_installed() -> bool {
+    registered("PowerPoint.Application")
+}
+
 pub fn available() -> Availability {
     Availability { powerpoint: registered("PowerPoint.Application"), word: registered("Word.Application"), libreoffice: libreoffice().is_some() }
 }

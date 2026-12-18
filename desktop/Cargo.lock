@@ -185,6 +185,7 @@ dependencies = [
  "midir",
  "motion",
  "network_server",
+ "office",
  "persistence",
  "pipewire",
  "protocol",

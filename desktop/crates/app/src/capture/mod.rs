@@ -13,7 +13,10 @@ mod test_pattern;
 mod camera;
 mod phone;
 pub mod ndi;
+pub mod slideshow;
 pub mod web;
+
+mod own_window;
 
 mod captures;
 mod commands;
@@ -47,7 +50,9 @@ pub fn inputs(app: &tauri::AppHandle, hub: Arc<network_server::live::Hub>) -> Ve
     use tauri::Manager;
     let web = Arc::new(web::Web::new(Arc::new(web::TauriHost::new(app.clone()))));
     app.manage(web.clone());
-    vec![Arc::new(camera::Cameras), web, Arc::new(phone::Phones::new(hub)), Arc::new(ndi::NdiInput::new())]
+    let slideshow = Arc::new(slideshow::Slideshow::new(Arc::new(slideshow::OfficeHost)));
+    app.manage(slideshow.clone());
+    vec![Arc::new(camera::Cameras), web, Arc::new(phone::Phones::new(hub)), Arc::new(ndi::NdiInput::new()), slideshow]
 }
 
 #[cfg_attr(not(target_os = "linux"), allow(unused_variables))]

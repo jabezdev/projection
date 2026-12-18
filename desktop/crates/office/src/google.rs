@@ -11,6 +11,12 @@ pub fn export_url(address: &str) -> Result<String, String> {
     Ok(format!("https://docs.google.com/presentation/d/{id}/export/pdf"))
 }
 
+pub fn file_name(disposition: &str) -> Option<String> {
+    let (_, rest) = disposition.split_once("filename=\"")?;
+    let name = rest.split('"').next()?.trim_end_matches(".pdf").trim();
+    Some(name.to_string()).filter(|n| !n.is_empty())
+}
+
 pub fn is_pdf(bytes: &[u8]) -> bool {
     bytes.starts_with(b"%PDF")
 }
@@ -25,6 +31,12 @@ mod tests {
         assert!(export_url("https://docs.google.com/presentation/d/e/2PACX-1vT/pub?start=false").unwrap_err().contains("published to the web"));
         assert!(export_url("https://example.com/deck").is_err());
         assert!(export_url("https://docs.google.com/presentation/d/").unwrap_err().contains("deck code"));
+    }
+
+    #[test]
+    fn the_deck_name_comes_from_the_download_header() {
+        assert_eq!(file_name("attachment; filename=\"Sunday Sermon.pdf\"; filename*=UTF-8''Sunday%20Sermon.pdf"), Some("Sunday Sermon".into()));
+        assert_eq!(file_name("inline"), None);
     }
 
     #[test]

@@ -6,6 +6,16 @@ use tauri::Manager;
 use super::report::Report;
 use crate::capture::Captures;
 
+pub fn office(report: &mut Report) {
+    let found = office::available();
+    let names: Vec<&str> = [(found.powerpoint, "PowerPoint"), (found.word, "Word"), (found.libreoffice, "LibreOffice")].into_iter().filter(|(here, _)| *here).map(|(_, name)| name).collect();
+    if names.is_empty() {
+        report.info("Slides and documents as pictures: no office program found (install LibreOffice, or import a PDF or the text instead)");
+    } else {
+        report.ok(format!("Slides and documents as pictures: {}", names.join(", ")));
+    }
+}
+
 pub fn sources(report: &mut Report, app: &tauri::AppHandle) {
     let Some(captures) = app.try_state::<Arc<Captures>>() else { return };
     if let Some(cameras) = captures.input(CaptureKind::Camera) {

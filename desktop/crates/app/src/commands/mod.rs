@@ -3,6 +3,7 @@ mod media;
 use crate::output::displays;
 use crate::system::updates;
 mod missing_media;
+mod office;
 mod pdf;
 mod services;
 mod songs;
@@ -15,6 +16,7 @@ mod transport;
 pub use history::*;
 pub use media::*;
 pub use missing_media::*;
+pub use office::*;
 pub use pdf::*;
 pub use services::*;
 pub use songs::*;
@@ -57,6 +59,9 @@ pub fn handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static 
         crate::capture::list_input_sources,
         crate::capture::web_page_key,
         crate::capture::check_web_address,
+        crate::capture::slideshow::slideshow_step,
+        crate::capture::slideshow::slideshow_state,
+        crate::capture::slideshow::choose_slideshow,
         crate::senders::get_senders,
         crate::senders::set_senders_enabled,
         updates::get_update_status,
@@ -91,6 +96,9 @@ pub fn handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static 
         image_thumbnail,
         choose_presentation_images,
         choose_pdf,
+        choose_office_document,
+        import_document_text,
+        import_google_slides,
         read_chosen_pdf,
         save_slide_image,
         play,

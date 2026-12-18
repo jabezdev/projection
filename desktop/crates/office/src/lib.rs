@@ -12,8 +12,8 @@ mod xml;
 mod fixtures;
 
 pub use docx::read_docx;
-pub use engine::{available, choose, convert_to_pdf, kind_of, Availability, Engine, Kind};
-pub use google::{export_url, is_pdf};
+pub use engine::{available, choose, convert_to_pdf, kind_of, powerpoint_installed, Availability, Engine, Kind};
+pub use google::{export_url, file_name, is_pdf};
 pub use pptx::read_pptx;
 pub use show::{Show, State, Step};
 

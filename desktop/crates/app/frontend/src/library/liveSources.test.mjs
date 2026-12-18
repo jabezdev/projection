@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { CAMERA_MODES, ITEM_NAME, KIND_ICON, KIND_NAME, WEB_SIZES, isScreenKind, sourceNeedsStepControls } from './liveSources.ts';
 
-const kinds = ['screen', 'window', 'camera', 'ndi', 'phone', 'web'];
+const kinds = ['screen', 'window', 'camera', 'ndi', 'phone', 'web', 'slideshow'];
 
 test('every kind of live source has a name and an icon', () => {
   for (const kind of kinds) {

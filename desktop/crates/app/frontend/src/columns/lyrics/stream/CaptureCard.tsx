@@ -4,6 +4,7 @@ import { Icon } from '../../../ui/Icons';
 import { pressWebKey } from '../../../api/liveSources';
 import { KIND_ICON, KIND_NAME, sourceNeedsStepControls } from '../../../library/liveSources';
 import ItemBar from './ItemBar';
+import SlideshowControls from './SlideshowControls';
 import SourcePicker from './SourcePicker';
 import Switch from './Switch';
 import { inputsOf, withInputs } from './edit';
@@ -48,6 +49,7 @@ export default function CaptureCard({ item, marks, onCue, onEdit }: CardProps) {
           {sourceNeedsStepControls(current.source) && <><button disabled={live !== selected} onClick={() => void pressWebKey(current.source.id, 'previous')}>Previous</button><button disabled={live !== selected} onClick={() => void pressWebKey(current.source.id, 'next')}>Next</button></>}
           <button disabled={live !== selected} onClick={() => void pressWebKey(current.source.id, 'reload')}>Reload</button>
         </div>}
+        {current.source.kind === 'slideshow' && <SlideshowControls id={current.source.id} live={live === selected}/>}
         <label className="opt-row"><span>Picture</span><Switch label="Picture fit" options={FITS} value={options.projection_fit === 'fill' ? 'Fill' : 'Fit'}
           onChange={f => setOptions({ projection_fit: f === 'Fill' ? 'fill' : 'fit', confidence_fit: f === 'Fill' ? 'fill' : 'fit' })}/></label>
         <label className="opt-row opt-check"><input type="checkbox" checked={options.projection} onChange={e => setOptions({ projection: e.target.checked })}/><span>Projection</span></label>

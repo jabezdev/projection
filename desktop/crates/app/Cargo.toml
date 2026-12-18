@@ -11,6 +11,7 @@ core_engine = { path = "../core_engine" }
 network_server = { path = "../network_server" }
 persistence = { path = "../persistence" }
 motion = { path = "../motion" }
+office = { path = "../office" }
 protocol = { path = "../protocol" }
 bible = { path = "../bible" }
 render_engine = { path = "../render_engine" }

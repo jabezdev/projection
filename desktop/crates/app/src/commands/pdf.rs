@@ -4,7 +4,7 @@ use tauri_plugin_dialog::DialogExt;
 use super::*;
 
 #[derive(Default)]
-pub struct ChosenPdf(std::sync::Mutex<Option<std::path::PathBuf>>);
+pub struct ChosenPdf(pub(super) std::sync::Mutex<Option<std::path::PathBuf>>);
 
 #[tauri::command]
 pub async fn choose_pdf(app: tauri::AppHandle) -> Result<Option<String>, String> {

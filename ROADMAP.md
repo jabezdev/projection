@@ -39,7 +39,7 @@ Built: one data model shared with Convex (song versions, service-only variations
 - [ ] **16. Planning outside PALTO.** Planning Center and other planners, recurring services, calendar, team roles, sermon tools, liturgy.
 - [ ] **17. Media.** Media library, watched folders, transcoding, video in/out and speed, background blur and dim, alpha video, image slideshows, generated backgrounds, stock media, trimming.
 - [ ] **18. Audio.** Walk-in playlists with crossfade, separate devices and channels, recording.
-- [ ] **19. Presentations** (Canva after 3). PowerPoint as images or native, driving PowerPoint, Word documents. **Open:** an installed office suite or a PDF export.
+- [x] **19. Presentations.** Built on branch `group-19-presentations`; see `BRANCH.md`.
 - [ ] **20. Styling and motion.** Text effects, text bands, font upload, more transitions, kinetic text, reduce motion.
 - [ ] **21. Bible extras.** Full-text search, recent and favourites, verse stepping, red letter and verse-number styles, versification, download catalogue, online and paid Bibles.
 

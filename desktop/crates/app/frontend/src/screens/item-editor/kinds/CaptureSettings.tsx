@@ -6,13 +6,14 @@ import { KIND_ICON, isScreenKind } from '../../../library/liveSources';
 import type { CaptureFit, CaptureKind, CaptureOptions, CaptureSource } from '../../../api/models';
 import { DeviceFields } from './live/DeviceFields';
 import { PhoneFields } from './live/PhoneFields';
+import { SlideshowFields } from './live/SlideshowFields';
 import { WebFields } from './live/WebFields';
 
 type Method = { name: string; label: string; system_picker: boolean };
 type Methods = { current: string | null; choice: string; methods: Method[] };
-type Tab = 'screen' | 'camera' | 'ndi' | 'phone' | 'web';
+type Tab = 'screen' | 'camera' | 'ndi' | 'phone' | 'web' | 'slideshow';
 
-const TABS: [Tab, string][] = [['screen', 'Screen or window'], ['camera', 'Camera or capture card'], ['ndi', 'NDI'], ['phone', 'Phone or laptop'], ['web', 'Web page']];
+const TABS: [Tab, string][] = [['screen', 'Screen or window'], ['camera', 'Camera or capture card'], ['ndi', 'NDI'], ['phone', 'Phone or laptop'], ['web', 'Web page'], ['slideshow', 'PowerPoint show']];
 
 function ScreenFields({ source, onSource, onError }: { source: CaptureSource | null; onSource: (source: CaptureSource) => void; onError: (message: string) => void }) {
   const [method, setMethod] = useState<Method | null>(isTauri() ? null : { name: 'demo', label: 'Demo', system_picker: false });
@@ -62,6 +63,7 @@ export function CaptureSettings({ source, options, onSource, onOptions }: { sour
       {(tab === 'camera' || tab === 'ndi') && <DeviceFields kind={tab} source={source} onSource={onSource}/>}
       {tab === 'phone' && <PhoneFields source={source} onSource={onSource}/>}
       {tab === 'web' && <WebFields source={source} onSource={onSource}/>}
+      {tab === 'slideshow' && <SlideshowFields source={source} onSource={onSource} onError={setError}/>}
     </fieldset>
     <fieldset><legend>Show on</legend>
       <label className="setting-check"><input type="checkbox" checked={options.projection} onChange={e => onOptions({ ...options, projection: e.target.checked })}/>Projection</label>

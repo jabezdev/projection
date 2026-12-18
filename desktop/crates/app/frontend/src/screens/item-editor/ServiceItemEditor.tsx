@@ -18,7 +18,7 @@ export default function ServiceItemEditor({ item, songs, media, onChange, onEdit
   const notes = <NotesField value={item.notes} onChange={value => onChange(i => ({ ...i, notes: value }))}/>;
   if (content.kind === 'song') return <SongSource item={item} song={content} songs={songs} media={media} onChange={onChange} notes={notes}/>;
   const title = <label className="item-field item-title">Title<input aria-label="Item title" value={item.title || ''} onChange={e => setTitle(e.target.value)}/></label>;
-  if (content.kind === 'text') return <TextItemEditor content={content} title={title} notes={notes} onContent={setContent}/>;
+  if (content.kind === 'text') return <TextItemEditor content={content} title={title} notes={notes} hasNotes={Boolean(item.notes)} onContent={setContent} onNotes={value => onChange(i => ({ ...i, notes: value }))}/>;
   if (content.kind === 'capture') return <CaptureItemEditor content={content} title={title} notes={notes} onChange={onChange} onContent={setContent}/>;
   if (content.kind === 'presentation') return <PresentationItemEditor content={content} title={title} notes={notes} onContent={setContent} onEditSlides={onEditSlides}/>;
   if (content.kind === 'scripture') return <>
