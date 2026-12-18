@@ -9,7 +9,7 @@ use render_engine::{OutputRole, OutputTransform, OverlayPattern, PostMask, PostM
 use tauri::{Emitter, Manager};
 
 use crate::output::displays::{present_output, OutputRoutes, WINDOWED_SIZE};
-use crate::output::{build_output_window, monitor_window, scene, attach_output_window, NativeOutputs};
+use crate::output::{attach_output_window, build_output_window, feeds, monitor_window, scene, NativeOutputs};
 use crate::settings::{load_or_set_aside, write_atomic};
 
 pub const FILENAME: &str = "outputs.json";
@@ -125,7 +125,22 @@ pub fn add_output(app: tauri::AppHandle, store: tauri::State<OutputsStore>, kind
 }
 
 #[tauri::command]
+pub fn add_feed_output(app: tauri::AppHandle, store: tauri::State<OutputsStore>, kind: OutputKind) -> Result<OutputsConfig, String> {
+    let (added, next) = {
+        let mut guard = store.config.lock().map_err(|e| e.to_string())?;
+        let added = guard.add_feed(kind)?.clone();
+        guard.validate()?;
+        write_atomic(&store.path, &*guard).map_err(|e| format!("Saving outputs: {e}"))?;
+        (added, guard.clone())
+    };
+    feeds::restart(&app, &added).map_err(|e| format!("{e:#}"))?;
+    sync_after_output_change(&app, &next);
+    Ok(next)
+}
+
+#[tauri::command]
 pub fn update_output(app: tauri::AppHandle, store: tauri::State<OutputsStore>, output: OutputDef) -> Result<OutputsConfig, String> {
+    let output = feeds::with_share_key(output);
     output.validate()?;
     let (old_kind, next) = {
         let mut guard = store.config.lock().map_err(|e| e.to_string())?;
@@ -135,6 +150,9 @@ pub fn update_output(app: tauri::AppHandle, store: tauri::State<OutputsStore>, o
         write_atomic(&store.path, &*guard).map_err(|e| format!("Saving outputs: {e}"))?;
         (old_kind, guard.clone())
     };
+    if output.is_windowless() {
+        feeds::restart(&app, &output).map_err(|e| format!("{e:#}"))?;
+    }
     if let Some(window) = app.get_window(&output.id) {
         let _ = window.set_title(&output.window_title());
         let _ = window.set_cursor_visible(!output.hide_cursor);
@@ -249,6 +267,7 @@ fn sync_after_output_change(app: &tauri::AppHandle, config: &OutputsConfig) {
             let _ = state.send(protocol::EngineCommand::RefreshService);
         }
     }
+    feeds::sync(app, config);
     if let Some(feed) = app.try_state::<scene::SceneFeed>() {
         feed.refresh();
     }

@@ -1,5 +1,6 @@
 pub mod display_names;
 pub mod displays;
+pub mod feeds;
 pub mod media;
 pub mod monitor_window;
 pub mod outputs_store;
@@ -28,6 +29,11 @@ impl NativeOutputs {
     pub fn add_output(&self, spec: OutputSpec) -> anyhow::Result<()> {
         let guard = self.0.lock().map_err(|_| anyhow::anyhow!("native outputs poisoned"))?;
         guard.as_ref().ok_or_else(|| anyhow::anyhow!("Native outputs have shut down"))?.add_output(spec)
+    }
+
+    pub fn add_feed(&self, spec: render_engine::FeedSpec) -> anyhow::Result<()> {
+        let guard = self.0.lock().map_err(|_| anyhow::anyhow!("native outputs poisoned"))?;
+        guard.as_ref().ok_or_else(|| anyhow::anyhow!("Native outputs have shut down"))?.add_feed(spec)
     }
 
     pub fn remove_output(&self, id: &str) {
@@ -289,6 +295,11 @@ pub fn start(app: &tauri::App, windows: &[(Window, String, OutputRole)], frames:
     engine.start_previews(Box::new(move |target, snapshot| {
         let (width, height) = (snapshot.width, snapshot.height);
         log::debug!("{} preview: {width}x{height}, {} bytes", target.label(), snapshot.jpeg.len());
+        if let (PreviewTarget::Output(id), Some(feeds)) = (&target, handle.try_state::<feeds::Feeds>()) {
+            if feeds.0.wants_still(id) {
+                feeds.0.store().publish_still(id, snapshot.jpeg.clone());
+            }
+        }
         let revision = handle.state::<PreviewStore>().store(&target, snapshot);
         let event = serde_json::json!({ "target": target.label(), "revision": revision, "width": width, "height": height });
         let _ = handle.emit_to("main", "output:preview", event);

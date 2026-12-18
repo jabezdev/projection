@@ -88,7 +88,7 @@ type MonitorSig = (Option<String>, Option<String>, i32, i32, u32, u32);
 fn apply_hotplug(app: &tauri::AppHandle, candidates: &[OutputRoute]) {
     let Some(routes) = app.try_state::<OutputRoutes>() else { return };
     let outputs_cfg = app.try_state::<OutputsStore>().map(|s| s.snapshot()).unwrap_or_default();
-    let ids: Vec<String> = outputs_cfg.outputs.iter().map(|o| o.id.clone()).collect();
+    let ids: Vec<String> = outputs_cfg.outputs.iter().filter(|o| !o.is_windowless()).map(|o| o.id.clone()).collect();
     let diff = {
         let Ok(saved) = routes.values.lock() else { return };
         let Ok(shown) = routes.shown.lock() else { return };

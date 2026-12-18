@@ -23,7 +23,9 @@ pub(super) fn start(app: &tauri::App, channels: &Channels, config: &RwLock<AppCo
     let snapshot = channels.snapshot.clone();
     let snapshot_provider: Arc<dyn Fn() -> EngineSnapshot + Send + Sync> = Arc::new(move || snapshot.read().expect("snapshot lock poisoned").clone());
     let identity = remote::identity();
-    let server = RemoteServer::new(listen_rx, sink, channels.events.clone(), snapshot_provider, pairing.clone(), identity.clone(), channels.shutdown_rx.clone());
+    let hub = Arc::new(feeds::FeedHub::new());
+    let server = RemoteServer::new(listen_rx, sink, channels.events.clone(), snapshot_provider, pairing.clone(), identity.clone(), channels.shutdown_rx.clone()).with_pages(hub.pages());
+    app.manage(crate::output::feeds::Feeds(hub));
 
     let state = remote::RemoteState {
         pairing,

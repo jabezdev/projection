@@ -21,6 +21,14 @@ pub(crate) fn shutdown_native<R: tauri::Runtime>(app: &tauri::AppHandle<R>) {
     if let Some(watcher) = app.try_state::<crate::output::displays::hotplug::HotplugWatcher>() {
         watcher.stop();
     }
+    if let Some(feeds) = app.try_state::<crate::output::feeds::Feeds>() {
+        for result in feeds.0.shutdown() {
+            match result {
+                Ok(path) => log::info!("Saved the recording {}", path.display()),
+                Err(e) => log::error!("Finishing a recording: {e}"),
+            }
+        }
+    }
     if let Some(outputs) = app.try_state::<NativeOutputs>() {
         outputs.shutdown();
     }

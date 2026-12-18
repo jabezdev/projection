@@ -24,7 +24,7 @@ pub fn present_output(app: &tauri::AppHandle, output: &str) -> Result<(), String
     if let Some(awake) = app.try_state::<awake::KeepAwake>() {
         let ids: Vec<String> = app
             .try_state::<OutputsStore>()
-            .map(|s| s.snapshot().outputs.into_iter().map(|o| o.id).collect())
+            .map(|s| s.snapshot().outputs.into_iter().filter(|o| !o.is_windowless()).map(|o| o.id).collect())
             .unwrap_or_else(|| vec![protocol::MAIN_AUDIENCE.into(), protocol::MAIN_STAGE.into()]);
         let shown = ids.iter().any(|label| app.get_window(label).is_some_and(|w| w.is_visible().unwrap_or(false)));
         awake.set(shown);

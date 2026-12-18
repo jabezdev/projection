@@ -14,6 +14,7 @@ motion = { path = "../motion" }
 protocol = { path = "../protocol" }
 bible = { path = "../bible" }
 render_engine = { path = "../render_engine" }
+feeds = { path = "../feeds" }
 media_engine = { path = "../media_engine" }
 tokio = { workspace = true }
 crossbeam = { workspace = true }

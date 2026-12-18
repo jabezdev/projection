@@ -86,6 +86,7 @@ pub fn get_output_displays(app: tauri::AppHandle, routes: tauri::State<OutputRou
         .outputs
         .iter()
         .enumerate()
+        .filter(|(_, def)| !def.is_windowless())
         .map(|(order, def)| {
             let id = def.id.as_str();
             let (route, monitor) = resolve_route(&app, &saved, id, order, &monitors, &names);
@@ -173,7 +174,7 @@ pub fn show_outputs_if_requested(app: &tauri::AppHandle) {
     let routes = app.state::<OutputRoutes>();
     let ids: Vec<String> = app
         .try_state::<OutputsStore>()
-        .map(|s| s.snapshot().outputs.into_iter().map(|o| o.id).collect())
+        .map(|s| s.snapshot().outputs.into_iter().filter(|o| !o.is_windowless()).map(|o| o.id).collect())
         .unwrap_or_else(|| vec![protocol::MAIN_AUDIENCE.into(), protocol::MAIN_STAGE.into()]);
     for output in &ids {
         routes.set_shown(output, true);

@@ -36,6 +36,8 @@ struct State {
     records: HashMap<String, RecordSlot>,
     texts: TextFiles,
     text_defs: HashMap<String, TextFileDef>,
+    last_text: HashMap<String, String>,
+    window_shared: Vec<String>,
 }
 
 pub struct FeedHub {
@@ -134,9 +136,16 @@ impl FeedHub {
             state.ndi.insert(id.to_string(), NdiSlot { wanted: (name, key_source, fps), output });
         }
 
+        state.window_shared = config.outputs.iter().filter(|o| o.share.is_some() && !o.is_windowless()).map(|o| o.id.clone()).collect();
         state.text_defs = config.outputs.iter().filter_map(|o| o.text_file.clone().map(|t| (o.id.clone(), t))).collect();
-        let State { texts, text_defs, .. } = &mut *state;
+        let State { texts, text_defs, last_text, .. } = &mut *state;
         texts.retain(|id| text_defs.contains_key(id));
+        for (id, def) in text_defs.iter() {
+            let text = last_text.get(id).map(String::as_str).unwrap_or_default();
+            if let Err(message) = texts.update(id, def, text) {
+                notices.push(Notice { title: "Text file not written".into(), message: format!("{message}. Choose a folder PALTO can write to in Settings, Outputs.") });
+            }
+        }
 
         let changed: Vec<String> = state
             .records
@@ -154,6 +163,10 @@ impl FeedHub {
             }
         }
         notices
+    }
+
+    pub fn wants_still(&self, id: &str) -> bool {
+        self.state.lock().expect("feeds poisoned").window_shared.iter().any(|shared| shared == id)
     }
 
     pub fn start_recording(&self, def: &OutputDef, default_folder: &Path) -> Result<PathBuf, String> {
@@ -181,6 +194,7 @@ impl FeedHub {
 
     pub fn write_text(&self, id: &str, text: &str) -> Option<Notice> {
         let mut state = self.state.lock().expect("feeds poisoned");
+        state.last_text.insert(id.to_string(), text.to_string());
         let def = state.text_defs.get(id)?.clone();
         match state.texts.update(id, &def, text) {
             Ok(_) => None,

@@ -9,6 +9,7 @@ use crate::capture::Captures;
 use crate::library::fit::Fitter;
 use crate::output::displays::hotplug::HotplugWatcher;
 use crate::output::displays::{show_outputs_if_requested, WINDOWED_SIZE};
+use crate::output::feeds::{notify, scene_text, Feeds};
 use crate::output::media::NativeMedia;
 use crate::output::outputs_store::{role_for_kind, OutputsStore};
 use crate::output::scene::SceneFeed;
@@ -20,7 +21,7 @@ pub(super) fn start(app: &tauri::App, channels: &Channels, config: &Arc<RwLock<A
     let defs = app.state::<OutputsStore>().snapshot().outputs;
     let mut windows = Vec::with_capacity(defs.len());
     let mut projection_window = None;
-    for def in defs {
+    for def in defs.into_iter().filter(|def| !def.is_windowless()) {
         let initial_size = if def.id == protocol::MAIN_AUDIENCE { projection_size } else { WINDOWED_SIZE };
         let window = crate::output::build_output_window(app, &def.id, &def.window_title(), initial_size)?;
         let _ = window.set_cursor_visible(!def.hide_cursor);
@@ -39,6 +40,7 @@ pub(super) fn start(app: &tauri::App, channels: &Channels, config: &Arc<RwLock<A
 
     let feed = start_scene_feed(app, channels, &media, captures, fitter)?;
     app.manage(feed);
+    crate::output::feeds::start_all(app.handle(), &app.state::<OutputsStore>().snapshot());
     app.manage(HotplugWatcher::start(app.handle().clone()));
     show_outputs_if_requested(app.handle());
     if let Some(projection) = projection_window {
@@ -70,6 +72,11 @@ fn start_scene_feed(app: &tauri::App, channels: &Channels, media: &Arc<NativeMed
             media.prepare(plan.foreground.as_deref());
             if let Some(native) = outputs.try_state::<NativeOutputs>() {
                 for (id, scene) in scenes {
+                    if let Some(feeds) = outputs.try_state::<Feeds>() {
+                        if let Some(notice) = feeds.0.write_text(&id, &scene_text(&scene)) {
+                            notify(&outputs, &notice.title, &notice.message);
+                        }
+                    }
                     native.set_scene(&id, scene);
                 }
                 native.preload(&plan.images);
