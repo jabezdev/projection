@@ -147,6 +147,18 @@ export const actions = [
     "payload": {
       "volume": 50
     }
+  },
+  {
+    "type": "set_looping",
+    "payload": {
+      "looping": true
+    }
+  },
+  {
+    "type": "set_rate",
+    "payload": {
+      "rate_percent": 125
+    }
   }
 ] satisfies MediaAction[];
 export const mediaCommand = {

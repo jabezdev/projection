@@ -194,6 +194,19 @@ impl Engine {
                     ports.media.send(MediaDirective::Configure { playback: playback.clone() });
                 }
             }
+            MediaAction::SetLooping { looping } => {
+                if playback.looping != looping {
+                    playback.looping = looping;
+                    ports.media.send(MediaDirective::Configure { playback: playback.clone() });
+                }
+            }
+            MediaAction::SetRate { rate_percent } => {
+                let rate_percent = rate_percent.clamp(50, 200);
+                if playback.rate_percent != rate_percent {
+                    playback.rate_percent = rate_percent;
+                    ports.media.send(MediaDirective::Configure { playback: playback.clone() });
+                }
+            }
         }
     }
 }

@@ -13,7 +13,9 @@ export type MediaAction =
   | { type: 'play' } | { type: 'pause' } | { type: 'stop' }
   | { type: 'seek'; payload: { position_ms: number } }
   | { type: 'set_muted'; payload: { muted: boolean } }
-  | { type: 'set_volume'; payload: { volume: number } };
+  | { type: 'set_volume'; payload: { volume: number } }
+  | { type: 'set_looping'; payload: { looping: boolean } }
+  | { type: 'set_rate'; payload: { rate_percent: number } };
 export type MediaDirective =
   | { type: 'open'; playback: PlaybackState }
   | { type: 'play' | 'pause' | 'close'; session_id: number }

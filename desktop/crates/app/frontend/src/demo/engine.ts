@@ -106,6 +106,8 @@ export class UiOnlyEngine {
       case 'seek': p.position_ms = Number(action.payload?.position_ms ?? 0); break;
       case 'set_volume': p.volume = Number(action.payload?.volume ?? 100); break;
       case 'set_muted': p.muted = Boolean(action.payload?.muted); break;
+      case 'set_looping': p.looping = Boolean(action.payload?.looping); break;
+      case 'set_rate': p.rate_percent = Math.min(200, Math.max(50, Number(action.payload?.rate_percent ?? 100))); break;
     }
     p.position_at_ms = now;
     if (isMusic) this.music.publish(); else this.publishPlayback();

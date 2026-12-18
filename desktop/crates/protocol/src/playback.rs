@@ -62,6 +62,8 @@ pub enum MediaAction {
     Seek { position_ms: u64 },
     SetMuted { muted: bool },
     SetVolume { volume: u8 },
+    SetLooping { looping: bool },
+    SetRate { rate_percent: u16 },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]

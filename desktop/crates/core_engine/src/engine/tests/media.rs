@@ -101,6 +101,21 @@ fn recueing_the_same_file_rejects_commands_for_the_earlier_session() {
 }
 
 #[test]
+fn live_loop_and_speed_actions_reconfigure_the_active_session() {
+    let mut h = video_setup();
+    h.send(EngineCommand::GoToItem { item_id: "20".into() });
+    h.take_directives();
+
+    h.send(EngineCommand::Media { session_id: None, action: MediaAction::SetLooping { looping: true } });
+    assert!(h.playback().looping);
+    assert!(matches!(h.take_directives().as_slice(), [MediaDirective::Configure { playback }] if playback.looping));
+
+    h.send(EngineCommand::Media { session_id: None, action: MediaAction::SetRate { rate_percent: 300 } });
+    assert_eq!(h.playback().rate_percent, 200, "speed is clamped to 200%");
+    assert!(matches!(h.take_directives().as_slice(), [MediaDirective::Configure { playback }] if playback.rate_percent == 200));
+}
+
+#[test]
 fn reports_from_earlier_sessions_or_seek_generations_are_ignored() {
     let mut h = video_setup();
     h.send(EngineCommand::GoToItem { item_id: "20".into() });

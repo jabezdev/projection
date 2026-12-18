@@ -116,6 +116,8 @@ fn generated() -> String {
                 MediaAction::Seek { position_ms: 2_000 },
                 MediaAction::SetMuted { muted: true },
                 MediaAction::SetVolume { volume: 50 },
+                MediaAction::SetLooping { looping: true },
+                MediaAction::SetRate { rate_percent: 125 },
             ],
         ),
         sample(

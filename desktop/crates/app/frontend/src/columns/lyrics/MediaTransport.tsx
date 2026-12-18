@@ -35,6 +35,10 @@ export default function MediaTransport({ playback, items, nextItemId }: { playba
   const position = Math.min(Math.max(scrub ?? positionOf(playback, now), start), end || Infinity);
   const remaining = end ? end - position : 0;
   const paused = !running(playback) || playback.phase !== 'playing';
+  const jump = (deltaMs: number) => {
+    const ceiling = end ? Math.max(start, end - 1) : Infinity;
+    send({ type: 'seek', payload: { position_ms: Math.round(Math.min(ceiling, Math.max(start, position + deltaMs))) } });
+  };
   function fadeOut() {
     if (fading) return;
     const from = playback.volume, id = playback.session_id;
@@ -64,7 +68,9 @@ export default function MediaTransport({ playback, items, nextItemId }: { playba
     </div>
     <div className="np-transport">
       <button className="np-key" aria-label="Stop" title="Stop and go back to the start" disabled={fading} onClick={() => send({ type: 'stop' })}><Icon name="black"/></button>
+      <button className="np-key np-skip" aria-label="Back 10 seconds" title="Back 10 seconds" disabled={!end || fading} onClick={() => jump(-10_000)}>−10s</button>
       <button className="np-key np-play" aria-label={paused ? 'Play' : 'Pause'} title="Play / pause (Space)" disabled={fading} onClick={() => send({ type: paused ? 'play' : 'pause' })}><Icon name={paused ? 'play' : 'pause'}/></button>
+      <button className="np-key np-skip" aria-label="Forward 10 seconds" title="Forward 10 seconds" disabled={!end || fading} onClick={() => jump(10_000)}>+10s</button>
       <span className="np-time tabular">{clock(position - start)}</span>
       <input className="np-scrub" type="range" aria-label="Position" min={start} max={Math.max(start + 1, end)} step={100} value={position} disabled={!end || fading}
         onChange={e => setScrub(Number(e.target.value))}
@@ -74,6 +80,10 @@ export default function MediaTransport({ playback, items, nextItemId }: { playba
       <span className="np-remaining tabular" title="Time remaining">{end ? `−${clock(remaining)}` : '–:––'}</span>
     </div>
     <div className="np-level">
+      <button className="np-toggle" aria-pressed={playback.looping} title="Loop clip" disabled={fading} onClick={() => send({ type: 'set_looping', payload: { looping: !playback.looping } })}>Loop</button>
+      <select className="np-rate" aria-label="Playback speed" value={playback.rate_percent} disabled={fading} onChange={e => send({ type: 'set_rate', payload: { rate_percent: Number(e.target.value) } })}>
+        {[50, 75, 100, 125, 150, 200].map(r => <option key={r} value={r}>{r / 100}×</option>)}
+      </select>
       <button className="np-key small" aria-label={playback.muted ? 'Unmute' : 'Mute'} aria-pressed={playback.muted} onClick={() => send({ type: 'set_muted', payload: { muted: !playback.muted } })}><Icon name={playback.muted ? 'mute' : 'volume'}/></button>
       <input className="np-volume" type="range" aria-label="Volume" min={0} max={100} value={playback.volume} disabled={fading} onChange={e => send({ type: 'set_volume', payload: { volume: Number(e.target.value) } })}/>
       <button className="np-fade" disabled={fading || paused} onClick={fadeOut} title="Lower the volume over two seconds, then stop">{fading ? 'Fading…' : 'Fade out'}</button>
