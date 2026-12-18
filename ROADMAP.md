@@ -25,7 +25,7 @@ Built: one data model shared with Convex (song versions, service-only variations
 ## Trust and plumbing
 
 - [ ] **7. Sunday safety.** Live locks, a check before each service, autosave, GPU fallbacks, a performance budget, crash reports. **Open:** telemetry consent.
-- [ ] **8. Interface languages** and right-to-left text. Move the interface text into strings before the UI grows further.
+- [x] **8. Interface languages** and right-to-left text: built on branch `group-08-interface-languages` (English and Tagalog; see `BRANCH.md`).
 - [ ] **9. Moving data.** Importers (EasyWorship, ProPresenter, OpenLP and more), ChordPro, smart paste, SongSelect files, song export, service packages with media, restore from backup, data folder location, portable install, theme files.
 
 ## Features
