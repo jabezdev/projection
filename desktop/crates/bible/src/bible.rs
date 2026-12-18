@@ -20,6 +20,14 @@ pub struct BibleInfo {
     pub bundled: bool,
     #[serde(default)]
     pub versification: Versification,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub license: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub copyright: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub publisher: Option<String>,
+    #[serde(default)]
+    pub licensed: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -97,6 +105,18 @@ impl Bible {
             info.language,
             info.versification.as_str()
         )?;
+        if let Some(license) = &info.license {
+            writeln!(out, "#license\t{}", license.replace(['\t', '\n', '\r'], " "))?;
+        }
+        if let Some(copyright) = &info.copyright {
+            writeln!(out, "#copyright\t{}", copyright.replace(['\t', '\n', '\r'], " "))?;
+        }
+        if let Some(publisher) = &info.publisher {
+            writeln!(out, "#publisher\t{}", publisher.replace(['\t', '\n', '\r'], " "))?;
+        }
+        if info.licensed {
+            writeln!(out, "#licensed\ttrue")?;
+        }
         for v in &self.verses {
             if v.red_letter.is_empty() {
                 writeln!(out, "{}\t{}\t{}\t{}", v.book, v.chapter, v.verse, v.text)?;
@@ -117,6 +137,10 @@ impl Bible {
             language: "en".into(),
             bundled,
             versification: Versification::English,
+            license: None,
+            copyright: None,
+            publisher: None,
+            licensed: false,
         };
         let mut has_versification = false;
         let mut verses = Vec::new();
@@ -135,6 +159,10 @@ impl Bible {
                             has_versification = true;
                         }
                     }
+                    "license" if !value.is_empty() => info.license = Some(value),
+                    "copyright" if !value.is_empty() => info.copyright = Some(value),
+                    "publisher" if !value.is_empty() => info.publisher = Some(value),
+                    "licensed" => info.licensed = value == "true",
                     _ => {}
                 }
                 continue;

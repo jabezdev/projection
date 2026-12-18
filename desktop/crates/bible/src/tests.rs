@@ -162,6 +162,10 @@ fn versification_detects_synodal_and_aligns_parallel_passages() {
         language: "ru".into(),
         bundled: false,
         versification: Versification::English,
+        license: None,
+        copyright: None,
+        publisher: None,
+        licensed: false,
     };
     let mut syn = Bible::new(syn_info, verses);
     syn.info.versification = detect_versification(&syn);
@@ -295,4 +299,38 @@ fn red_letter_imports_and_round_trips_through_tsv() {
     let kjv = passage(&Bibles::default(), "John 3:16", "kjv", None);
     assert_eq!(kjv.slides[0].red_letter, vec![(0, kjv.slides[0].text.chars().count())]);
     std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn opensong_beblia_usfx_and_catalogue_load_cleanly() {
+    let mut os_verses = String::new();
+    for v in 1..=120 {
+        os_verses.push_str(&format!("<v n=\"{v}\">OpenSong verse {v}</v>"));
+    }
+    let opensong = format!("<bible name=\"OpenSong Test\" abbreviation=\"OST\"><b n=\"John\"><c n=\"1\">{os_verses}</c></b></bible>");
+    let os_bible = import_bytes(opensong.as_bytes(), "ost").unwrap();
+    assert_eq!(os_bible.info.abbreviation, "OST");
+    assert_eq!(os_bible.chapter(42, 1)[0].text, "OpenSong verse 1");
+
+    let mut beb_verses = String::new();
+    for v in 1..=120 {
+        beb_verses.push_str(&format!("<verse number=\"{v}\">Beblia verse {v}</verse>"));
+    }
+    let beblia = format!("<bible translation=\"Beblia Test\"><testament name=\"New\"><book number=\"43\"><chapter number=\"1\">{beb_verses}</chapter></book></testament></bible>");
+    let beb_bible = import_bytes(beblia.as_bytes(), "beb").unwrap();
+    assert_eq!(beb_bible.chapter(42, 1)[0].text, "Beblia verse 1");
+
+    let mut usfx_verses = String::from("<v id=\"1\"/><wj>I am the way</wj><ve/>");
+    for v in 2..=120 {
+        usfx_verses.push_str(&format!("<v id=\"{v}\"/>USFX verse {v}<ve/>"));
+    }
+    let usfx = format!("<usfx><book id=\"JHN\"><c id=\"14\"/>{usfx_verses}</book></usfx>");
+    let usfx_bible = import_bytes(usfx.as_bytes(), "usfx").unwrap();
+    assert_eq!(usfx_bible.chapter(42, 14)[0].text, "I am the way");
+    assert_eq!(usfx_bible.chapter(42, 14)[0].red_letter, vec![(0, 12)]);
+
+    let list = catalogue();
+    assert!(list.len() >= 10);
+    assert!(catalogue_entry("web").is_some());
+    assert!(catalogue_entry("synodal").is_some_and(|e| e.versification == Versification::Synodal));
 }

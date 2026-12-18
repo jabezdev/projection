@@ -135,3 +135,16 @@ body.is-resizing { cursor: col-resize; user-select: none; }
 .bible-look-head { display: flex; flex-wrap: wrap; align-items: end; gap: 6px; }
 .bible-look-head label { display: grid; gap: 4px; flex: 1; min-width: 180px; }
 .bible-look-preview { max-width: 520px; }
+
+.bible-catalogue { display: grid; gap: 8px; margin-top: 14px; }
+.bible-catalogue h3 { margin: 0; }
+.bible-catalogue-bar { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
+.bible-catalogue-bar input, .bible-catalogue-bar select { height: var(--control-h); padding: 0 10px; border-radius: var(--radius); background: var(--bg-0); }
+.bible-catalogue-list { display: grid; gap: 4px; max-height: 300px; margin: 0; padding: 0; list-style: none; overflow-y: auto; }
+.bible-catalogue-list li { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; padding: 8px 10px; background: var(--bg-2); font-size: 13px; }
+.bible-catalogue-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.bible-catalogue-meta small { color: var(--fg-3); }
+.bible-catalogue-copy { grid-column: 1; margin: 0; color: var(--fg-3); font-size: 11px; line-height: 1.35; }
+.bible-catalogue-action { grid-column: 2; grid-row: 1 / span 2; }
+.bible-catalogue-action button { display: inline-flex; align-items: center; gap: 6px; height: var(--control-h); padding: 0 12px; border-radius: 0; background: var(--bg-4); font-size: 12px; font-weight: 600; }
+.bible-catalogue-action button:hover:not(:disabled) { background: var(--bg-5); }

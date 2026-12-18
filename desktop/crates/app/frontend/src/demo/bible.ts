@@ -170,6 +170,8 @@ export function runBibleCommand(command: string, args: Record<string, unknown> =
       return { done: true, value: [...DEMO_FAV_BIBLES] };
     }
     case 'step_bible_reference': return { done: true, value: stepDemo(String(args.reference ?? ''), String(args.translation ?? 'kjv'), args.action as VerseStep) };
+    case 'list_bible_catalogue': return { done: true, value: [] };
+    case 'download_bible': return { done: true, value: BIBLES[0] };
     default: return { done: false };
   }
 }

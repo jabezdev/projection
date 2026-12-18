@@ -67,7 +67,14 @@ export const startOfToday = () => { const d = new Date(); d.setHours(0, 0, 0, 0)
 export const isPast = (service: Service, todayStartsAt = startOfToday()) => service.endedAtMs != null || service.scheduledAtMs < todayStartsAt;
 
 export type Versification = 'english' | 'synodal' | 'vulgate' | 'hebrew';
-export type BibleInfo = { id: string; name: string; abbreviation: string; language: string; bundled: boolean; versification?: Versification };
+export type BibleInfo = {
+  id: string; name: string; abbreviation: string; language: string; bundled: boolean;
+  versification?: Versification; license?: string; copyright?: string; publisher?: string; licensed?: boolean;
+};
+export type BibleCatalogueItem = {
+  id: string; name: string; abbreviation: string; language: string; languageName: string;
+  license: string; copyright: string; url: string; versification: Versification; sizeKb: number; installed: boolean;
+};
 export type VersePlace = { book: number; chapter: number; verse: number };
 export type PassageSlide = VersePlace & { text: string; parallel: string; caption: string; redLetter?: [number, number][]; parallelRedLetter?: [number, number][] };
 export type Passage = { title: string; warning?: string | null; slides: PassageSlide[] };

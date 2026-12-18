@@ -198,7 +198,7 @@ pub async fn import_bible(app: tauri::AppHandle) -> Result<Option<BibleInfo>, St
     app.dialog()
         .file()
         .set_title("Import a Bible")
-        .add_filter("Bible (OSIS, Zefania, USFM)", &["xml", "osis", "usfm", "sfm", "zip", "txt"])
+        .add_filter("Bible (OSIS, USFX, Zefania, OpenSong, Beblia, USFM, Pack)", &["xml", "osis", "usfm", "sfm", "zip", "txt", "palto-bible"])
         .pick_file(move |file| {
             let _ = sender.send(file);
         });

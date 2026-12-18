@@ -69,20 +69,33 @@ impl Bibles {
     }
 
     pub fn import(&self, file: &Path) -> Result<BibleInfo> {
-        let mut bible = crate::import::import_file(file)?;
+        let bible = crate::import::import_file(file)?;
+        self.install(bible, None)
+    }
+
+    pub fn install(&self, mut bible: Bible, preferred_id: Option<&str>) -> Result<BibleInfo> {
         let dir = self.dir.as_ref().context("no folder for imported Bibles")?;
         std::fs::create_dir_all(dir)?;
-        let mut id = slug(&bible.info.abbreviation);
+        let base_id = preferred_id
+            .filter(|s| !s.trim().is_empty())
+            .or_else(|| (!bible.info.id.trim().is_empty()).then_some(bible.info.id.as_str()))
+            .unwrap_or(&bible.info.abbreviation);
+        let mut id = slug(base_id);
         if BUNDLED.iter().any(|(b, _)| *b == id) {
             id = format!("{id}-own");
         }
         bible.info.id = id.clone();
+        bible.info.bundled = false;
         let path = dir.join(format!("{id}.tsv.gz"));
         let tmp = dir.join(format!("{id}.tsv.gz.tmp"));
         std::fs::write(&tmp, bible.to_tsv_gz()?)?;
         std::fs::rename(&tmp, &path)?;
         self.forget(&id);
         Ok(bible.info.clone())
+    }
+
+    pub fn is_licensed(&self, id: &str) -> bool {
+        self.list().iter().find(|b| b.id == id).is_some_and(|b| b.licensed)
     }
 
     pub fn set_versification(&self, id: &str, versification: Versification) -> Result<BibleInfo> {
@@ -136,6 +149,10 @@ fn header(bytes: &[u8], bundled: bool) -> Result<BibleInfo> {
         language: "en".into(),
         bundled,
         versification: Versification::English,
+        license: None,
+        copyright: None,
+        publisher: None,
+        licensed: false,
     };
     let reader = BufReader::new(flate2::read::GzDecoder::new(bytes));
     for line in reader.lines() {
@@ -152,6 +169,10 @@ fn header(bytes: &[u8], bundled: bool) -> Result<BibleInfo> {
                     info.versification = v;
                 }
             }
+            "license" if !value.is_empty() => info.license = Some(value.into()),
+            "copyright" if !value.is_empty() => info.copyright = Some(value.into()),
+            "publisher" if !value.is_empty() => info.publisher = Some(value.into()),
+            "licensed" => info.licensed = value == "true",
             _ => {}
         }
     }

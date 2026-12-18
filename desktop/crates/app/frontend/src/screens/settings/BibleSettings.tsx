@@ -6,6 +6,7 @@ import { TranslationPicker } from '../../modals/bible/ScriptureFields';
 import { Icon } from '../../ui/Icons';
 import type { OutputConfig } from '../../output/outputState';
 import BibleLooks from './BibleLooks';
+import BibleCatalogue from './BibleCatalogue';
 
 const VERSIFICATIONS: [Versification, string][] = [
   ['english', 'English / KJV'],
@@ -59,8 +60,9 @@ export default function BibleSettings({ config, update }: { config: OutputConfig
       </li>;
     })}</ul>
     <div><button disabled={busy || !isTauri()} title={isTauri() ? undefined : 'Needs the desktop app'} onClick={() => void importBible()}><Icon name="import"/>{busy ? 'Importing…' : 'Import a Bible…'}</button></div>
-    <p className="field-hint">Zefania XML, OSIS XML or USFM (a file or a zip of book files). Only import translations the church has a license for. Imported Bibles stay on this computer and never sync.</p>
+    <p className="field-hint">OSIS, USFX, Zefania, OpenSong, Beblia, USFM (file or zip), or a .palto-bible pack. Only import translations the church has a license for. Imported Bibles stay on this computer and never sync.</p>
     {message && <p role="status" className="field-hint">{message}</p>}
+    <BibleCatalogue revision={revision} onInstalled={info => { setMessage(`Downloaded ${info.name} (${info.abbreviation}).`); setRevision(r => r + 1); }}/>
     <BibleLooks config={config} update={update}/>
   </div>;
 }
