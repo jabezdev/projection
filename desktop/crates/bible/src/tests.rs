@@ -219,3 +219,34 @@ fn full_text_search_supports_phrases_negation_or_scopes_and_all_bibles() {
     let all = search_bibles(&bibles, "pagsinta sanglibutan", None, SearchScope::All, 20);
     assert!(all.hits.iter().any(|h| h.translation == "adb1905" && h.book == 42 && h.chapter == 3 && h.verse == 16));
 }
+
+#[test]
+fn verse_stepping_moves_across_verses_chapters_and_appends() {
+    let bibles = Bibles::default();
+    let next = step_reference(&bibles, "John 3:16", "kjv", VerseStep::NextVerse).unwrap();
+    assert_eq!(next.reference, "John 3:17");
+    assert_eq!(next.focus_label, "John 3:17");
+
+    let cross = step_reference(&bibles, "John 3:36", "kjv", VerseStep::NextVerse).unwrap();
+    assert_eq!(cross.reference, "John 4:1");
+
+    let back = step_reference(&bibles, "John 4:1", "kjv", VerseStep::PrevVerse).unwrap();
+    assert_eq!(back.reference, "John 3:36");
+
+    let appended = step_reference(&bibles, "John 3:16", "kjv", VerseStep::AppendNext).unwrap();
+    assert_eq!(appended.reference, "John 3:16–17");
+    assert_eq!(appended.focus_index, 1);
+    assert_eq!(appended.focus_label, "John 3:17");
+
+    let appended2 = step_reference(&bibles, &appended.reference, "kjv", VerseStep::AppendNext).unwrap();
+    assert_eq!(appended2.reference, "John 3:16–18");
+
+    let shrunk = step_reference(&bibles, &appended2.reference, "kjv", VerseStep::ShrinkEnd).unwrap();
+    assert_eq!(shrunk.reference, "John 3:16–17");
+
+    let next_ch = step_reference(&bibles, "John 3:16", "kjv", VerseStep::NextChapter).unwrap();
+    assert_eq!(next_ch.reference, "John 4:1");
+
+    let prev_ch = step_reference(&bibles, "John 4:5", "kjv", VerseStep::PrevChapter).unwrap();
+    assert_eq!(prev_ch.reference, "John 3:1");
+}

@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import type { BibleBookmark, BibleHit, BibleSearchScope, LiveService, MediaFile, PassageSlide, ServiceItem } from '../../api/models';
-import { readLayout, readPreference, sortBiblesByFavourite, useBibleBookmarks, useBibleLookup, useBibles, useFavouriteBibles, useOutline, usePassage, writeLayout, writePreference, type BibleLayout, type BiblePreference } from '../../api/bible';
+import type { BibleBookmark, BibleHit, BibleSearchScope, LiveService, MediaFile, PassageSlide, ServiceItem, VerseStep } from '../../api/models';
+import { readLayout, readPreference, sortBiblesByFavourite, stepBibleReference, useBibleBookmarks, useBibleLookup, useBibles, useFavouriteBibles, useOutline, usePassage, writeLayout, writePreference, type BibleLayout, type BiblePreference } from '../../api/bible';
 import { backgroundPath } from '../../api/resolve';
 import { scriptureItem } from '../../service/serviceItems';
 import type { OutputConfig } from '../../output/outputState';
@@ -124,8 +124,22 @@ export default function BibleDialog({ live, activeItemId, activeStep, media, con
     } catch (e) { setStatus(String(e)); }
   }
 
+  async function step(action: VerseStep) {
+    if (!reference) return;
+    try {
+      const stepped = await stepBibleReference(reference, pref.translation, action);
+      picks.choose(stepped.places);
+      if (onAir.following && layout.follow) onAir.cueAfterSave(stepped.reference, stepped.focusLabel);
+      setStatus('');
+    } catch (e) { setStatus(String(e)); }
+  }
+
   function keys(e: KeyboardEvent<HTMLElement>) {
     const target = e.target as HTMLElement;
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && reference) {
+      if (e.key === 'ArrowRight') { e.preventDefault(); void step(e.shiftKey ? 'append_next' : 'next_verse'); return; }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); void step(e.shiftKey ? 'shrink_end' : 'prev_verse'); return; }
+    }
     if (e.key !== 'Enter' || target.closest('button, select, textarea, [role="dialog"] [role="dialog"]') || (target instanceof HTMLInputElement && target.type !== 'text' && target.type !== 'search')) return;
     e.preventDefault();
     if (reference) void show();
@@ -158,7 +172,7 @@ export default function BibleDialog({ live, activeItemId, activeStep, media, con
         <div className="bible-split" role="separator" aria-orientation="vertical" aria-label="Resize the slides" tabIndex={0} onPointerDown={split.start} onKeyDown={split.keys}/>
         <SlidesPanel passage={passage} reference={reference} config={lookConfig} background={background} onAir={onAirPlace} size={layout.previewSize} onSize={previewSize => changeLayout({ previewSize })}
           follow={layout.follow} onFollow={follow => changeLayout({ follow })} following={onAir.following}
-          favourite={!!currentFav} onToggleFavourite={() => void toggleFavourite()}
+          favourite={!!currentFav} onToggleFavourite={() => void toggleFavourite()} onStep={action => void step(action)}
           onSlide={(slide, double) => { if (double || (onAir.following && layout.follow)) void show(slide); }}>
           <LookTiles config={config} sample={passage?.slides[0]?.text ?? 'For God so loved the world'} media={media} look={pref.look} onLook={look => choose({ look })} onEditLooks={onEditLooks}
             background={pref.background} onBackground={bg => choose({ background: bg })}/>

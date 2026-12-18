@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { verseCode } from '../../../song/song';
+import { Icon } from '../../../ui/Icons';
 import ItemBar from './ItemBar';
 import { ScreenTile } from './Lines';
 import Switch from './Switch';
@@ -18,7 +19,7 @@ function codes(captions: string[]) {
   });
 }
 
-export default function BibleCard({ item, marks, grid, onCue }: CardProps) {
+export default function BibleCard({ item, marks, grid, onCue, onStepBible }: CardProps) {
   const [view, setView] = useState<(typeof VIEWS)[number] | null>(null);
   const shown = view ?? (grid ? 'Screens' : 'Verses');
   if (item.kind.kind !== 'text') return null;
@@ -27,7 +28,14 @@ export default function BibleCard({ item, marks, grid, onCue }: CardProps) {
   const twin = parallel.some(Boolean);
   const cue = (step: number) => onCue(step);
   return <>
-    <ItemBar item={item} marks={marks}><Switch label="Bible view" options={VIEWS} value={shown} onChange={setView}/></ItemBar>
+    <ItemBar item={item} marks={marks}>
+      {onStepBible && <>
+        <button type="button" className="bar-button" title="Previous verse (Ctrl+Left)" onClick={() => onStepBible('prev_verse')}><Icon name="left"/>Prev</button>
+        <button type="button" className="bar-button" title="Append next verse (Ctrl+Shift+Right)" onClick={() => onStepBible('append_next')}>+ Verse</button>
+        <button type="button" className="bar-button" title="Next verse (Ctrl+Right)" onClick={() => onStepBible('next_verse')}>Next<Icon name="right"/></button>
+      </>}
+      <Switch label="Bible view" options={VIEWS} value={shown} onChange={setView}/>
+    </ItemBar>
     {shown === 'Verses'
       ? <div className="part-lines">{steps.map((text, i) => <button key={i} data-step-index={i} aria-current={marks.live === i ? 'step' : undefined}
         className={`lyric-line verse-line ${twin ? 'is-twin' : ''} ${stepClass(marks, i)}`} onClick={() => cue(i)}>

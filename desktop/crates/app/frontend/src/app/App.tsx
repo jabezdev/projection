@@ -6,7 +6,8 @@ import { useMusic } from '../api/playback';
 import { MusicContext } from '../api/musicContext';
 import { useEngine, type DisplayMode, type LayerCommand } from '../api/useEngine';
 import { layerCommand } from '../columns/outputs/layerCommand';
-import type { ServiceItem, SessionItem } from '../api/models';
+import type { ServiceItem, SessionItem, VerseStep } from '../api/models';
+import { stepBibleReference } from '../api/bible';
 import { defaultOutputConfig, useOutputState } from '../output/outputState';
 import { OutputConfigContext } from '../output/preview';
 import { useOutputsLoading, useOutputsShown } from '../output/useOutputs';
@@ -43,7 +44,29 @@ export default function App() {
   const operator: Operator = { live, program, serviceRef, saveQueue, media, outputsShown, run, actions, confirm, catalog };
   const dialogs = useDialogs(operator);
   const { streamRef, scrollToCue } = useLyricScroll();
-  useShortcuts({ run, quickSearch: dialogs.openQuickSearch, bible: () => dialogs.setBible(true) });
+  const stepBibleRef = useRef<(itemId: string, action: VerseStep) => Promise<void>>(async () => {});
+  useLayoutEffect(() => {
+    stepBibleRef.current = async (itemId, action) => {
+      const service = serviceRef.current;
+      const source = service?.items.find(i => i.id === itemId);
+      if (!service || !source || source.content.kind !== 'scripture') return;
+      const stepped = await stepBibleReference(source.content.reference, source.content.translation, action);
+      const next: ServiceItem = { ...source, title: undefined, content: { ...source.content, reference: stepped.reference } };
+      await actions.saveItem(service.id, next, source);
+      if (program?.active_item_id === itemId) {
+        await invoke('cue', { itemId, index: stepped.focusIndex });
+      }
+    };
+  });
+  const stepBible = useCallback((itemId: string, action: VerseStep) => { void run(() => stepBibleRef.current(itemId, action)); }, [run]);
+  const stepActiveBible = useCallback(async (action: VerseStep) => {
+    const activeId = program?.active_item_id;
+    const service = serviceRef.current;
+    const source = activeId ? service?.items.find(i => i.id === activeId) : undefined;
+    if (!activeId || !source || source.content.kind !== 'scripture') return;
+    await stepBibleRef.current(activeId, action);
+  }, [program?.active_item_id, serviceRef]);
+  useShortcuts({ run, quickSearch: dialogs.openQuickSearch, bible: () => dialogs.setBible(true), stepActiveBible });
 
   const select = useCallback(async (item: SessionItem, index = 0) => { await invoke('cue', { itemId: item.id, index }); }, []);
   const cueFromRundown = (item: SessionItem, index = 0) => { requestAnimationFrame(() => scrollToCue(item.id, index)); return select(item, index); };
@@ -77,7 +100,7 @@ export default function App() {
         onLoadService={loadService} onEditService={itemId => void run(() => dialogs.openService(itemId))} onOpenLibrary={() => void run(dialogs.openLibrary)}
         onServicesChanged={catalog.refreshServices} confirm={confirm} onError={setError} onCue={cueFromRundown}/>
       <ColumnDivider index={0} columns={divider}/>
-      <LyricsColumn streamRef={streamRef} items={live?.items} program={program} onSelect={cueItem} onEdit={editItem} onError={setError}/>
+      <LyricsColumn streamRef={streamRef} items={live?.items} program={program} onSelect={cueItem} onEdit={editItem} onStepBible={stepBible} onError={setError}/>
       <ColumnDivider index={1} columns={divider}/>
       <OutputsColumn display={program?.display || 'live'} cleared={program?.cleared} frozen={program?.frozen}
         stage={program?.stage} loading={outputsLoading} items={live?.items} media={media}

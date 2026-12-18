@@ -4,6 +4,7 @@ mod import;
 mod passage;
 mod reference;
 mod search;
+mod step;
 mod store;
 mod versification;
 
@@ -13,6 +14,7 @@ pub use import::import_file;
 pub use passage::{passage, Passage, Slide};
 pub use reference::{format_reference, parse_reference, Span};
 pub use search::{search_bibles, SearchHit, SearchResults, SearchScope};
+pub use step::{step_reference, SteppedPassage, VersePlace, VerseStep};
 pub use store::Bibles;
 pub use versification::{detect_versification, from_english, map_verse, to_english, Versification};
 

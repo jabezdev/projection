@@ -89,8 +89,12 @@ body.is-resizing { cursor: col-resize; user-select: none; }
 .bible-slides > header strong { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bible-size { display: flex; align-items: center; gap: 6px; color: var(--fg-3); font-size: 12px; }
 .bible-size input { width: 96px; }
-.bible-slides-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.bible-slides-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .bible-slides-bar small { color: var(--fg-3); font-size: 12px; }
+.bible-step-strip { display: flex; gap: 1px; }
+.bible-step-strip button { display: inline-flex; align-items: center; gap: 3px; height: 26px; padding: 0 8px; border-radius: 0; background: var(--bg-4); font-size: 12px; font-weight: 600; }
+.bible-step-strip button:hover:not(:disabled) { background: var(--bg-5); }
+.bible-step-strip .ui-icon { width: 13px; height: 13px; }
 .bible-slide-grid { flex: 1; display: grid; align-content: start; gap: 6px; min-height: 0; overflow-y: auto; }
 .bible-slide { position: relative; display: block; padding: 0; border-radius: 0; background: none; outline-offset: -2px; }
 .bible-slide .slide-preview { pointer-events: none; }

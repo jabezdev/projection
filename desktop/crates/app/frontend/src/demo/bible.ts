@@ -1,5 +1,5 @@
 import books from '../../../../../fixtures/bible-books.json';
-import type { BibleBookmark, BibleHit, BibleInfo, BibleLookup, BibleSearchResults, BibleSearchScope, BookOutline, Passage, PassageSlide, SessionItem } from '../api/models';
+import type { BibleBookmark, BibleHit, BibleInfo, BibleLookup, BibleSearchResults, BibleSearchScope, BookOutline, Passage, PassageSlide, SessionItem, SteppedPassage, VerseStep } from '../api/models';
 
 const DEMO_RECENTS: BibleBookmark[] = [];
 const DEMO_FAVOURITES: BibleBookmark[] = [];
@@ -101,6 +101,32 @@ function lookup(query: string, translation: string, scope?: BibleSearchScope, al
 
 const outline = (translation: string): BookOutline[] => books.map((b, i) => ({ name: nameOf(i, translation), short: b.osis, verses: Array.from({ length: b.chapters }, (_, c) => versesIn(i, c + 1)) }));
 
+function stepDemo(reference: string, translation: string, action: VerseStep): SteppedPassage {
+  const found = places(reference) ?? [{ book: 42, chapter: 3, verse: 16 }];
+  const last = found[found.length - 1];
+  const first = found[0];
+  let next = [...found];
+  let focusIndex = 0;
+  if (action === 'next_verse') {
+    const v = last.verse < versesIn(last.book, last.chapter) ? { ...last, verse: last.verse + 1 } : { ...last, chapter: Math.min(books[last.book].chapters, last.chapter + 1), verse: 1 };
+    next = [v];
+  } else if (action === 'prev_verse') {
+    const v = first.verse > 1 ? { ...first, verse: first.verse - 1 } : { ...first, chapter: Math.max(1, first.chapter - 1), verse: 1 };
+    next = [v];
+  } else if (action === 'append_next') {
+    const v = last.verse < versesIn(last.book, last.chapter) ? { ...last, verse: last.verse + 1 } : { ...last, chapter: Math.min(books[last.book].chapters, last.chapter + 1), verse: 1 };
+    next.push(v);
+    focusIndex = next.length - 1;
+  } else if (action === 'shrink_end' && next.length > 1) {
+    next.pop();
+    focusIndex = next.length - 1;
+  }
+  const f = next[0], l = next[next.length - 1];
+  const ref = next.length === 1 ? `${nameOf(f.book, translation)} ${f.chapter}:${f.verse}` : `${nameOf(f.book, translation)} ${f.chapter}:${f.verse}–${l.verse}`;
+  const focus = next[focusIndex];
+  return { reference: ref, places: next, focusIndex, focusLabel: `${nameOf(focus.book, translation)} ${focus.chapter}:${focus.verse}` };
+}
+
 export function runBibleCommand(command: string, args: Record<string, unknown> = {}): { done: boolean; value?: unknown } {
   switch (command) {
     case 'list_bibles': return { done: true, value: BIBLES };
@@ -143,6 +169,7 @@ export function runBibleCommand(command: string, args: Record<string, unknown> =
       if (idx >= 0) DEMO_FAV_BIBLES.splice(idx, 1); else DEMO_FAV_BIBLES.push(id);
       return { done: true, value: [...DEMO_FAV_BIBLES] };
     }
+    case 'step_bible_reference': return { done: true, value: stepDemo(String(args.reference ?? ''), String(args.translation ?? 'kjv'), args.action as VerseStep) };
     default: return { done: false };
   }
 }

@@ -269,3 +269,16 @@ pub fn toggle_favourite_bible(app: tauri::AppHandle, id: String) -> Result<Vec<S
     let repo = state.db.lock().map_err(|e| e.to_string())?;
     repo.toggle_favourite_bible(&id).map_err(|e| e.to_string())
 }
+
+#[tauri::command]
+pub async fn step_bible_reference(
+    app: tauri::AppHandle,
+    reference: String,
+    translation: String,
+    action: bible::VerseStep,
+) -> Result<bible::SteppedPassage, String> {
+    let bibles = store(&app);
+    tauri::async_runtime::spawn_blocking(move || bible::step_reference(&bibles, &reference, &translation, action).map_err(|e| format!("{e:#}")))
+        .await
+        .map_err(|e| e.to_string())?
+}

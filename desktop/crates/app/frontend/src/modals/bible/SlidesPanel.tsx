@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { Passage, PassageSlide, VersePlace } from '../../api/models';
+import type { Passage, PassageSlide, VersePlace, VerseStep } from '../../api/models';
 import { SlidePreview } from '../../song/SlidePreview';
 import type { OutputConfig } from '../../output/outputState';
 import { Icon } from '../../ui/Icons';
@@ -9,10 +9,11 @@ type Props = {
   passage: Passage | null; reference: string; config: OutputConfig; background: string; onAir: VersePlace | null;
   size: number; onSize: (size: number) => void; follow: boolean; onFollow: (follow: boolean) => void; following: boolean;
   favourite: boolean; onToggleFavourite: () => void;
+  onStep: (action: VerseStep) => void;
   onSlide: (slide: PassageSlide, show: boolean) => void; children: ReactNode;
 };
 
-export default function SlidesPanel({ passage, reference, config, background, onAir, size, onSize, follow, onFollow, following, favourite, onToggleFavourite, onSlide, children }: Props) {
+export default function SlidesPanel({ passage, reference, config, background, onAir, size, onSize, follow, onFollow, following, favourite, onToggleFavourite, onStep, onSlide, children }: Props) {
   const slides = reference ? passage?.slides ?? [] : [];
   return <section className="bible-slides" aria-label="Slides">
     <header>
@@ -27,6 +28,11 @@ export default function SlidesPanel({ passage, reference, config, background, on
       <label className="setting-check" title="While this passage is on air, picking verses or clicking a slide changes the screen right away">
         <input type="checkbox" checked={follow} onChange={e => onFollow(e.target.checked)}/>Screen follows the picks
       </label>
+      <div className="bible-step-strip" role="group" aria-label="Step verses">
+        <button type="button" disabled={!reference} title="Previous verse (Ctrl+Left)" onClick={() => onStep('prev_verse')}><Icon name="left"/>Prev</button>
+        <button type="button" disabled={!reference} title="Append next verse (Ctrl+Shift+Right)" onClick={() => onStep('append_next')}>+ Verse</button>
+        <button type="button" disabled={!reference} title="Next verse (Ctrl+Right)" onClick={() => onStep('next_verse')}>Next<Icon name="right"/></button>
+      </div>
       <small>{following ? 'On air' : `${slides.length} slide${slides.length === 1 ? '' : 's'}`}</small>
     </div>
     {passage?.warning && reference && <p className="passage-warning" role="status">{passage.warning}</p>}

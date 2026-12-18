@@ -73,6 +73,8 @@ export type BibleHit = VersePlace & { reference: string; text: string; translati
 export type BibleSearchScope = { kind: 'all' } | { kind: 'old_testament' } | { kind: 'new_testament' } | { kind: 'book'; book: number } | { kind: 'chapter'; book: number; chapter: number };
 export type BibleSearchResults = { total: number; hits: BibleHit[] };
 export type BibleLookup = { kind: 'reference'; interpreted: string; passage: Passage } | { kind: 'search'; results: BibleSearchResults };
+export type VerseStep = 'prev_verse' | 'next_verse' | 'append_next' | 'shrink_end' | 'prev_chapter' | 'next_chapter';
+export type SteppedPassage = { reference: string; places: VersePlace[]; focusIndex: number; focusLabel: string };
 export type BibleBookmark = { id: string; reference: string; translation: string; parallel?: string; look?: string; label?: string; atMs: number };
 export type BookOutline = { name: string; short: string; verses: number[] };
 

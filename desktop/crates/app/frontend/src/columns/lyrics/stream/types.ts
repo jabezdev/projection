@@ -1,4 +1,4 @@
-import type { ServiceItem, SessionItem } from '../../../api/models';
+import type { ServiceItem, SessionItem, VerseStep } from '../../../api/models';
 import type { OnAir } from '../useGraphicOnAir';
 
 export type Marks = { live: number | null; ready: number | null; next: number | null; cleared: boolean };
@@ -13,6 +13,7 @@ export type CardProps = {
   onAir: OnAir;
   onError: (message: string) => void;
   onEdit: Edit;
+  onStepBible?: (action: VerseStep) => void;
 };
 
 export function stepClass(marks: Marks, step: number) {

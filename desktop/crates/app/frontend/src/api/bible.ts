@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { invoke } from './tauri';
-import type { BibleBookmark, BibleInfo, BibleLookup, BibleSearchResults, BibleSearchScope, BookOutline, Passage } from './models';
+import type { BibleBookmark, BibleInfo, BibleLookup, BibleSearchResults, BibleSearchScope, BookOutline, Passage, SteppedPassage, VerseStep } from './models';
 
 const PREFERENCE_KEY = 'palto.bible';
 export type BiblePreference = { translation: string; parallel: string; look?: string; background?: string };
@@ -146,6 +146,10 @@ export function useFavouriteBibles() {
     setIds(next ?? []);
   }, []);
   return { ids, toggle };
+}
+
+export function stepBibleReference(reference: string, translation: string, action: VerseStep) {
+  return invoke<SteppedPassage>('step_bible_reference', { reference, translation, action });
 }
 
 export function sortBiblesByFavourite(bibles: BibleInfo[], favouriteIds: string[]) {

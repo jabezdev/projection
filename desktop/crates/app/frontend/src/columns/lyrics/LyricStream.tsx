@@ -1,5 +1,5 @@
 import { memo, useMemo, type ComponentType } from 'react';
-import type { ServiceItem, SessionItem } from '../../api/models';
+import type { ServiceItem, SessionItem, VerseStep } from '../../api/models';
 import { stepIn, type Tally } from './tally';
 import type { OnAir } from './useGraphicOnAir';
 import AudioCard from './stream/AudioCard';
@@ -14,7 +14,8 @@ import { itemTone, type CardProps, type Marks } from './stream/types';
 
 type Cue = (item: SessionItem, index?: number) => void;
 type EditItem = (itemId: string, change: (source: ServiceItem) => ServiceItem) => void;
-type Shared = { grid: boolean; columns: number; advanceAt?: number; onSelect: Cue; onAir: OnAir; onError: (message: string) => void; onEdit: EditItem };
+type StepBible = (itemId: string, action: VerseStep) => void;
+type Shared = { grid: boolean; columns: number; advanceAt?: number; onSelect: Cue; onAir: OnAir; onError: (message: string) => void; onEdit: EditItem; onStepBible?: StepBible };
 type Group = { header: SessionItem | null; number: number; items: SessionItem[] };
 
 function cardFor(item: SessionItem): ComponentType<CardProps> {
@@ -39,11 +40,11 @@ function groupsOf(items: SessionItem[]): Group[] {
   return groups;
 }
 
-const StreamItem = memo(function StreamItem({ item, marks, grid, columns, advanceAt, onSelect, onAir, onError, onEdit }: { item: SessionItem; marks: Marks } & Shared) {
+const StreamItem = memo(function StreamItem({ item, marks, grid, columns, advanceAt, onSelect, onAir, onError, onEdit, onStepBible }: { item: SessionItem; marks: Marks } & Shared) {
   const Card = cardFor(item);
   return <article className={`stream-item kind-${item.kind.kind}`} data-item-id={item.id} data-item-tone={itemTone(marks)}>
     <Card item={item} marks={marks} grid={grid} columns={columns} advanceAt={marks.live !== null ? advanceAt : undefined} onAir={onAir} onError={onError}
-      onCue={index => onSelect(item, index)} onEdit={change => onEdit(item.id, change)}/>
+      onCue={index => onSelect(item, index)} onEdit={change => onEdit(item.id, change)} onStepBible={onStepBible ? action => onStepBible(item.id, action) : undefined}/>
   </article>;
 });
 
