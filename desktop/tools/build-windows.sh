@@ -8,9 +8,11 @@ ffmpeg_build=ffmpeg-n9.1-latest-win64-lgpl-shared-9.1
 nsis_version=3.12-1
 nsis_snapshot=20260504T084255Z
 
-if [ "${1:-}" != "--no-bump" ]; then
-    echo "Version $("$here/bump-version.sh")"
-fi
+case "${1:-}" in
+    --no-bump) ;;
+    --beta) echo "Version $("$here/bump-version.sh" beta)" ;;
+    *) echo "Version $("$here/bump-version.sh")" ;;
+esac
 
 mkdir -p "$tools"
 export PATH="$HOME/.cargo/bin:$PATH"

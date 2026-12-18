@@ -191,6 +191,7 @@ dependencies = [
  "render_engine",
  "reqwest",
  "rustls",
+ "semver",
  "serde",
  "serde_json",
  "sha2",

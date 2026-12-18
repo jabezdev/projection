@@ -6,9 +6,10 @@ use serde::Serialize;
 use tauri::{Emitter, Manager};
 use tauri_plugin_updater::UpdaterExt;
 
+use super::channel::{is_beta_version, is_older, manifest_url, newest_first, RELEASES};
 use crate::output::displays::OutputRoutes;
+use crate::settings::ConfigStore;
 
-const RELEASES: &str = "https://github.com/jabezdev/projection/releases";
 pub const FOLDER: &str = "updates";
 const KEEP: usize = 3;
 const FIRST_CHECK: Duration = Duration::from_secs(120);
@@ -39,14 +40,11 @@ pub struct UpdateStatus {
     state: UpdateState,
     earlier: Vec<String>,
     can_install: bool,
+    beta_channel: bool,
 }
 
 fn installer_name(version: &str) -> String {
     format!("PALTO_{version}_x64-setup.exe")
-}
-
-fn version_key(version: &str) -> Vec<u64> {
-    version.split('.').map(|part| part.parse().unwrap_or(0)).collect()
 }
 
 fn saved_versions(dir: &Path) -> Vec<String> {
@@ -55,7 +53,7 @@ fn saved_versions(dir: &Path) -> Vec<String> {
         .flatten()
         .filter_map(|entry| entry.ok()?.file_name().to_str()?.strip_prefix("PALTO_")?.strip_suffix("_x64-setup.exe").map(str::to_string))
         .collect();
-    versions.sort_by_key(|v| std::cmp::Reverse(version_key(v)));
+    newest_first(&mut versions);
     versions
 }
 
@@ -78,6 +76,17 @@ impl Updates {
 
     fn state(&self) -> UpdateState {
         self.state.lock().expect("update state poisoned").clone()
+    }
+
+    pub fn channel_changed(&self, app: &tauri::AppHandle, beta: bool) {
+        match self.state() {
+            UpdateState::UpToDate { .. } | UpdateState::Failed { .. } => self.set(app, UpdateState::Idle),
+            UpdateState::Ready { version, .. } if !beta && is_beta_version(&version) => {
+                *self.ready.lock().expect("ready update poisoned") = None;
+                self.set(app, UpdateState::Idle);
+            }
+            _ => {}
+        }
     }
 }
 
@@ -114,7 +123,7 @@ pub async fn check(app: tauri::AppHandle) -> Result<(), String> {
 
 async fn download_latest(app: &tauri::AppHandle) -> Result<(), String> {
     let updates = app.state::<Updates>();
-    let Some(update) = updater(app, &format!("{RELEASES}/latest/download/latest.json"))?.check().await.map_err(|e| e.to_string())? else {
+    let Some(update) = updater(app, &manifest_url(app.state::<ConfigStore>().get().beta_updates))?.check().await.map_err(|e| e.to_string())? else {
         updates.set(app, UpdateState::UpToDate { checked_ms: crate::now_ms() });
         return Ok(());
     };
@@ -186,12 +195,13 @@ pub fn start_background_checks(app: &tauri::AppHandle) {
 }
 
 #[tauri::command]
-pub fn get_update_status(app: tauri::AppHandle, updates: tauri::State<Updates>) -> UpdateStatus {
+pub fn get_update_status(app: tauri::AppHandle, updates: tauri::State<Updates>, config: tauri::State<ConfigStore>) -> UpdateStatus {
     let current = env!("CARGO_PKG_VERSION");
     UpdateStatus {
         current_version: current,
         state: updates.state(),
-        earlier: saved_versions(&updates.dir).into_iter().filter(|v| version_key(v) < version_key(current)).collect(),
+        earlier: saved_versions(&updates.dir).into_iter().filter(|v| is_older(v, current)).collect(),
+        beta_channel: config.get().beta_updates,
         can_install: !outputs_shown(&app),
     }
 }
@@ -236,13 +246,13 @@ mod tests {
     fn saved_installers_sort_by_version_and_only_the_newest_stay() {
         let dir = std::env::temp_dir().join(format!("magi-updates-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&dir).unwrap();
-        for version in ["0.1.9", "0.1.10", "0.2.0", "0.1.2"] {
+        for version in ["0.1.9", "0.1.10", "0.2.0", "0.1.2", "0.2.1-beta.1"] {
             std::fs::write(dir.join(installer_name(version)), b"x").unwrap();
         }
         std::fs::write(dir.join("notes.txt"), b"x").unwrap();
-        assert_eq!(saved_versions(&dir), ["0.2.0", "0.1.10", "0.1.9", "0.1.2"]);
+        assert_eq!(saved_versions(&dir), ["0.2.1-beta.1", "0.2.0", "0.1.10", "0.1.9", "0.1.2"]);
         prune(&dir);
-        assert_eq!(saved_versions(&dir), ["0.2.0", "0.1.10", "0.1.9"]);
+        assert_eq!(saved_versions(&dir), ["0.2.1-beta.1", "0.2.0", "0.1.10"]);
         std::fs::remove_dir_all(dir).unwrap();
     }
 }

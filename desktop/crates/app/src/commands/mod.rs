@@ -57,6 +57,8 @@ pub fn handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static 
         updates::check_for_update,
         updates::install_update,
         updates::reinstall_version,
+        crate::system::channel::get_beta_updates,
+        crate::system::channel::set_beta_updates,
         crate::remote::get_remote_status,
         crate::remote::set_remote_settings,
         crate::remote::start_pairing,

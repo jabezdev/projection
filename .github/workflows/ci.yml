@@ -142,7 +142,20 @@ jobs:
         if: steps.existing.outputs.released != 'true'
         with:
           body_path: release-notes.txt
+          prerelease: ${{ contains(github.ref_name, '-') }}
           files: |
             desktop/target/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe
             desktop/target/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe.sig
             desktop/target/x86_64-pc-windows-msvc/release/bundle/nsis/latest.json
+      - name: Beta manifest
+        if: steps.existing.outputs.released != 'true'
+        run: mkdir beta-manifest && cp desktop/target/x86_64-pc-windows-msvc/release/bundle/nsis/latest.json beta-manifest/latest.json
+      - uses: softprops/action-gh-release@v2
+        if: steps.existing.outputs.released != 'true'
+        with:
+          tag_name: beta
+          name: Beta channel manifest
+          body: Moved on by every release so that PALTO builds with beta updates on find the newest version, stable or beta. Not a download.
+          prerelease: true
+          make_latest: false
+          files: beta-manifest/latest.json
