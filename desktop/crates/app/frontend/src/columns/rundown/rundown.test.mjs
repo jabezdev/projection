@@ -316,7 +316,7 @@ test('projection keyboard shortcuts are suspended while an action menu is open',
   expect(invoke.mock.calls.some(([command]) => command === 'trigger_action')).toBe(false);
   await click(document.body);
   await act(async () => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'PageDown', bubbles: true, cancelable: true })));
-  expect(invoke).toHaveBeenCalledWith('trigger_action', { action: 'next' });
+  expect(invoke).toHaveBeenCalledWith('trigger_action', { action: { action: 'next' } });
 });
 
 test('busy state blocks changes while cue and inspection remain available', async () => {

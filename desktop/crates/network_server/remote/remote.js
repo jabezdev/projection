@@ -34,6 +34,8 @@ async function check() {
   try {
     const response = await fetch(`/api/check?token=${encodeURIComponent(token)}`);
     if (response.status === 401) { storage.set(TOKEN, null); return show('pair'); }
+    const info = await response.json().catch(() => ({}));
+    document.body.dataset.role = info.role || 'operator';
   } catch {}
   show('remote');
   connect();
@@ -47,8 +49,7 @@ $('pair-form').addEventListener('submit', async event => {
     const body = await response.json();
     if (!response.ok) { $('pair-error').textContent = body.error || 'Pairing failed'; return; }
     storage.set(TOKEN, body.token);
-    show('remote');
-    connect();
+    await check();
   } catch { $('pair-error').textContent = 'Cannot reach PALTO. Is this device on the same network?'; }
 });
 

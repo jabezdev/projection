@@ -3,13 +3,13 @@ use std::time::{Duration, Instant};
 
 use futures_util::{SinkExt, StreamExt};
 use log::{info, warn};
-use protocol::{EngineCommand, EngineEvent};
+use protocol::{EngineCommand, EngineEvent, Origin, Role};
 use tokio::net::TcpStream;
 use tokio::sync::broadcast;
 use tokio_tungstenite::tungstenite::Message;
 
 use crate::throttle::Throttle;
-use crate::{feed, http, mdns, now_ms, Listen, Shared};
+use crate::{api, feed, http, mdns, now_ms, Listen, Shared};
 
 const COMMANDS_PER_SECOND: f64 = 15.0;
 const COMMAND_BURST: f64 = 30.0;
@@ -17,7 +17,16 @@ const RECHECK: Duration = Duration::from_secs(2);
 
 enum Client {
     Local,
-    Device(String),
+    Device { id: String, name: String, role: Role },
+}
+
+impl Client {
+    fn origin(&self) -> Origin {
+        match self {
+            Client::Local => Origin::local("local web page"),
+            Client::Device { name, role, .. } => Origin::device(format!("phone {name}"), *role),
+        }
+    }
 }
 
 pub(crate) fn local_origin(origin: Option<&str>) -> bool {
@@ -52,6 +61,9 @@ pub(crate) async fn handle(stream: TcpStream, peer: SocketAddr, shared: std::syn
     if !local && !lan && request.path != "/api/check" {
         return http::forbidden(stream).await;
     }
+    if request.path.starts_with(api::PREFIX) {
+        return api::serve(stream, peer, request, &shared).await;
+    }
     if !request.is_websocket() {
         if let Some(pages) = shared.pages.as_deref().filter(|_| crate::pages::wants(&request)) {
             let reply = pages.reply(&request.path, &request);
@@ -62,14 +74,14 @@ pub(crate) async fn handle(stream: TcpStream, peer: SocketAddr, shared: std::syn
     let client = if local && local_origin(request.header("origin")) {
         Some(Client::Local)
     } else {
-        request.param("token").and_then(|token| shared.pairing.authorize(token, now_ms())).map(|device| Client::Device(device.id))
+        request.param("token").and_then(|token| shared.pairing.authorize(token, now_ms())).map(|device| Client::Device { id: device.id, name: device.name, role: device.role })
     };
     let Some(client) = client else {
         refuse_websocket(stream, 401, "Pair this device first").await;
         warn!("Refused an unpaired remote connection from {peer}");
         return Ok(());
     };
-    let remote = matches!(client, Client::Device(_));
+    let remote = matches!(client, Client::Device { .. });
     if remote {
         shared.status.lock().expect("status poisoned").remote_clients += 1;
         info!("Remote device connected from {peer}");
@@ -85,10 +97,11 @@ pub(crate) async fn handle(stream: TcpStream, peer: SocketAddr, shared: std::syn
 async fn connection(socket: tokio_tungstenite::WebSocketStream<TcpStream>, client: &Client, shared: &Shared) -> anyhow::Result<()> {
     let (mut sink, mut source) = socket.split();
     let mut events = shared.events.subscribe();
-    let sync = || (shared.snapshot)().sync_events().to_vec();
+    let sync = || shared.host.snapshot().sync_events().to_vec();
     for event in sync() {
         sink.send(Message::Text(serde_json::to_string(&event)?.into())).await?;
     }
+    let origin = client.origin();
     let mut throttle = Throttle::new(COMMANDS_PER_SECOND, COMMAND_BURST, Instant::now());
     let mut listen = shared.listen.clone();
     let mut recheck = tokio::time::interval(RECHECK);
@@ -104,7 +117,7 @@ async fn connection(socket: tokio_tungstenite::WebSocketStream<TcpStream>, clien
                     Some("Too many commands at once; slow down".to_string())
                 } else {
                     match serde_json::from_str::<EngineCommand>(message.to_text()?) {
-                        Ok(command) => (shared.commands)(command).err(),
+                        Ok(command) => shared.host.command(command, &origin).err(),
                         Err(e) => Some(format!("Invalid command: {e}")),
                     }
                 };
@@ -130,13 +143,13 @@ async fn connection(socket: tokio_tungstenite::WebSocketStream<TcpStream>, clien
                     Err(broadcast::error::RecvError::Closed) => break,
                 }
             }
-            changed = listen.changed(), if matches!(client, Client::Device(_)) => {
+            changed = listen.changed(), if matches!(client, Client::Device { .. }) => {
                 if changed.is_err() || !listen.borrow().lan {
                     break;
                 }
             }
-            _ = recheck.tick(), if matches!(client, Client::Device(_)) => {
-                if let Client::Device(id) = client {
+            _ = recheck.tick(), if matches!(client, Client::Device { .. }) => {
+                if let Client::Device { id, .. } = client {
                     if !shared.pairing.is_paired(id) {
                         break;
                     }

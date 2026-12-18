@@ -1,42 +1,57 @@
 import { useEffect, useState } from 'react';
 import { invoke, isTauri, listen } from './tauri';
 
-export type InputAction = 'next' | 'previous' | 'next_item' | 'previous_item' | 'live' | 'black' | 'clear' | 'logo' | 'play_pause' | 'stop'
-  | 'clear_all' | 'clear_slide' | 'clear_background' | 'clear_audio' | 'clear_messages' | 'clear_graphics' | 'clear_lower_third' | 'clear_overlays' | 'restore_clears' | 'freeze';
+export type StateActionId = 'black' | 'logo' | 'freeze' | 'clear_all' | 'clear_slide' | 'clear_background' | 'clear_audio' | 'clear_messages' | 'clear_graphics' | 'clear_lower_third' | 'clear_overlays';
+export type PressActionId = 'next' | 'previous' | 'next_item' | 'previous_item' | 'live' | 'restore_clears' | 'play' | 'pause' | 'play_pause' | 'stop' | 'stop_music'
+  | 'clear_stage_message' | 'timer_pause' | 'timer_resume' | 'timer_clear' | 'hide_emphasis' | 'stop_macros';
+export type Action =
+  | { action: PressActionId }
+  | { action: StateActionId; on?: boolean }
+  | { action: 'go_to_item'; item_id: string }
+  | { action: 'go_to_step'; index: number }
+  | { action: 'cue'; item_id: string; index: number }
+  | { action: 'stage_message'; text: string }
+  | { action: 'timer_start' | 'timer_adjust'; seconds: number }
+  | { action: 'show_emphasis'; item_id: string; cue_id: string }
+  | { action: 'run_macro'; macro_id: string };
+export type ActionGroup = 'go' | 'screen' | 'media' | 'stage' | 'graphics' | 'macros';
+export type Access = 'view' | 'navigate' | 'operate';
+export type ActionInfo = { id: string; label: string; group: ActionGroup; access: Access; stateful: boolean; params: { name: string; number: boolean }[] };
+export type Role = 'operator' | 'presenter' | 'viewer';
 export type MidiMessage = 'note' | 'control' | 'program';
 export type InputTrigger =
   | { device: 'key'; key: string; ctrl: boolean; alt: boolean; shift: boolean }
   | { device: 'midi'; message: MidiMessage; channel: number; number: number }
-  | { device: 'stream_deck'; button: number };
-export type InputBinding = { trigger: InputTrigger; action: InputAction };
+  | { device: 'stream_deck'; button: number }
+  | { device: 'hid'; name: string; report: string };
+export type InputBinding = { trigger: InputTrigger } & Action;
 export type InputBindings = { version: number; bindings: InputBinding[] };
 
-export const actionLabels: Record<InputAction, string> = {
-  next: 'Next', previous: 'Previous', next_item: 'Next item', previous_item: 'Previous item',
-  live: 'Live', black: 'Black (toggle)', clear: 'Clear text (toggle)', logo: 'Logo (toggle)', play_pause: 'Play / pause media', stop: 'Stop media',
-  clear_all: 'Clear text and graphics', clear_slide: 'Clear text, layer key (toggle)', clear_background: 'Clear background (toggle)', clear_audio: 'Clear audio (toggle)',
-  clear_messages: 'Clear messages (toggle)', clear_graphics: 'Clear graphics (toggle)',
-  clear_lower_third: 'Clear lower third (toggle)', clear_overlays: 'Clear overlays (toggle)',
-  restore_clears: 'Restore last clear', freeze: 'Freeze outputs (toggle)',
+export type StateDigest = {
+  service: string | null; item_id: string | null; item: string | null; next_item: string | null; text: string;
+  black: boolean; logo: boolean; frozen: boolean;
+  cleared: { background: boolean; slide: boolean; audio: boolean; messages: boolean; graphics: boolean };
+  media: { paused: boolean; position_ms: number; duration_ms: number | null } | null;
+  music: boolean; stage_message: string; timer_ms: number | null; version: number;
 };
-export const inputActions = Object.keys(actionLabels) as InputAction[];
 
-export function keyTrigger(event: KeyboardEvent): InputTrigger {
-  const key = event.key === ' ' ? 'Space' : event.key.length === 1 ? event.key.toLowerCase() : event.key;
-  return { device: 'key', key, ctrl: event.ctrlKey || event.metaKey, alt: event.altKey, shift: event.shiftKey };
+export const groupLabels: Record<ActionGroup, string> = { go: 'Move through the service', screen: 'Screen', media: 'Media', stage: 'Stage', graphics: 'Graphics', macros: 'Macros' };
+
+export { actionOf, keyTrigger, onSuffix, sameTrigger, triggerLabel } from './triggers';
+import { actionOf, keyTrigger, sameTrigger } from './triggers';
+
+let catalog: Promise<ActionInfo[]> | null = null;
+export function loadActionCatalog(): Promise<ActionInfo[]> {
+  if (!isTauri()) return Promise.resolve([]);
+  catalog ??= invoke<ActionInfo[]>('get_action_catalog').catch(() => { catalog = null; return []; });
+  return catalog;
 }
 
-const keyNames: Record<string, string> = { ArrowRight: '→', ArrowLeft: '←', ArrowUp: '↑', ArrowDown: '↓', Space: 'Space', PageDown: 'Page Down', PageUp: 'Page Up', Escape: 'Esc' };
-export function triggerLabel(trigger: InputTrigger): string {
-  if (trigger.device === 'key') {
-    const key = keyNames[trigger.key] || (trigger.key.length === 1 ? trigger.key.toUpperCase() : trigger.key);
-    return [trigger.ctrl && 'Ctrl', trigger.alt && 'Alt', trigger.shift && 'Shift', key].filter(Boolean).join('+');
-  }
-  if (trigger.device === 'midi') return `MIDI ${trigger.message === 'note' ? 'note' : trigger.message === 'control' ? 'CC' : 'program'} ${trigger.number} (channel ${trigger.channel})`;
-  return `Stream Deck key ${trigger.button + 1}`;
+export function useActionCatalog(): ActionInfo[] {
+  const [actions, setActions] = useState<ActionInfo[]>([]);
+  useEffect(() => { let disposed = false; void loadActionCatalog().then(list => { if (!disposed) setActions(list); }); return () => { disposed = true; }; }, []);
+  return actions;
 }
-
-export const sameTrigger = (a: InputTrigger, b: InputTrigger) => JSON.stringify(a) === JSON.stringify(b);
 
 function ignored(event: KeyboardEvent) {
   const target = event.target as HTMLElement | null;
@@ -67,7 +82,7 @@ export function useKeyboardInput(bindings: InputBindings | null, onError: (messa
       const binding = bindings.bindings.find(b => sameTrigger(b.trigger, trigger));
       if (!binding) return;
       event.preventDefault();
-      void invoke('trigger_action', { action: binding.action }).catch(e => onError(String(e)));
+      void invoke('trigger_action', { action: actionOf(binding) }).catch(e => onError(String(e)));
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);

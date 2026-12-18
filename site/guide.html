@@ -154,11 +154,22 @@
         <tbody>
           <tr><td><code>/palto/next</code>, <code>/palto/previous</code></td><td>Next or previous slide</td></tr>
           <tr><td><code>/palto/next_item</code>, <code>/palto/previous_item</code></td><td>Next or previous item</td></tr>
-          <tr><td><code>/palto/live</code>, <code>/palto/black</code>, <code>/palto/clear</code>, <code>/palto/logo</code></td><td>What the projector shows</td></tr>
-          <tr><td><code>/palto/play_pause</code>, <code>/palto/stop</code></td><td>Video and audio</td></tr>
+          <tr><td><code>/palto/live</code>, <code>/palto/black</code>, <code>/palto/clear</code>, <code>/palto/logo</code>, <code>/palto/freeze</code></td><td>What the projector shows (each switches)</td></tr>
+          <tr><td><code>/palto/black/on</code>, <code>/palto/black/off</code> (also logo, freeze, clear_all and the other clear_ actions)</td><td>Set the state instead of switching it</td></tr>
+          <tr><td><code>/palto/play_pause</code>, <code>/palto/play</code>, <code>/palto/pause</code>, <code>/palto/stop</code></td><td>Video and audio</td></tr>
+          <tr><td><code>/palto/timer_start 300</code>, <code>/palto/stage_message "Wrap up"</code></td><td>Stage timer in seconds, stage message</td></tr>
         </tbody>
       </table>
-      <p>A message with the value 0 is treated as a button release and ignored, so a button that sends on press and release still acts once.</p>
+      <p>A message with the value 0 is treated as a button release and ignored, so a button that sends on press and release still acts once. <b>Settings → Controls</b> lists every action; any of them can also be bound to a key, a MIDI note or a Stream Deck key there.</p>
+
+      <h2 id="automation">Scripts, command line and AI assistants</h2>
+      <p>Programs on the PALTO computer can talk to PALTO without a password. For another computer, make a token in <b>Settings → Remote → Scripts, Companion and AI assistants</b> and choose what it may do: <b>operator</b> (everything), <b>presenter</b> (move through the service) or <b>viewer</b> (look only). Phones pair with the same three roles.</p>
+      <ul>
+        <li><b>Command line:</b> <code>PALTO.exe state</code>, <code>PALTO.exe black on</code>, <code>PALTO.exe timer_start 300</code>. <code>PALTO.exe actions</code> lists every action.</li>
+        <li><b>Web API:</b> <code>GET /api/v1/state</code>, <code>POST /api/v1/actions</code> with <code>{"action":"black","on":true}</code>. A Stream Deck "Website" button can use <code>/api/v1/do/black?on=true&amp;token=…</code>.</li>
+        <li><b>AI assistants (MCP):</b> add <code>PALTO.exe mcp</code> as an MCP server. It can only look at what is on screen until you add <code>--allow navigate</code> or <code>--allow operate</code>.</li>
+        <li><b>Macros and the action log:</b> in <b>Settings → Controls</b>. Press Ctrl+K and type a command, or <code>&gt;</code> for the full list.</li>
+      </ul>
 
       <h2 id="updates">Updates</h2>
       <p><b>Settings → System</b> shows the version and checks for updates. An update installs only when you choose <b>Install and restart</b>, and never while the outputs are showing. If a new version causes trouble, the same page can reinstall an earlier one.</p>

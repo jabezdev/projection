@@ -1,30 +1,27 @@
 use std::path::Path;
 use std::sync::{Arc, RwLock};
 
-use core_engine::EngineSnapshot;
 use network_server::osc::OscSink;
 use network_server::pairing::{self, Pairing};
-use network_server::{mdns, CommandSink, RemoteServer};
+use network_server::{mdns, RemoteServer};
 use tauri::Manager;
 use tokio::sync::watch;
 
 use super::Channels;
 use crate::settings::AppConfig;
-use crate::{input, remote};
+use crate::actions::Dispatcher;
+use crate::remote;
+use protocol::{Origin, Role};
 
-pub(super) fn start(app: &tauri::App, channels: &Channels, config: &RwLock<AppConfig>, dir: &Path) {
+pub(super) fn start(app: &tauri::App, channels: &Channels, config: &RwLock<AppConfig>, dir: &Path, actions: Dispatcher) {
     let saved = config.read().expect("config lock poisoned").clone();
     let pairing = Arc::new(Pairing::load(dir.join(pairing::FILENAME)));
     let (listen, listen_rx) = watch::channel(remote::listen(&saved));
     let (osc, osc_rx) = watch::channel(remote::osc_listen(&saved));
 
-    let engine = channels.engine.clone();
-    let sink: CommandSink = Arc::new(move |command| engine.command(command));
-    let snapshot = channels.snapshot.clone();
-    let snapshot_provider: Arc<dyn Fn() -> EngineSnapshot + Send + Sync> = Arc::new(move || snapshot.read().expect("snapshot lock poisoned").clone());
     let identity = remote::identity();
     let hub = Arc::new(feeds::FeedHub::new());
-    let server = RemoteServer::new(listen_rx, sink, channels.events.clone(), snapshot_provider, pairing.clone(), identity.clone(), channels.shutdown_rx.clone()).with_pages(hub.pages());
+    let server = RemoteServer::new(listen_rx, Arc::new(actions.clone()), channels.events.clone(), pairing.clone(), identity.clone(), channels.shutdown_rx.clone()).with_pages(hub.pages());
     app.manage(crate::output::feeds::Feeds(hub));
 
     let state = remote::RemoteState {
@@ -45,14 +42,12 @@ pub(super) fn start(app: &tauri::App, channels: &Channels, config: &RwLock<AppCo
         }
     });
 
-    let handle = app.handle().clone();
-    let osc_sink: OscSink = Arc::new(move |address, args| match remote::osc_action(address, args) {
-        Some(action) => {
-            if let Err(e) = input::perform(&handle, action) {
-                log::warn!("OSC {address}: {e}");
-            }
+    let osc_sink: OscSink = Arc::new(move |from, address, args| match remote::osc_action(address, args) {
+        Ok(Some(action)) => {
+            let _ = actions.act(action, &Origin::device(format!("OSC {from}"), Role::Operator));
         }
-        None => log::debug!("Unhandled OSC {address}"),
+        Ok(None) => {}
+        Err(e) => log::debug!("OSC {address}: {e}"),
     });
     tauri::async_runtime::spawn(network_server::osc::run(osc_rx, osc_sink, osc_status, channels.shutdown_rx.clone()));
 }

@@ -212,6 +212,13 @@ export default defineSchema({
     change: v.any(),
   }).index("by_record", ["recordUid", "atMs"]),
 
+  remoteCommands: defineTable({
+    action: v.any(),
+    by: v.string(),
+    role: v.union(v.literal("operator"), v.literal("presenter")),
+    at: v.number(),
+  }).index("by_at", ["at"]),
+
   pairingCodes: defineTable({
     code: v.string(),
     userId: v.id("users"),

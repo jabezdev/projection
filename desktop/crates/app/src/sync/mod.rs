@@ -5,6 +5,7 @@ mod cycle;
 mod live;
 mod media;
 mod outbox;
+mod remote;
 
 #[cfg(test)]
 mod e2e_tests;
@@ -114,6 +115,11 @@ async fn run(app: tauri::AppHandle, shared: Arc<Shared>) {
             live.show(&convex, token, live::now_showing(&snapshot)).await
         }
         .await;
+        if live_result.is_ok() && live.claimed().is_some() && app.state::<crate::settings::ConfigStore>().get().cloud_remote {
+            if let Err(e) = remote::take(&convex, token, &app.state::<crate::actions::Dispatcher>()).await {
+                log::debug!("cloud remote: {e:#}");
+            }
+        }
         let pending = state.db.lock().ok().and_then(|db| db.pending_count().ok()).unwrap_or(0);
         let forced = shared.forced.swap(false, Ordering::Relaxed);
         let due = forced || last_cycle.is_none_or(|at| at.elapsed() >= CYCLE_EVERY) || (pending > 0 && last_cycle.is_none_or(|at| at.elapsed() >= PUSH_AFTER));

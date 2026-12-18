@@ -7,7 +7,7 @@ use crate::pairing::Pairing;
 use crate::Identity;
 
 const MAX_HEAD: usize = 16 * 1024;
-const MAX_BODY: usize = 4 * 1024;
+pub(crate) const MAX_BODY: usize = 4 * 1024;
 pub const READ_TIMEOUT: Duration = Duration::from_secs(10);
 
 const FILES: &[(&str, &str, &[u8])] = &[
@@ -78,7 +78,7 @@ pub async fn peek_request(stream: &TcpStream) -> anyhow::Result<Request> {
     }
 }
 
-async fn respond(stream: &mut TcpStream, status: &str, content_type: &str, body: &[u8]) -> anyhow::Result<()> {
+pub(crate) async fn respond(stream: &mut TcpStream, status: &str, content_type: &str, body: &[u8]) -> anyhow::Result<()> {
     let head = format!(
         "HTTP/1.1 {status}\r\nContent-Type: {content_type}\r\nContent-Length: {}\r\nCache-Control: no-cache\r\nX-Content-Type-Options: nosniff\r\nConnection: close\r\n\r\n",
         body.len()
@@ -89,7 +89,7 @@ async fn respond(stream: &mut TcpStream, status: &str, content_type: &str, body:
     Ok(())
 }
 
-fn json_error(message: &str) -> Vec<u8> {
+pub(crate) fn json_error(message: &str) -> Vec<u8> {
     serde_json::json!({ "error": message }).to_string().into_bytes()
 }
 
@@ -104,10 +104,11 @@ pub async fn forbidden(mut stream: TcpStream) -> anyhow::Result<()> {
     respond(&mut stream, "403 Forbidden", "text/plain", b"Turn on network access in PALTO").await
 }
 
-pub fn check(identity: &Identity, paired: bool) -> Vec<u8> {
+pub fn check(identity: &Identity, role: Option<protocol::Role>) -> Vec<u8> {
     serde_json::json!({
         "app": "palto",
-        "paired": paired,
+        "paired": role.is_some(),
+        "role": role,
         "name": identity.name,
         "version": identity.version,
         "feed_versions": [protocol::FEED_VERSION],
@@ -122,9 +123,9 @@ pub async fn serve(mut stream: TcpStream, request: Request, pairing: &Pairing, i
     match (request.method.as_str(), request.path.as_str()) {
         ("GET", path) => {
             if path == "/api/check" {
-                let known = request.param("token").is_some_and(|token| pairing.authorize(token, now_ms()).is_some());
-                let status = if known { "200 OK" } else { "401 Unauthorized" };
-                return respond(&mut stream, status, "application/json", &check(identity, known)).await;
+                let role = request.param("token").and_then(|token| pairing.authorize(token, now_ms())).map(|device| device.role);
+                let status = if role.is_some() { "200 OK" } else { "401 Unauthorized" };
+                return respond(&mut stream, status, "application/json", &check(identity, role)).await;
             }
             match FILES.iter().find(|(p, ..)| *p == path || (*p == "/" && path == "/index.html")) {
                 Some((_, content_type, body)) => respond(&mut stream, "200 OK", content_type, body).await,

@@ -17,6 +17,8 @@ export default function SyncSettings() {
   const [name, setName] = useState('Projection computer');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [cloudRemote, setCloudRemote] = useState(false);
+  useEffect(() => { void invoke<boolean>('get_cloud_remote').then(setCloudRemote, () => {}); }, []);
   const loadConflicts = useCallback(() => invoke<Conflict[]>('list_sync_conflicts').then(setConflicts, () => {}), []);
   useEffect(() => { void loadConflicts(); }, [loadConflicts, status?.conflicts]);
   const run = async (command: string, args?: Record<string, unknown>) => {
@@ -50,6 +52,8 @@ export default function SyncSettings() {
         <label className="setting-check"><input type="checkbox" checked={status.offline} onChange={e => void run('set_sync_offline', { offline: e.target.checked })}/>Work offline</label>
       </div>
       <small>Media files up to 100 MB are shared. Uploads pause while a video or song plays.</small>
+      <label className="setting-check"><input type="checkbox" checked={cloudRemote} onChange={e => { setCloudRemote(e.target.checked); void invoke('set_cloud_remote', { enabled: e.target.checked }).catch(err => setError(String(err))); }}/>Let the team control this computer from the web library during a service</label>
+      <small>{cloudRemote ? 'On. Operators and admins can press Next, Back, Black and Logo from the Now showing page while a service is live here. Every press is in Settings, Controls, Action log.' : 'Off. Only people in the room, on this network, can control PALTO.'}</small>
     </fieldset>
     <fieldset><legend>Needs attention {conflicts.length ? `(${conflicts.length})` : ''}</legend>
       {!conflicts.length && <small>Nothing. When something is changed here and online at the same time, it shows up here and the service carries on.</small>}

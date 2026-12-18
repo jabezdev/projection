@@ -237,11 +237,20 @@ fn generated() -> String {
         }),
         sample("inputBindings", "InputBindings", {
             let mut map = InputBindings::default();
-            map.bindings.push(InputBinding { trigger: InputTrigger::Midi { message: MidiMessage::Control, channel: 2, number: 64 }, action: protocol::InputAction::Stop });
-            map.bindings.push(InputBinding { trigger: InputTrigger::StreamDeck { button: 3 }, action: protocol::InputAction::Logo });
-            map.bindings.push(InputBinding { trigger: InputTrigger::Key { key: "k".into(), ctrl: true, alt: false, shift: true }, action: protocol::InputAction::Clear });
+            map.bindings.push(InputBinding { trigger: InputTrigger::Midi { message: MidiMessage::Control, channel: 2, number: 64 }, action: protocol::Action::Stop });
+            map.bindings.push(InputBinding { trigger: InputTrigger::StreamDeck { button: 3 }, action: protocol::Action::Logo { on: Some(true) } });
+            map.bindings.push(InputBinding { trigger: InputTrigger::Hid { name: "Pedal".into(), report: "00 04".into() }, action: protocol::Action::GoToItem { item_id: "3".into() } });
+            map.bindings.push(InputBinding { trigger: InputTrigger::Key { key: "k".into(), ctrl: true, alt: false, shift: true }, action: protocol::Action::ClearSlide { on: None } });
             map
         }),
+        sample("macros", "Macro[]", [protocol::Macro {
+            id: "m1".into(),
+            name: "Start of service".into(),
+            on_start: false,
+            steps: vec![protocol::MacroStep::Do { action: protocol::Action::Black { on: Some(true) } }, protocol::MacroStep::Wait { ms: 2000 }, protocol::MacroStep::Do { action: protocol::Action::StageMessage { text: "Welcome".into() } }],
+        }]),
+        sample("actionCatalog", "ActionInfo[]", protocol::action_catalog()),
+        sample("stateDigest", "StateDigest", protocol::StateDigest::of(&protocol::EngineSnapshot::default(), 0)),
         sample("templates", "ServiceTemplate[]", {
             let mut sunday = ServiceTemplate::sunday();
             sunday.parts[1].items.push(service(VideoOptions::default()).items[2].clone());
@@ -266,7 +275,8 @@ fn generated() -> String {
          import type { Conflict, LiveService, MediaFile, Service, ServiceTemplate, SessionItem, Song, SyncStatus } from './models';\n\
          import type { OutputConfig } from '../output/outputState';\n\
          import type { OutputsConfig } from '../output/outputs';\n\
-         import type { InputBindings } from './input';\n\
+         import type { ActionInfo, InputBindings, StateDigest } from './input';\n\
+         import type { Macro } from './macros';\n\
          import type { MotionCommand, Theme } from './motion';\n\
          import type { LayerCommand, ProgramState, TimerAction } from './useEngine';\n\n",
     );

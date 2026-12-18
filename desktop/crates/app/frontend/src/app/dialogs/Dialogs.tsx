@@ -79,7 +79,7 @@ export default function Dialogs({ operator, dialogs, config, onConfig, bindings,
       onImport={async () => { await invoke<MediaFile[]>('import_media_files'); await catalog.refresh(); }}
       onSlides={() => { dialogs.setSlides(insertion); dialogs.setInsertion(null); }} onNewSong={() => { dialogs.setSongEditor({ destination: insertion }); dialogs.setInsertion(null); }}/>}
     {slides && <PresentationEditor images={media} onClose={() => dialogs.setSlides(null)} onSave={async item => { await actions.insert(slides.serviceId, [item], slides.after); dialogs.setSlides(null); }}/>}
-    {dialogs.quickSearch && <QuickSearch songs={catalog.songs} media={media} canAdd={!!live} onClose={() => dialogs.setQuickSearch(false)} onAdd={addResult}/>}
+    {dialogs.quickSearch && <QuickSearch songs={catalog.songs} media={media} canAdd={!!live} bindings={bindings} onClose={() => dialogs.setQuickSearch(false)} onAdd={addResult}/>}
     {dialogs.library && <div hidden={!!songEditor}><LibraryScreen songs={catalog.songs} media={media} confirm={confirm} onClose={() => dialogs.setLibrary(false)} onCatalogChanged={catalog.refresh}
       onNewSong={() => dialogs.setSongEditor({})} onEditSong={id => void run(() => dialogs.editLibrarySong(id))} onAdd={live ? addResult : undefined}/></div>}
     {dialogs.themes && <div hidden={!!dialogs.themeEditor}><ThemesScreen confirm={confirm} onEdit={dialogs.setThemeEditor} onClose={() => dialogs.setThemes(false)}/></div>}

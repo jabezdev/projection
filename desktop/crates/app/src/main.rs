@@ -1,6 +1,8 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod actions;
 mod capture;
+mod cli;
 mod commands;
 mod engine_host;
 mod input;
@@ -69,15 +71,23 @@ pub(crate) struct AppState {
     engine: EngineHandle,
     snapshot: Arc<RwLock<EngineSnapshot>>,
     db: Db,
+    actions: actions::Dispatcher,
 }
 
 impl AppState {
     pub(crate) fn send(&self, cmd: EngineCommand) -> Result<(), String> {
         self.engine.command(cmd)
     }
+
+    pub(crate) fn live(&self, cmd: EngineCommand) -> Result<(), String> {
+        self.actions.command(cmd, &protocol::Origin::local("operator window"))
+    }
 }
 
 fn main() {
+    if let Some(code) = cli::run(std::env::args().skip(1).collect()) {
+        std::process::exit(code);
+    }
     system::logging::init();
     log::info!("Starting PALTO {}", env!("CARGO_PKG_VERSION"));
     output::prepare_platform();

@@ -3,6 +3,7 @@ use std::path::PathBuf;
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
+use protocol::Role;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
@@ -17,6 +18,8 @@ pub struct Device {
     pub id: String,
     pub name: String,
     token_sha256: String,
+    #[serde(default)]
+    pub role: Role,
     pub paired_ms: i64,
     pub last_seen_ms: i64,
 }
@@ -46,7 +49,7 @@ impl std::fmt::Display for PairError {
 }
 
 struct Inner {
-    code: Option<(String, Instant)>,
+    code: Option<(String, Instant, Role)>,
     failures: VecDeque<Instant>,
     devices: Vec<Device>,
     revision: u64,
@@ -84,10 +87,10 @@ impl Pairing {
         std::fs::write(&temporary, bytes).and_then(|()| std::fs::rename(&temporary, path)).map_err(|e| e.to_string())
     }
 
-    pub fn start(&self, now: Instant) -> String {
+    pub fn start(&self, now: Instant, role: Role) -> String {
         let mut inner = self.inner.lock().expect("pairing poisoned");
         let code = format!("{:06}", u32::from_le_bytes(random_bytes()) % 1_000_000);
-        inner.code = Some((code.clone(), now + CODE_LIFETIME));
+        inner.code = Some((code.clone(), now + CODE_LIFETIME, role));
         inner.failures.clear();
         code
     }
@@ -96,10 +99,10 @@ impl Pairing {
         self.inner.lock().expect("pairing poisoned").code = None;
     }
 
-    pub fn code(&self, now: Instant) -> Option<(String, Duration)> {
+    pub fn code(&self, now: Instant) -> Option<(String, Duration, Role)> {
         let mut inner = self.inner.lock().expect("pairing poisoned");
         match &inner.code {
-            Some((code, until)) if *until > now => Some((code.clone(), *until - now)),
+            Some((code, until, role)) if *until > now => Some((code.clone(), *until - now, *role)),
             Some(_) => {
                 inner.code = None;
                 None
@@ -110,8 +113,8 @@ impl Pairing {
 
     pub fn pair(&self, code: &str, name: &str, now: Instant, now_ms: i64) -> Result<String, PairError> {
         let mut inner = self.inner.lock().expect("pairing poisoned");
-        let current = match &inner.code {
-            Some((current, until)) if *until > now => current.clone(),
+        let (current, role) = match &inner.code {
+            Some((current, until, role)) if *until > now => (current.clone(), *role),
             _ => return Err(PairError::NotPairing),
         };
         if code.trim() != current {
@@ -126,19 +129,38 @@ impl Pairing {
             }
             return Err(PairError::WrongCode);
         }
+        let token = self.add_device(&mut inner, name, "Remote device", role, now_ms).map_err(PairError::Storage)?;
+        Ok(token)
+    }
+
+    fn add_device(&self, inner: &mut Inner, name: &str, fallback: &str, role: Role, now_ms: i64) -> Result<String, String> {
         let token = hex::encode(random_bytes::<32>());
         let name: String = name.trim().chars().take(60).collect();
         let device = Device {
             id: hex::encode(random_bytes::<8>()),
-            name: if name.is_empty() { "Remote device".into() } else { name },
+            name: if name.is_empty() { fallback.into() } else { name },
             token_sha256: hash(&token),
+            role,
             paired_ms: now_ms,
             last_seen_ms: now_ms,
         };
-        log::info!("Paired remote device \"{}\"", device.name);
+        log::info!("Added {} \"{}\"", role.label(), device.name);
         inner.devices.push(device);
-        self.save(&inner).map_err(PairError::Storage)?;
+        self.save(inner)?;
         Ok(token)
+    }
+
+    pub fn create_token(&self, name: &str, role: Role, now_ms: i64) -> Result<String, String> {
+        let mut inner = self.inner.lock().expect("pairing poisoned");
+        self.add_device(&mut inner, name, "API token", role, now_ms)
+    }
+
+    pub fn set_role(&self, id: &str, role: Role) -> Result<(), String> {
+        let mut inner = self.inner.lock().expect("pairing poisoned");
+        let device = inner.devices.iter_mut().find(|d| d.id == id).ok_or("That device is no longer paired")?;
+        device.role = role;
+        inner.revision += 1;
+        self.save(&inner)
     }
 
     pub fn authorize(&self, token: &str, now_ms: i64) -> Option<Device> {
@@ -185,7 +207,7 @@ mod tests {
         let pairing = Pairing::in_memory();
         let now = Instant::now();
         assert_eq!(pairing.pair("123456", "Phone", now, 0), Err(PairError::NotPairing));
-        let code = pairing.start(now);
+        let code = pairing.start(now, Role::Operator);
         assert_eq!(code.len(), 6);
         let token = pairing.pair(&code, " Leader's phone ", now, 1_000).unwrap();
         let device = pairing.authorize(&token, 2_000).expect("the token is known");
@@ -196,12 +218,28 @@ mod tests {
     }
 
     #[test]
+    fn a_device_keeps_the_role_it_was_paired_with_and_old_files_mean_operator() {
+        let pairing = Pairing::in_memory();
+        let now = Instant::now();
+        let code = pairing.start(now, Role::Presenter);
+        let token = pairing.pair(&code, "Preacher", now, 0).unwrap();
+        let device = pairing.authorize(&token, 1).unwrap();
+        assert_eq!(device.role, Role::Presenter);
+        pairing.set_role(&device.id, Role::Viewer).unwrap();
+        assert_eq!(pairing.authorize(&token, 2).unwrap().role, Role::Viewer);
+        let api = pairing.create_token("Companion", Role::Operator, 3).unwrap();
+        assert_eq!(pairing.authorize(&api, 4).unwrap().name, "Companion");
+        let old: Device = serde_json::from_str(r#"{"id":"a","name":"Phone","token_sha256":"x","paired_ms":1,"last_seen_ms":1}"#).unwrap();
+        assert_eq!(old.role, Role::Operator);
+    }
+
+    #[test]
     fn codes_expire_and_wrong_codes_lock_pairing() {
         let pairing = Pairing::in_memory();
         let now = Instant::now();
-        let code = pairing.start(now);
+        let code = pairing.start(now, Role::Operator);
         assert_eq!(pairing.pair(&code, "Late", now + CODE_LIFETIME + Duration::from_secs(1), 0), Err(PairError::NotPairing));
-        let code = pairing.start(now);
+        let code = pairing.start(now, Role::Operator);
         let wrong = if code == "000000" { "111111" } else { "000000" };
         for _ in 0..MAX_FAILURES - 1 {
             assert_eq!(pairing.pair(wrong, "Guess", now, 0), Err(PairError::WrongCode));

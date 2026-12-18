@@ -10,6 +10,7 @@ const PERMISSIONS = {
   editLibrary: ["admin", "librarian", "leader"],
   arrange: ["admin", "leader", "operator"],
   pairDevice: ["admin", "operator"],
+  remote: ["admin", "operator", "leader"],
   manageTeam: ["admin"],
 } as const satisfies Record<string, readonly Role[]>;
 
@@ -17,6 +18,10 @@ export type Permission = keyof typeof PERMISSIONS;
 
 export function can(role: Role, permission: Permission): boolean {
   return (PERMISSIONS[permission] as readonly Role[]).includes(role);
+}
+
+export function remoteRole(role: Role): "operator" | "presenter" {
+  return role === "leader" ? "presenter" : "operator";
 }
 
 export async function currentUser(ctx: QueryCtx): Promise<Doc<"users"> | null> {

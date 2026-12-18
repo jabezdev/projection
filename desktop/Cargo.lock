@@ -179,6 +179,7 @@ dependencies = [
  "feeds",
  "futures-util",
  "gtk",
+ "hidapi",
  "image",
  "log",
  "media_engine",

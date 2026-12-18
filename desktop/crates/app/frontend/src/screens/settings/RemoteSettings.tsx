@@ -1,11 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
 import { invoke } from '../../api/tauri';
+import type { Role } from '../../api/input';
+import ApiTokens from './ApiTokens';
+import { RoleSelect } from './RoleSelect';
+import { roleHelp } from './roleHelp';
 
 type RemoteStatus = {
   lan_enabled: boolean; port: number; listening: boolean; error: string | null; remote_clients: number;
   name_url: string; address_urls: string[]; qr_svg: string | null;
-  pairing_code: string | null; pairing_seconds_left: number;
-  devices: { id: string; name: string; paired_ms: number; last_seen_ms: number }[];
+  pairing_code: string | null; pairing_role: Role | null; pairing_seconds_left: number;
+  devices: { id: string; name: string; role: Role; paired_ms: number; last_seen_ms: number }[];
   osc: { enabled: boolean; port: number; allowed: string[]; listening: boolean; error: string | null; last: [string, string, number, boolean] | null };
   feed: { enabled: boolean; name: string; clients: string[] };
 };
@@ -21,6 +25,7 @@ export default function RemoteSettings() {
   const [oscPort, setOscPort] = useState('');
   const [allowed, setAllowed] = useState('');
   const [error, setError] = useState('');
+  const [role, setRole] = useState<Role>('operator');
   const load = useCallback(() => invoke<RemoteStatus>('get_remote_status').then(s => { setStatus(s); setLoadedAt(Date.now()); return s; }), []);
   useEffect(() => {
     void load().then(s => { setPort(String(s.port)); setOscPort(String(s.osc.port)); setAllowed(s.osc.allowed.join('\n')); }).catch(e => setError(String(e)));
@@ -54,10 +59,11 @@ export default function RemoteSettings() {
     </fieldset>}
     {status.lan_enabled && <fieldset><legend>Pairing</legend>
       {status.pairing_code
-        ? <><div className="pairing-code" aria-label="Pairing code">{status.pairing_code}</div><small>Enter this code on the device. It works for {Math.ceil(status.pairing_seconds_left / 60)} more minute{status.pairing_seconds_left > 60 ? 's' : ''}.</small><button onClick={() => run('stop_pairing')}>Stop pairing</button></>
-        : <><button onClick={() => run('start_pairing')}>Pair a device</button><small>Shows a code for 5 minutes. Each device pairs once and is remembered.</small></>}
-      {status.devices.length > 0 && <ul className="remote-devices">{status.devices.map(d => <li key={d.id}><span>{d.name}<small>Last used {ago(Math.max(0, loadedAt - d.last_seen_ms))}</small></span><button onClick={() => run('remove_remote_device', { id: d.id })}>Remove</button></li>)}</ul>}
+        ? <><div className="pairing-code" aria-label="Pairing code">{status.pairing_code}</div><small>Enter this code on the device. It works for {Math.ceil(status.pairing_seconds_left / 60)} more minute{status.pairing_seconds_left > 60 ? 's' : ''}. The device will be a {status.pairing_role ?? 'operator'}.</small><button onClick={() => run('stop_pairing')}>Stop pairing</button></>
+        : <><label>The new device can<RoleSelect value={role} onChange={setRole} label="Role of the new device"/></label><small>{roleHelp[role]}</small><button onClick={() => run('start_pairing', { role })}>Pair a device</button><small>Shows a code for 5 minutes. Each device pairs once and is remembered.</small></>}
+      {status.devices.length > 0 && <ul className="remote-devices">{status.devices.map(d => <li key={d.id}><span>{d.name}<small>Last used {ago(Math.max(0, loadedAt - d.last_seen_ms))}</small></span><RoleSelect value={d.role} onChange={next => run('set_device_role', { id: d.id, role: next })} label={`Role of ${d.name}`}/><button onClick={() => run('remove_remote_device', { id: d.id })}>Remove</button></li>)}</ul>}
     </fieldset>}
+    <ApiTokens port={status.port} lan={status.lan_enabled} onChange={load} onError={setError}/>
     <fieldset><legend>OBS (livestream computer)</legend>
       <label className="setting-check"><input type="checkbox" checked={status.feed.enabled} onChange={e => void save({ feed_enabled: e.target.checked })}/>Share lyrics with OBS on this network</label>
       <small>Install the PALTO plugin in OBS, then add a PALTO Lyrics, Song Info or Section source. OBS finds this computer as “{status.feed.name}”. It only reads what is on screen and cannot control PALTO.</small>
@@ -68,7 +74,7 @@ export default function RemoteSettings() {
       <fieldset className="setting-group" disabled={!status.osc.enabled}>
         <label>UDP port<input aria-label="OSC port" inputMode="numeric" value={oscPort} onChange={e => setOscPort(e.target.value)} onBlur={() => { if (Number(oscPort) !== status.osc.port) void save({ osc_port: Number(oscPort) }); }}/></label>
         <label>Other computers allowed to send (IP addresses, one per line)<textarea aria-label="OSC allowed computers" rows={3} value={allowed} onChange={e => setAllowed(e.target.value)} onBlur={() => void save({ osc_allowed: allowed.split(/\s+/).filter(Boolean) })}/></label>
-        <small>Send <code>/palto/next</code>, <code>/palto/previous</code>, <code>/palto/next_item</code>, <code>/palto/previous_item</code>, <code>/palto/live</code>, <code>/palto/black</code>, <code>/palto/clear</code>, <code>/palto/logo</code>, <code>/palto/play_pause</code> or <code>/palto/stop</code>. A value of 0 (a button release) is ignored. This computer can always send; other computers need LAN access on and their address listed.</small>
+        <small>Send <code>/palto/</code> and the name of any action: <code>/palto/next</code>, <code>/palto/black</code>, <code>/palto/timer_start 300</code>. Add <code>/on</code> or <code>/off</code> to set a state instead of switching it: <code>/palto/black/on</code>. A value of 0 (a button release) is ignored. The names are the ones the <code>palto actions</code> command lists. This computer can always send; other computers need LAN access on and their address listed.</small>
         <small>{status.osc.error ?? (status.osc.enabled ? (last ? `Last message: ${last[1]} from ${last[0]}, ${ago(last[2])}${last[3] ? ' (ignored: not on the allowed list)' : ''}.` : 'No messages yet.') : '')}</small>
       </fieldset>
     </fieldset>
