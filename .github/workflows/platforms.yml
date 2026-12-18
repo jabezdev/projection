@@ -1,0 +1,73 @@
+name: Platform builds
+
+on:
+  workflow_dispatch:
+
+jobs:
+  macos:
+    name: macOS app
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - name: Build the app
+        run: desktop/tools/build-macos.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: palto-macos
+          path: desktop/target/*/release/bundle/dmg/*.dmg
+
+  linux-arm64:
+    name: Linux ARM64 packages
+    runs-on: ubuntu-24.04-arm
+    container: debian:testing
+    steps:
+      - name: System packages
+        run: |
+          apt-get update
+          apt-get install -y build-essential curl git unzip pkg-config clang libclang-dev libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev libasound2-dev libpipewire-0.3-dev libavcodec-dev libavformat-dev libavutil-dev libswresample-dev libswscale-dev libvulkan-dev mesa-vulkan-drivers file patchelf
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - name: Rust toolchain
+        run: curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+      - name: Build the packages
+        run: |
+          . "$HOME/.cargo/env"
+          cd desktop/crates/app
+          bun install --frozen-lockfile
+          bun install --frozen-lockfile --cwd frontend
+          bunx tauri build --bundles deb,appimage
+      - uses: actions/upload-artifact@v4
+        with:
+          name: palto-linux-arm64
+          path: |
+            desktop/target/release/bundle/deb/*.deb
+            desktop/target/release/bundle/appimage/*.AppImage
+
+  android:
+    name: Android remote app
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: android-actions/setup-android@v3
+      - name: Rust toolchain
+        run: |
+          rustup default stable
+          rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+      - name: Build the APK
+        run: |
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;28.2.13676358" >/dev/null
+          export NDK_HOME="$ANDROID_HOME/ndk/28.2.13676358"
+          bun install --frozen-lockfile --cwd desktop/crates/app
+          cd desktop/crates/mobile
+          ../app/node_modules/.bin/tauri android build --apk --target aarch64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: palto-remote-android
+          path: desktop/crates/mobile/gen/android/app/build/outputs/apk/**/*.apk
