@@ -66,6 +66,18 @@ impl OutputDef {
             return Err("Safe inset must be between 0 and 30 percent".into());
         }
         self.mask.validate()?;
+        if self.is_permanent() && self.feed.is_some() {
+            return Err(format!("{} needs a window. Add a separate feed instead.", self.name));
+        }
+        if let Some(feed) = &self.feed {
+            feed.validate()?;
+        }
+        if let Some(share) = &self.share {
+            share.validate()?;
+        }
+        if let Some(text_file) = &self.text_file {
+            text_file.validate()?;
+        }
         if let Some(wall) = &self.wall {
             wall.validate()?;
         }

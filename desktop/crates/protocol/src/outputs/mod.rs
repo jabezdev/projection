@@ -1,4 +1,7 @@
+mod feed;
 mod validate;
+
+pub use feed::*;
 
 use serde::{Deserialize, Serialize};
 
@@ -119,6 +122,12 @@ pub struct OutputDef {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub wall: Option<OutputWall>,
     pub hide_cursor: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub feed: Option<FeedDef>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub share: Option<ShareDef>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub text_file: Option<TextFileDef>,
 }
 
 impl Default for OutputDef {
@@ -135,6 +144,9 @@ impl Default for OutputDef {
             mask: OutputMask::default(),
             wall: None,
             hide_cursor: true,
+            feed: None,
+            share: None,
+            text_file: None,
         }
     }
 }
@@ -151,6 +163,20 @@ impl OutputDef {
             },
             _ => base,
         }
+    }
+
+    pub fn new_feed(id: &str, name: &str, kind: OutputKind) -> Self {
+        let base = Self::new(id, name, kind);
+        let (width, height) = match kind {
+            OutputKind::LowerThird => (1920, 360),
+            OutputKind::Stage => (1280, 720),
+            OutputKind::Audience => (1920, 1080),
+        };
+        Self { feed: Some(FeedDef { width, height, ..FeedDef::default() }), ..base }
+    }
+
+    pub fn is_windowless(&self) -> bool {
+        self.feed.is_some()
     }
 
     pub fn is_permanent(&self) -> bool {
@@ -201,6 +227,7 @@ impl OutputsConfig {
                 Some(found) => {
                     let mut kept = self.outputs.remove(found);
                     kept.kind = permanent.kind;
+                    kept.feed = None;
                     self.outputs.insert(index, kept);
                 }
                 None => self.outputs.insert(index, permanent),
@@ -233,6 +260,22 @@ impl OutputsConfig {
         Ok(self.outputs.last().expect("just pushed"))
     }
 
+    pub fn add_feed(&mut self, kind: OutputKind) -> Result<&OutputDef, String> {
+        if self.outputs.len() >= MAX_OUTPUTS {
+            return Err(format!("PALTO drives at most {MAX_OUTPUTS} outputs. Remove one before adding another."));
+        }
+        let id = self.next_id();
+        let label = match kind {
+            OutputKind::Audience => "Feed",
+            OutputKind::Stage => "Stage feed",
+            OutputKind::LowerThird => "Lower third feed",
+        };
+        let same = self.outputs.iter().filter(|o| o.is_windowless() && o.kind == kind).count();
+        let name = if same == 0 { label.to_string() } else { format!("{label} {}", same + 1) };
+        self.outputs.push(OutputDef::new_feed(&id, &name, kind));
+        Ok(self.outputs.last().expect("just pushed"))
+    }
+
     pub fn remove(&mut self, id: &str) -> Result<(), String> {
         let output = self.get(id).ok_or("That output no longer exists")?;
         if output.is_permanent() {
@@ -247,8 +290,15 @@ impl OutputsConfig {
         if slot.is_permanent() && slot.kind != output.kind {
             return Err(format!("{} keeps its role. Add another output for a different role.", slot.name));
         }
+        if slot.is_windowless() != output.is_windowless() {
+            return Err(format!("{} cannot change between a window and a feed. Add a new output instead.", slot.name));
+        }
         *slot = output;
         Ok(())
+    }
+
+    pub fn feeds(&self) -> impl Iterator<Item = &OutputDef> {
+        self.outputs.iter().filter(|o| o.is_windowless())
     }
 
     pub fn word_outputs(&self) -> impl Iterator<Item = &OutputDef> {

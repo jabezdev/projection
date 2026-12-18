@@ -89,3 +89,73 @@ fn outputs_config_round_trips_json() {
     let decoded: OutputsConfig = serde_json::from_str(&json).unwrap();
     assert_eq!(decoded, config);
 }
+
+#[test]
+fn feeds_are_windowless_outputs_with_a_size_per_role() {
+    let mut config = OutputsConfig::default();
+    let lower = config.add_feed(OutputKind::LowerThird).unwrap().clone();
+    assert_eq!(lower.name, "Lower third feed");
+    assert!(lower.is_windowless());
+    let feed = lower.feed.as_ref().unwrap();
+    assert_eq!((feed.width, feed.height, feed.fps), (1920, 360, 30));
+    assert!(feed.is_transparent() && feed.straight_alpha);
+    assert_eq!(lower.look.as_deref(), Some("lower-third"));
+    let second = config.add_feed(OutputKind::LowerThird).unwrap().clone();
+    assert_eq!(second.name, "Lower third feed 2");
+    assert_eq!(config.feeds().count(), 2);
+    config.validate().unwrap();
+}
+
+#[test]
+fn a_window_output_never_turns_into_a_feed_or_back() {
+    let mut config = OutputsConfig::default();
+    let screen = config.add(OutputKind::Audience).unwrap().clone();
+    let as_feed = OutputDef { feed: Some(FeedDef::default()), ..screen.clone() };
+    assert!(config.replace(as_feed).is_err());
+    let feed = config.add_feed(OutputKind::Audience).unwrap().clone();
+    assert!(config.replace(OutputDef { feed: None, ..feed }).is_err());
+    assert!(config.replace(OutputDef { name: "Hall".into(), ..screen }).is_ok());
+}
+
+#[test]
+fn the_built_in_outputs_keep_their_windows() {
+    let mut config = OutputsConfig::default();
+    config.outputs[0].feed = Some(FeedDef::default());
+    assert!(config.validate().is_err());
+    assert!(config.repaired().outputs[0].feed.is_none());
+}
+
+#[test]
+fn feed_settings_are_checked() {
+    let ok = FeedDef::default();
+    ok.validate().unwrap();
+    assert!(FeedDef { width: 1921, ..ok.clone() }.validate().is_err());
+    assert!(FeedDef { width: 32, ..ok.clone() }.validate().is_err());
+    assert!(FeedDef { height: 4320, ..ok.clone() }.validate().is_err());
+    assert!(FeedDef { fps: 120, ..ok.clone() }.validate().is_err());
+    assert!(FeedDef { color: "green".into(), ..ok.clone() }.validate().is_err());
+    assert!(FeedDef { ndi: Some(NdiDef { name: "a\nb".into(), key_source: false }), ..ok.clone() }.validate().is_err());
+    assert_eq!(FeedDef { backdrop: Backdrop::Chroma, color: "#0000ff".into(), ..ok.clone() }.backdrop_rgba(), [0, 0, 255, 255]);
+    assert_eq!(ok.backdrop_rgba(), [0, 0, 0, 0]);
+    assert_eq!(parse_hex_color("#a0B1c2"), Some([0xa0, 0xb1, 0xc2]));
+    assert_eq!(parse_hex_color("a0b1c2"), None);
+    assert_eq!(parse_hex_color("#é0b1c"), None);
+}
+
+#[test]
+fn sharing_and_text_files_need_their_details() {
+    assert!(ShareDef { key: String::new() }.validate().is_err());
+    assert!(ShareDef { key: "abcdefghijklmnop".into() }.validate().is_ok());
+    assert!(ShareDef { key: "abcdefghijklmno!".into() }.validate().is_err());
+    assert!(TextFileDef::default().validate().is_err());
+    assert!(TextFileDef { path: "/tmp/now.txt".into(), format: TextFormat::Subtitles }.validate().is_ok());
+}
+
+#[test]
+fn old_files_without_the_new_fields_still_load_and_stay_unchanged() {
+    let json = serde_json::json!({ "id": "output-3", "name": "Hall", "kind": "audience" });
+    let def: OutputDef = serde_json::from_value(json).unwrap();
+    assert!(def.feed.is_none() && def.share.is_none() && def.text_file.is_none());
+    let written = serde_json::to_value(&def).unwrap();
+    assert!(written.get("feed").is_none() && written.get("share").is_none() && written.get("textFile").is_none());
+}
