@@ -40,7 +40,7 @@ Built: one data model shared with Convex (song versions, service-only variations
 - [ ] **17. Media.** Media library, watched folders, transcoding, video in/out and speed, background blur and dim, alpha video, image slideshows, generated backgrounds, stock media, trimming.
 - [ ] **18. Audio.** Walk-in playlists with crossfade, separate devices and channels, recording.
 - [ ] **19. Presentations** (Canva after 3). PowerPoint as images or native, driving PowerPoint, Word documents. **Open:** an installed office suite or a PDF export.
-- [ ] **20. Styling and motion.** Text effects, text bands, font upload, more transitions, kinetic text, reduce motion.
+- [x] **20. Styling and motion.** Built on branch `group-20-styling`: text bands, gradient fill, font upload, wipe, fade through black, zoom and drift transitions, text animations, reduce motion. See `BRANCH.md` there.
 - [ ] **21. Bible extras.** Full-text search, recent and favourites, verse stepping, red letter and verse-number styles, versification, download catalogue, online and paid Bibles.
 
 ## Polish, integrations, platforms

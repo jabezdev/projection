@@ -45,7 +45,7 @@ pub fn list(data_dir: &Path) -> Vec<UploadedFont> {
             Some(UploadedFont { file: e.file_name().to_string_lossy().into_owned(), families })
         })
         .collect();
-    fonts.sort_by(|a, b| a.file.to_lowercase().cmp(&b.file.to_lowercase()));
+    fonts.sort_by_key(|f| f.file.to_lowercase());
     fonts
 }
 
