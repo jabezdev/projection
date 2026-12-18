@@ -41,6 +41,7 @@ pub enum EngineCommand {
     },
     SetAutoplay { enabled: bool },
     SetStageMessage { text: String },
+    SetDrawing { drawing: Drawing },
     StageTimer { action: TimerAction },
     SetDisplay {
         display: DisplayMode,

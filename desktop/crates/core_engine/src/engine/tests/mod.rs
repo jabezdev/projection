@@ -8,6 +8,7 @@ use std::cell::RefCell;
 
 mod coalescing;
 mod cues;
+mod drawing;
 mod media;
 mod layers;
 mod motion;

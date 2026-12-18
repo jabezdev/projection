@@ -38,6 +38,7 @@ impl Engine {
                 program.active_parallel.clear();
                 program.active_caption.clear();
             }
+            EngineCommand::SetDrawing { drawing } => program.drawing = drawing.bounded(),
             EngineCommand::SetStageMessage { text } => program.stage.message = text.trim().to_string(),
             EngineCommand::StageTimer { action } => program.stage.timer = stage_timer(program.stage.timer, action, ports.now_ms),
             EngineCommand::SetBackground { path } => {
