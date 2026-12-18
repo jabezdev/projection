@@ -104,3 +104,35 @@ fn sdf_gutter_reads_as_far_outside() {
     assert_eq!(inner, field);
     assert!([0, 1, 2, 3, 4, 7, 8, 11, 12, 13, 14, 15].iter().all(|&i| padded[i] == u8::MAX));
 }
+
+#[test]
+fn right_to_left_paragraphs_start_on_the_right() {
+    let fonts = fonts();
+    let style = TextStyle::new("sans-serif", 48.0);
+    let hebrew = layout(&fonts, "\u{5e9}\u{5dc}\u{5d5}\u{5dd} \u{5e2}\u{5d5}\u{5dc}\u{5dd}", &style, Some(1000.0));
+    let left = hebrew.glyphs.iter().map(|g| g.x).min().unwrap_or_default() as f32;
+    assert!(left > 1000.0 - hebrew.width - 2.0, "starts at the right edge: left {left}, width {}", hebrew.width);
+    let latin = layout(&fonts, "Shalom aleichem", &style, Some(1000.0));
+    assert!(latin.glyphs.iter().map(|g| g.x).min().unwrap_or(1) <= 1, "Latin text still starts at the left");
+}
+
+#[test]
+fn right_to_left_words_run_right_to_left_and_keep_character_order() {
+    let fonts = fonts();
+    let style = TextStyle::new("sans-serif", 48.0);
+    let laid = layout(&fonts, "\u{5d0}\u{5d1}\u{5d2}", &style, None);
+    assert_eq!(laid.glyphs.len(), 3);
+    let by_char: Vec<i32> = (0..3).map(|i| laid.glyphs.iter().find(|g| g.char_index == i).map(|g| g.x).unwrap_or_default()).collect();
+    assert!(by_char[0] > by_char[1] && by_char[1] > by_char[2], "first letter sits rightmost: {by_char:?}");
+}
+
+#[test]
+fn centred_and_right_aligned_text_ignore_direction() {
+    let fonts = fonts();
+    let hebrew = "\u{5e9}\u{5dc}\u{5d5}\u{5dd}";
+    let centred = layout(&fonts, hebrew, &TextStyle { align: TextAlign::Center, ..TextStyle::new("sans-serif", 48.0) }, Some(1000.0));
+    let left = centred.glyphs.iter().map(|g| g.x).min().unwrap_or_default() as f32;
+    assert!((left - (1000.0 - centred.width) / 2.0).abs() < 3.0, "centred: {left} {}", centred.width);
+    let right = layout(&fonts, "Amen", &TextStyle { align: TextAlign::Right, ..TextStyle::new("sans-serif", 48.0) }, Some(1000.0));
+    assert!(right.glyphs.iter().map(|g| g.x).min().unwrap_or_default() as f32 > 1000.0 - right.width - 3.0);
+}

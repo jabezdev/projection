@@ -62,6 +62,15 @@ pub fn layout(fonts: &Fonts, text: &str, style: &TextStyle, width: Option<f32>) 
     })
 }
 
+pub(super) fn paragraph_align(align: TextAlign, rtl: bool) -> Align {
+    match align {
+        TextAlign::Left if rtl => Align::Right,
+        TextAlign::Left => Align::Left,
+        TextAlign::Center => Align::Center,
+        TextAlign::Right => Align::Right,
+    }
+}
+
 pub(super) fn resolve_face(system: &FontSystem, family: &FamilyChoice, weight: u16, italic: bool) -> (String, Weight, Style) {
     let db = system.db();
     let name = db.family_name(&family.family()).to_string();
@@ -112,11 +121,6 @@ pub(super) fn layout_with(fonts: &Fonts, system: &mut FontSystem, family: &Famil
     let (name, weight, font_style) = resolve_face(system, family, style.weight.clamp(1, 1000), style.italic);
     let attrs = Attrs::new().family(Family::Name(&name)).weight(weight).style(font_style);
     let icon_attrs = attrs.clone().family(Family::Name(ICON_FAMILY)).weight(Weight::NORMAL).style(Style::Normal);
-    let align = match style.align {
-        TextAlign::Left => Align::Left,
-        TextAlign::Center => Align::Center,
-        TextAlign::Right => Align::Right,
-    };
     let size = style.size.max(1.0);
     let spacing_em = style.letter_spacing / size;
     let mut out = TextLayout::default();
@@ -136,7 +140,7 @@ pub(super) fn layout_with(fonts: &Fonts, system: &mut FontSystem, family: &Famil
                 glyph.x_advance += spacing_em;
             }
         }
-        let lines = shaped.layout(size, width, Wrap::WordOrGlyph, Some(align), None, Hinting::Disabled);
+        let lines = shaped.layout(size, width, Wrap::WordOrGlyph, Some(paragraph_align(style.align, shaped.rtl)), None, Hinting::Disabled);
         if lines.is_empty() {
             top += if style.line_height > 0.0 { style.line_height } else { size * 1.2 };
             out.lines += 1;
