@@ -7,6 +7,7 @@ import { useSafe } from "../../lib/errors";
 import { formatWhen, fromLocalInput, toLocalInput, useMe } from "../../lib/me";
 import type { Service } from "./types";
 import { Arrange } from "./Arrange";
+import { TeamPanel } from "./TeamPanel";
 
 export function ServicePage() {
   const serviceId = useParams().serviceId ?? "";
@@ -24,7 +25,7 @@ export function ServicePage() {
 
       {me.can.arrange && (
         <div className="inline-flex rounded-lg border border-line p-0.5 text-sm">
-          {(["arrange", "lyrics"] as const).map((v) => (
+          {(["arrange", "lyrics", "team"] as const).map((v) => (
             <button
               key={v}
               className={`rounded-md px-3 py-1 capitalize ${view === v ? "bg-hover" : "text-muted"}`}
@@ -36,7 +37,8 @@ export function ServicePage() {
         </div>
       )}
 
-      {view === "arrange" ? <Arrange service={service} /> : <Lyrics service={service} />}
+      {view === "arrange" ? <Arrange service={service} /> : view === "team" ? <TeamPanel service={service} /> : <Lyrics service={service} />}
+      {!me.can.arrange && <TeamPanel service={service} />}
     </div>
   );
 }

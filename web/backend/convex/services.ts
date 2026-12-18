@@ -85,6 +85,7 @@ export const remove = mutation({
     const service = await requireService(ctx, serviceId);
     assertNotLive(service);
     for (const item of await itemsOf(ctx, serviceId)) await ctx.db.delete(item._id);
+    for (const slot of await ctx.db.query("roster").withIndex("by_service", (q) => q.eq("serviceUid", serviceId)).collect()) await ctx.db.delete(slot._id);
     await ctx.db.delete(service._id);
     await tombstone(ctx, "service", serviceId);
   },

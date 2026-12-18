@@ -95,6 +95,8 @@ export const templateFields = {
   parts: v.array(templatePart),
 };
 
+export const rosterStatus = v.union(v.literal("pending"), v.literal("accepted"), v.literal("declined"));
+
 export const recordKind = v.union(v.literal("song"), v.literal("service"), v.literal("template"), v.literal("media"));
 
 export default defineSchema({
@@ -185,6 +187,17 @@ export default defineSchema({
   templates: defineTable({ uid: v.string(), ...templateFields, seq: v.number() })
     .index("by_uid", ["uid"])
     .index("by_seq", ["seq"]),
+
+  roster: defineTable({
+    serviceUid: v.string(),
+    role: v.string(),
+    name: v.string(),
+    userId: v.optional(v.id("users")),
+    status: rosterStatus,
+    position: v.number(),
+  })
+    .index("by_service", ["serviceUid", "position"])
+    .index("by_user", ["userId"]),
 
   tombstones: defineTable({ kind: recordKind, uid: v.string(), seq: v.number() })
     .index("by_seq", ["seq"])

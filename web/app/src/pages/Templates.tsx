@@ -1,5 +1,5 @@
 import { api } from "@magi/backend/api";
-import { newId, type ServiceTemplate, type TemplatePart } from "@magi/shared";
+import { newId, REPEATS, repeatKey, withRepeat, type ServiceTemplate, type TemplatePart } from "@magi/shared";
 import { useMutation, useQuery } from "convex/react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
@@ -65,11 +65,14 @@ function TemplateCard({ template, open, onToggle, editable }: { template: Servic
           <fieldset disabled={!editable} className="flex flex-wrap gap-2">
             <input aria-label="Template name" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} onBlur={() => commit(draft)} />
             <input aria-label="Service title" placeholder="Service title" value={draft.title ?? ""} onChange={(e) => setDraft({ ...draft, title: e.target.value || undefined })} onBlur={() => commit(draft)} />
-            <select aria-label="Usual day" value={draft.weekday ?? ""} onChange={(e) => commit({ ...draft, weekday: e.target.value === "" ? undefined : Number(e.target.value) })}>
+            <select aria-label="Usual day" value={draft.weekday ?? ""} onChange={(e) => commit(withRepeat({ ...draft, weekday: e.target.value === "" ? undefined : Number(e.target.value) }, draft.repeat))}>
               <option value="">Any day</option>
               {DAYS.map((d, i) => <option key={d} value={i}>{d}</option>)}
             </select>
             <input aria-label="Usual time" type="time" value={time(draft.startMinutes)} onChange={(e) => commit({ ...draft, startMinutes: minutesOf(e.target.value) })} />
+            <select aria-label="Repeats" disabled={draft.weekday === undefined} value={repeatKey(draft.repeat)} onChange={(e) => commit(withRepeat(draft, REPEATS.find((r) => r.key === e.target.value)?.repeat))}>
+              {REPEATS.map((r) => <option key={r.key} value={r.key}>{r.label}</option>)}
+            </select>
           </fieldset>
           <ol className="divide-y divide-line rounded-lg border border-line">
             {draft.parts.map((part, i) => (

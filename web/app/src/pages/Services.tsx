@@ -4,7 +4,11 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { useSafe } from "../lib/errors";
 import { formatWhen, fromLocalInput, nextSundayMorning, startOfToday, toLocalInput, useMe } from "../lib/me";
-import { defaultParts, nextOccurrence } from "@magi/shared";
+import { defaultParts, icsCalendar, nextOccurrence } from "@magi/shared";
+import { Download } from "lucide-react";
+import { Segmented } from "../components/Segmented";
+import { ServiceCalendar } from "./ServiceCalendar";
+import { Serving } from "./Serving";
 
 export function Services() {
   const me = useMe();
@@ -15,18 +19,39 @@ export function Services() {
   const isPast = (s: { scheduledAtMs: number; endedAtMs?: number }) => s.endedAtMs !== undefined || s.scheduledAtMs < today;
   const upcoming = (services ?? []).filter((s) => !isPast(s)).reverse();
   const past = (services ?? []).filter(isPast);
+  const [view, setView] = useState<"list" | "calendar">("list");
+  const download = () => {
+    const events = (services ?? []).map((s) => ({ uid: s.id, startMs: s.scheduledAtMs, title: s.title }));
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([icsCalendar(events, Date.now())], { type: "text/calendar" }));
+    link.download = "palto-services.ics";
+    link.click();
+    URL.revokeObjectURL(link.href);
+  };
 
   return (
     <div className="space-y-6">
       {me.can.arrange && <NewService />}
       {!me.can.arrange && <Link to="/templates" className="text-sm text-muted hover:text-fg">Templates</Link>}
 
+      <Serving />
+
       {services === undefined ? (
         <p className="text-muted">Loading…</p>
       ) : (
         <>
-          <ServiceList title="Upcoming" services={upcoming} empty="Nothing planned yet." />
-          {past.length > 0 && <ServiceList title="Past" services={past} />}
+          <div className="flex items-center gap-2">
+            <Segmented value={view} onChange={setView} options={[{ value: "list", label: "List" }, { value: "calendar", label: "Calendar" }]} />
+            <button className="btn ml-auto flex items-center gap-1.5" title="Every service as an .ics file for Google Calendar, Outlook or Apple Calendar" onClick={download}><Download size={14} />Calendar file</button>
+          </div>
+          {view === "calendar" ? (
+            <ServiceCalendar services={services} />
+          ) : (
+            <>
+              <ServiceList title="Upcoming" services={upcoming} empty="Nothing planned yet." />
+              {past.length > 0 && <ServiceList title="Past" services={past} />}
+            </>
+          )}
         </>
       )}
     </div>
