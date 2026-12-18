@@ -12,14 +12,17 @@ import { musicChoices, musicKey } from './musicSources';
 import { useFadeOut } from './useFadeOut';
 import { useFadeSettings } from './useFadeSettings';
 import { useMasterVolume } from './useMasterVolume';
+import { useAudioLevels } from './useAudioLevels';
 
-type Props = { items?: SessionItem[]; media: MediaFile[]; cleared?: Cleared; onLayer: (command: LayerCommand) => void; onError: (message: string) => void };
+type Props = { items?: SessionItem[]; media: MediaFile[]; cleared?: Cleared; onLayer: (command: LayerCommand) => void; onOpenSettings?: () => void; onError: (message: string) => void };
 type View = 'mixer' | 'pick' | 'fade';
 
-export default function AudioPanel({ items, media, cleared, onLayer, onError }: Props) {
+export default function AudioPanel({ items, media, cleared, onLayer, onOpenSettings, onError }: Props) {
   const music = useContext(MusicContext);
   const playback = usePlayback();
   const video = playback?.kind === 'video' ? playback : null;
+  const active = Boolean((video && !video.paused && !video.suspended) || (music && !music.paused && !music.suspended));
+  const levels = useAudioLevels(active);
   const [master, setMaster] = useMasterVolume(onError);
   const [fade, setFade] = useFadeSettings();
   const { fading, fadeOut } = useFadeOut(onError);
@@ -41,7 +44,11 @@ export default function AudioPanel({ items, media, cleared, onLayer, onError }: 
   const audioOn = !cleared?.audio;
   const toggle = (next: View) => setView(view === next ? 'mixer' : next);
   return <section className="output-panel audio-panel" aria-label="Audio">
-    <header className="output-bar"><h2>Audio</h2><span className="output-bar-fill"/></header>
+    <header className="output-bar">
+      <h2>Audio</h2>
+      <span className="output-bar-fill"/>
+      {onOpenSettings && <button className="audio-bar-btn" aria-label="Audio settings" title="Audio devices, channels and recording" onClick={onOpenSettings}><Icon name="settings"/></button>}
+    </header>
     <div className="audio-console">
       <button className="audio-source" aria-expanded={view === 'pick'} title="Choose the music to play" onClick={() => toggle('pick')}>
         <span>{label}</span><Icon name="chevron"/>
@@ -62,13 +69,13 @@ export default function AudioPanel({ items, media, cleared, onLayer, onError }: 
           onClick={() => onLayer({ type: 'clear_layer', payload: { layer: 'audio' } })}>{audioOn ? 'Audio on' : 'Audio off'}</button>
       </div>
       <div className="audio-faders">
-        <Fader label="Video" value={video?.volume ?? 0} muted={video?.muted} disabled={!video}
+        <Fader label="Video" value={video?.volume ?? 0} meter={levels.video} muted={video?.muted} disabled={!video}
           onChange={volume => video && send(video.session_id, { type: 'set_volume', payload: { volume } })}
           onMute={() => video && send(video.session_id, { type: 'set_muted', payload: { muted: !video.muted } })}/>
-        <Fader label="Music" value={music?.volume ?? 0} muted={music?.muted} disabled={!music || fading}
+        <Fader label="Music" value={music?.volume ?? 0} meter={levels.music} muted={music?.muted} disabled={!music || fading}
           onChange={volume => music && send(music.session_id, { type: 'set_volume', payload: { volume } })}
           onMute={() => music && send(music.session_id, { type: 'set_muted', payload: { muted: !music.muted } })}/>
-        <Fader label="Master" value={master} onChange={setMaster}/>
+        <Fader label="Master" value={master} meter={levels.master} onChange={setMaster}/>
       </div>
     </>}
   </section>;

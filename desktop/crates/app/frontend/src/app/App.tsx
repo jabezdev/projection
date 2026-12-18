@@ -81,7 +81,7 @@ export default function App() {
       <ColumnDivider index={1} columns={divider}/>
       <OutputsColumn display={program?.display || 'live'} cleared={program?.cleared} frozen={program?.frozen}
         stage={program?.stage} loading={outputsLoading} items={live?.items} media={media}
-        onDisplay={setDisplay} onLayer={sendLayer} onError={setError}/>
+        onDisplay={setDisplay} onLayer={sendLayer} onOpenAudioSettings={() => dialogs.setSettings({ tab: 'audio' })} onError={setError}/>
     </div>
     <StartupNotices onSettings={tab => dialogs.setSettings({ tab })} onError={setError}/>
     <Dialogs operator={operator} dialogs={dialogs} config={outputConfig} onConfig={setOutputConfig} bindings={bindings}/>

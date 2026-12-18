@@ -1,3 +1,4 @@
+mod audio;
 mod history;
 mod media;
 use crate::output::displays;
@@ -12,6 +13,7 @@ mod motion_preview;
 mod system;
 mod transport;
 
+pub use audio::*;
 pub use history::*;
 pub use media::*;
 pub use missing_media::*;
@@ -48,6 +50,11 @@ pub fn handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static 
         crate::settings::set_media_autoplay,
         crate::settings::get_master_volume,
         crate::settings::set_master_volume,
+        get_audio_devices,
+        get_audio_routing,
+        set_audio_routing,
+        test_audio_bus,
+        get_audio_levels,
         crate::capture::get_capture_methods,
         crate::capture::set_capture_method,
         crate::capture::list_capture_sources,

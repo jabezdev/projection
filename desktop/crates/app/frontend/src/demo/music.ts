@@ -1,3 +1,4 @@
+import type { AudioRouting } from '../api/audio';
 import type { MediaFile, SessionItem } from '../api/models';
 import type { MusicSource } from '../api/playback';
 import type { UiOnlyEngineEvent, UiOnlyPlayback } from './types';
@@ -8,6 +9,7 @@ export class DemoMusic {
   playback: UiOnlyPlayback | null = null;
   revision = 0;
   master = 100;
+  routing: AudioRouting | null = null;
   private emit: (event: UiOnlyEngineEvent) => void;
   private nextSession: () => number;
 

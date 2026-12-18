@@ -25,6 +25,8 @@
 .fader-track { position: relative; flex: 1; width: 10px; min-height: 48px; background: var(--bg-0); box-shadow: inset 0 0 0 1px var(--bg-5); cursor: ns-resize; touch-action: none; }
 .fader-track:focus-visible { outline: 1px solid var(--fg-1); outline-offset: 3px; }
 .fader-fill { position: absolute; left: 0; right: 0; bottom: 0; background: var(--fg-2); }
+.fader-meter { position: absolute; left: 2px; right: 2px; bottom: 0; background: var(--select); pointer-events: none; transition: height 60ms linear; }
+.fader-meter.is-hot { background: var(--live); }
 .fader-thumb { position: absolute; left: -8px; right: -8px; height: 8px; margin-bottom: -4px; background: var(--fg-1); box-shadow: 0 0 0 1px var(--seam); }
 .fader.is-muted .fader-fill { background: var(--bg-5); }
 .fader.is-off { opacity: .35; }
@@ -60,3 +62,8 @@
 .music-row[aria-pressed=true] { background: var(--select); color: var(--select-ink); }
 .music-row[aria-pressed=true] .ui-icon { color: var(--select-ink); }
 .audio-empty { margin: 0; padding: 10px 8px; color: var(--fg-3); font-size: 12px; }
+.audio-bar-btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 32px; height: 36px; padding: 0 7px; border-left: 1px solid var(--seam); background: var(--bg-3); color: var(--fg-2); font-size: 11px; font-weight: 600; }
+.audio-bar-btn:hover { background: var(--bg-4); color: var(--fg-1); }
+.audio-bar-btn[aria-pressed=true] { background: var(--select); color: var(--select-ink); }
+.audio-bar-btn.is-recording { background: var(--live); color: var(--bg-0); }
+.audio-bar-btn .ui-icon { width: 13px; height: 13px; }

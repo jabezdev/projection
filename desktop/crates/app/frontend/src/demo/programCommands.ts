@@ -1,6 +1,8 @@
 import type { UiOnlyEngine } from './engine';
 import type { UiOnlyProgramState } from './types';
 import type { LayerCommand, TimerAction } from '../api/useEngine';
+import type { AudioRouting } from '../api/audio';
+import { DEFAULT_AUDIO_ROUTING } from '../api/audio';
 import type { MusicSource } from '../api/playback';
 import { runThemeCommand } from './themes';
 import { runEmphasis } from './emphasis';
@@ -47,6 +49,15 @@ export function runProgramCommand(engine: UiOnlyEngine, command: string, args: R
     }
     case 'get_master_volume': return { done: true, value: engine.music.master };
     case 'set_master_volume': engine.music.master = Number(args?.volume ?? 100); return { done: true };
+    case 'get_audio_devices': return { done: true, value: { outputs: [{ name: 'System speakers', channels: 2, rate: 48000, is_default: true }, { name: 'USB Mixer (4 ch)', channels: 4, rate: 48000, is_default: false }], inputs: [{ name: 'Soundboard USB In', channels: 2, rate: 48000, is_default: true }] } };
+    case 'get_audio_routing': return { done: true, value: { routing: engine.music.routing ?? DEFAULT_AUDIO_ROUTING, status: { video: { active_device: engine.music.routing?.video.device ?? 'System speakers', channels: engine.music.routing?.video.device?.includes('4 ch') ? 4 : 2, rate: 48000, fallback: false, unavailable: false }, music: { active_device: engine.music.routing?.music.device ?? 'System speakers', channels: engine.music.routing?.music.device?.includes('4 ch') ? 4 : 2, rate: 48000, fallback: false, unavailable: false } } } };
+    case 'set_audio_routing': {
+      const routing = (args?.routing as AudioRouting | undefined) ?? DEFAULT_AUDIO_ROUTING;
+      engine.music.routing = routing;
+      return { done: true, value: { video: { active_device: routing.video.device ?? 'System speakers', channels: routing.video.device?.includes('4 ch') ? 4 : 2, rate: 48000, fallback: false, unavailable: false }, music: { active_device: routing.music.device ?? 'System speakers', channels: routing.music.device?.includes('4 ch') ? 4 : 2, rate: 48000, fallback: false, unavailable: false } } };
+    }
+    case 'test_audio_bus': return { done: true };
+    case 'get_audio_levels': return { done: true, value: { video: 0, music: 0, master: 0 } };
     case 'get_media_autoplay': return { done: true, value: engine.autoplay };
     case 'set_media_autoplay': engine.autoplay = Boolean(args?.enabled); return { done: true };
     default: return { done: false };

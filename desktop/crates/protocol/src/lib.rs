@@ -1,3 +1,4 @@
+mod audio;
 mod commands;
 mod events;
 mod feed;
@@ -10,6 +11,7 @@ mod playback;
 mod program;
 pub mod sync;
 
+pub use audio::*;
 pub use input::{InputAction, InputBinding, InputBindings, InputTrigger, MidiMessage, INPUT_BINDINGS_VERSION};
 pub use output_config::{default_bible_looks, BackgroundFit, Easing, OutputConfig, TextAlign, TransitionDirection, TransitionKind, VerticalAlign, OUTPUT_CONFIG_VERSION, SHADER_PRESETS};
 pub use commands::*;

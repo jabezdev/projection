@@ -8,7 +8,9 @@ where
 {
     let mut scratch = vec![0f32; 16_384];
     let mut mix = vec![0f32; 16_384];
-    let mut converter = (session != device).then(|| Converter::new(session, device));
+    let render_format = DeviceFormat { rate: session.rate, channels: device.channels };
+    let mut converter = (render_format != device).then(|| Converter::new(render_format, device));
+    let out_channels = device.channels;
     move |data: &mut [T], info| {
         let stamp = info.timestamp();
         let latency = stamp.playback.saturating_duration_since(stamp.callback);
@@ -18,8 +20,8 @@ where
         }
         let block = &mut scratch[..data.len()];
         match &mut converter {
-            Some(converter) => converter.fill(block, |input| slot.render(input, &mut mix, heard_at)),
-            None => slot.render(block, &mut mix, heard_at),
+            Some(converter) => converter.fill(block, |input| slot.render_routed(input, &mut mix, heard_at, out_channels)),
+            None => slot.render_routed(block, &mut mix, heard_at, out_channels),
         }
         for (out, &sample) in data.iter_mut().zip(block.iter()) {
             *out = T::from_sample(sample);

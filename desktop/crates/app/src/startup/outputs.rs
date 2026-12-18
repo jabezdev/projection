@@ -27,7 +27,13 @@ pub(super) fn start(app: &tauri::App, channels: &Channels, config: &Arc<RwLock<A
     }
 
     let media = NativeMedia::start(channels.engine.clone())?;
-    media.set_master(config.read().expect("config lock poisoned").master_volume);
+    {
+        let cfg = config.read().expect("config lock poisoned");
+        media.set_master(cfg.master_volume);
+        if cfg.audio_routing != protocol::AudioRouting::default() {
+            media.set_routing(&cfg.audio_routing);
+        }
+    }
     app.manage(media.clone());
     let captures = Arc::new(Captures::new(&config.read().expect("config lock poisoned").capture_method, dir));
     app.manage(captures.clone());

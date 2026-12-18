@@ -4,8 +4,8 @@ use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
 use core_engine::MediaBackend;
-use media_engine::{now_us, Clip, FrameFormat, MediaEngine, Phase, SessionOptions, VideoFrame, YuvMatrix};
-use protocol::{MediaDirective, PlaybackKind, PlaybackPhase, PlaybackReport, PlaybackState};
+use media_engine::{now_us, AudioBusKind, AudioChannelRoute, BusConfig, Clip, FrameFormat, MediaEngine, OutputStatus, Phase, SessionOptions, VideoFrame, YuvMatrix};
+use protocol::{AudioBus, AudioLevels, AudioRouting, AudioRoutingStatus, BusRoute, BusStatus, ChannelRoute, MediaDirective, PlaybackKind, PlaybackPhase, PlaybackReport, PlaybackState};
 use render_engine::{FramePixels, PixelFrame, VideoFrames, VideoKey, YuvLayout, YuvPixels};
 
 use crate::engine_host::EngineHandle;
@@ -65,6 +65,28 @@ impl NativeMedia {
         self.engine.set_master(f32::from(volume.min(100)) / 100.0);
     }
 
+    pub fn set_routing(&self, routing: &AudioRouting) {
+        self.engine.set_routing(to_bus_config(&routing.video), to_bus_config(&routing.music));
+    }
+
+    pub fn routing_status(&self) -> AudioRoutingStatus {
+        let (video, music) = self.engine.routing_status();
+        AudioRoutingStatus { video: to_bus_status(video), music: to_bus_status(music) }
+    }
+
+    pub fn take_levels(&self) -> AudioLevels {
+        let levels = self.engine.take_levels();
+        AudioLevels { video: levels.video, music: levels.music, master: levels.master }
+    }
+
+    pub fn play_test_chime(&self, bus: AudioBus) -> anyhow::Result<()> {
+        let kind = match bus {
+            AudioBus::Video => AudioBusKind::Video,
+            AudioBus::Music => AudioBusKind::Music,
+        };
+        self.engine.play_test_chime(kind)
+    }
+
     pub fn shutdown(&self) {
         self.running.store(false, Ordering::Release);
         if let Some(thread) = self.reporter.lock().expect("reporter poisoned").take() {
@@ -80,6 +102,7 @@ fn report_loop(engine: &MediaEngine, tracked: &Mutex<Slots>, running: &AtomicBoo
     let mut profile_at = Instant::now();
     while running.load(Ordering::Acquire) {
         std::thread::sleep(REPORT_POLL);
+        engine.reap_fading();
         if profile_at.elapsed() >= TELEMETRY_INTERVAL {
             profile_at = Instant::now();
             log_profile();
@@ -169,6 +192,31 @@ impl NativeMediaBackend {
 
     fn slot_of(&self, session_id: u64) -> Option<usize> {
         self.media.tracked.lock().expect("tracked session poisoned").iter().position(|t| t.is_some_and(|t| t.session_id == session_id))
+    }
+}
+
+fn to_channel_route(route: ChannelRoute) -> AudioChannelRoute {
+    match route {
+        ChannelRoute::Stereo { first } => AudioChannelRoute::Stereo { first },
+        ChannelRoute::Mono { channel } => AudioChannelRoute::Mono { channel },
+        ChannelRoute::MonoSum => AudioChannelRoute::MonoSum,
+    }
+}
+
+fn to_bus_config(route: &BusRoute) -> BusConfig {
+    BusConfig {
+        device: route.device.clone().filter(|d| !d.trim().is_empty()),
+        channels: to_channel_route(route.channels),
+    }
+}
+
+fn to_bus_status(status: OutputStatus) -> BusStatus {
+    BusStatus {
+        active_device: status.active_device,
+        channels: status.channels,
+        rate: status.rate,
+        fallback: status.fallback,
+        unavailable: status.unavailable,
     }
 }
 

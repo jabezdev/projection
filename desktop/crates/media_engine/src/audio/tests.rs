@@ -238,3 +238,116 @@ fn the_mixer_clips_instead_of_wrapping() {
     mixer.render(&mut out, &mut scratch, 20_000);
     assert_eq!(out, [1.0; 20]);
 }
+
+#[test]
+fn channel_routes_pack_unpack_and_map_multichannel_frames() {
+    for route in [
+        AudioChannelRoute::Stereo { first: 0 },
+        AudioChannelRoute::Stereo { first: 2 },
+        AudioChannelRoute::Mono { channel: 0 },
+        AudioChannelRoute::Mono { channel: 1 },
+        AudioChannelRoute::Mono { channel: 3 },
+        AudioChannelRoute::MonoSum,
+    ] {
+        assert_eq!(AudioChannelRoute::unpack(route.pack()), route);
+    }
+
+    let mut ch4 = [0.0f32; 4];
+    route_frame(&[0.2, 0.8], &mut ch4, AudioChannelRoute::Stereo { first: 2 });
+    assert_eq!(ch4, [0.0, 0.0, 0.2, 0.8]);
+
+    let mut stereo = [0.0f32; 2];
+    route_frame(&[0.2, 0.8], &mut stereo, AudioChannelRoute::Mono { channel: 1 });
+    assert_eq!(stereo, [0.0, 0.5]);
+
+    let mut mono_sum = [0.0f32; 2];
+    route_frame(&[0.2, 0.8], &mut mono_sum, AudioChannelRoute::MonoSum);
+    assert_eq!(mono_sum, [0.5, 0.5]);
+
+    let mut fallback = [0.0f32; 2];
+    route_frame(&[0.3, 0.7], &mut fallback, AudioChannelRoute::Stereo { first: 4 });
+    assert_eq!(fallback, [0.3, 0.7]);
+}
+
+#[test]
+fn mixer_routes_buses_to_separate_channel_pairs_and_tracks_peaks() {
+    let mixer = Mixer::default();
+    let video = Arc::new(SessionAudio::new(1_000, 2));
+    video.set_bus(AudioBusKind::Video);
+    video.set_route(AudioChannelRoute::Stereo { first: 0 });
+    video.ring.push(&[0.2, 0.4].repeat(40));
+    video.set_running(true);
+    mixer.attach(video);
+
+    let music = Arc::new(SessionAudio::new(1_000, 2));
+    music.set_bus(AudioBusKind::Music);
+    music.set_route(AudioChannelRoute::Stereo { first: 2 });
+    music.ring.push(&[0.6, 0.8].repeat(40));
+    music.set_running(true);
+    mixer.attach(music);
+
+    let (mut out, mut scratch) = ([0.0; 4 * 20], Vec::new());
+    mixer.render_routed(&mut out, &mut scratch, 0, 4);
+    mixer.render_routed(&mut out, &mut scratch, 20_000, 4);
+    let last = &out[4 * 19..];
+    assert!((last[0] - 0.2).abs() < 1e-5 && (last[1] - 0.4).abs() < 1e-5);
+    assert!((last[2] - 0.6).abs() < 1e-5 && (last[3] - 0.8).abs() < 1e-5);
+
+    let levels = mixer.take_levels();
+    assert!((levels.video - 0.4).abs() < 1e-4);
+    assert!((levels.music - 0.8).abs() < 1e-4);
+    assert!((levels.master - 0.8).abs() < 1e-4);
+    assert_eq!(mixer.take_levels(), MixerLevels::default());
+}
+
+#[test]
+fn crossfade_overlaps_leaving_and_entering_tracks_smoothly() {
+    let mixer = Mixer::default();
+    let old_track = Arc::new(SessionAudio::new(1_000, 1));
+    old_track.set_bus(AudioBusKind::Music);
+    old_track.ring.push(&[0.8; 300]);
+    old_track.set_running(true);
+    mixer.attach(old_track.clone());
+    let (mut out, mut scratch) = ([0.0; 20], Vec::new());
+    mixer.render(&mut out, &mut scratch, 0);
+    mixer.render(&mut out, &mut scratch, 20_000);
+    assert!((out[19] - 0.8).abs() < 1e-5);
+
+    let next_track = Arc::new(SessionAudio::new(1_000, 1));
+    next_track.set_bus(AudioBusKind::Music);
+    next_track.ring.push(&[0.8; 300]);
+    next_track.set_fade_in(100);
+    next_track.set_running(true);
+    mixer.detach_with_fade(&old_track, 100);
+    mixer.attach(next_track.clone());
+
+    for block in 0..6 {
+        mixer.render(&mut out, &mut scratch, (block + 2) * 20_000);
+        assert!(out.iter().all(|&s| (s - 0.8).abs() < 0.08), "crossfade stays near constant level: {out:?}");
+    }
+    assert!(old_track.silent());
+}
+
+#[test]
+fn test_chime_plays_and_leaves_the_mixer_when_drained() {
+    let mixer = Mixer::default();
+    let samples = test_chime_samples(1_000, 2);
+    assert!(!samples.is_empty());
+    let audio = Arc::new(SessionAudio::new(1_000, 2));
+    audio.set_auto_leave(true);
+    audio.ring.push(&samples);
+    audio.drained.store(true, Ordering::Release);
+    audio.set_running(true);
+    mixer.attach(audio.clone());
+
+    let (mut out, mut scratch) = (vec![0.0; 200], Vec::new());
+    let mut heard = 0f32;
+    for i in 0..10 {
+        mixer.render_routed(&mut out, &mut scratch, i * 100_000, 2);
+        for &s in &out {
+            heard = heard.max(s.abs());
+        }
+    }
+    assert!(heard > 0.1);
+    assert!(audio.is_leaving() && audio.silent());
+}

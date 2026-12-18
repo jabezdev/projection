@@ -1,0 +1,12 @@
+.audio-settings-bar { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.audio-settings-bar > button { flex-shrink: 0; padding: 6px 10px; background: var(--bg-4); color: var(--fg-1); font-size: 12px; font-weight: 600; }
+.audio-settings-bar > button:hover:not(:disabled) { background: var(--bg-5); }
+.audio-bus-row { display: grid; gap: 6px; padding: 10px 0; border-top: 1px solid var(--seam); }
+.audio-bus-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.audio-bus-head strong { font-size: 13px; color: var(--fg-1); }
+.audio-test-btn { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; background: var(--bg-4); color: var(--fg-1); font-size: 12px; font-weight: 600; }
+.audio-test-btn:hover:not(:disabled) { background: var(--bg-5); }
+.audio-test-btn .ui-icon { width: 13px; height: 13px; }
+.audio-bus-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 10px; }
+.audio-bus-status { color: var(--fg-2); }
+.audio-bus-status.is-problem { color: var(--live); }
