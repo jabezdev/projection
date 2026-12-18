@@ -125,6 +125,7 @@ function render() {
   renderOrder();
   renderMedia();
   renderStage();
+  renderPresent();
 }
 
 function remainingMs(timer) {

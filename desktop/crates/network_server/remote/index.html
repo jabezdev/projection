@@ -11,6 +11,7 @@
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/icon.svg">
   <link rel="stylesheet" href="/remote.css">
+  <link rel="stylesheet" href="/presenter.css">
 </head>
 <body>
   <main id="pair" hidden>
@@ -28,7 +29,7 @@
   <main id="remote" hidden>
     <header class="bar">
       <div class="title"><small id="service-date"></small><span id="service">No service loaded</span></div>
-      <span id="connection" class="status">Connecting…</span>
+      <div class="bar-end"><span id="connection" class="status">Connecting…</span><button id="present-open" class="present-open">Present</button></div>
     </header>
     <nav class="tabs" role="tablist">
       <button role="tab" id="tab-live" aria-selected="true" data-tab="live">Live</button>
@@ -110,7 +111,16 @@
       <p id="error" class="error" role="alert"></p>
     </footer>
   </main>
+  <section id="present" hidden aria-label="Presenter">
+    <button id="present-back" class="zone" aria-label="Previous slide"></button>
+    <button id="present-next" class="zone" aria-label="Next slide"></button>
+    <header><small id="present-label"></small><small id="present-count"></small></header>
+    <p id="present-text"></p>
+    <p id="present-up"></p>
+    <nav class="present-bar"><button id="present-black">Black</button><button id="present-exit">Exit</button></nav>
+  </section>
   <script src="/slides.js"></script>
+  <script src="/presenter.js"></script>
   <script src="/remote.js"></script>
 </body>
 </html>

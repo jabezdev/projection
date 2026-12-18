@@ -14,7 +14,9 @@ const FILES: &[(&str, &str, &[u8])] = &[
     ("/", "text/html; charset=utf-8", include_bytes!("../remote/index.html")),
     ("/slides.js", "text/javascript; charset=utf-8", include_bytes!("../remote/slides.js")),
     ("/remote.js", "text/javascript; charset=utf-8", include_bytes!("../remote/remote.js")),
+    ("/presenter.js", "text/javascript; charset=utf-8", include_bytes!("../remote/presenter.js")),
     ("/remote.css", "text/css; charset=utf-8", include_bytes!("../remote/remote.css")),
+    ("/presenter.css", "text/css; charset=utf-8", include_bytes!("../remote/presenter.css")),
     ("/manifest.webmanifest", "application/manifest+json", include_bytes!("../remote/manifest.webmanifest")),
     ("/icon.svg", "image/svg+xml", include_bytes!("../remote/icon.svg")),
     ("/geist.woff2", "font/woff2", include_bytes!("../remote/geist.woff2")),
@@ -165,5 +167,14 @@ mod tests {
         assert_eq!(request.head_len, raw.len() - 4);
         assert!(parse(b"GET / HTTP/1.1\r\nHost: x\r\n").is_none(), "incomplete heads wait for more");
         assert!(parse(b"NONSENSE\r\n\r\n").unwrap().is_err());
+    }
+
+    #[test]
+    fn every_file_the_remote_page_loads_is_served() {
+        let page = String::from_utf8_lossy(FILES[0].2);
+        let referenced = page.split(['"', '\'']).filter(|part| part.starts_with('/') && part.len() > 1 && !part.contains(' '));
+        for path in referenced {
+            assert!(FILES.iter().any(|(served, ..)| *served == path), "{path} is not served");
+        }
     }
 }
