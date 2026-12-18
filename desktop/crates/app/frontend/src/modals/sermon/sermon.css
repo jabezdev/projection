@@ -1,0 +1,4 @@
+.sermon-outline-modal { width: min(620px, 100%); }
+.sermon-outline-fields { padding: 0; background: none; gap: 10px; }
+.sermon-outline-fields .wide { grid-column: 1 / -1; }
+.sermon-outline-fields textarea { width: 100%; resize: vertical; font-size: 13px; }

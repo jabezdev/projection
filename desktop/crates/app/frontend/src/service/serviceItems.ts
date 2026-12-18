@@ -1,5 +1,5 @@
-import { defaultCaptureOptions, defaultVideoOptions, newId, type CaptureSource, type MediaFile, type ServiceItem, type Song, type SongItem, type SongVersion } from '../api/models';
-import { entriesOf } from '../song/song';
+import { defaultCaptureOptions, defaultVideoOptions, newId, type CaptureSource, type MediaFile, type ServiceItem, type Song, type SongItem, type SongVersion } from '../api/models.ts';
+import { entriesOf } from '../song/song.ts';
 
 export const songItem = (song: Song): ServiceItem => ({ id: newId(), content: { kind: 'song', songId: song.id } });
 export const mediaItem = (media: MediaFile): ServiceItem => ({ id: newId(), title: media.title, content: { kind: 'media', mediaId: media.id, options: { ...defaultVideoOptions, ...media.defaults } } });

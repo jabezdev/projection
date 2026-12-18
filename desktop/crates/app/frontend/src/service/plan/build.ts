@@ -1,5 +1,6 @@
 import { newId, type ServiceItem, type Song } from '../../api/models.ts';
 import { parseSheet } from '../../song/sheet.ts';
+import { headerItem, scriptureItem } from '../serviceItems.ts';
 import { findSong } from './match.ts';
 import { looksLikeReference } from './runSheet.ts';
 import type { Plan, PlanItem, PlanSong } from './types.ts';
@@ -10,9 +11,6 @@ export type Built = { items: ServiceItem[]; rows: Row[]; newSongs: NewSong[] };
 export type BuildOptions = { songs: Song[]; translation: string; references: (text: string) => string | undefined };
 
 const HEADING = /^(?:(?:pre[- ]?)?chorus|verse|bridge|intro|outro|tag|refrain|ending|interlude)(?:\s*\d+)?\s*:?$/i;
-
-const headerItem = (title: string): ServiceItem => ({ id: newId(), title, content: { kind: 'header' } });
-const scriptureItem = (reference: string, translation: string): ServiceItem => ({ id: newId(), content: { kind: 'scripture', reference, translation } });
 
 export const referenceCandidates = (plan: Plan) => [...new Set(plan.items.flatMap(i => i.kind === 'line' && looksLikeReference(i.title) ? [i.title] : []))];
 

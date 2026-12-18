@@ -10,6 +10,7 @@ import SettingsScreen from '../../screens/settings/SettingsScreen';
 import LibraryScreen from '../../screens/library/LibraryScreen';
 import SongEditor from '../../screens/song-editor/SongEditor';
 import ItemEditorScreen from '../../screens/item-editor/ItemEditorScreen';
+import SermonOutlineDialog from '../../modals/sermon/SermonOutlineDialog';
 import PresentationEditor from '../../screens/presentation/PresentationEditor';
 import ServiceDetailsDialog from '../../modals/service-details/ServiceDetailsDialog';
 import QuickSearch from '../../modals/quick-search/QuickSearch';
@@ -68,7 +69,8 @@ export default function Dialogs({ operator, dialogs, config, onConfig, bindings 
     }}/>}
     {insertion && <MiniLibrary top={insertion.top} left={insertion.left} where={insertion.where} songs={catalog.songs} media={media} onClose={() => dialogs.setInsertion(null)} onPick={choice => pick(choice, insertion)}
       onImport={async () => { await invoke<MediaFile[]>('import_media_files'); await catalog.refresh(); }}
-      onSlides={() => { dialogs.setSlides(insertion); dialogs.setInsertion(null); }} onNewSong={() => { dialogs.setSongEditor({ destination: insertion }); dialogs.setInsertion(null); }}/>}
+      onSlides={() => { dialogs.setSlides(insertion); dialogs.setInsertion(null); }} onOutline={() => { dialogs.setOutline(insertion); dialogs.setInsertion(null); }} onNewSong={() => { dialogs.setSongEditor({ destination: insertion }); dialogs.setInsertion(null); }}/>}
+    {dialogs.outline && <SermonOutlineDialog where={dialogs.outline.where} onClose={() => dialogs.setOutline(null)} onAdd={async items => { await actions.insert(dialogs.outline!.serviceId, items, dialogs.outline!.after); dialogs.setOutline(null); }}/>}
     {slides && <PresentationEditor images={media} onClose={() => dialogs.setSlides(null)} onSave={async item => { await actions.insert(slides.serviceId, [item], slides.after); dialogs.setSlides(null); }}/>}
     {dialogs.quickSearch && <QuickSearch songs={catalog.songs} media={media} canAdd={!!live} onClose={() => dialogs.setQuickSearch(false)} onAdd={addResult}/>}
     {dialogs.library && <div hidden={!!songEditor}><LibraryScreen songs={catalog.songs} media={media} confirm={confirm} onClose={() => dialogs.setLibrary(false)} onCatalogChanged={catalog.refresh}
