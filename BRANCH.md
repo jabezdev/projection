@@ -1,6 +1,6 @@
 # Group 1: Output model (`group-01-output-model`)
 
-Status: done
+Status: done (checks green; behaviour proven by unit tests only, never run on a real display)
 
 ## Goal
 
@@ -59,6 +59,9 @@ Replace PALTO's fixed two-output model (Projection + Confidence) with a flexible
 
 ## Not done and follow-ups
 
+- **Not run on real hardware or in the GUI**: this branch was verified with `bun run check` and `bun run test:rust` only (the brief forbids launching the app). Hotplug, window placement, single-monitor fallback, cursor hiding, masks, mirror, video walls and test patterns are covered by pure-logic and scene tests, not by eyes on a projector. Do the hand test below before relying on it.
+- **Windows cross-check not run**: `cargo xwin check --target x86_64-pc-windows-msvc -p app` could not run here because the Windows Rust target is not installed on this machine's Arch toolchain. The branch adds no new `cfg(windows)` code; the only new `cfg` is `target_os = "linux"`.
+- **Fixed on resume**: `Fitter::set_config` locked the same mutexes twice in one expression and deadlocked, which would have frozen app startup and hung the `lower_third_output_uses_its_look...` test. It now clones the state first.
 - **Off-screen / transparent / broadcast outputs (NDI, browser source, SDI, Spout, recording)**: Explicitly scoped to **Group 2: Outputs without a window**, which will build directly on `OutputsConfig` and `RenderEngine`'s dynamic output IDs.
 - **Per-output language or Bible translation selection**: Depends on multi-language song lines (Group 5) and slide/element layout (Group 4).
 - **Custom image/PNG masks and freeform Bezier warp/keystone**: Built-in parametric shapes (`Rounded`, `Ellipse`, `Arch`) and independent edge crops cover common room shapes without heavy mesh editors; image masks can extend `OutputMask` later if needed.
@@ -76,7 +79,7 @@ Replace PALTO's fixed two-output model (Projection + Confidence) with a flexible
 
 ## Merge notes
 
-- **Base**: `main` (commit `874aa06`).
+- **Base**: `main` (commit `874aa06`). Pushed from local branch `t3/output-model-1` to `origin/group-01-output-model` (the local `group-01-output-model` name is held by another worktree).
 - **Files likely to conflict with other groups**:
   - `desktop/crates/protocol/src/{lib.rs,program.rs,commands.rs,input.rs}` and `desktop/crates/protocol/tests/typescript.rs` + `desktop/crates/app/frontend/src/api/protocol.fixtures.ts` (Group 6 actions & Group 5 song model also touch protocol commands/fixtures).
   - `desktop/crates/app/src/commands/mod.rs` and `desktop/crates/app/src/startup/{mod.rs,settings_files.rs,outputs.rs}` (other groups register new Tauri commands and startup state).
