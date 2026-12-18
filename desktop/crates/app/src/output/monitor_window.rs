@@ -40,38 +40,49 @@ use crate::output::NativeOutputs;
 
 #[derive(Default)]
 pub struct Monitors {
-    windows: Mutex<HashMap<OutputRole, ChildWindow>>,
-    failed: Mutex<HashSet<OutputRole>>,
+    windows: Mutex<HashMap<String, ChildWindow>>,
+    failed: Mutex<HashSet<String>>,
 }
 
 impl Monitors {
-    pub fn place<R: tauri::Runtime>(&self, app: &tauri::AppHandle<R>, role: OutputRole, rect: Option<Rect>) -> bool {
-        if self.failed.lock().expect("monitors poisoned").contains(&role) {
+    pub fn place<R: tauri::Runtime>(&self, app: &tauri::AppHandle<R>, id: &str, role: OutputRole, rect: Option<Rect>) -> bool {
+        if self.failed.lock().expect("monitors poisoned").contains(id) {
             return false;
         }
         let Some(main) = app.get_webview_window("main") else { return false };
         let Some(outputs) = app.try_state::<NativeOutputs>() else { return false };
         let mut windows = self.windows.lock().expect("monitors poisoned");
-        if let std::collections::hash_map::Entry::Vacant(e) = windows.entry(role) {
+        if let std::collections::hash_map::Entry::Vacant(e) = windows.entry(id.to_string()) {
             if rect.is_none() {
                 return true;
             }
-            match create(&main, &outputs, role) {
+            match create(&main, &outputs, id, role) {
                 Ok(window) => {
-                    log::info!("Live {} monitor started", role.label());
+                    log::info!("Live {id} monitor started");
                     e.insert(window);
                 }
                 Err(e) => {
-                    log::warn!("Live {} monitor unavailable, keeping still previews: {e:#}", role.label());
-                    self.failed.lock().expect("monitors poisoned").insert(role);
+                    log::warn!("Live {id} monitor unavailable, keeping still previews: {e:#}");
+                    self.failed.lock().expect("monitors poisoned").insert(id.to_string());
                     return false;
                 }
             }
         }
-        let window = windows.get_mut(&role).expect("monitor window");
+        let window = windows.get_mut(id).expect("monitor window");
         window.place(rect, &main);
-        outputs.set_monitor(role, rect.map(|r| (r.width, r.height)));
+        outputs.set_monitor(id, rect.map(|r| (r.width, r.height)));
         true
+    }
+
+    pub fn remove(&self, id: &str) {
+        if let Ok(mut windows) = self.windows.lock() {
+            if let Some(window) = windows.remove(id) {
+                window.destroy();
+            }
+        }
+        if let Ok(mut failed) = self.failed.lock() {
+            failed.remove(id);
+        }
     }
 
     pub fn destroy(&self) {
@@ -83,10 +94,10 @@ impl Monitors {
     }
 }
 
-fn create<R: tauri::Runtime>(main: &tauri::WebviewWindow<R>, outputs: &NativeOutputs, role: OutputRole) -> anyhow::Result<ChildWindow> {
+fn create<R: tauri::Runtime>(main: &tauri::WebviewWindow<R>, outputs: &NativeOutputs, id: &str, role: OutputRole) -> anyhow::Result<ChildWindow> {
     let parent = main.window_handle()?.as_raw();
     let (window, target) = ChildWindow::new(parent, main)?;
-    if let Err(e) = outputs.add_monitor(MonitorSpec { role, target: Box::new(target) }) {
+    if let Err(e) = outputs.add_monitor(MonitorSpec { id: id.to_string(), role, target: Box::new(target) }) {
         window.destroy();
         return Err(e);
     }

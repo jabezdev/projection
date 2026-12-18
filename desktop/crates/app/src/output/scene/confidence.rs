@@ -85,7 +85,19 @@ pub fn confidence_groups(service: Option<&LiveService>) -> Vec<(String, usize, C
     groups
 }
 
+#[cfg(test)]
 pub fn confidence_scene(config: &OutputConfig, program: &ProgramState, service: Option<&LiveService>, playback: Option<&PlaybackState>) -> ConfidenceScene {
+    let default_stage = protocol::OutputDef::new(protocol::MAIN_STAGE, "Confidence", protocol::OutputKind::Stage);
+    output_confidence_scene(config, &default_stage, program, service, playback)
+}
+
+pub fn output_confidence_scene(
+    config: &OutputConfig,
+    output: &protocol::OutputDef,
+    program: &ProgramState,
+    service: Option<&LiveService>,
+    playback: Option<&PlaybackState>,
+) -> ConfidenceScene {
     let groups = confidence_groups(service);
     let step = program.active_step_index.unwrap_or(0) as usize;
     let active = program.active_item_id.as_ref().and_then(|id| {
@@ -95,7 +107,7 @@ pub fn confidence_scene(config: &OutputConfig, program: &ProgramState, service: 
             .map(|index| (index, step - groups[index].1))
     });
     let item = active_item(program, service);
-    let live = program.display == DisplayMode::Live;
+    let live = program.display == DisplayMode::Live && output.layers.background;
     let shows_video = live && matches!(item.map(|i| &i.kind), Some(SessionItemKind::Video { options, .. }) if options.confidence);
     let image = match item.map(|i| &i.kind) {
         Some(SessionItemKind::Image { path, options }) if live && options.confidence && !path.is_empty() => {
@@ -104,6 +116,7 @@ pub fn confidence_scene(config: &OutputConfig, program: &ProgramState, service: 
         _ => None,
     };
     let capture = capture_on(item, program, true).filter(|_| live).map(|(key, fit)| MediaLayer { source: MediaSource::Video(key), fit });
+    let stage = if output.layers.overlays { stage_overlay(program) } else { StageOverlay::default() };
     ConfidenceScene {
         groups: groups.into_iter().map(|(_, _, g)| g).collect(),
         active,
@@ -111,7 +124,7 @@ pub fn confidence_scene(config: &OutputConfig, program: &ProgramState, service: 
         media: capture.or(image).or_else(|| shows_video.then(|| foreground_video(item, playback)).flatten().map(|key| MediaLayer { source: MediaSource::Video(key), fit: Fit::Contain })),
         transition_ms: config.confidence_transition as f32,
         style: confidence_style(config),
-        stage: stage_overlay(program),
+        stage,
     }
 }
 

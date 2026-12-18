@@ -1,13 +1,11 @@
+use std::collections::HashMap;
 use std::sync::{Arc, RwLock};
 
 use crossbeam::channel::{unbounded, Receiver, Sender};
-use protocol::{
-    EngineSnapshot, OutputConfig, ProgramState,
-};
-use render_engine::{
-    ConfidenceScene, MainScene,
-    OutputRole, Scene,
-};
+use protocol::{EngineSnapshot, OutputConfig, OutputKind, OutputsConfig, ProgramState};
+use render_engine::{ConfidenceScene, MainScene, Scene};
+
+use crate::library::fit::Fitter;
 
 use super::*;
 
@@ -20,10 +18,15 @@ impl SceneFeed {
     pub fn start(
         snapshot: Arc<RwLock<EngineSnapshot>>,
         config: impl Fn() -> OutputConfig + Send + 'static,
-        apply: impl Fn(Vec<(OutputRole, Scene)>, &MediaPlan) + Send + 'static,
+        outputs: impl Fn() -> OutputsConfig + Send + 'static,
+        sizes: impl Fn(&str) -> (u32, u32) + Send + 'static,
+        fitter: Arc<Fitter>,
+        apply: impl Fn(Vec<(String, Scene)>, &MediaPlan, u32) + Send + 'static,
     ) -> anyhow::Result<Self> {
         let (refresh, requests) = unbounded();
-        std::thread::Builder::new().name("scene-feed".into()).spawn(move || run(&requests, &snapshot, config, apply))?;
+        std::thread::Builder::new()
+            .name("scene-feed".into())
+            .spawn(move || run(&requests, &snapshot, config, outputs, sizes, &fitter, apply))?;
         let feed = Self { refresh };
         feed.refresh();
         Ok(feed)
@@ -38,37 +41,82 @@ pub(super) fn run(
     requests: &Receiver<()>,
     snapshot: &RwLock<EngineSnapshot>,
     config: impl Fn() -> OutputConfig,
-    apply: impl Fn(Vec<(OutputRole, Scene)>, &MediaPlan),
+    outputs: impl Fn() -> OutputsConfig,
+    sizes: impl Fn(&str) -> (u32, u32),
+    fitter: &Fitter,
+    apply: impl Fn(Vec<(String, Scene)>, &MediaPlan, u32),
 ) {
-    let mut last: Option<(MainScene, ConfidenceScene, MediaPlan)> = None;
-    let mut held: Option<(MainScene, ConfidenceScene)> = None;
+    let mut last_scenes: HashMap<String, Scene> = HashMap::new();
+    let mut last_plan: Option<MediaPlan> = None;
+    let mut last_sub_steps: u32 = 1;
+    let mut held: Option<HashMap<String, Scene>> = None;
     while requests.recv().is_ok() {
         while requests.try_recv().is_ok() {}
         let config = config();
-        let (main, confidence, plan) = {
+        let outputs_cfg = outputs();
+        let (built, plan, max_sub_steps) = {
             let state = snapshot.read().expect("snapshot poisoned");
             let (program, project, playback) = (&state.program_state, state.service.as_ref(), state.playback.as_ref());
-            let main = main_scene(&config, program, project, playback, &state.themes);
-            let confidence = confidence_scene(&config, program, project, playback);
-            let (main, confidence) = hold(&mut held, program, main, confidence);
-            let plan = media_plan(&config, &main, program, project, playback);
-            (main, confidence, plan)
+            let mut next_scenes = HashMap::with_capacity(outputs_cfg.outputs.len());
+            let mut max_sub_steps = 1u32;
+            for output in &outputs_cfg.outputs {
+                let scene = match output.kind {
+                    OutputKind::Stage => Scene::Confidence(output_confidence_scene(&config, output, program, project, playback)),
+                    OutputKind::Audience | OutputKind::LowerThird => {
+                        let size = sizes(&output.id);
+                        let (main, sub_steps) = output_main_scene(&config, output, size, Some(fitter), program, project, playback, &state.themes);
+                        max_sub_steps = max_sub_steps.max(sub_steps);
+                        Scene::Main(main)
+                    }
+                };
+                next_scenes.insert(output.id.clone(), scene);
+            }
+            let effective = hold_all(&mut held, program, next_scenes);
+            let mains: Vec<MainScene> = effective
+                .values()
+                .filter_map(|s| match s {
+                    Scene::Main(m) => Some(m.clone()),
+                    Scene::Confidence(_) => None,
+                })
+                .collect();
+            let plan = media_plan_for_scenes(&config, &mains, program, project, playback);
+            (effective, plan, max_sub_steps)
         };
-        if last.as_ref().is_some_and(|(m, c, p)| *m == main && *c == confidence && *p == plan) {
+        let mut changed = Vec::new();
+        for (id, scene) in &built {
+            if last_scenes.get(id) != Some(scene) {
+                changed.push((id.clone(), scene.clone()));
+            }
+        }
+        if changed.is_empty() && last_plan.as_ref() == Some(&plan) && last_sub_steps == max_sub_steps {
             continue;
         }
-        let mut scenes = Vec::new();
-        if last.as_ref().is_none_or(|(m, ..)| *m != main) {
-            scenes.push((OutputRole::Projection, Scene::Main(main.clone())));
-        }
-        if last.as_ref().is_none_or(|(_, c, _)| *c != confidence) {
-            scenes.push((OutputRole::Confidence, Scene::Confidence(confidence.clone())));
-        }
-        apply(scenes, &plan);
-        last = Some((main, confidence, plan));
+        apply(changed, &plan, max_sub_steps);
+        last_scenes = built;
+        last_plan = Some(plan);
+        last_sub_steps = max_sub_steps;
     }
 }
 
+pub(super) fn hold_all(held: &mut Option<HashMap<String, Scene>>, program: &ProgramState, current: HashMap<String, Scene>) -> HashMap<String, Scene> {
+    if !program.frozen {
+        *held = None;
+        return current;
+    }
+    let frozen = held.get_or_insert(current);
+    frozen
+        .iter()
+        .map(|(id, scene)| {
+            let updated = match scene {
+                Scene::Confidence(c) => Scene::Confidence(ConfidenceScene { stage: stage_overlay(program), ..c.clone() }),
+                Scene::Main(m) => Scene::Main(m.clone()),
+            };
+            (id.clone(), updated)
+        })
+        .collect()
+}
+
+#[cfg(test)]
 pub(super) fn hold(held: &mut Option<(MainScene, ConfidenceScene)>, program: &ProgramState, main: MainScene, confidence: ConfidenceScene) -> (MainScene, ConfidenceScene) {
     if !program.frozen {
         *held = None;

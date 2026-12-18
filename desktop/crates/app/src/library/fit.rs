@@ -1,25 +1,36 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, OnceLock};
 
-use protocol::model::split_slides;
-use protocol::model::{ItemContent, SongLook};
-use protocol::{LiveService, OutputConfig, SessionItemKind};
+use protocol::model::{split_slides, ItemContent, SongLook};
+use protocol::{LiveService, OutputConfig, OutputDef, OutputsConfig, SessionItemKind, MAIN_AUDIENCE};
 
 use crate::output::scene::lyric_style;
-use render_engine::{split_to_fit, Fonts, LyricStyle, SlideText};
+use render_engine::{split_to_fit_with_lines, Fonts, LyricStyle, SlideText};
 
-const MEASURE_SIZE: (u32, u32) = (1920, 1080);
+const DEFAULT_MEASURE_SIZE: (u32, u32) = (1920, 1080);
 const CACHE_LIMIT: usize = 4000;
 
-type Styles = HashMap<Option<String>, LyricStyle>;
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+struct StyleKey {
+    output_id: String,
+    look: Option<String>,
+    size: (u32, u32),
+    max_lines: u32,
+}
 
-type Splits = HashMap<(Option<String>, SlideText), Vec<SlideText>>;
+#[derive(Default)]
+struct FitState {
+    styles: HashMap<StyleKey, LyricStyle>,
+    splits: HashMap<(StyleKey, SlideText), Vec<SlideText>>,
+}
 
 #[derive(Default)]
 pub struct Fitter {
     fonts: OnceLock<Arc<Fonts>>,
-    state: Mutex<(Styles, Splits)>,
+    state: Mutex<FitState>,
     config: Mutex<OutputConfig>,
+    outputs: Mutex<OutputsConfig>,
+    sizes: Mutex<HashMap<String, (u32, u32)>>,
 }
 
 impl Fitter {
@@ -28,40 +39,90 @@ impl Fitter {
     }
 
     pub fn set_config(&self, config: &OutputConfig) -> bool {
-        let bible = config.bible_looks.iter().map(|l| (Some(l.id.clone()), config.with_bible_look(Some(&l.id))));
-        let songs = config.looks.iter().map(|l| (Some(format!("look:{}", l.id)), config.for_song(Some(&SongLook { id: Some(l.id.clone()), changes: Default::default() }))));
-        let styles: Styles = std::iter::once((None, config.for_song(None))).chain(bible).chain(songs).map(|(key, c)| (key, lyric_style(&c))).collect();
+        let old = self.config.lock().expect("fitter poisoned").clone();
         *self.config.lock().expect("fitter poisoned") = config.clone();
-        let mut state = self.state.lock().expect("fitter poisoned");
-        let same = state.0.len() == styles.len() && styles.iter().all(|(k, s)| state.0.get(k).is_some_and(|old| fit_fields(old) == fit_fields(s)));
-        if same {
+        let changed = primary_fit_signature(&old, &self.outputs.lock().expect("fitter poisoned"), &self.sizes.lock().expect("fitter poisoned"))
+            != primary_fit_signature(config, &self.outputs.lock().expect("fitter poisoned"), &self.sizes.lock().expect("fitter poisoned"))
+            || old.bible_looks != config.bible_looks
+            || old.looks != config.looks
+            || old.default_look != config.default_look;
+        if changed {
+            let mut state = self.state.lock().expect("fitter poisoned");
+            state.styles.clear();
+            state.splits.clear();
+        }
+        changed
+    }
+
+    pub fn set_outputs(&self, outputs: &OutputsConfig) -> bool {
+        let config = self.config.lock().expect("fitter poisoned").clone();
+        let sizes = self.sizes.lock().expect("fitter poisoned").clone();
+        let mut current = self.outputs.lock().expect("fitter poisoned");
+        let old_sig = primary_fit_signature(&config, &current, &sizes);
+        let new_sig = primary_fit_signature(&config, outputs, &sizes);
+        let any_changed = *current != *outputs;
+        *current = outputs.clone();
+        drop(current);
+        if any_changed {
+            let mut state = self.state.lock().expect("fitter poisoned");
+            state.styles.clear();
+            state.splits.clear();
+        }
+        old_sig != new_sig
+    }
+
+    pub fn set_output_size(&self, output_id: &str, size: (u32, u32)) -> bool {
+        if size.0 == 0 || size.1 == 0 {
             return false;
         }
-        *state = (styles, HashMap::new());
-        true
-    }
-
-    fn split(&self, look: Option<&str>, slide: SlideText) -> Vec<SlideText> {
-        self.split_with(look.map(str::to_string), None, slide)
-    }
-
-    fn split_with(&self, look: Option<String>, song: Option<&SongLook>, slide: SlideText) -> Vec<SlideText> {
-        let Some(fonts) = self.fonts.get() else { return vec![slide] };
-        let mut state = self.state.lock().expect("fitter poisoned");
-        if let (Some(key), Some(song)) = (look.as_ref(), song) {
-            state.0.entry(Some(key.clone())).or_insert_with(|| lyric_style(&self.config.lock().expect("fitter poisoned").for_song(Some(song))));
+        let mut sizes = self.sizes.lock().expect("fitter poisoned");
+        if sizes.get(output_id) == Some(&size) {
+            return false;
         }
-        let look = look.filter(|l| state.0.contains_key(&Some(l.clone())));
-        let Some(style) = state.0.get(&look).cloned() else { return vec![slide] };
-        let key = (look, slide);
-        if let Some(found) = state.1.get(&key) {
+        sizes.insert(output_id.to_string(), size);
+        drop(sizes);
+        let mut state = self.state.lock().expect("fitter poisoned");
+        state.styles.retain(|k, _| k.output_id != output_id);
+        state.splits.retain(|(k, _), _| k.output_id != output_id);
+        output_id == MAIN_AUDIENCE
+    }
+
+    pub fn output_size(&self, output_id: &str) -> (u32, u32) {
+        self.sizes.lock().expect("fitter poisoned").get(output_id).copied().unwrap_or(DEFAULT_MEASURE_SIZE)
+    }
+
+    pub fn fit_for_output(
+        &self,
+        output: &OutputDef,
+        size: (u32, u32),
+        song: Option<&SongLook>,
+        bible_look: Option<&str>,
+        slide: SlideText,
+    ) -> Vec<SlideText> {
+        let Some(fonts) = self.fonts.get() else { return vec![slide] };
+        let effective_size = inset_size(size, output.inset);
+        let look_key = look_cache_key(output.look.as_deref(), song, bible_look);
+        let key = StyleKey {
+            output_id: output.id.clone(),
+            look: look_key,
+            size: effective_size,
+            max_lines: output.max_lines,
+        };
+        let mut state = self.state.lock().expect("fitter poisoned");
+        let cache_key = (key.clone(), slide);
+        if let Some(found) = state.splits.get(&cache_key) {
             return found.clone();
         }
-        let parts = split_to_fit(fonts, &style, MEASURE_SIZE, &key.1);
-        if state.1.len() > CACHE_LIMIT {
-            state.1.clear();
+        let style = state.styles.entry(key).or_insert_with(|| {
+            let config = self.config.lock().expect("fitter poisoned");
+            let looked = resolve_output_config(&config, output, song, bible_look);
+            lyric_style(&looked)
+        }).clone();
+        let parts = split_to_fit_with_lines(fonts, &style, effective_size, output.max_lines, &cache_key.1);
+        if state.splits.len() > CACHE_LIMIT {
+            state.splits.clear();
         }
-        state.1.insert(key, parts.clone());
+        state.splits.insert(cache_key, parts.clone());
         parts
     }
 
@@ -69,6 +130,14 @@ impl Fitter {
         if self.fonts.get().is_none() {
             return;
         }
+        let primary = self
+            .outputs
+            .lock()
+            .expect("fitter poisoned")
+            .get(MAIN_AUDIENCE)
+            .cloned()
+            .unwrap_or_else(|| OutputDef::new(MAIN_AUDIENCE, "Projection", protocol::OutputKind::Audience));
+        let size = self.output_size(&primary.id);
         let looks: HashMap<String, String> = live
             .service
             .items
@@ -79,15 +148,14 @@ impl Fitter {
             })
             .collect();
         for item in &mut live.items {
-            let look = looks.get(&item.id).map(String::as_str);
+            let bible_look = looks.get(&item.id).map(String::as_str);
             let SessionItemKind::Text { steps, parallel, captions } = &mut item.kind else { continue };
             if let Some(song) = item.song.as_mut() {
-                let look = song.look.clone();
-                let key = song_key(look.as_ref());
+                let song_look = song.look.clone();
                 for section in &mut song.sections {
                     let slides: Vec<String> = split_slides(&section.lyrics)
                         .into_iter()
-                        .flat_map(|text| self.split_with(key.clone(), look.as_ref(), SlideText { text, ..Default::default() }))
+                        .flat_map(|text| self.fit_for_output(&primary, size, song_look.as_ref(), None, SlideText { text, ..Default::default() }))
                         .map(|s| s.text)
                         .collect();
                     section.lyrics = slides.join("\n\n");
@@ -98,7 +166,8 @@ impl Fitter {
             let at = |list: &[String], i: usize| list.get(i).cloned().unwrap_or_default();
             let mut fitted = (Vec::new(), Vec::new(), Vec::new());
             for (i, text) in steps.iter().enumerate() {
-                for part in self.split(look, SlideText { text: text.clone(), parallel: at(parallel, i), caption: at(captions, i) }) {
+                let slide = SlideText { text: text.clone(), parallel: at(parallel, i), caption: at(captions, i) };
+                for part in self.fit_for_output(&primary, size, None, bible_look, slide) {
                     fitted.0.push(part.text);
                     fitted.1.push(part.parallel);
                     fitted.2.push(part.caption);
@@ -113,25 +182,76 @@ impl Fitter {
     }
 }
 
-fn song_key(look: Option<&SongLook>) -> Option<String> {
-    match look {
+pub fn resolve_output_config(config: &OutputConfig, output: &OutputDef, song: Option<&SongLook>, bible_look: Option<&str>) -> OutputConfig {
+    if let Some(id) = output.look.as_deref().filter(|id| !id.trim().is_empty()) {
+        if let Some(look) = config.look(id).or_else(|| config.bible_looks.iter().find(|l| l.id == id)) {
+            return config.with_changes(&look.changes);
+        }
+    }
+    match (bible_look, song) {
+        (Some(id), _) => config.with_bible_look(Some(id)),
+        (None, Some(song)) => config.for_song(Some(song)),
+        (None, None) => config.for_song(None),
+    }
+}
+
+fn inset_size((w, h): (u32, u32), inset_percent: f64) -> (u32, u32) {
+    let frac = (1.0 - 2.0 * (inset_percent.clamp(0.0, 30.0) / 100.0)).max(0.2);
+    (((w as f64) * frac).round().max(64.0) as u32, ((h as f64) * frac).round().max(64.0) as u32)
+}
+
+fn look_cache_key(output_look: Option<&str>, song: Option<&SongLook>, bible_look: Option<&str>) -> Option<String> {
+    if let Some(id) = output_look.filter(|id| !id.trim().is_empty()) {
+        return Some(format!("out:{id}"));
+    }
+    if let Some(id) = bible_look {
+        return Some(format!("bible:{id}"));
+    }
+    match song {
         Some(l) if !l.changes.is_empty() => Some(format!("song:{}", serde_json::to_string(l).unwrap_or_default())),
         Some(SongLook { id: Some(id), .. }) => Some(format!("look:{id}")),
         _ => None,
     }
 }
 
-fn fit_fields(style: &LyricStyle) -> (String, u32, u16, bool, bool, u32, u32, u32, u32, u32) {
-    (
-        style.font.clone(),
-        style.size.to_bits(),
-        style.weight,
-        style.italic,
-        style.caps,
-        style.margin_x.to_bits(),
-        style.margin_y.to_bits(),
-        style.line_height.to_bits(),
-        style.letter_spacing.to_bits(),
-        style.border.to_bits(),
-    )
+#[derive(PartialEq, Eq)]
+struct FitSig {
+    font: String,
+    size: u32,
+    weight: u16,
+    italic: bool,
+    caps: bool,
+    margin_x: u32,
+    margin_y: u32,
+    line_height: u32,
+    letter_spacing: u32,
+    border: u32,
+    canvas: (u32, u32),
+    max_lines: u32,
+    look: Option<String>,
+}
+
+fn primary_fit_signature(config: &OutputConfig, outputs: &OutputsConfig, sizes: &HashMap<String, (u32, u32)>) -> FitSig {
+    let primary = outputs
+        .get(MAIN_AUDIENCE)
+        .cloned()
+        .unwrap_or_else(|| OutputDef::new(MAIN_AUDIENCE, "Projection", protocol::OutputKind::Audience));
+    let looked = resolve_output_config(config, &primary, None, None);
+    let style = lyric_style(&looked);
+    let canvas = inset_size(sizes.get(MAIN_AUDIENCE).copied().unwrap_or(DEFAULT_MEASURE_SIZE), primary.inset);
+    FitSig {
+        font: style.font,
+        size: style.size.to_bits(),
+        weight: style.weight,
+        italic: style.italic,
+        caps: style.caps,
+        margin_x: style.margin_x.to_bits(),
+        margin_y: style.margin_y.to_bits(),
+        line_height: style.line_height.to_bits(),
+        letter_spacing: style.letter_spacing.to_bits(),
+        border: style.border.to_bits(),
+        canvas,
+        max_lines: primary.max_lines,
+        look: primary.look,
+    }
 }

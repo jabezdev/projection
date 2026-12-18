@@ -30,8 +30,21 @@ pub struct MediaPlan {
     pub captures: Vec<CaptureSource>,
 }
 
+#[cfg(test)]
 pub fn media_plan(config: &OutputConfig, main: &MainScene, program: &ProgramState, service: Option<&LiveService>, playback: Option<&PlaybackState>) -> MediaPlan {
-    let mut plan = MediaPlan { ambient: ambient_videos(main), ..Default::default() };
+    media_plan_for_scenes(config, std::slice::from_ref(main), program, service, playback)
+}
+
+pub fn media_plan_for_scenes(config: &OutputConfig, mains: &[MainScene], program: &ProgramState, service: Option<&LiveService>, playback: Option<&PlaybackState>) -> MediaPlan {
+    let mut ambient = Vec::new();
+    for main in mains {
+        for path in ambient_videos(main) {
+            if !ambient.contains(&path) {
+                ambient.push(path);
+            }
+        }
+    }
+    let mut plan = MediaPlan { ambient, ..Default::default() };
     let add = |list: &mut Vec<String>, path: &str| {
         if !path.is_empty() && !list.iter().any(|p| p == path) {
             list.push(path.to_string());

@@ -18,6 +18,9 @@ pub(crate) fn shutdown_native<R: tauri::Runtime>(app: &tauri::AppHandle<R>) {
             log::error!("Exiting with project saves still pending");
         }
     }
+    if let Some(watcher) = app.try_state::<crate::output::displays::hotplug::HotplugWatcher>() {
+        watcher.stop();
+    }
     if let Some(outputs) = app.try_state::<NativeOutputs>() {
         outputs.shutdown();
     }

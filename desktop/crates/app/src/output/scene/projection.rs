@@ -1,46 +1,99 @@
 use protocol::model::Theme;
 use protocol::{
-    BackgroundFit, BackgroundKind, DisplayMode, OutputConfig, PlaybackState, ProgramState, LiveService, SessionItemKind,
+    BackgroundFit, BackgroundKind, DisplayMode, LiveService, OutputConfig, OutputDef, OutputKind, PlaybackState, ProgramState, SessionItemKind, MAIN_AUDIENCE,
 };
 use render_engine::{
-    Display, MainScene, MediaLayer, MediaSource, MotionSceneInput, PhaseEffect, PhaseEffects, VideoKey,
+    Display, MainScene, MediaLayer, MediaSource, MotionSceneInput, PhaseEffect, PhaseEffects, SlideText, VideoKey,
 };
+
+use crate::library::fit::{resolve_output_config, Fitter};
 
 use super::*;
 
 pub fn main_scene(config: &OutputConfig, program: &ProgramState, service: Option<&LiveService>, playback: Option<&PlaybackState>, themes: &[Theme]) -> MainScene {
+    let default_output = OutputDef::new(MAIN_AUDIENCE, "Projection", OutputKind::Audience);
+    output_main_scene(config, &default_output, (1920, 1080), None, program, service, playback, themes).0
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn output_main_scene(
+    config: &OutputConfig,
+    output: &OutputDef,
+    size: (u32, u32),
+    fitter: Option<&Fitter>,
+    program: &ProgramState,
+    service: Option<&LiveService>,
+    playback: Option<&PlaybackState>,
+    themes: &[Theme],
+) -> (MainScene, u32) {
     let item = active_item(program, service);
-    let looked = match (active_bible_look(program, service), item.and_then(|i| i.song.as_ref())) {
-        (Some(id), _) => config.with_bible_look(Some(id)),
-        (None, Some(song)) => config.for_song(song.look.as_ref()),
-        (None, None) => config.for_song(None),
-    };
+    let song_look = item.and_then(|i| i.song.as_ref()).and_then(|s| s.look.as_ref());
+    let bible_look = active_bible_look(program, service);
+    let looked = resolve_output_config(config, output, song_look, bible_look);
     let item_is_video = matches!(item.map(|i| &i.kind), Some(SessionItemKind::Video { .. }));
     let is_presentation = matches!(item.map(|i| &i.kind), Some(SessionItemKind::Presentation { .. }));
     let cleared = program.cleared;
     let background_cleared = if is_presentation { cleared.slide } else { cleared.background };
+    let show_bg = output.shows_background() && !background_cleared;
     let fit = item_fit(item, Fit::cover(config.background_fit == BackgroundFit::Cover));
     let capture = capture_on(item, program, false).map(|(key, fit)| MediaLayer { source: MediaSource::Video(key), fit });
-    let background = capture.or_else(|| program.background.as_ref().and_then(|bg| match bg.kind {
-        BackgroundKind::Image => Some(MediaLayer { source: MediaSource::Image(bg.path.clone()), fit }),
-        BackgroundKind::Video if item_is_video => {
-            foreground_video(item, playback).map(|key| MediaLayer { source: MediaSource::Video(key), fit })
+    let background = if show_bg {
+        capture.or_else(|| program.background.as_ref().and_then(|bg| match bg.kind {
+            BackgroundKind::Image => Some(MediaLayer { source: MediaSource::Image(bg.path.clone()), fit }),
+            BackgroundKind::Video if item_is_video => {
+                foreground_video(item, playback).map(|key| MediaLayer { source: MediaSource::Video(key), fit })
+            }
+            BackgroundKind::Video => Some(MediaLayer { source: MediaSource::Video(VideoKey::Ambient(bg.path.clone())), fit: Fit::Cover }),
+            BackgroundKind::Shader => Some(MediaLayer { source: MediaSource::Video(shader_key(config, &bg.path)), fit: Fit::Cover }),
+        }))
+    } else {
+        None
+    };
+
+    let words_cleared = match output.kind {
+        OutputKind::LowerThird => cleared.slide || cleared.lower_third || !output.layers.lower_third,
+        OutputKind::Audience => cleared.slide,
+        OutputKind::Stage => true,
+    };
+    let show_words = output.shows_words() && !words_cleared;
+    let (slide_text, sub_steps) = if !show_words {
+        (SlideText::default(), 1)
+    } else {
+        let raw = SlideText {
+            text: program.active_text.clone(),
+            parallel: program.active_parallel.clone(),
+            caption: program.active_caption.clone(),
+        };
+        if let Some(fitter) = fitter.filter(|_| !raw.text.trim().is_empty() && (output.id != MAIN_AUDIENCE || output.max_lines > 0)) {
+            let pages = fitter.fit_for_output(output, size, song_look, bible_look, raw);
+            let total = pages.len().max(1) as u32;
+            let idx = (program.output_sub_step as usize).min(pages.len().saturating_sub(1));
+            (pages.into_iter().nth(idx).unwrap_or_default(), total)
+        } else {
+            (raw, 1)
         }
-        BackgroundKind::Video => Some(MediaLayer { source: MediaSource::Video(VideoKey::Ambient(bg.path.clone())), fit: Fit::Cover }),
-        BackgroundKind::Shader => Some(MediaLayer { source: MediaSource::Video(shader_key(config, &bg.path)), fit: Fit::Cover }),
-    })).filter(|_| !background_cleared);
-    let text = |value: &String| if cleared.slide { String::new() } else { value.clone() };
-    let logo = Some(config.logo_path.trim()).filter(|p| !p.is_empty()).map(|path| {
+    };
+
+    let logo = Some(config.logo_path.trim()).filter(|p| !p.is_empty() && output.shows_background()).map(|path| {
         if is_video(path) {
             MediaSource::Video(VideoKey::Ambient(path.to_string()))
         } else {
             MediaSource::Image(path.to_string())
         }
     });
-    MainScene {
-        text: text(&program.active_text),
-        parallel: text(&program.active_parallel),
-        caption: text(&program.active_caption),
+    let graphics_allowed = output.layers.graphics && !cleared.graphics && (output.kind != OutputKind::LowerThird || (output.layers.lower_third && !cleared.lower_third));
+    let overlays_allowed = graphics_allowed && output.layers.overlays && !cleared.overlays;
+    let motion = if graphics_allowed { motion_input(program, &program.motion, themes) } else { None };
+    let layered = if overlays_allowed {
+        program.layered.iter().filter_map(|state| motion_input(program, state, themes)).collect()
+    } else {
+        Vec::new()
+    };
+
+    let scene = MainScene {
+        text: slide_text.text,
+        parallel: slide_text.parallel,
+        caption: slide_text.caption,
         display: match program.display {
             DisplayMode::Live => Display::Live,
             DisplayMode::Clear => Display::Clear,
@@ -52,9 +105,10 @@ pub fn main_scene(config: &OutputConfig, program: &ProgramState, service: Option
         style: lyric_style(&looked),
         transition_ms: looked.transition as f32,
         transition: transition(&looked),
-        motion: motion_input(program, &program.motion, themes),
-        layered: program.layered.iter().filter_map(|state| motion_input(program, state, themes)).collect(),
-    }
+        motion,
+        layered,
+    };
+    (scene, sub_steps)
 }
 
 pub fn style_sample_scene(config: &OutputConfig) -> MainScene {

@@ -328,3 +328,47 @@ fn a_bible_passage_on_air_uses_its_look() {
     assert_eq!(on("b").style, lyric_style(&config));
     assert_ne!(on("a").style, on("b").style);
 }
+
+#[test]
+fn lower_third_output_uses_its_look_drops_background_and_respects_layers_and_max_lines() {
+    let config = OutputConfig::default();
+    let lt = protocol::OutputDef::new("output-3", "Lower third", protocol::OutputKind::LowerThird);
+    let fitter = crate::library::fit::Fitter::default();
+    fitter.set_fonts(render_engine::Fonts::load());
+    fitter.set_config(&config);
+    let mut program = ProgramState {
+        active_text: "Line one\nLine two\nLine three\nLine four".into(),
+        background: Some(Background { kind: BackgroundKind::Image, path: "/bg.png".into() }),
+        ..ProgramState::default()
+    };
+    let (scene, sub_steps) = output_main_scene(&config, &lt, (1920, 1080), Some(&fitter), &program, None, None, &[]);
+    assert!(scene.background.is_none(), "lower third hides background");
+    assert_eq!(scene.style, lyric_style(&config.with_changes(&config.look("lower-third").unwrap().changes)));
+    assert_eq!(sub_steps, 2);
+    assert_eq!(scene.text, "Line one\nLine two");
+
+    program.output_sub_step = 1;
+    let (second, _) = output_main_scene(&config, &lt, (1920, 1080), Some(&fitter), &program, None, None, &[]);
+    assert_eq!(second.text, "Line three\nLine four");
+
+    program.cleared.lower_third = true;
+    let (cleared, _) = output_main_scene(&config, &lt, (1920, 1080), Some(&fitter), &program, None, None, &[]);
+    assert!(cleared.text.is_empty());
+}
+
+#[test]
+fn overlays_layer_gates_layered_graphics_independently_of_primary_graphics() {
+    use protocol::model::Theme;
+    let template = motion::presets::all().into_iter().next().expect("a preset");
+    let themes = [Theme { id: "t".into(), name: "T".into(), motion: Some(template) }];
+    let cue = protocol::MotionState { theme_id: Some("t".into()), cue_id: Some("c".into()), ..Default::default() };
+    let mut program = ProgramState { motion: cue.clone(), layered: vec![cue], ..Default::default() };
+    let config = OutputConfig::default();
+    let out = protocol::OutputDef::new(protocol::MAIN_AUDIENCE, "Projection", protocol::OutputKind::Audience);
+    let (full, _) = output_main_scene(&config, &out, (1920, 1080), None, &program, None, None, &themes);
+    assert!(full.motion.is_some() && full.layered.len() == 1);
+
+    program.cleared.overlays = true;
+    let (no_overlays, _) = output_main_scene(&config, &out, (1920, 1080), None, &program, None, None, &themes);
+    assert!(no_overlays.motion.is_some() && no_overlays.layered.is_empty());
+}

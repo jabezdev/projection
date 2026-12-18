@@ -112,7 +112,7 @@ pub(crate) fn run(app: &mut tauri::App, channels: Channels) -> Result<(), Box<dy
     operator_window::exit_app_on_close(app, &channels, config.clone(), config_path);
     remote_server::start(app, &channels, &config, &dir);
     event_bridge::forward_engine_events(app.handle().clone(), &channels);
-    let media = outputs::start(app, &channels, &config, &dir)?;
+    let media = outputs::start(app, &channels, &config, &dir, fitter.clone())?;
     start_fitting(app, &fitter, &channels);
     start_engine_thread(channels, media, store)?;
     crate::sync::start(app.handle(), dir.clone())?;
@@ -126,6 +126,9 @@ fn start_fitting(app: &tauri::App, fitter: &crate::library::fit::Fitter, channel
     }
     if let Ok(config) = app.state::<crate::settings::OutputState>().config.lock() {
         fitter.set_config(&config);
+    }
+    if let Some(outputs) = app.try_state::<crate::output::outputs_store::OutputsStore>() {
+        fitter.set_outputs(&outputs.snapshot());
     }
     let _ = channels.engine.command(core_engine::EngineCommand::RefreshService);
 }

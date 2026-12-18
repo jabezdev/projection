@@ -1,6 +1,7 @@
 mod history;
 mod media;
 use crate::output::displays;
+use crate::output::outputs_store;
 use crate::system::updates;
 mod missing_media;
 mod pdf;
@@ -33,6 +34,13 @@ pub fn handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static 
         displays::get_output_displays,
         displays::set_output_display,
         displays::set_output_shown,
+        outputs_store::get_outputs,
+        outputs_store::add_output,
+        outputs_store::update_output,
+        outputs_store::remove_output,
+        outputs_store::set_output_pattern,
+        outputs_store::get_output_patterns,
+        outputs_store::identify_outputs,
         get_startup_warnings,
         crate::library::bibles::list_bibles,
         crate::library::bibles::bible_passage,

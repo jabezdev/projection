@@ -6,24 +6,28 @@ use tokio::sync::broadcast::error::RecvError;
 
 use super::Channels;
 use crate::capture::Captures;
-use crate::output::displays::{content_size, show_outputs_if_requested, OUTPUTS, WINDOWED_SIZE};
+use crate::library::fit::Fitter;
+use crate::output::displays::hotplug::HotplugWatcher;
+use crate::output::displays::{show_outputs_if_requested, WINDOWED_SIZE};
 use crate::output::media::NativeMedia;
-use crate::output::NativeOutputs;
+use crate::output::outputs_store::{role_for_kind, OutputsStore};
 use crate::output::scene::SceneFeed;
+use crate::output::NativeOutputs;
 use crate::settings::{AppConfig, OutputState};
 
-pub(super) fn start(app: &tauri::App, channels: &Channels, config: &Arc<RwLock<AppConfig>>, dir: &Path) -> anyhow::Result<Arc<NativeMedia>> {
+pub(super) fn start(app: &tauri::App, channels: &Channels, config: &Arc<RwLock<AppConfig>>, dir: &Path, fitter: Arc<Fitter>) -> anyhow::Result<Arc<NativeMedia>> {
     let projection_size = config.read().expect("config lock poisoned").projection_size.unwrap_or(WINDOWED_SIZE);
-    let projection = crate::output::build_output_window(app, OUTPUTS[0].0, OUTPUTS[0].1, projection_size)?;
-    let confidence = crate::output::build_output_window(app, OUTPUTS[1].0, OUTPUTS[1].1, WINDOWED_SIZE)?;
-    let windows = [&projection, &confidence];
-    #[cfg(target_os = "linux")]
-    for window in windows {
-        let (handle, label) = (app.handle().clone(), window.label().to_string());
-        crate::output::refullscreen_on_map(window, move || handle.state::<crate::output::displays::OutputRoutes>().wants_fullscreen(&label))?;
-    }
-    for window in windows {
-        report_resizes_to_operator(app.handle().clone(), window);
+    let defs = app.state::<OutputsStore>().snapshot().outputs;
+    let mut windows = Vec::with_capacity(defs.len());
+    let mut projection_window = None;
+    for def in defs {
+        let initial_size = if def.id == protocol::MAIN_AUDIENCE { projection_size } else { WINDOWED_SIZE };
+        let window = crate::output::build_output_window(app, &def.id, &def.window_title(), initial_size)?;
+        let _ = window.set_cursor_visible(!def.hide_cursor);
+        if def.id == protocol::MAIN_AUDIENCE {
+            projection_window = Some(window.clone());
+        }
+        windows.push((window, def.id, role_for_kind(def.kind)));
     }
 
     let media = NativeMedia::start(channels.engine.clone())?;
@@ -31,41 +35,46 @@ pub(super) fn start(app: &tauri::App, channels: &Channels, config: &Arc<RwLock<A
     app.manage(media.clone());
     let captures = Arc::new(Captures::new(&config.read().expect("config lock poisoned").capture_method, dir));
     app.manage(captures.clone());
-    crate::output::start(app, windows, media.frames(captures.clone()))?;
+    crate::output::start(app, &windows, media.frames(captures.clone()))?;
 
-    let feed = start_scene_feed(app, channels, &media, captures)?;
+    let feed = start_scene_feed(app, channels, &media, captures, fitter)?;
     app.manage(feed);
+    app.manage(HotplugWatcher::start(app.handle().clone()));
     show_outputs_if_requested(app.handle());
-    remember_projection_size(&projection, config.clone());
+    if let Some(projection) = projection_window {
+        remember_projection_size(&projection, config.clone());
+    }
     Ok(media)
 }
 
-fn report_resizes_to_operator(app: tauri::AppHandle, window: &Window) {
-    let output = window.clone();
-    window.on_window_event(move |event| {
-        if let tauri::WindowEvent::Resized(size) = event {
-            let _ = app.emit_to("main", "output:resized", content_size(&output, *size));
-        }
-    });
-}
-
-fn start_scene_feed(app: &tauri::App, channels: &Channels, media: &Arc<NativeMedia>, captures: Arc<Captures>) -> anyhow::Result<SceneFeed> {
+fn start_scene_feed(app: &tauri::App, channels: &Channels, media: &Arc<NativeMedia>, captures: Arc<Captures>, fitter: Arc<Fitter>) -> anyhow::Result<SceneFeed> {
     let style_source = app.handle().clone();
+    let outputs_source = app.handle().clone();
+    let size_source = app.handle().clone();
     let outputs = app.handle().clone();
     let media = media.clone();
     let feed = SceneFeed::start(
         channels.snapshot.clone(),
         move || style_source.state::<OutputState>().config.lock().map(|c| c.clone()).unwrap_or_default(),
-        move |scenes, plan| {
+        move || outputs_source.state::<OutputsStore>().snapshot(),
+        move |id| {
+            size_source
+                .try_state::<NativeOutputs>()
+                .and_then(|n| n.canvas_size(id))
+                .unwrap_or((1920, 1080))
+        },
+        fitter,
+        move |scenes, plan, max_sub_steps| {
             captures.set_active(&plan.captures);
             media.set_ambient(&plan.ambient, &plan.prepared_ambient);
             media.prepare(plan.foreground.as_deref());
-            if let Some(outputs) = outputs.try_state::<NativeOutputs>() {
-                for (role, scene) in scenes {
-                    outputs.set_scene(role, scene);
+            if let Some(native) = outputs.try_state::<NativeOutputs>() {
+                for (id, scene) in scenes {
+                    native.set_scene(&id, scene);
                 }
-                outputs.preload(&plan.images);
+                native.preload(&plan.images);
             }
+            let _ = outputs.emit_to("main", "output:sub-steps", serde_json::json!({ "count": max_sub_steps }));
         },
     )?;
 

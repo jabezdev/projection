@@ -17,11 +17,13 @@ pub(super) fn load_output_and_input_settings(app: &tauri::App, dir: &Path) -> Ve
     let output_config = load_or_set_aside(&output_path, now_ms());
     let routes_path = dir.join("output-displays.json");
     let saved_routes = load_or_set_aside(&routes_path, now_ms());
+    let (outputs_store, outputs_aside) = crate::output::outputs_store::OutputsStore::load(dir, now_ms());
     let (input_state, input_aside) = InputState::load(dir, now_ms());
 
     let warnings = [
         output_config.set_aside.as_ref().map(|aside| reset_notice("projection and confidence settings", aside, "Check the look in Settings, Projection and Confidence, before the service.").with(NoticeAction::Projection)),
         saved_routes.set_aside.as_ref().map(|aside| reset_notice("screen assignments", aside, "Choose the display for each screen again with the settings button next to each screen in the Outputs column.")),
+        outputs_aside.as_ref().map(|aside| reset_notice("output definitions", aside, "Review your configured outputs in Settings, Outputs.").with(NoticeAction::Projection)),
         input_aside.as_ref().map(|aside| reset_notice("controls and shortcuts", aside, "Check your keyboard, MIDI and Stream Deck bindings in Settings, Controls.").with(NoticeAction::Controls)),
     ]
     .into_iter()
@@ -30,6 +32,7 @@ pub(super) fn load_output_and_input_settings(app: &tauri::App, dir: &Path) -> Ve
 
     app.manage(input_state);
     app.manage(OutputState { config: Mutex::new(output_config.value), path: output_path });
+    app.manage(outputs_store);
     app.manage(OutputRoutes::new(saved_routes.value, routes_path));
     warnings
 }
