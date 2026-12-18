@@ -62,10 +62,13 @@ impl Channels {
 }
 
 pub(crate) fn run(app: &mut tauri::App, channels: Channels) -> Result<(), Box<dyn Error>> {
-    let dir = data_dir(app.path().app_data_dir()?);
+    let chosen = crate::profiles::choose(data_dir(app.path().app_data_dir()?), crate::now_ms());
+    let dir = chosen.dir.clone();
     std::fs::create_dir_all(&dir)?;
+    announce_profile(app, &chosen);
 
     let mut warnings = settings_files::load_output_and_input_settings(app, &dir);
+    warnings.extend(chosen.notice.clone());
     let (config, config_path) = settings_files::load_app_config(app, &dir, &channels.engine);
     let mut repo = Repository::new(dir.join(DB_FILENAME))?;
     let bundled_demo = match demo::install(&repo, &dir, crate::now_ms()) {
@@ -118,6 +121,16 @@ pub(crate) fn run(app: &mut tauri::App, channels: Channels) -> Result<(), Box<dy
     crate::sync::start(app.handle(), dir.clone())?;
     crate::system::check::start_if_due(app.handle(), &dir);
     Ok(())
+}
+
+fn announce_profile(app: &tauri::App, chosen: &crate::profiles::Chosen) {
+    log::info!("Using profile {} in {}", chosen.name, chosen.dir.display());
+    if !chosen.profiles.is_default() {
+        if let Some(window) = app.get_webview_window("main") {
+            let _ = window.set_title(&format!("PALTO: {}", chosen.name));
+        }
+    }
+    app.manage(crate::profiles::Profiles { base: chosen.profiles.base.clone(), current: chosen.profiles.current.clone() });
 }
 
 fn start_fitting(app: &tauri::App, fitter: &crate::library::fit::Fitter, channels: &Channels) {
