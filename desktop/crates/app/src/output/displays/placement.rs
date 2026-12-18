@@ -62,14 +62,10 @@ fn set_fullscreen(window: &tauri::Window, target: &tauri::Monitor, fullscreen: b
         let position = target.position();
         return window.set_fullscreen_on_monitor(tauri::PhysicalPosition::new(f64::from(position.x), f64::from(position.y))).map_err(|e| e.to_string());
     }
-    #[cfg(target_os = "macos")]
-    return window.set_simple_fullscreen(fullscreen).map_err(|e| e.to_string());
-    #[cfg(not(target_os = "macos"))]
-    {
-        #[cfg(not(target_os = "linux"))]
-        let _ = target;
-        window.set_fullscreen(fullscreen).map_err(|e| e.to_string())
-    }
+    #[cfg(not(target_os = "linux"))]
+    let _ = target;
+    let result = if cfg!(target_os = "macos") { window.set_simple_fullscreen(fullscreen) } else { window.set_fullscreen(fullscreen) };
+    result.map_err(|e| e.to_string())
 }
 pub(super) fn log_placement(output: &str, target: &tauri::Monitor, names: &Names, fullscreen: bool) {
     let system = target.name().map(String::as_str);

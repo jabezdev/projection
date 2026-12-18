@@ -1,6 +1,6 @@
 # Branch group-26-platforms
 
-Status: done for what this Linux machine can prove. Nothing on this branch has run on macOS, native Wayland, Android, a TV or ARM hardware; see "Compile checks" for exactly what was and was not checked.
+Status: done for what this Linux machine can prove. `bun run check` and `bun run test:rust` are green. Nothing on this branch has run on macOS, native Wayland, Android, a TV or ARM hardware; see "Compile checks" for exactly what was and was not checked.
 
 ## Goal
 
@@ -51,12 +51,16 @@ Run on this Linux x86_64 machine (`~/.cargo/bin` first on PATH, slot-a, 3 jobs).
 
 | Target | What | Result |
 | --- | --- | --- |
-| x86_64-unknown-linux-gnu | `bun run check`, `bun run test:rust` | see "Checks" below |
-| x86_64-pc-windows-msvc | `cargo xwin check --target x86_64-pc-windows-msvc -p app` | see "Checks" below |
-| aarch64-linux-android | `cargo check -p mobile` | see "Checks" below |
-| aarch64-apple-darwin | `cargo check -p app` | see "Checks" below |
-| aarch64-unknown-linux-gnu | pure-Rust crates | see "Checks" below |
-| Android Gradle build, Kotlin, iOS, tvOS, real hardware | not run | untested |
+| x86_64-unknown-linux-gnu | `bun run check` (types, lint, clippy `-D warnings`, builds, UI, web and mockup tests) and `bun run test:rust` | passed, zero warnings |
+| x86_64-pc-windows-msvc | `cargo xwin check --target x86_64-pc-windows-msvc -p app` (with `FFMPEG_DIR` set to the BtbN 9.1 build and an empty `crates/app/windows/ffmpeg`) | passed, zero warnings |
+| aarch64-linux-android | `cargo check -p mobile` | passed, zero warnings |
+| aarch64-apple-darwin | `cargo check -p protocol -p core_engine -p network_server -p bible -p motion -p render_engine`, plus `system/awake.rs` alone (check and clippy `-D warnings`) with `CC_aarch64_apple_darwin=clang` | passed |
+| aarch64-apple-darwin | `cargo check -p app` | not possible here: `ring` and `objc2` build C and Objective-C against the macOS SDK. The macOS-only code in `app` (caffeinate, simple fullscreen, Info.plist) is therefore unbuilt as a whole |
+| aarch64-unknown-linux-gnu | `cargo check` of protocol, core_engine, network_server, bible, motion, render_engine | passed |
+| aarch64-unknown-linux-gnu | persistence, media_engine, app, mobile | not possible here: they need an arm64 sysroot with SQLite, FFmpeg, GTK and PipeWire |
+| Android Gradle build and the Kotlin, iOS, tvOS, macOS app, Wayland, ARM hardware | not run | untested |
+
+The Present view has a bun test (`frontend/src/remote/presenter.test.mjs`) that loads the real remote page in happy-dom, so the markup, script order and key handling are covered. The Wayland choice, the address parser and the subnet list have Rust unit tests.
 
 Rust targets added with `rustup` (std only): aarch64-apple-darwin, aarch64-unknown-linux-gnu, aarch64-linux-android, and from `tauri android init` armv7-linux-androideabi, i686-linux-android, x86_64-linux-android. No other tools were installed.
 
