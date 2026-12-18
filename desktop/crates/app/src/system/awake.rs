@@ -90,7 +90,45 @@ mod platform {
     }
 }
 
-#[cfg(not(any(windows, target_os = "linux")))]
+#[cfg(target_os = "macos")]
+mod platform {
+    use std::process::{Child, Command, Stdio};
+
+    pub fn caffeinate_args(pid: u32) -> Vec<String> {
+        ["-d", "-i", "-w"].into_iter().map(String::from).chain(std::iter::once(pid.to_string())).collect()
+    }
+
+    #[derive(Default)]
+    pub struct Inhibitor {
+        held: Option<Child>,
+    }
+
+    impl Inhibitor {
+        pub fn set(&mut self, awake: bool) {
+            match (awake, self.held.take()) {
+                (true, None) => match Command::new("caffeinate").args(caffeinate_args(std::process::id())).stdout(Stdio::null()).stderr(Stdio::null()).spawn() {
+                    Ok(child) => self.held = Some(child),
+                    Err(e) => log::warn!("Cannot start caffeinate: {e}; the display may still sleep"),
+                },
+                (false, Some(mut child)) => {
+                    let _ = child.kill();
+                    let _ = child.wait();
+                }
+                (_, held) => self.held = held,
+            }
+        }
+    }
+
+    #[cfg(test)]
+    mod tests {
+        #[test]
+        fn caffeinate_follows_the_app_process() {
+            assert_eq!(super::caffeinate_args(42), ["-d", "-i", "-w", "42"]);
+        }
+    }
+}
+
+#[cfg(not(any(windows, target_os = "linux", target_os = "macos")))]
 mod platform {
     #[derive(Default)]
     pub struct Inhibitor;

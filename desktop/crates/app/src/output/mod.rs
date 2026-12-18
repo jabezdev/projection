@@ -1,5 +1,6 @@
 pub mod display_names;
 pub mod displays;
+pub mod linux_display;
 pub mod media;
 pub mod monitor_window;
 pub mod scene;
@@ -13,10 +14,7 @@ use tauri::{Emitter, Manager, Runtime, Window};
 
 pub fn prepare_platform() {
     #[cfg(target_os = "linux")]
-    if std::env::var("GDK_BACKEND").as_deref() != Ok("x11") {
-        log::warn!("Native outputs require XWayland on Linux; setting GDK_BACKEND=x11");
-        std::env::set_var("GDK_BACKEND", "x11");
-    }
+    linux_display::prepare();
 }
 
 pub struct NativeOutputs(Mutex<Option<RenderEngine>>);
@@ -152,7 +150,7 @@ fn keep_gtk_from_painting<R: Runtime>(window: &Window<R>, role: OutputRole, hand
 pub fn refullscreen_on_map<R: Runtime>(window: &Window<R>, wants_fullscreen: impl Fn() -> bool + 'static) -> anyhow::Result<()> {
     use gtk::prelude::{GtkWindowExt, WidgetExtManual};
     window.gtk_window()?.connect_map_event(move |window, _| {
-        if wants_fullscreen() {
+        if wants_fullscreen() && linux_display::current() != linux_display::DisplaySystem::Wayland {
             window.fullscreen();
         }
         gtk::glib::Propagation::Proceed

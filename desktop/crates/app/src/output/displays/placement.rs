@@ -46,7 +46,7 @@ pub(super) fn place_output(app: &tauri::AppHandle, output: &str) -> Result<(), S
         window.set_size(tauri::PhysicalSize::new(width, height)).map_err(|e| e.to_string())?;
     }
     window.set_position(*target.position()).map_err(|e| e.to_string())?;
-    window.set_fullscreen(route.fullscreen).map_err(|e| e.to_string())?;
+    set_fullscreen(&window, target, route.fullscreen)?;
     window.show().map_err(|e| e.to_string())?;
     window.set_skip_taskbar(true).map_err(|e| e.to_string())?;
     outputs.set_shown(role, true);
@@ -55,6 +55,21 @@ pub(super) fn place_output(app: &tauri::AppHandle, output: &str) -> Result<(), S
         let _ = app.emit_to("main", "output:resized", content_size(&window, size));
     }
     Ok(())
+}
+fn set_fullscreen(window: &tauri::Window, target: &tauri::Monitor, fullscreen: bool) -> Result<(), String> {
+    #[cfg(target_os = "linux")]
+    if fullscreen && crate::output::linux_display::current() == crate::output::linux_display::DisplaySystem::Wayland {
+        let position = target.position();
+        return window.set_fullscreen_on_monitor(tauri::PhysicalPosition::new(f64::from(position.x), f64::from(position.y))).map_err(|e| e.to_string());
+    }
+    #[cfg(target_os = "macos")]
+    return window.set_simple_fullscreen(fullscreen).map_err(|e| e.to_string());
+    #[cfg(not(target_os = "macos"))]
+    {
+        #[cfg(not(target_os = "linux"))]
+        let _ = target;
+        window.set_fullscreen(fullscreen).map_err(|e| e.to_string())
+    }
 }
 pub(super) fn log_placement(output: &str, target: &tauri::Monitor, names: &Names, fullscreen: bool) {
     let system = target.name().map(String::as_str);
