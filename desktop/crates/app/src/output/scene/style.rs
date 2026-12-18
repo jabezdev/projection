@@ -75,6 +75,10 @@ pub fn transition(config: &OutputConfig) -> Transition {
             K::Fade => TransitionKind::Fade,
             K::Cut => TransitionKind::Cut,
             K::Slide => TransitionKind::Slide,
+            K::Wipe => TransitionKind::Wipe,
+            K::Dip => TransitionKind::Dip,
+            K::Zoom => TransitionKind::Zoom,
+            K::Drift => TransitionKind::Drift,
         },
         easing: match config.transition_easing {
             E::Linear => Easing::Linear,

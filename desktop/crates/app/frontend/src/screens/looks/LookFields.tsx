@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { OutputConfig } from '../../output/outputState';
+import { transitionKinds, usesDirection } from '../../output/transitions';
 
 type Key = keyof OutputConfig;
 type Props = { config: OutputConfig; base?: OutputConfig; baseLabel?: string; onChange: (patch: Partial<OutputConfig>) => void };
@@ -39,9 +40,9 @@ export default function LookFields({ config, base, baseLabel, onChange }: Props)
       {toggle('textGlow', 'Glow')}{config.textGlow && <>{range('glowSize', 'Glow size', 1, 48)}{color('glowColor', 'Glow colour')}{range('glowOpacity', 'Glow opacity (%)', 0, 100)}</>}
     </fieldset>
     <fieldset><legend>Transition</legend>
-      {select('transitionKind', 'Style', [['fade', 'Crossfade'], ['cut', 'Cut'], ['slide', 'Slide']])}
+      {select('transitionKind', 'Style', transitionKinds)}
       {config.transitionKind !== 'cut' && range('transition', 'Duration (ms)', 0, 1500, 50)}
-      {config.transitionKind === 'slide' && select('transitionDirection', 'Direction', [['left', 'To the left'], ['right', 'To the right'], ['up', 'Upward'], ['down', 'Downward']])}
+      {usesDirection(config.transitionKind) && select('transitionDirection', 'Direction', [['left', 'To the left'], ['right', 'To the right'], ['up', 'Upward'], ['down', 'Downward']])}
     </fieldset>
   </div>;
 }

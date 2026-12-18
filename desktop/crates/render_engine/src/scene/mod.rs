@@ -1,10 +1,12 @@
 mod confidence;
+mod layer_look;
 mod style;
 mod transition;
 
 pub use confidence::{ConfidenceGroup, ConfidenceScene, ConfidenceStyle, StageClock, StageOverlay};
 pub use style::{Band, BandMode, LyricStyle, Shadow, Stroke, Vertical};
 pub(crate) use transition::{millis, Fade};
+pub use layer_look::LayerLook;
 pub use transition::{Direction, Easing, Transition, TransitionKind};
 
 use crate::frame::VideoKey;

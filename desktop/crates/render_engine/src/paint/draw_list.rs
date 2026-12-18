@@ -80,7 +80,7 @@ impl TextEffects {
 pub enum Item {
     Fill { rect: Rect, color: Rgba },
     Image { rect: Rect, uv: [f32; 4], texture: Arc<GpuTexture>, opacity: f32 },
-    Text { layout: Arc<TextLayout>, x: f32, y: f32, color: Rgba, angle: f32, effects: TextEffects },
+    Text { layout: Arc<TextLayout>, x: f32, y: f32, color: Rgba, angle: f32, scale: f32, effects: TextEffects },
     Motion(Box<MotionText>),
 }
 
@@ -130,8 +130,12 @@ impl DrawList {
     }
 
     pub fn text_with_effects(&mut self, layout: &Arc<TextLayout>, x: f32, y: f32, color: Rgba, effects: TextEffects) {
+        self.text_scaled(layout, x, y, color, effects, 1.0);
+    }
+
+    pub fn text_scaled(&mut self, layout: &Arc<TextLayout>, x: f32, y: f32, color: Rgba, effects: TextEffects, scale: f32) {
         if (color[3] > 0.0 || !effects.is_empty()) && !layout.glyphs.is_empty() {
-            self.push(Item::Text { layout: layout.clone(), x, y, color, angle: 0.0, effects });
+            self.push(Item::Text { layout: layout.clone(), x, y, color, angle: 0.0, scale, effects });
         }
     }
 

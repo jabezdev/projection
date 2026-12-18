@@ -76,13 +76,6 @@ pub(super) fn duration(kind: TransitionKind, fade_ms: f32) -> f32 {
     if kind == TransitionKind::Cut { 0.0 } else { fade_ms }
 }
 
-pub(super) fn slide_offset(transition: &Transition, incoming: bool, progress: f32, area: Rect) -> (f32, f32) {
-    let (vx, vy) = transition.direction.vector();
-    let away = 1.0 - progress;
-    let sign = if incoming { -1.0 } else { 1.0 };
-    (sign * vx * area.w * away, sign * vy * area.h * away)
-}
-
 impl MediaStage {
     pub fn set_transition(&mut self, transition: Transition) {
         self.transition = transition;
@@ -139,26 +132,19 @@ impl MediaStage {
     }
 
     pub fn draw(&self, list: &mut DrawList, area: Rect, now: Instant) {
-        let sliding = self.transition.kind == TransitionKind::Slide;
-        if sliding {
-            list.set_clip(Some(area));
-        }
         for layer in &self.layers {
             let progress = layer.opacity.value(now);
             if progress <= 0.0 {
                 continue;
             }
-            if sliding {
-                let incoming = layer.opacity.target() > 0.0;
-                let (dx, dy) = slide_offset(&self.transition, incoming, progress, area);
-                layer.handle.draw(list, Rect::new(area.x + dx, area.y + dy, area.w, area.h), layer.fit, 1.0);
-            } else {
-                layer.handle.draw(list, area, layer.fit, progress);
+            let look = self.transition.look(layer.opacity.target() > 0.0, progress, area);
+            if look.hidden() {
+                continue;
             }
+            list.set_clip(look.clip);
+            layer.handle.draw(list, look.map_rect(area), layer.fit, look.opacity);
         }
-        if sliding {
-            list.set_clip(None);
-        }
+        list.set_clip(None);
     }
 
     pub fn activity(&self, now: Instant) -> Activity {

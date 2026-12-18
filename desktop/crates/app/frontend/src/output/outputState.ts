@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { invoke, isTauri, listen } from '../api/tauri';
 
-export type TransitionKind = 'fade' | 'cut' | 'slide';
+export type TransitionKind = 'fade' | 'cut' | 'slide' | 'wipe' | 'dip' | 'zoom' | 'drift';
 export type Easing = 'linear' | 'ease' | 'ease_in' | 'ease_out' | 'ease_in_out';
 export type TransitionDirection = 'left' | 'right' | 'up' | 'down';
 export type BandMode = 'off' | 'line' | 'widest' | 'full';

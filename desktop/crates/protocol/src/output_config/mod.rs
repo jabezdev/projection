@@ -43,6 +43,10 @@ pub enum TransitionKind {
     Fade,
     Cut,
     Slide,
+    Wipe,
+    Dip,
+    Zoom,
+    Drift,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Default)]

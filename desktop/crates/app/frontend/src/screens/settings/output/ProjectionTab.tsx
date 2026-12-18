@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { OutputConfig } from '../../../output/outputState';
+import { transitionKinds, usesDirection } from '../../../output/transitions';
 import LookCard from '../../looks/LookCard';
 import LookEditor from '../../looks/LookEditor';
 import { looksApi } from '../../looks/useLooks';
@@ -31,9 +32,9 @@ export default function ProjectionTab({ config, update, onReset }: Props) {
     <fieldset><legend>Text band</legend>{select('bandMode', 'Band behind lines', [['off', 'Off'], ['line', 'Fit each line'], ['widest', 'Widest line'], ['full', 'Full width']])}
       <fieldset className="setting-group" disabled={config.bandMode === 'off'}>{color('bandColor', 'Band color')}{range('bandOpacity', 'Band opacity (%)', 0, 100)}{range('bandPadding', 'Band padding (% of size)', 0, 100)}</fieldset>
       <small>A band behind each line keeps words readable over busy backgrounds. It is drawn in the same place on the projection and in every preview.</small></fieldset>
-    <fieldset><legend>Transition</legend>{select('transitionKind', 'Style', [['fade', 'Crossfade'], ['cut', 'Cut'], ['slide', 'Slide']])}
+    <fieldset><legend>Transition</legend>{select('transitionKind', 'Style', transitionKinds)}
       {config.transitionKind !== 'cut' && <>{range('transition', 'Duration (ms)', 0, 1500, 50)}{select('transitionEasing', 'Easing', [['linear', 'Linear'], ['ease', 'Ease'], ['ease_in', 'Ease in'], ['ease_out', 'Ease out'], ['ease_in_out', 'Ease in and out']])}</>}
-      {config.transitionKind === 'slide' && select('transitionDirection', 'Direction', [['left', 'To the left'], ['right', 'To the right'], ['up', 'Upward'], ['down', 'Downward']])}
+      {usesDirection(config.transitionKind) && select('transitionDirection', 'Direction', [['left', 'To the left'], ['right', 'To the right'], ['up', 'Upward'], ['down', 'Downward']])}
       <small>Applies to lyrics and to backgrounds, images and slides on the projection.</small>
       {toggle('reduceMotion', 'Reduce motion')}<small>Every transition becomes a cut on all screens, animated backgrounds hold still, cue effects and text animations are off, and this window stops animating.</small></fieldset>
     <fieldset><legend>Shadow</legend>{toggle('textShadow', 'Text shadow')}<fieldset className="setting-group" disabled={!config.textShadow}>{range('shadowSize', 'Blur', 0, 40)}{range('shadowOffsetX', 'Offset across', -30, 30)}{range('shadowOffsetY', 'Offset down', -30, 30)}{color('shadowColor', 'Color')}{range('shadowOpacity', 'Opacity (%)', 0, 100)}</fieldset></fieldset>

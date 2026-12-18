@@ -1,5 +1,5 @@
 use crate::paint::{DrawList, Rect, Rgba};
-use crate::scene::{Band, BandMode};
+use crate::scene::{Band, BandMode, LayerLook};
 use crate::text::TextLayout;
 
 pub(super) fn rects(laid: &TextLayout, band: &Band, pad: f32, origin: (f32, f32), span: (f32, f32)) -> Vec<Rect> {
@@ -17,9 +17,9 @@ pub(super) fn rects(laid: &TextLayout, band: &Band, pad: f32, origin: (f32, f32)
         .collect()
 }
 
-pub(super) fn draw(list: &mut DrawList, laid: &TextLayout, band: &Band, pad: f32, origin: (f32, f32), span: (f32, f32), opacity: f32) {
-    let color: Rgba = [band.color[0], band.color[1], band.color[2], band.color[3] * opacity];
+pub(super) fn draw(list: &mut DrawList, laid: &TextLayout, band: &Band, pad: f32, origin: (f32, f32), span: (f32, f32), look: &LayerLook) {
+    let color: Rgba = [band.color[0], band.color[1], band.color[2], band.color[3] * look.opacity];
     for rect in rects(laid, band, pad, origin, span) {
-        list.fill(rect, color);
+        list.fill(look.map_rect(rect), color);
     }
 }

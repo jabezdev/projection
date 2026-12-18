@@ -4,7 +4,7 @@ use std::time::Instant;
 
 use crate::media::MediaTextures;
 use crate::paint::{with_alpha, DrawList, Rect};
-use crate::scene::{Activity, Display, LyricStyle, MainScene, MediaLayer, TransitionKind};
+use crate::scene::{Activity, Display, LyricStyle, MainScene, MediaLayer};
 use crate::text::{layout, Fonts, TextAlign, TextLayout, TextStyle};
 
 use super::fit::{fit, Fitted, SlideText};
@@ -116,37 +116,38 @@ impl MainRenderer {
             list.border(rect, geometry.border, style.border_color);
             let (x, y) = (rect.x + geometry.border + geometry.padding_x, rect.y + geometry.border + geometry.padding_y);
             let transition = self.scene.transition;
-            let sliding = transition.kind == TransitionKind::Slide;
             let inner = Rect::new(rect.x + geometry.border, rect.y + geometry.border, rect.w - 2.0 * geometry.border, rect.h - 2.0 * geometry.border);
-            if sliding {
-                list.set_clip(Some(inner));
-            }
             for (laid, progress, incoming) in &layouts {
-                let (dx, dy) = if sliding { slide_offset(&transition, *incoming, *progress, inner) } else { (0.0, 0.0) };
-                let opacity = if sliding { 1.0 } else { *progress };
+                let look = transition.look(*incoming, *progress, inner);
+                if look.hidden() {
+                    continue;
+                }
+                list.set_clip(look.clip);
+                let (color, effects) = (with_alpha(style.color, look.opacity), geometry.effects.with_alpha(look.opacity));
+                let column = geometry.column_width();
                 if let Some(band) = &style.band {
                     let pad = band.padding / 100.0 * geometry.text_style.size;
-                    let (columns, column) = (laid.parallel.is_some(), geometry.column_width());
-                    let span = if columns { (x + dx, column) } else { (inner.x + dx, inner.w) };
-                    bands::draw(list, &laid.text, band, pad, (x + dx, y + dy), span, opacity);
+                    let columns = laid.parallel.is_some();
+                    let span = if columns { (x, column) } else { (inner.x, inner.w) };
+                    bands::draw(list, &laid.text, band, pad, (x, y), span, &look);
                     if let Some(parallel) = &laid.parallel {
-                        let shifted = x + dx + column + geometry.column_gap();
-                        bands::draw(list, parallel, band, pad, (shifted, y + dy), (shifted, column), opacity);
+                        let shifted = x + column + geometry.column_gap();
+                        bands::draw(list, parallel, band, pad, (shifted, y), (shifted, column), &look);
                     }
                 }
-                let (color, effects) = (with_alpha(style.color, opacity), geometry.effects.with_alpha(opacity));
-                list.text_with_effects(&laid.text, x + dx, y + dy, color, effects);
+                let text = |list: &mut DrawList, layout: &Arc<TextLayout>, px: f32, py: f32, color| {
+                    let (mx, my) = look.map(px, py);
+                    list.text_scaled(layout, mx, my, color, effects, look.scale);
+                };
+                text(list, &laid.text, x, y, color);
                 if let Some(parallel) = &laid.parallel {
-                    list.text_with_effects(parallel, x + dx + geometry.column_width() + geometry.column_gap(), y + dy, color, effects);
+                    text(list, parallel, x + column + geometry.column_gap(), y, color);
                 }
                 if let Some(caption) = &laid.caption {
-                    let caption_color = with_alpha(style.color, opacity * 0.8);
-                    list.text_with_effects(caption, x + dx, y + dy + laid.body_height + geometry.caption_gap(), caption_color, effects);
+                    text(list, caption, x, y + laid.body_height + geometry.caption_gap(), with_alpha(style.color, look.opacity * 0.8));
                 }
             }
-            if sliding {
-                list.set_clip(None);
-            }
+            list.set_clip(None);
         }
         self.layouts.retain(|slide, _| visible.iter().any(|(s, ..)| s == slide));
     }

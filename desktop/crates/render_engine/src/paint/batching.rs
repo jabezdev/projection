@@ -38,11 +38,11 @@ impl Painter {
                     push_batch(&mut batches, Binding::Sdf, scissor, start..instances.len() as u32);
                     continue;
                 }
-                Item::Text { layout, x, y, color, angle, effects } => {
+                Item::Text { layout, x, y, color, angle, scale, effects } => {
                     let (sin, cos) = angle.sin_cos();
                     let transform = [x.round(), y.round(), cos, sin];
                     if !effects.is_empty() {
-                        self.effect_instances(queue, fonts, layout, effects, transform, &mut instances)?;
+                        self.effect_instances(queue, fonts, layout, effects, transform, *scale, &mut instances)?;
                         push_batch(&mut batches, Binding::Sdf, scissor, start..instances.len() as u32);
                     }
                     let fill_start = instances.len() as u32;
@@ -62,7 +62,7 @@ impl Painter {
                             ],
                             color: *color,
                             transform,
-                            scale: [1.0, 1.0],
+                            scale: [*scale, *scale],
                             kind: [MASK, 0.0, 0.0, 0.0],
                         });
                     }
@@ -83,7 +83,7 @@ impl Painter {
         }
         Ok((instances, batches))
     }
-    pub(super) fn effect_instances(&mut self, queue: &wgpu::Queue, fonts: &Fonts, layout: &TextLayout, effects: &TextEffects, transform: [f32; 4], instances: &mut Vec<Instance>) -> Result<(), AtlasFull> {
+    pub(super) fn effect_instances(&mut self, queue: &wgpu::Queue, fonts: &Fonts, layout: &TextLayout, effects: &TextEffects, transform: [f32; 4], scale: f32, instances: &mut Vec<Instance>) -> Result<(), AtlasFull> {
         let spread = effects.spread();
         let atlas_size = self.sdf.size();
         let mut glyphs = Vec::with_capacity(layout.glyphs.len());
@@ -113,7 +113,7 @@ impl Painter {
                     uv: [g.x as f32 / atlas_size, g.y as f32 / atlas_size, (g.x + g.width) as f32 / atlas_size, (g.y + g.height) as f32 / atlas_size],
                     color,
                     transform,
-                    scale: [1.0, 1.0],
+                    scale: [scale, scale],
                     kind: [SDF, spread as f32, band[0], band[1]],
                 });
             }
