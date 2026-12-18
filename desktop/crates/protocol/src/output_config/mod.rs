@@ -38,6 +38,18 @@ pub enum BandMode {
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Default)]
 #[serde(rename_all = "snake_case")]
+pub enum TextIn {
+    #[default]
+    Off,
+    Words,
+    Rise,
+    Lines,
+    Type,
+    Cascade,
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Default)]
+#[serde(rename_all = "snake_case")]
 pub enum TransitionKind {
     #[default]
     Fade,
@@ -102,6 +114,8 @@ pub struct OutputConfig {
     pub band_color: String,
     pub band_opacity: f64,
     pub band_padding: f64,
+    pub text_in: TextIn,
+    pub text_in_ms: f64,
     pub background_fit: BackgroundFit,
     pub transition: f64,
     pub transition_kind: TransitionKind,
@@ -169,6 +183,8 @@ impl Default for OutputConfig {
             band_color: "#000000".into(),
             band_opacity: 70.0,
             band_padding: 30.0,
+            text_in: TextIn::Off,
+            text_in_ms: 700.0,
             background_fit: BackgroundFit::Cover,
             transition: 250.0,
             transition_kind: TransitionKind::Fade,
@@ -218,7 +234,7 @@ impl OutputConfig {
         let finite = [
             ("size", self.size), ("weight", self.weight), ("marginX", self.margin_x), ("marginY", self.margin_y),
             ("lineHeight", self.line_height), ("letterSpacing", self.letter_spacing), ("border", self.border),
-            ("boxOpacity", self.box_opacity), ("bandOpacity", self.band_opacity), ("bandPadding", self.band_padding), ("transition", self.transition), ("confidenceSize", self.confidence_size),
+            ("boxOpacity", self.box_opacity), ("bandOpacity", self.band_opacity), ("bandPadding", self.band_padding), ("textInMs", self.text_in_ms), ("transition", self.transition), ("confidenceSize", self.confidence_size),
             ("shadowSize", self.shadow_size), ("shadowOffsetX", self.shadow_offset_x), ("shadowOffsetY", self.shadow_offset_y),
             ("shadowOpacity", self.shadow_opacity), ("outlineWidth", self.outline_width), ("glowSize", self.glow_size),
             ("glowOpacity", self.glow_opacity), ("shaderSpeed", self.shader_speed), ("confidenceLineHeight", self.confidence_line_height),
@@ -236,7 +252,7 @@ impl OutputConfig {
         if [self.box_opacity, self.band_opacity, self.shadow_opacity, self.glow_opacity].iter().any(|o| !(0.0..=100.0).contains(o)) {
             return Err("Opacity must be between 0 and 100".into());
         }
-        if [self.transition, self.confidence_transition, self.confidence_timer_warn, self.border, self.band_padding, self.shadow_size, self.outline_width, self.glow_size].iter().any(|v| *v < 0.0) {
+        if [self.transition, self.confidence_transition, self.confidence_timer_warn, self.border, self.band_padding, self.text_in_ms, self.shadow_size, self.outline_width, self.glow_size].iter().any(|v| *v < 0.0) {
             return Err("Transitions, borders and effect sizes cannot be negative".into());
         }
         if self.shader_speed <= 0.0 {

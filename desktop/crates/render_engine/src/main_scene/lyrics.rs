@@ -7,6 +7,7 @@ use super::*;
 pub(super) struct Lyric {
     pub(super) slide: SlideText,
     pub(super) opacity: Fade,
+    pub(super) shown_at: Instant,
 }
 
 #[derive(Default)]
@@ -28,7 +29,7 @@ impl Lyrics {
         });
         let mut opacity = Fade::fixed(0.0, now);
         opacity.retarget_eased(1.0, now, duration, transition.easing);
-        self.current = Some(Lyric { slide: slide.clone(), opacity });
+        self.current = Some(Lyric { slide: slide.clone(), opacity, shown_at: now });
         self.drop_previous_at = Some(now + duration);
     }
 
@@ -43,7 +44,8 @@ impl Lyrics {
         self.previous.iter().map(|l| (l, false)).chain(self.current.iter().map(|l| (l, true))).filter(|(l, _)| !l.slide.text.is_empty())
     }
 
-    pub(super) fn running(&self, now: Instant) -> bool {
-        self.drop_previous_at.is_some() || self.current.as_ref().is_some_and(|c| c.opacity.running(now))
+    pub(super) fn running(&self, now: Instant, reveal_ms: f32) -> bool {
+        let revealing = self.current.as_ref().is_some_and(|c| now.saturating_duration_since(c.shown_at) < millis(reveal_ms));
+        self.drop_previous_at.is_some() || self.current.as_ref().is_some_and(|c| c.opacity.running(now)) || revealing
     }
 }

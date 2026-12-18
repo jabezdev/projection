@@ -1240,6 +1240,8 @@ export const outputConfig = {
   "bandColor": "#000000",
   "bandOpacity": 70.0,
   "bandPadding": 30.0,
+  "textIn": "off",
+  "textInMs": 700.0,
   "backgroundFit": "cover",
   "transition": 250.0,
   "transitionKind": "fade",

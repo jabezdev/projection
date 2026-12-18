@@ -2,7 +2,7 @@ use protocol::{
     OutputConfig, TextAlign as ConfigAlign, VerticalAlign,
 };
 use render_engine::{
-    css_color, Band, BandMode, ConfidenceStyle, Direction, Easing, LyricStyle, Shadow, ShaderSpec, Stroke, TextAlign, Transition, TransitionKind, Vertical, VideoKey,
+    css_color, Band, BandMode, ConfidenceStyle, RevealKind, TextIn as TextInStyle, Direction, Easing, LyricStyle, Shadow, ShaderSpec, Stroke, TextAlign, Transition, TransitionKind, Vertical, VideoKey,
 };
 
 pub fn lyric_style(config: &OutputConfig) -> LyricStyle {
@@ -33,6 +33,7 @@ pub fn lyric_style(config: &OutputConfig) -> LyricStyle {
         border_color: css_color(&config.border_color, [1.0, 1.0, 1.0, 1.0]),
         box_color,
         band: band(config),
+        text_in: text_in(config),
         shadow: config.text_shadow.then(|| Shadow {
             color: opacity(css_color(&config.shadow_color, [0.0, 0.0, 0.0, 1.0]), config.shadow_opacity),
             x: config.shadow_offset_x as f32,
@@ -44,6 +45,19 @@ pub fn lyric_style(config: &OutputConfig) -> LyricStyle {
         glow: (config.text_glow && config.glow_size > 0.0)
             .then(|| Stroke { color: opacity(css_color(&config.glow_color, [1.0; 4]), config.glow_opacity), size: config.glow_size as f32 }),
     }
+}
+
+fn text_in(config: &OutputConfig) -> Option<TextInStyle> {
+    use protocol::TextIn as T;
+    let kind = match config.text_in {
+        T::Off => return None,
+        T::Words => RevealKind::Words,
+        T::Rise => RevealKind::Rise,
+        T::Lines => RevealKind::Lines,
+        T::Type => RevealKind::Type,
+        T::Cascade => RevealKind::Cascade,
+    };
+    (!config.reduce_motion).then_some(TextInStyle { kind, ms: config.text_in_ms as f32 })
 }
 
 fn band(config: &OutputConfig) -> Option<Band> {

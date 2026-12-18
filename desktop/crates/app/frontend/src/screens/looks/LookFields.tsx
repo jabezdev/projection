@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { OutputConfig } from '../../output/outputState';
-import { transitionKinds, usesDirection } from '../../output/transitions';
+import { textIns, transitionKinds, usesDirection } from '../../output/transitions';
 
 type Key = keyof OutputConfig;
 type Props = { config: OutputConfig; base?: OutputConfig; baseLabel?: string; onChange: (patch: Partial<OutputConfig>) => void };
@@ -43,6 +43,8 @@ export default function LookFields({ config, base, baseLabel, onChange }: Props)
       {select('transitionKind', 'Style', transitionKinds)}
       {config.transitionKind !== 'cut' && range('transition', 'Duration (ms)', 0, 1500, 50)}
       {usesDirection(config.transitionKind) && select('transitionDirection', 'Direction', [['left', 'To the left'], ['right', 'To the right'], ['up', 'Upward'], ['down', 'Downward']])}
+      {select('textIn', 'Text animation', textIns)}
+      {config.textIn !== 'off' && range('textInMs', 'Text animation (ms)', 200, 2000, 50)}
     </fieldset>
   </div>;
 }

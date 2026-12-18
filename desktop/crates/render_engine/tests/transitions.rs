@@ -80,3 +80,18 @@ fn a_band_paints_behind_the_line() {
     let red = frame.as_chunks::<4>().0.iter().filter(|p| p[0] > 200 && p[1] < 40 && p[2] < 40).count();
     assert!(red > 2000, "a full-width red band: {red} pixels");
 }
+
+#[test]
+fn text_types_on_and_then_settles() {
+    use render_engine::{RevealKind, TextIn};
+    let Some(mut capture) = capture() else { return };
+    let t0 = Instant::now();
+    let style = LyricStyle { size: 8.0, text_in: Some(TextIn { kind: RevealKind::Type, ms: 400.0 }), ..Default::default() };
+    capture.set_scene(Scene::Main(MainScene { style, ..scene(TransitionKind::Fade, Direction::Left) }), t0);
+    let early = lit_columns(&capture.render(SIZE, t0 + Duration::from_millis(150)));
+    assert!(brightest(&capture.render(SIZE, t0 + Duration::from_millis(150))) >= 250, "typed letters are fully opaque, not faded");
+    assert!(capture.busy(t0 + Duration::from_millis(150)), "still animating");
+    let done = lit_columns(&capture.render(SIZE, t0 + Duration::from_millis(600)));
+    assert!(early.len() < done.len(), "fewer letters early: {} vs {}", early.len(), done.len());
+    assert!(!capture.busy(t0 + Duration::from_millis(600)), "idle once finished");
+}

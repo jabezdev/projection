@@ -1,4 +1,4 @@
-use crate::paint::Rgba;
+use crate::paint::{RevealKind, Rgba};
 use crate::text::TextAlign;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -38,6 +38,12 @@ pub struct Band {
     pub padding: f32,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct TextIn {
+    pub kind: RevealKind,
+    pub ms: f32,
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct LyricStyle {
     pub font: String,
@@ -56,6 +62,7 @@ pub struct LyricStyle {
     pub border_color: Rgba,
     pub box_color: Rgba,
     pub band: Option<Band>,
+    pub text_in: Option<TextIn>,
     pub shadow: Option<Shadow>,
     pub outline: Option<Stroke>,
     pub glow: Option<Stroke>,
@@ -80,6 +87,7 @@ impl Default for LyricStyle {
             border_color: [1.0, 1.0, 1.0, 1.0],
             box_color: [0.0, 0.0, 0.0, 0.0],
             band: None,
+            text_in: None,
             shadow: None,
             outline: None,
             glow: None,

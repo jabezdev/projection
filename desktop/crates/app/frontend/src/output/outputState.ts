@@ -5,6 +5,7 @@ export type TransitionKind = 'fade' | 'cut' | 'slide' | 'wipe' | 'dip' | 'zoom' 
 export type Easing = 'linear' | 'ease' | 'ease_in' | 'ease_out' | 'ease_in_out';
 export type TransitionDirection = 'left' | 'right' | 'up' | 'down';
 export type BandMode = 'off' | 'line' | 'widest' | 'full';
+export type TextIn = 'off' | 'words' | 'rise' | 'lines' | 'type' | 'cascade';
 export type Look = { id: string; name: string; changes: Record<string, string> };
 export type OutputConfig = {
   version?: number;
@@ -13,6 +14,7 @@ export type OutputConfig = {
   marginX: number; marginY: number; lineHeight: number; letterSpacing: number;
   border: number; borderColor: string; boxColor: string; boxOpacity: number;
   bandMode: BandMode; bandColor: string; bandOpacity: number; bandPadding: number;
+  textIn: TextIn; textInMs: number;
   backgroundFit: 'cover' | 'contain'; transition: number;
   transitionKind: TransitionKind; transitionEasing: Easing; transitionDirection: TransitionDirection;
   textShadow: boolean; shadowSize: number; shadowOffsetX: number; shadowOffsetY: number; shadowColor: string; shadowOpacity: number;
@@ -31,6 +33,7 @@ export const defaultOutputConfig: OutputConfig = {
   font: 'Geist', size: 6, weight: 800, italic: false, caps: false, color: '#ffffff', align: 'center', vertical: 'bottom',
   marginX: 5, marginY: 10, lineHeight: 1.2, letterSpacing: 0, border: 0, borderColor: '#ffffff', boxColor: '#000000', boxOpacity: 0,
   bandMode: 'off', bandColor: '#000000', bandOpacity: 70, bandPadding: 30,
+  textIn: 'off', textInMs: 700,
   backgroundFit: 'cover', transition: 250, transitionKind: 'fade', transitionEasing: 'linear', transitionDirection: 'left',
   textShadow: false, shadowSize: 8, shadowOffsetX: 0, shadowOffsetY: 4, shadowColor: '#000000', shadowOpacity: 80,
   textOutline: false, outlineWidth: 3, outlineColor: '#000000',

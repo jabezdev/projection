@@ -45,6 +45,7 @@ pub struct PlacedGlyph {
     pub y: i32,
     pub char_index: usize,
     pub line: usize,
+    pub word: usize,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
@@ -62,6 +63,7 @@ pub struct TextLayout {
     pub width: f32,
     pub height: f32,
     pub lines: usize,
+    pub words: usize,
 }
 
 pub fn layout(fonts: &Fonts, text: &str, style: &TextStyle, width: Option<f32>) -> TextLayout {
@@ -139,6 +141,7 @@ pub(super) fn layout_with(fonts: &Fonts, system: &mut FontSystem, family: &Famil
         for range in &icons {
             attrs_list.add_span(range.clone(), &icon_attrs);
         }
+        let word_starts = word_starts(paragraph);
         let mut shaped = ShapeLine::new(system, paragraph, &attrs_list, Shaping::Advanced, 8);
         if spacing_em != 0.0 {
             for glyph in shaped.spans.iter_mut().flat_map(|s| s.words.iter_mut()).flat_map(|w| w.glyphs.iter_mut()) {
@@ -171,6 +174,7 @@ pub(super) fn layout_with(fonts: &Fonts, system: &mut FontSystem, family: &Famil
                     y: physical.y,
                     char_index: char_base + paragraph[..glyph.start.min(paragraph.len())].chars().count(),
                     line: out.lines,
+                    word: out.words + word_starts.partition_point(|start| *start <= glyph.start).saturating_sub(1),
                 });
             }
             if !line.glyphs.is_empty() {
@@ -180,8 +184,22 @@ pub(super) fn layout_with(fonts: &Fonts, system: &mut FontSystem, family: &Famil
             top += line_height;
             out.lines += 1;
         }
+        out.words += word_starts.len();
         char_base += original_chars + 1;
     }
     out.height = top;
     out
+}
+
+fn word_starts(text: &str) -> Vec<usize> {
+    let mut starts = Vec::new();
+    let mut inside = false;
+    for (at, c) in text.char_indices() {
+        let word = !c.is_whitespace();
+        if word && !inside {
+            starts.push(at);
+        }
+        inside = word;
+    }
+    starts
 }

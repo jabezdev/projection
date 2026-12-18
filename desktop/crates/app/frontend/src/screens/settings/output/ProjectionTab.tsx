@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { OutputConfig } from '../../../output/outputState';
-import { transitionKinds, usesDirection } from '../../../output/transitions';
+import { textIns, transitionKinds, usesDirection } from '../../../output/transitions';
 import LookCard from '../../looks/LookCard';
 import LookEditor from '../../looks/LookEditor';
 import { looksApi } from '../../looks/useLooks';
@@ -36,6 +36,8 @@ export default function ProjectionTab({ config, update, onReset }: Props) {
       {config.transitionKind !== 'cut' && <>{range('transition', 'Duration (ms)', 0, 1500, 50)}{select('transitionEasing', 'Easing', [['linear', 'Linear'], ['ease', 'Ease'], ['ease_in', 'Ease in'], ['ease_out', 'Ease out'], ['ease_in_out', 'Ease in and out']])}</>}
       {usesDirection(config.transitionKind) && select('transitionDirection', 'Direction', [['left', 'To the left'], ['right', 'To the right'], ['up', 'Upward'], ['down', 'Downward']])}
       <small>Applies to lyrics and to backgrounds, images and slides on the projection.</small>
+      {select('textIn', 'Text animation', textIns)}{config.textIn !== 'off' && range('textInMs', 'Text animation (ms)', 200, 2000, 50)}
+      <small>How a new slide’s words arrive. The preview shows the finished text.</small>
       {toggle('reduceMotion', 'Reduce motion')}<small>Every transition becomes a cut on all screens, animated backgrounds hold still, cue effects and text animations are off, and this window stops animating.</small></fieldset>
     <fieldset><legend>Shadow</legend>{toggle('textShadow', 'Text shadow')}<fieldset className="setting-group" disabled={!config.textShadow}>{range('shadowSize', 'Blur', 0, 40)}{range('shadowOffsetX', 'Offset across', -30, 30)}{range('shadowOffsetY', 'Offset down', -30, 30)}{color('shadowColor', 'Color')}{range('shadowOpacity', 'Opacity (%)', 0, 100)}</fieldset></fieldset>
     <fieldset><legend>Outline & glow</legend>{toggle('textOutline', 'Outline')}<fieldset className="setting-group" disabled={!config.textOutline}>{range('outlineWidth', 'Outline width', 1, 24)}{color('outlineColor', 'Outline color')}</fieldset>

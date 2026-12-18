@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use crate::text::{TextLayout, MAX_SPREAD};
-use super::MotionText;
+use super::{MotionText, Reveal};
 
 pub type Rgba = [f32; 4];
 
@@ -77,10 +77,22 @@ impl TextEffects {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Placement {
+    pub scale: f32,
+    pub reveal: Option<Reveal>,
+}
+
+impl Default for Placement {
+    fn default() -> Self {
+        Self { scale: 1.0, reveal: None }
+    }
+}
+
 pub enum Item {
     Fill { rect: Rect, color: Rgba },
     Image { rect: Rect, uv: [f32; 4], texture: Arc<GpuTexture>, opacity: f32 },
-    Text { layout: Arc<TextLayout>, x: f32, y: f32, color: Rgba, angle: f32, scale: f32, effects: TextEffects },
+    Text { layout: Arc<TextLayout>, x: f32, y: f32, color: Rgba, angle: f32, place: Placement, effects: TextEffects },
     Motion(Box<MotionText>),
 }
 
@@ -130,12 +142,12 @@ impl DrawList {
     }
 
     pub fn text_with_effects(&mut self, layout: &Arc<TextLayout>, x: f32, y: f32, color: Rgba, effects: TextEffects) {
-        self.text_scaled(layout, x, y, color, effects, 1.0);
+        self.text_placed(layout, (x, y), color, effects, Placement::default());
     }
 
-    pub fn text_scaled(&mut self, layout: &Arc<TextLayout>, x: f32, y: f32, color: Rgba, effects: TextEffects, scale: f32) {
+    pub fn text_placed(&mut self, layout: &Arc<TextLayout>, (x, y): (f32, f32), color: Rgba, effects: TextEffects, place: Placement) {
         if (color[3] > 0.0 || !effects.is_empty()) && !layout.glyphs.is_empty() {
-            self.push(Item::Text { layout: layout.clone(), x, y, color, angle: 0.0, scale, effects });
+            self.push(Item::Text { layout: layout.clone(), x, y, color, angle: 0.0, place, effects });
         }
     }
 

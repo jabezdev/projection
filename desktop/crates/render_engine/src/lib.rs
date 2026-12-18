@@ -29,10 +29,10 @@ pub use main_scene::{split_to_fit, LyricGeometry, SlideText};
 pub use media::MediaTextures;
 pub use monitor::MonitorSpec;
 pub use output::{OutputRole, OutputStats, StatusSink};
-pub use paint::{css_color, Rgba, TextEffects};
+pub use paint::{css_color, RevealKind, Rgba, TextEffects};
 pub use preview::{PreviewTarget, Snapshot, SnapshotSink};
 pub use scene::{
-    Band, BandMode, ConfidenceGroup, ConfidenceScene, ConfidenceStyle, Direction, Display, Easing, Fit, LyricStyle, MainScene, MediaLayer, MediaSource, MotionSceneInput, PhaseEffect, PhaseEffects, Scene, Shadow, StageClock, StageOverlay, Stroke,
+    Band, BandMode, ConfidenceGroup, ConfidenceScene, ConfidenceStyle, Direction, Display, Easing, Fit, LyricStyle, MainScene, MediaLayer, MediaSource, MotionSceneInput, PhaseEffect, PhaseEffects, Scene, Shadow, StageClock, StageOverlay, Stroke, TextIn,
     Transition, TransitionKind, Vertical,
 };
 pub use shader_bg::{ShaderSpec, SHADER_SIZE};

@@ -3,8 +3,8 @@ use std::sync::Arc;
 use std::time::Instant;
 
 use crate::media::MediaTextures;
-use crate::paint::{with_alpha, DrawList, Rect};
-use crate::scene::{Activity, Display, LyricStyle, MainScene, MediaLayer};
+use crate::paint::{with_alpha, DrawList, Placement, Rect, Reveal};
+use crate::scene::{Activity, Display, LyricStyle, MainScene, MediaLayer, TransitionKind};
 use crate::text::{layout, Fonts, TextAlign, TextLayout, TextStyle};
 
 use super::fit::{fit, Fitted, SlideText};
@@ -64,7 +64,8 @@ impl MainRenderer {
     }
 
     pub fn activity(&self, now: Instant) -> Activity {
-        let lyrics = self.lyrics.running(now);
+        let reveal_ms = self.scene.style.text_in.map_or(0.0, |t| t.ms);
+        let lyrics = self.lyrics.running(now, reveal_ms);
         self.background
             .activity(now)
             .and(self.logo.activity(now))
@@ -106,10 +107,10 @@ impl MainRenderer {
     }
 
     fn draw_lyrics(&mut self, fonts: &Arc<Fonts>, list: &mut DrawList, geometry: &LyricGeometry, style: &LyricStyle, now: Instant) {
-        let visible: Vec<(SlideText, f32, bool)> = self.lyrics.visible().map(|(l, incoming)| (l.slide.clone(), l.opacity.value(now), incoming)).collect();
+        let visible: Vec<(SlideText, f32, bool, Instant)> = self.lyrics.visible().map(|(l, incoming)| (l.slide.clone(), l.opacity.value(now), incoming, l.shown_at)).collect();
         if !visible.is_empty() {
-            let layouts: Vec<(Arc<Fitted>, f32, bool)> =
-                visible.iter().map(|(slide, progress, incoming)| (self.layout(fonts, slide, geometry, style.caps), *progress, *incoming)).collect();
+            let layouts: Vec<(Arc<Fitted>, f32, bool, Instant)> =
+                visible.iter().map(|(slide, progress, incoming, since)| (self.layout(fonts, slide, geometry, style.caps), *progress, *incoming, *since)).collect();
             let text_height = layouts.iter().map(|(l, ..)| l.height).fold(0.0, f32::max);
             let rect = geometry.text_box(style.vertical, text_height);
             list.fill(rect, style.box_color);
@@ -117,8 +118,17 @@ impl MainRenderer {
             let (x, y) = (rect.x + geometry.border + geometry.padding_x, rect.y + geometry.border + geometry.padding_y);
             let transition = self.scene.transition;
             let inner = Rect::new(rect.x + geometry.border, rect.y + geometry.border, rect.w - 2.0 * geometry.border, rect.h - 2.0 * geometry.border);
-            for (laid, progress, incoming) in &layouts {
-                let look = transition.look(*incoming, *progress, inner);
+            for (laid, progress, incoming, since) in &layouts {
+                let mut look = transition.look(*incoming, *progress, inner);
+                let reveal = style.text_in.filter(|_| *incoming).map(|t| Reveal {
+                    kind: t.kind,
+                    progress: now.saturating_duration_since(*since).as_secs_f32() * 1000.0 / t.ms.max(1.0),
+                    rise: geometry.text_style.size * 0.3,
+                });
+                let reveal = reveal.filter(|r| !r.done());
+                if reveal.is_some() && transition.kind == TransitionKind::Fade {
+                    look.opacity = 1.0;
+                }
                 if look.hidden() {
                     continue;
                 }
@@ -135,16 +145,15 @@ impl MainRenderer {
                         bands::draw(list, parallel, band, pad, (shifted, y), (shifted, column), &look);
                     }
                 }
-                let text = |list: &mut DrawList, layout: &Arc<TextLayout>, px: f32, py: f32, color| {
-                    let (mx, my) = look.map(px, py);
-                    list.text_scaled(layout, mx, my, color, effects, look.scale);
+                let text = |list: &mut DrawList, layout: &Arc<TextLayout>, px: f32, py: f32, color, reveal| {
+                    list.text_placed(layout, look.map(px, py), color, effects, Placement { scale: look.scale, reveal });
                 };
-                text(list, &laid.text, x, y, color);
+                text(list, &laid.text, x, y, color, reveal);
                 if let Some(parallel) = &laid.parallel {
-                    text(list, parallel, x + column + geometry.column_gap(), y, color);
+                    text(list, parallel, x + column + geometry.column_gap(), y, color, reveal);
                 }
                 if let Some(caption) = &laid.caption {
-                    text(list, caption, x, y + laid.body_height + geometry.caption_gap(), with_alpha(style.color, look.opacity * 0.8));
+                    text(list, caption, x, y + laid.body_height + geometry.caption_gap(), with_alpha(style.color, look.opacity * 0.8), None);
                 }
             }
             list.set_clip(None);

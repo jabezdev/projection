@@ -48,3 +48,13 @@ fn text_bands_follow_the_look_settings() {
     let band = lyric_style(&config).band.unwrap();
     assert_eq!((band.mode, band.color, band.padding), (Mode::Widest, [1.0, 0.0, 0.0, 0.5], 40.0));
 }
+
+#[test]
+fn text_animations_follow_the_look_and_stop_with_reduce_motion() {
+    use render_engine::RevealKind;
+    assert!(lyric_style(&OutputConfig::default()).text_in.is_none(), "text animations start off");
+    let config = OutputConfig { text_in: protocol::TextIn::Cascade, text_in_ms: 900.0, ..Default::default() };
+    let shown = lyric_style(&config).text_in.unwrap();
+    assert_eq!((shown.kind, shown.ms), (RevealKind::Cascade, 900.0));
+    assert!(lyric_style(&OutputConfig { reduce_motion: true, ..config }).text_in.is_none());
+}

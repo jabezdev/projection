@@ -38,20 +38,24 @@ impl Painter {
                     push_batch(&mut batches, Binding::Sdf, scissor, start..instances.len() as u32);
                     continue;
                 }
-                Item::Text { layout, x, y, color, angle, scale, effects } => {
+                Item::Text { layout, x, y, color, angle, place, effects } => {
                     let (sin, cos) = angle.sin_cos();
                     let transform = [x.round(), y.round(), cos, sin];
                     if !effects.is_empty() {
-                        self.effect_instances(queue, fonts, layout, effects, transform, *scale, &mut instances)?;
+                        self.effect_instances(queue, fonts, layout, effects, transform, place, &mut instances)?;
                         push_batch(&mut batches, Binding::Sdf, scissor, start..instances.len() as u32);
                     }
                     let fill_start = instances.len() as u32;
                     if color[3] <= 0.0 {
                         continue;
                     }
-                    for glyph in &layout.glyphs {
+                    for (index, glyph) in layout.glyphs.iter().enumerate() {
+                        let (alpha, lift) = place.reveal.map_or((1.0, 0.0), |r| r.glyph(layout, index));
+                        if alpha <= 0.0 {
+                            continue;
+                        }
                         let Some(g) = self.atlas.glyph(fonts, queue, glyph.key)? else { continue };
-                        let local = [(glyph.x + g.left) as f32, (glyph.y - g.top) as f32, g.width as f32, g.height as f32];
+                        let local = [(glyph.x + g.left) as f32, (glyph.y - g.top) as f32 + lift, g.width as f32, g.height as f32];
                         instances.push(Instance {
                             rect: local,
                             uv: [
@@ -60,9 +64,9 @@ impl Painter {
                                 (g.x + g.width) as f32 / atlas_size,
                                 (g.y + g.height) as f32 / atlas_size,
                             ],
-                            color: *color,
+                            color: [color[0], color[1], color[2], color[3] * alpha],
                             transform,
-                            scale: [*scale, *scale],
+                            scale: [place.scale, place.scale],
                             kind: [MASK, 0.0, 0.0, 0.0],
                         });
                     }
@@ -83,13 +87,17 @@ impl Painter {
         }
         Ok((instances, batches))
     }
-    pub(super) fn effect_instances(&mut self, queue: &wgpu::Queue, fonts: &Fonts, layout: &TextLayout, effects: &TextEffects, transform: [f32; 4], scale: f32, instances: &mut Vec<Instance>) -> Result<(), AtlasFull> {
+    pub(super) fn effect_instances(&mut self, queue: &wgpu::Queue, fonts: &Fonts, layout: &TextLayout, effects: &TextEffects, transform: [f32; 4], place: &Placement, instances: &mut Vec<Instance>) -> Result<(), AtlasFull> {
         let spread = effects.spread();
         let atlas_size = self.sdf.size();
         let mut glyphs = Vec::with_capacity(layout.glyphs.len());
-        for glyph in &layout.glyphs {
+        for (index, glyph) in layout.glyphs.iter().enumerate() {
+            let (alpha, lift) = place.reveal.map_or((1.0, 0.0), |r| r.glyph(layout, index));
+            if alpha <= 0.0 {
+                continue;
+            }
             if let Some(g) = self.sdf.glyph(fonts, queue, glyph.key, spread)? {
-                glyphs.push(([(glyph.x + g.left) as f32, (glyph.y - g.top) as f32, g.width as f32, g.height as f32], g));
+                glyphs.push(([(glyph.x + g.left) as f32, (glyph.y - g.top) as f32 + lift, g.width as f32, g.height as f32], g, alpha));
             }
         }
         let mut layers = Vec::new();
@@ -107,13 +115,13 @@ impl Painter {
             if color[3] <= 0.0 {
                 continue;
             }
-            for (rect, g) in &glyphs {
+            for (rect, g, alpha) in &glyphs {
                 instances.push(Instance {
                     rect: [rect[0] + dx, rect[1] + dy, rect[2], rect[3]],
                     uv: [g.x as f32 / atlas_size, g.y as f32 / atlas_size, (g.x + g.width) as f32 / atlas_size, (g.y + g.height) as f32 / atlas_size],
-                    color,
+                    color: [color[0], color[1], color[2], color[3] * alpha],
                     transform,
-                    scale: [scale, scale],
+                    scale: [place.scale, place.scale],
                     kind: [SDF, spread as f32, band[0], band[1]],
                 });
             }
