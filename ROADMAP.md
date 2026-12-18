@@ -50,7 +50,7 @@ Built: one data model shared with Convex (song versions, service-only variations
 - [ ] **24. Phones in the room** (after 2 and 6). Congregation view, operator chat, uploads from phones and guests, polls and Q&A, several computers.
 - [ ] **25. Speech and AI.** Live captions, translation, spoken verse detection, voice-following lyrics, an assistant, AI design, spoken announcements.
 - [ ] **26. Platforms.** macOS, native Wayland outputs, native phone app (**Open:** probably Tauri mobile), phone as the presenter, TV apps, ARM, displays on two GPUs only if a venue needs it.
-- [ ] **27. Business.** Licensing, trials, regional pricing, support, beta channel.
+- [x] **27. Business.** Built on branch `group-27-business`: design doc in `BRANCH.md` (PALTO stays free) and the opt-in beta update channel in Settings.
 - [ ] **Last.** Games and quizzes, weather and RSS, drawing on output, lyric videos, discs, Bible study tools, giving links.
 
 ## Later (V2, not designed)
