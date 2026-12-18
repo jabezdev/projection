@@ -2,6 +2,7 @@ import type { ServiceItem, SessionItem, SongVersion } from '../../../api/models'
 import { invoke } from '../../../api/tauri';
 import { occurrences, sectionCode, sectionLabel } from '../../../song/song';
 import { withPartLyrics } from '../../../service/serviceItems';
+import { t } from '../../../i18n';
 
 export type Part = { id: string; code: string; label: string; start: number; length: number; occurrence: number; text: string; editable: boolean };
 
@@ -12,7 +13,7 @@ export function partsOf(item: SessionItem, source?: ServiceItem): Part[] {
     id: `${sectionCode(section)}|${sectionLabel(section)}`, code: sectionCode(section), label: sectionLabel(section), start, length: lines.length, occurrence,
     text: item.song ? section.lyrics : lines.join('\n\n'), editable: !!item.song && source?.content.kind === 'song',
   }));
-  return kind.data.steps.map((text, index) => ({ id: String(index), code: String(index + 1), label: `Slide ${index + 1}`, start: index, length: 1, occurrence: index, text, editable: source?.content.kind === 'text' }));
+  return kind.data.steps.map((text, index) => ({ id: String(index), code: String(index + 1), label: t("Slide {n}", { n: index + 1 }), start: index, length: 1, occurrence: index, text, editable: source?.content.kind === 'text' }));
 }
 
 export const tabsOf = (parts: Part[]) => parts.filter((part, index) => parts.findIndex(other => other.id === part.id) === index);
@@ -29,5 +30,5 @@ export async function withWords(source: ServiceItem, item: SessionItem, part: Pa
     const version = await invoke<SongVersion>('get_song_version', { id: item.song.version_id });
     return { ...source, content: { ...withPartLyrics(content, version, part.occurrence, text), kind: 'song' } };
   }
-  throw new Error('These words can only be changed in the full editor.');
+  throw new Error(t("These words can only be changed in the full editor."));
 }

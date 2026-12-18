@@ -9,6 +9,7 @@ import AudioPanel from './audio/AudioPanel';
 import ConfidencePanel from './ConfidencePanel';
 import ProjectionPanel from './ProjectionPanel';
 import SplitDivider from './SplitDivider';
+import { t } from '../../i18n';
 
 type Props = {
   display: DisplayMode; cleared?: Cleared; frozen?: boolean; stage?: StageState; loading: Record<string, boolean>;
@@ -21,7 +22,7 @@ export default memo(function OutputsColumn({ display, cleared, frozen = false, s
   const screens = useScreens(onError);
   const split = useProjectionSplit(outputSizes.projection);
   useMotionKeys(onError);
-  return <aside className="operator-controls" aria-label="Output controls and previews">
+  return <aside className="operator-controls" aria-label={t("Output controls and previews")}>
     <div ref={split.splitRef} className="output-split">
       <ProjectionPanel panelRef={split.panelRef} stageRef={split.stageRef} height={split.height} aspect={outputSizes.projection}
         display={display} cleared={cleared} frozen={frozen} loading={loading.projection} screens={screens}

@@ -7,6 +7,7 @@ import { useFadeOut } from '../../outputs/audio/useFadeOut';
 import { useFadeSettings } from '../../outputs/audio/useFadeSettings';
 import { clock, durationOf, rememberDuration } from './durations';
 import type { CardProps } from './types';
+import { t } from '../../../i18n';
 
 export default function AudioCard({ item, onCue, onError }: CardProps) {
   const music = useContext(MusicContext);
@@ -31,7 +32,7 @@ export default function AudioCard({ item, onCue, onError }: CardProps) {
   return <div className={`music-row ${mine ? 'is-loaded' : ''}`} data-step-index={0}>
     <Icon name="audio"/>
     <div className="music-body">
-      <div className="music-head"><b>{item.title || 'Audio'}</b><span className="music-tag" title="Keeps playing under the slides until you stop, fade or clear it">Music layer</span>{options.looping && <span className="music-tag">Loops</span>}</div>
+      <div className="music-head"><b>{item.title || t("Audio")}</b><span className="music-tag" title={t("Keeps playing under the slides until you stop, fade or clear it")}>{t("Music layer")}</span>{options.looping && <span className="music-tag">{t("Loops")}</span>}</div>
       <div className="music-progress">
         <span>{clock(position)}</span>
         <span className="music-track"><span style={{ width: duration ? `${Math.min(100, (position / duration) * 100)}%` : 0 }}/></span>
@@ -39,9 +40,9 @@ export default function AudioCard({ item, onCue, onError }: CardProps) {
       </div>
     </div>
     <div className="music-keys seam-row">
-      <button aria-label={playing ? 'Pause' : 'Play as music'} aria-pressed={playing} disabled={fading} onClick={toggle}><Icon name={playing ? 'pause' : 'play'}/></button>
-      <button disabled={!playing || fading} onClick={() => mine && fadeOut(mine, fade)}>{fading ? 'Fading…' : 'Fade'}</button>
-      <button aria-label="Stop" disabled={!mine || fading} onClick={() => void closeMusic().catch(report)}><Icon name="stop"/></button>
+      <button aria-label={playing ? t("Pause") : t("Play as music")} aria-pressed={playing} disabled={fading} onClick={toggle}><Icon name={playing ? 'pause' : 'play'}/></button>
+      <button disabled={!playing || fading} onClick={() => mine && fadeOut(mine, fade)}>{fading ? t("Fading…") : t("Fade")}</button>
+      <button aria-label={t("Stop")} disabled={!mine || fading} onClick={() => void closeMusic().catch(report)}><Icon name="stop"/></button>
     </div>
   </div>;
 }

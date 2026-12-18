@@ -1,5 +1,6 @@
 import type { EmphasisCue, LiveCue, SongItem, SongVersion } from '../api/models';
 import { resolveSong, slides } from './song';
+import { t } from '../i18n';
 
 function sources(item: SongItem, version: SongVersion): (string | undefined)[] {
   const has = (id?: string) => !!id && version.sections.some(s => s.id === id);
@@ -21,4 +22,4 @@ export function placeCues(item: SongItem, version: SongVersion): LiveCue[] {
   }));
 }
 
-export const cueLabel = (cue: EmphasisCue) => Object.values(cue.fields).find(v => v.trim())?.split('\n')[0].trim() || 'Graphic';
+export const cueLabel = (cue: EmphasisCue) => Object.values(cue.fields).find(v => v.trim())?.split('\n')[0].trim() || t("Graphic");

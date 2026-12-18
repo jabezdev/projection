@@ -8,13 +8,15 @@ import ProjectionTab from './output/ProjectionTab';
 import ConfidenceTab from './output/ConfidenceTab';
 import BackgroundsTab from './output/BackgroundsTab';
 import SystemSettings from './system/SystemSettings';
+import LanguageSettings from './system/LanguageSettings';
 import ControlsSettings from './ControlsSettings';
 import RemoteSettings from './RemoteSettings';
 import BibleSettings from './BibleSettings';
 import SyncSettings from './sync/SyncSettings';
 import AboutSettings from './AboutSettings';
+import { t } from '../../i18n';
 
-const TABS: [string, string][] = [['projection', 'Projection'], ['confidence', 'Confidence'], ['backgrounds', 'Logo & backgrounds'], ['system', 'System'], ['controls', 'Controls'], ['remote', 'Remote'], ['bible', 'Bible'], ['sync', 'Cloud sync'], ['about', 'About']];
+const TABS: [string, string][] = [['projection', t("Projection")], ['confidence', t("Confidence")], ['backgrounds', t("Logo & backgrounds")], ['system', t("System")], ['controls', t("Controls")], ['remote', t("Remote")], ['bible', t("Bible")], ['sync', t("Cloud sync")], ['about', t("About")]];
 const FONTS = ['Geist', 'Arial', 'Verdana', 'Tahoma', 'Segoe UI', 'Georgia', 'Times New Roman', 'Trebuchet MS', 'Impact', 'sans-serif', 'serif', 'monospace'];
 
 type Props = { config: OutputConfig; onChange: (config: OutputConfig) => Promise<void>; bindings: InputBindings | null; initialTab?: string; onClose: () => void };
@@ -25,15 +27,15 @@ export default function SettingsScreen({ config, onChange, bindings, initialTab,
   useEffect(() => { if (isTauri()) void invoke('preview_output_style', { config }).catch(e => setError(String(e))); }, [config]);
   const update = (patch: Partial<OutputConfig>) => { void onChange({ ...config, ...patch }).catch(e => setError(String(e))); };
   const reset = () => void onChange(defaultOutputConfig).catch(e => setError(String(e)));
-  return <Modal onDismiss={onClose}><section className="output-settings" role="dialog" aria-modal="true" aria-label="Settings">
-    <header className="surface-header"><div><h2>Screens & system</h2></div><button autoFocus className="icon-button" aria-label="Close settings" onClick={onClose}><Icon name="close"/></button></header>
-    <nav className="settings-tabs" role="tablist" aria-label="Settings sections">{TABS.map(([id, label]) => <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)}>{label}</button>)}</nav>
+  return <Modal onDismiss={onClose}><section className="output-settings" role="dialog" aria-modal="true" aria-label={t("Settings")}>
+    <header className="surface-header"><div><h2>{t("Screens & system")}</h2></div><button autoFocus className="icon-button" aria-label={t("Close settings")} onClick={onClose}><Icon name="close"/></button></header>
+    <nav className="settings-tabs" role="tablist" aria-label={t("Settings sections")}>{TABS.map(([id, label]) => <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)}>{label}</button>)}</nav>
     {error && <p role="alert" className="ui-error">{error}</p>}
     <datalist id="projection-fonts">{FONTS.map(font => <option key={font}>{font}</option>)}</datalist>
     {tab === 'projection' && <ProjectionTab config={config} update={update} onReset={reset}/>}
     {tab === 'confidence' && <ConfidenceTab config={config} update={update} onReset={reset}/>}
     {tab === 'backgrounds' && <BackgroundsTab config={config} update={update} onReset={reset} onError={setError}/>}
-    {tab === 'system' && <div className="settings-body settings-single"><div className="settings-fields">{isTauri() ? <SystemSettings onError={setError}/> : <p>System settings are available in the desktop app.</p>}</div></div>}
+    {tab === 'system' && <div className="settings-body settings-single"><div className="settings-fields"><LanguageSettings/>{isTauri() ? <SystemSettings onError={setError}/> : <p>{t("System settings are available in the desktop app.")}</p>}</div></div>}
     {tab === 'controls' && <div className="settings-body settings-single"><ControlsSettings bindings={bindings}/></div>}
     {tab === 'remote' && <div className="settings-body settings-single"><RemoteSettings/></div>}
     {tab === 'bible' && <div className="settings-body settings-single"><BibleSettings config={config} update={update}/></div>}

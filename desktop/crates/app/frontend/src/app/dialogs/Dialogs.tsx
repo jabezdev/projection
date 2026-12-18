@@ -21,6 +21,7 @@ import { saveTheme } from '../../api/themes';
 import MiniLibrary, { type LibraryPick } from '../../columns/rundown/insert/MiniLibrary';
 import type { Destination, Operator } from '../operator';
 import type { Dialogs as DialogState } from './useDialogs';
+import { t } from '../../i18n';
 
 type Props = { operator: Operator; dialogs: DialogState; config: OutputConfig; onConfig: (config: OutputConfig) => Promise<void>; bindings: InputBindings | null };
 
@@ -33,7 +34,7 @@ export default function Dialogs({ operator, dialogs, config, onConfig, bindings 
     if (!current) throw new Error(missing);
     await actions.insert(current.id, [item], current.items.at(-1)?.id ?? null);
   }
-  const addResult = (result: SearchResult) => result.kind === 'song' ? appendToService(songItem(result.song), 'Create or select a service first.') : appendToService(mediaItem(result.media), 'Select a service first.');
+  const addResult = (result: SearchResult) => result.kind === 'song' ? appendToService(songItem(result.song), t("Create or select a service first.")) : appendToService(mediaItem(result.media), t("Select a service first."));
   async function pick(choice: LibraryPick, destination: Destination) {
     if (choice.kind === 'song' || choice.kind === 'media') {
       await actions.insert(destination.serviceId, [choice.kind === 'song' ? songItem(choice.song) : mediaItem(choice.media)], destination.after);
@@ -56,14 +57,14 @@ export default function Dialogs({ operator, dialogs, config, onConfig, bindings 
 
   return <>
     {settings && <SettingsScreen config={config} onChange={onConfig} bindings={bindings} initialTab={settings.tab} onClose={() => dialogs.setSettings(null)}/>}
-    {songEditor && <SongEditor backgrounds={media} song={songEditor.song} heading={songEditor.song ? 'Library song' : 'New library song'} onClose={() => dialogs.setSongEditor(null)} onStepped={catalog.refresh} onSave={saveSong}/>}
+    {songEditor && <SongEditor backgrounds={media} song={songEditor.song} heading={songEditor.song ? t("Library song") : t("New library song")} onClose={() => dialogs.setSongEditor(null)} onStepped={catalog.refresh} onSave={saveSong}/>}
     {itemEditor && <ItemEditorScreen key={itemEditor.item.id} isNew={!!itemEditor.creating} item={itemEditor.item} songs={catalog.songs} media={media} activeItemId={outputsShown ? program?.active_item_id : null} onClose={() => dialogs.setItemEditor(null)} onSave={async item => {
       if (itemEditor.creating) await actions.insert(itemEditor.serviceId, [item], itemEditor.creating.after);
       else await actions.saveItem(itemEditor.serviceId, item, itemEditor.item);
       dialogs.setItemEditor(null);
     }}/>}
     {details && <ServiceDetailsDialog service={details} onClose={() => dialogs.setDetails(null)} onSave={async patch => {
-      await actions.change(details.id, mergeDetails(details, patch), 'Service details saved');
+      await actions.change(details.id, mergeDetails(details, patch), t("Service details saved"));
       dialogs.setDetails(null);
     }}/>}
     {insertion && <MiniLibrary top={insertion.top} left={insertion.left} where={insertion.where} songs={catalog.songs} media={media} onClose={() => dialogs.setInsertion(null)} onPick={choice => pick(choice, insertion)}
@@ -80,7 +81,7 @@ export default function Dialogs({ operator, dialogs, config, onConfig, bindings 
       onClose={() => dialogs.setBible(false)} onEditLooks={() => { dialogs.setBible(false); dialogs.setSettings({ tab: 'bible' }); }}
       onInsert={async (item, where) => {
         const current = serviceRef.current;
-        if (!current) throw new Error('Load a service first.');
+        if (!current) throw new Error(t("Load a service first."));
         const onAir = program?.active_item_id && current.items.some(i => i.id === program.active_item_id) ? program.active_item_id : null;
         await actions.insert(current.id, [item], where === 'live' && onAir ? onAir : current.items.at(-1)?.id ?? null);
       }}

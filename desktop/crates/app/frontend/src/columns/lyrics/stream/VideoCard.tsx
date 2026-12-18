@@ -4,6 +4,7 @@ import { running, usePlayback } from '../../../api/playback';
 import { MediaThumb } from '../../../library/Thumbs';
 import { clock, durationOf, rememberDuration } from './durations';
 import { itemTone, type CardProps } from './types';
+import { t } from '../../../i18n';
 
 function usePosition(playing: boolean, base: number, at: number, rate: number) {
   const [now, setNow] = useState(() => Date.now());
@@ -27,20 +28,20 @@ export default function VideoCard({ item, marks, onCue }: CardProps) {
   const duration = durationOf(kind.data.path);
   const end = options.end_ms ?? duration;
   const notes = [
-    options.start_ms > 0 && `From ${clock(options.start_ms)}`,
-    options.end_ms !== null && `To ${clock(options.end_ms)}`,
-    options.looping && 'Loops',
-    options.confidence && 'On confidence',
-    options.rate_percent !== 100 && `${options.rate_percent / 100}× speed`,
-    options.volume !== 100 && `Volume ${options.volume}%`,
+    options.start_ms > 0 && t("From {time}", { time: clock(options.start_ms) }),
+    options.end_ms !== null && t("To {time}", { time: clock(options.end_ms) }),
+    options.looping && t("Loops"),
+    options.confidence && t("On confidence"),
+    options.rate_percent !== 100 && t("{rate}× speed", { rate: options.rate_percent / 100 }),
+    options.volume !== 100 && t("Volume {volume}%", { volume: options.volume }),
   ].filter(Boolean) as string[];
   const pct = (ms: number) => duration ? `${Math.min(100, (ms / duration) * 100)}%` : '0%';
   const trim = { '--in': pct(options.start_ms), '--out': end && duration ? `${100 - Math.min(100, (end / duration) * 100)}%` : '0%', '--head': pct(position) } as CSSProperties;
-  return <button className="media-row" data-item-tone={itemTone(marks)} data-step-index={0} aria-label={`Put ${item.title || 'video'} on air`} onClick={() => onCue()}>
+  return <button className="media-row" data-item-tone={itemTone(marks)} data-step-index={0} aria-label={t("Put {title} on air", { title: item.title || t("video") })} onClick={() => onCue()}>
     <MediaThumb kind="video" path={kind.data.path} small/>
     <span className="media-row-body">
       <span className="media-row-head">
-        <b>{item.title || 'Video'}</b>
+        <b>{item.title || t("Video")}</b>
         <span className="media-row-time">{mine && end ? `${clock(position - options.start_ms)} / −${clock(end - position)}` : end ? clock(end - options.start_ms) : ''}</span>
       </span>
       {duration && <span className={`trim-bar ${mine ? 'has-head' : ''}`} style={trim}/>}

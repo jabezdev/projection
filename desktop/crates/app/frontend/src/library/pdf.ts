@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 const SLIDE = { width: 1920, height: 1080 };
 
 export type PdfPage = { index: number; count: number; png: Blob };
@@ -22,12 +23,12 @@ export async function* renderPdf(data: Uint8Array): AsyncGenerator<PdfPage> {
       canvas.width = Math.round(viewport.width);
       canvas.height = Math.round(viewport.height);
       const context = canvas.getContext('2d');
-      if (!context) throw new Error('Cannot draw the PDF page');
+      if (!context) throw new Error(t("Cannot draw the PDF page"));
       context.fillStyle = '#fff';
       context.fillRect(0, 0, canvas.width, canvas.height);
       await page.render({ canvas, canvasContext: context, viewport }).promise;
       page.cleanup();
-      const png = await new Promise<Blob>((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Cannot encode the PDF page')), 'image/png'));
+      const png = await new Promise<Blob>((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error(t("Cannot encode the PDF page"))), "image/png"));
       yield { index, count: document.numPages, png };
     }
   } finally {

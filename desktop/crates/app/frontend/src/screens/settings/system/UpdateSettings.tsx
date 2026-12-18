@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { invoke, listen } from '../../../api/tauri';
+import { t, locale } from '../../../i18n';
 
 export type UpdateState =
   | { state: 'idle' } | { state: 'checking' } | { state: 'up_to_date'; checked_ms: number }
@@ -23,28 +24,28 @@ export default function UpdateSettings({ onError }: { onError: (message: string)
   if (!status) return null;
   const busy = status.state === 'checking' || status.state === 'downloading';
   const line = {
-    idle: 'PALTO checks for updates a few minutes after it starts and every few hours.',
-    checking: 'Checking…',
-    up_to_date: status.state === 'up_to_date' ? `Up to date (checked ${new Date(status.checked_ms).toLocaleTimeString()}).` : '',
-    downloading: status.state === 'downloading' ? `Downloading ${status.version}… ${mb(status.received)}${status.total ? ` of ${mb(status.total)}` : ''}` : '',
-    ready: status.state === 'ready' ? `PALTO ${status.version} is ready to install.` : '',
-    failed: status.state === 'failed' ? `The last check failed: ${status.message}` : '',
-    unsupported: 'Updates are published for the Windows version only.',
+    idle: t("PALTO checks for updates a few minutes after it starts and every few hours."),
+    checking: t("Checking…"),
+    up_to_date: status.state === 'up_to_date' ? t("Up to date (checked {time}).", { time: new Date(status.checked_ms).toLocaleTimeString(locale()) }) : '',
+    downloading: status.state === 'downloading' ? (status.total ? t("Downloading {version}… {received} of {total}", { version: status.version, received: mb(status.received), total: mb(status.total) }) : t("Downloading {version}… {received}", { version: status.version, received: mb(status.received) })) : '',
+    ready: status.state === 'ready' ? t("PALTO {version} is ready to install.", { version: status.version }) : '',
+    failed: status.state === 'failed' ? t("The last check failed: {message}", { message: status.message }) : '',
+    unsupported: t("Updates are published for the Windows version only."),
   }[status.state];
   const choice = earlier || status.earlier[0] || '';
-  return <fieldset><legend>Updates</legend>
-    <small>Installed: PALTO {status.current_version}</small>
+  return <fieldset><legend>{t("Updates")}</legend>
+    <small>{t("Installed: PALTO {current_version}", { current_version: status.current_version })}</small>
     <small>{line}</small>
     {status.state === 'ready' && <>
       {status.notes && <pre className="update-notes">{status.notes}</pre>}
-      <button className="primary-action" disabled={!status.can_install} onClick={() => void invoke('install_update').catch(e => onError(String(e)))}>Install and restart</button>
-      {!status.can_install && <small>Hide the outputs first: updates never install during a service.</small>}
+      <button className="primary-action" disabled={!status.can_install} onClick={() => void invoke('install_update').catch(e => onError(String(e)))}>{t("Install and restart")}</button>
+      {!status.can_install && <small>{t("Hide the outputs first: updates never install during a service.")}</small>}
     </>}
-    {status.state !== 'unsupported' && status.state !== 'ready' && <button disabled={busy} onClick={() => void invoke('check_for_update').then(load).catch(e => onError(String(e)))}>Check for updates</button>}
+    {status.state !== 'unsupported' && status.state !== 'ready' && <button disabled={busy} onClick={() => void invoke('check_for_update').then(load).catch(e => onError(String(e)))}>{t("Check for updates")}</button>}
     {status.earlier.length > 0 && <>
-      <label>Earlier version<select aria-label="Earlier version" value={choice} onChange={e => setEarlier(e.target.value)}>{status.earlier.map(v => <option key={v} value={v}>PALTO {v}</option>)}</select></label>
-      <button disabled={!status.can_install} onClick={() => void invoke('reinstall_version', { version: choice }).catch(e => onError(String(e)))}>Reinstall PALTO {choice}</button>
-      <small>Goes back to an earlier version if an update causes trouble. The installer asks before replacing the newer version.</small>
+      <label>{t("Earlier version")}<select aria-label={t("Earlier version")} value={choice} onChange={e => setEarlier(e.target.value)}>{status.earlier.map(v => <option key={v} value={v}>{t("PALTO {v}", { v })}</option>)}</select></label>
+      <button disabled={!status.can_install} onClick={() => void invoke('reinstall_version', { version: choice }).catch(e => onError(String(e)))}>{t("Reinstall PALTO {choice}", { choice })}</button>
+      <small>{t("Goes back to an earlier version if an update causes trouble. The installer asks before replacing the newer version.")}</small>
     </>}
   </fieldset>;
 }

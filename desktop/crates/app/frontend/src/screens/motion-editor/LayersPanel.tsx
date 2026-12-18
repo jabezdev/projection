@@ -6,9 +6,10 @@ import { MenuButton } from './inspector/Menu';
 import LayerMenu from './LayerMenu';
 import { mapLayer, newLayer } from './model';
 import type { Editor } from './useEditor';
+import { t } from '../../i18n';
 
 const KINDS: { key: LayerKind['kind']; label: string }[] = [
-  { key: 'text', label: 'Text' }, { key: 'shape', label: 'Shape' }, { key: 'solid', label: 'Solid' }, { key: 'image', label: 'Image' },
+  { key: 'text', label: t("Text") }, { key: 'shape', label: t("Shape") }, { key: 'solid', label: t("Solid") }, { key: 'image', label: t("Image") },
 ];
 
 export default function LayersPanel({ ed }: { ed: Editor }) {
@@ -40,24 +41,24 @@ export default function LayersPanel({ ed }: { ed: Editor }) {
   return (
     <aside className="me-layers">
       <div className="me-panel-head">
-        <span>Layers</span>
-        <MenuButton label="Add" items={KINDS} onPick={add}/>
+        <span>{t("Layers")}</span>
+        <MenuButton label={t("Add")} items={KINDS} onPick={add}/>
       </div>
-      {!layers.length && <p className="me-empty-note">No layers yet. Add a text layer to start.</p>}
+      {!layers.length && <p className="me-empty-note">{t("No layers yet. Add a text layer to start.")}</p>}
       <ul>
         {layers.map((l, i) => (
           <li key={l.id} className={`${ed.selection.layerId === l.id ? 'selected' : ''}${l.hidden ? ' hidden' : ''}`} onClick={() => ed.setSelection({ layerId: l.id, propPath: null, keyframeIndex: null })}>
             <div className="me-layer-row">
-              <span className="me-layer-kind" title={`${l.kind.kind} layer`}><Glyph name={KIND_GLYPH[l.kind.kind]}/></span>
+              <span className="me-layer-kind" title={t("{kind} layer", { kind: l.kind.kind })}><Glyph name={KIND_GLYPH[l.kind.kind]}/></span>
               {renaming === l.id
                 ? <input autoFocus defaultValue={l.name} onClick={e => e.stopPropagation()} onBlur={e => { patch(l.id, x => ({ ...x, name: e.target.value || x.name })); setRenaming(null); }} onKeyDown={e => e.key === 'Enter' && e.currentTarget.blur()}/>
-                : <span className="me-layer-name" title="Double-click to rename" onDoubleClick={() => setRenaming(l.id)}>{l.name}</span>}
+                : <span className="me-layer-name" title={t("Double-click to rename")} onDoubleClick={() => setRenaming(l.id)}>{l.name}</span>}
               <span className="me-layer-tools">
-                <button className="me-icon" title="Move up" onClick={stop(() => shift(i, -1))}><Glyph name="up"/></button>
-                <button className="me-icon" title="Move down" onClick={stop(() => shift(i, 1))}><Glyph name="down"/></button>
-                <button className="me-icon" title="Layer options" onClick={stop(() => setMenu(menu === l.id ? null : l.id))}><Glyph name="more"/></button>
+                <button className="me-icon" title={t("Move up")} onClick={stop(() => shift(i, -1))}><Glyph name="up"/></button>
+                <button className="me-icon" title={t("Move down")} onClick={stop(() => shift(i, 1))}><Glyph name="down"/></button>
+                <button className="me-icon" title={t("Layer options")} onClick={stop(() => setMenu(menu === l.id ? null : l.id))}><Glyph name="more"/></button>
               </span>
-              <button className="me-icon me-eye" title={l.hidden ? 'Show layer' : 'Hide layer'} onClick={stop(() => patch(l.id, x => ({ ...x, hidden: !x.hidden })))}><Glyph name={l.hidden ? 'eyeOff' : 'eye'}/></button>
+              <button className="me-icon me-eye" title={l.hidden ? t("Show layer") : t("Hide layer")} onClick={stop(() => patch(l.id, x => ({ ...x, hidden: !x.hidden })))}><Glyph name={l.hidden ? 'eyeOff' : 'eye'}/></button>
             </div>
             {menu === l.id && <LayerMenu layer={l} layers={layers} below={layers[i + 1]?.id} patch={fn => patch(l.id, fn)} onRemove={() => remove(l.id)}/>}
           </li>

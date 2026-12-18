@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { invoke, isTauri } from '../api/tauri';
 import { mediaSource } from './media';
+import { t } from '../i18n';
 
 type ImageCommand = 'resolve_media_path' | 'video_thumbnail' | 'image_thumbnail';
 type ImageResource = { users: number; url: string; pending: Promise<string> };
@@ -9,7 +10,7 @@ const resources = new Map<string, ImageResource>();
 async function loadImage(path: string, command: ImageCommand) {
   const file = await invoke<string>(command, { path }).catch(error => command === 'image_thumbnail' ? invoke<string>('resolve_media_path', { path }) : Promise.reject(error));
   const response = await fetch(mediaSource(file));
-  if (!response.ok) throw new Error(`Cannot load preview (${response.status})`);
+  if (!response.ok) throw new Error(t("Cannot load preview ({status})", { status: response.status }));
   return URL.createObjectURL(await response.blob());
 }
 

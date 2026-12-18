@@ -6,6 +6,7 @@ import { copyItem } from './serviceItems';
 import { insertPart, sectionsOf, withoutEmptySections } from './templates';
 import type { ServiceTemplate } from '../api/models';
 import { sameValue } from '../api/serviceSave';
+import { t } from '../i18n';
 
 type Props = {
   live: LiveService | null;
@@ -47,7 +48,7 @@ export function useServiceActions({ live, serviceRef, saveQueue, persist, adopt,
     try {
       await saveQueue.current;
       const current = serviceRef.current;
-      if (!current || current.id !== id) throw new Error('The loaded service changed. Reopen this action in the current service.');
+      if (!current || current.id !== id) throw new Error(t("The loaded service changed. Reopen this action in the current service."));
       const next = update(current);
       if (sameValue(next, current)) return;
       await persist(next);
@@ -57,29 +58,29 @@ export function useServiceActions({ live, serviceRef, saveQueue, persist, adopt,
   }
   function requiredId() {
     const id = serviceRef.current?.id;
-    if (!id) throw new Error('Create or select a service first.');
+    if (!id) throw new Error(t("Create or select a service first."));
     return id;
   }
-  const insert = (id: string, items: ServiceItem[], after: string | null) => change(id, s => ({ ...s, items: insertItems(s.items, items, after) }), 'Item added');
-  const move = (id: string, target: string, before: boolean) => change(requiredId(), s => ({ ...s, items: moveItems(s.items, id, target, before) }), 'Schedule reordered');
+  const insert = (id: string, items: ServiceItem[], after: string | null) => change(id, s => ({ ...s, items: insertItems(s.items, items, after) }), t("Item added"));
+  const move = (id: string, target: string, before: boolean) => change(requiredId(), s => ({ ...s, items: moveItems(s.items, id, target, before) }), t("Schedule reordered"));
   const duplicate = (id: string) => change(requiredId(), s => {
     const item = s.items.find(i => i.id === id);
-    if (!item) throw new Error('This item was removed.');
+    if (!item) throw new Error(t("This item was removed."));
     return { ...s, items: insertItems(s.items, [copyItem(item)], id) };
-  }, 'Item duplicated');
+  }, t("Item duplicated"));
   async function remove(id: string, withItems = false) {
     const expectedService = serviceRef.current?.id;
     await saveQueue.current;
     const service = serviceRef.current;
-    if (!service || service.id !== expectedService) throw new Error('The loaded service changed. Reopen this action in the current service.');
+    if (!service || service.id !== expectedService) throw new Error(t("The loaded service changed. Reopen this action in the current service."));
     const section = withItems ? sectionsOf(service.items).find(s => s.header.id === id) : undefined;
     const doomed = section ? service.items.slice(section.start, section.end) : service.items.filter(i => i.id === id);
-    if (onAir.current.outputsShown && doomed.some(i => i.id === onAir.current.activeItemId) && !(await confirm('This removes the item on air. The output will switch to the first remaining item. Remove it?', 'Remove'))) return;
-    await change(service.id, s => ({ ...s, items: removeItems(s.items, id, withItems) }), 'Removed from this service');
+    if (onAir.current.outputsShown && doomed.some(i => i.id === onAir.current.activeItemId) && !(await confirm(t("This removes the item on air. The output will switch to the first remaining item. Remove it?"), t("Remove")))) return;
+    await change(service.id, s => ({ ...s, items: removeItems(s.items, id, withItems) }), t("Removed from this service"));
   }
-  const saveItem = (id: string, item: ServiceItem, original: ServiceItem) => change(id, s => ({ ...s, items: replaceItem(s.items, item, original) }), 'Item saved for this service');
-  const addPart = (template: ServiceTemplate, partId: string) => change(requiredId(), s => ({ ...s, items: insertPart(s.items, template, partId).items }), 'Template part added');
-  const removeEmpty = () => change(requiredId(), s => ({ ...s, items: withoutEmptySections(s.items) }), 'Empty sections removed');
+  const saveItem = (id: string, item: ServiceItem, original: ServiceItem) => change(id, s => ({ ...s, items: replaceItem(s.items, item, original) }), t("Item saved for this service"));
+  const addPart = (template: ServiceTemplate, partId: string) => change(requiredId(), s => ({ ...s, items: insertPart(s.items, template, partId).items }), t("Template part added"));
+  const removeEmpty = () => change(requiredId(), s => ({ ...s, items: withoutEmptySections(s.items) }), t("Empty sections removed"));
   async function step(redo: boolean) {
     if (busy || !serviceId) return;
     setBusy(true);

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { ServiceTemplate } from '../../api/models';
 import { defaultParts, nextOccurrence } from '../../service/templates';
 import Modal from '../../ui/modal/Modal';
+import { t, tp } from '../../i18n';
 
 type Props = {
   templates: ServiceTemplate[];
@@ -16,13 +17,13 @@ export default function NewServiceDialog({ templates, onCreate, onEditTemplates,
   const [templateId, setTemplateId] = useState<string>(templates[0]?.id ?? '');
   const template = templates.find(t => t.id === templateId) ?? null;
   const [parts, setParts] = useState<string[]>(template ? defaultParts(template) : []);
-  const [title, setTitle] = useState(template?.title ?? template?.name ?? 'Service');
+  const [title, setTitle] = useState(template?.title ?? template?.name ?? t("Service"));
   const [when, setWhen] = useState(() => localInput(template ? nextOccurrence(template) : Date.now()));
   const [busy, setBusy] = useState(false);
   const pick = (id: string) => {
     const next = templates.find(t => t.id === id) ?? null;
     setTemplateId(id); setParts(next ? defaultParts(next) : []);
-    setTitle(next?.title ?? next?.name ?? 'Service');
+    setTitle(next?.title ?? next?.name ?? t("Service"));
     setWhen(localInput(next ? nextOccurrence(next) : Date.now()));
   };
   const toggle = (id: string) => setParts(parts.includes(id) ? parts.filter(p => p !== id) : [...parts, id]);
@@ -34,21 +35,21 @@ export default function NewServiceDialog({ templates, onCreate, onEditTemplates,
     finally { setBusy(false); }
   }
   return <Modal onDismiss={onClose}>
-    <section className="compact-modal new-service-modal" role="dialog" aria-modal="true" aria-label="New service">
-      <header>New service<button className="icon-button" aria-label="Close" onClick={onClose}>✕</button></header>
+    <section className="compact-modal new-service-modal" role="dialog" aria-modal="true" aria-label={t("New service")}>
+      <header>{t("New service")}<button className="icon-button" aria-label={t("Close")} onClick={onClose}>✕</button></header>
       <div className="settings-fields new-service-fields">
-        <label>Start from<select autoFocus value={templateId} onChange={e => pick(e.target.value)}>
+        <label>{t("Start from")}<select autoFocus value={templateId} onChange={e => pick(e.target.value)}>
           {templates.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
-          <option value="">Blank service</option>
+          <option value="">{t("Blank service")}</option>
         </select></label>
-        <label>Date and time<input type="datetime-local" value={when} onChange={e => setWhen(e.target.value)}/></label>
-        <label className="wide">Name<input value={title} onChange={e => setTitle(e.target.value)}/></label>
-        {template && <fieldset className="wide template-parts"><legend>Parts this week</legend>
-          {template.parts.map(part => <label key={part.id} className="setting-check"><input type="checkbox" checked={parts.includes(part.id)} onChange={() => toggle(part.id)}/>{part.title}{part.items.length > 0 && <small>{part.items.length} item{part.items.length > 1 ? 's' : ''}</small>}</label>)}
-          <small>Untick what isn't happening this week. You can still add, remove and move anything later.</small>
+        <label>{t("Date and time")}<input type="datetime-local" value={when} onChange={e => setWhen(e.target.value)}/></label>
+        <label className="wide">{t("Name")}<input value={title} onChange={e => setTitle(e.target.value)}/></label>
+        {template && <fieldset className="wide template-parts"><legend>{t("Parts this week")}</legend>
+          {template.parts.map(part => <label key={part.id} className="setting-check"><input type="checkbox" checked={parts.includes(part.id)} onChange={() => toggle(part.id)}/>{part.title}{part.items.length > 0 && <small>{tp(part.items.length, "{n} item", "{n} items")}</small>}</label>)}
+          <small>{t("Untick what isn't happening this week. You can still add, remove and move anything later.")}</small>
         </fieldset>}
       </div>
-      <div className="modal-actions"><button onClick={onEditTemplates}>Edit templates…</button><span className="grow"/><button onClick={onClose}>Cancel</button><button className="primary-action" disabled={busy} onClick={() => void create()}>Create</button></div>
+      <div className="modal-actions"><button onClick={onEditTemplates}>{t("Edit templates…")}</button><span className="grow"/><button onClick={onClose}>{t("Cancel")}</button><button className="primary-action" disabled={busy} onClick={() => void create()}>{t("Create")}</button></div>
     </section>
   </Modal>;
 }

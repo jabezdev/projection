@@ -11,6 +11,7 @@ import CueStage from './CueStage';
 import CueTimeline, { type Zoom } from './CueTimeline';
 import { cueLabelOf, ordered, spots, stepsOf, type Step } from './steps';
 import { usePlayer } from './usePlayer';
+import { t } from '../../../i18n';
 
 export default function GraphicsPage({ s, backgrounds }: { s: SongState; backgrounds: MediaFile[] }) {
   const [config] = useOutputState('config', defaultOutputConfig);
@@ -46,7 +47,7 @@ export default function GraphicsPage({ s, backgrounds }: { s: SongState; backgro
       <CueListPanel cues={cues} sections={s.parsed.sections} selected={selected} onSelect={c => select(c.id)} onAdd={add}/>
       <CueStage step={step} background={backgroundPath(s.background || undefined, backgrounds)} config={withSongLook(config, s.look)} cue={cue} others={others} player={player}/>
       {cue ? <CueInspector key={cue.id} cue={cue} theme={theme} step={step} line={line} onChange={change} onDelete={() => { s.setCues(s.cues.filter(c => c.id !== cue.id)); setSelected(null); }} onError={s.setError}/>
-        : <aside className="cue-inspector"><p className="empty-panel">Pick a cue, or add one with “+ Cue”.</p></aside>}
+        : <aside className="cue-inspector"><p className="empty-panel">{t("Pick a cue, or add one with “+ Cue”.")}</p></aside>}
     </div>
     <CueTimeline steps={steps} cues={s.cues} at={step?.index ?? -1} selected={selected} zoom={zoom} onZoom={setZoom} onCell={onCell} onSelect={select} placing={cue && !cue.sectionId ? cueLabelOf(cue) : undefined}/>
   </div>;

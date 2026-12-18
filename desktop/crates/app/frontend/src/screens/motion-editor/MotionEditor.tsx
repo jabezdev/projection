@@ -6,10 +6,11 @@ import Stage from './Stage';
 import LayersPanel from './LayersPanel';
 import Timeline from './Timeline';
 import './motion-editor.css';
+import { t } from '../../i18n';
 
 type Props = { theme: Theme; onSave: (theme: Theme) => void; onClose: () => void };
 
-const EMPTY = { id: 'new', name: 'Untitled', width: 1920, height: 1080, fps: 30, durationIn: 1, durationOut: 1, fields: [{ key: 'text', label: 'Text', default: 'Sample text' }], layers: [] };
+const EMPTY = { id: 'new', name: t("Untitled"), width: 1920, height: 1080, fps: 30, durationIn: 1, durationOut: 1, fields: [{ key: 'text', label: t("Text"), default: 'Sample text' }], layers: [] };
 
 export default function MotionEditor({ theme, onSave, onClose }: Props) {
   const ed = useEditor(theme.motion ?? EMPTY);

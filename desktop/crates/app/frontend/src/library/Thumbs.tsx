@@ -1,6 +1,7 @@
 import { Icon } from '../ui/Icons';
 import type { MediaKind, SessionItem } from '../api/models';
 import { Background, SlidePreview } from '../song/SlidePreview';
+import { t } from '../i18n';
 
 export function MediaThumb({ kind, path, badge, small }: { kind: MediaKind; path: string; badge?: string; small?: boolean }) {
   return <div className="thumb">
@@ -19,7 +20,7 @@ export function ItemThumb({ item }: { item: SessionItem }) {
     const slides = kind.data.slides || [kind.data.path];
     return <div className="thumb"><Background path={slides[0] || ''} fit="contain" small/><span className="thumb-badge">{slides.length}</span></div>;
   }
-  if (kind.kind === 'section') return <div className="thumb"><span className="thumb-tile"><small>Section</small></span></div>;
-  if (kind.kind === 'capture') return <div className="thumb"><span className="thumb-tile"><Icon name="capture"/><small>{kind.data.source.kind === 'window' ? 'Window' : 'Screen'}</small></span></div>;
+  if (kind.kind === 'section') return <div className="thumb"><span className="thumb-tile"><small>{t("Section")}</small></span></div>;
+  if (kind.kind === 'capture') return <div className="thumb"><span className="thumb-tile"><Icon name="capture"/><small>{kind.data.source.kind === 'window' ? t("Window") : t("Screen")}</small></span></div>;
   return <MediaThumb kind={kind.kind} path={kind.data.path} small/>;
 }

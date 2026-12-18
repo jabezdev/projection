@@ -1,9 +1,10 @@
 import type { ProjectionSplit } from './useProjectionSplit';
+import { t } from '../../i18n';
 
 export default function SplitDivider({ split }: { split: ProjectionSplit }) {
-  return <div className="split-divider" role="separator" aria-label="Resize the projection preview"
+  return <div className="split-divider" role="separator" aria-label={t("Resize the projection preview")}
     aria-orientation="horizontal" aria-valuenow={Math.round(split.height ?? 0)} aria-valuemin={split.min} aria-valuemax={Math.round(split.most)} tabIndex={0}
-    title="Drag to share the space between projection and confidence. Double-click to fit the projection preview."
+    title={t("Drag to share the space between projection and confidence. Double-click to fit the projection preview.")}
     onDoubleClick={split.reset}
     onPointerDown={event => {
       event.preventDefault();

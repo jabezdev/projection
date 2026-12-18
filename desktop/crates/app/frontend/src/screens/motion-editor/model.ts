@@ -1,7 +1,8 @@
 import type { Keyframe, Layer, LayerKind, MotionTemplate, Region, Transform } from '../../api/motion';
+import { t } from '../../i18n';
 
 export const REGIONS: Region[] = ['in', 'hold', 'out', 'update'];
-export const REGION_LABEL: Record<Region, string> = { in: 'In', hold: 'Hold', out: 'Out', update: 'Update' };
+export const REGION_LABEL: Record<Region, string> = { in: t("In"), hold: t("Hold"), out: t("Out"), update: t("Update") };
 export function updateLength(t: MotionTemplate): number {
   return t.durationUpdate ?? 0.5;
 }

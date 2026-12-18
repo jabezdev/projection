@@ -3,6 +3,7 @@ import { colorFromHex, hexOf } from './props';
 import { useScrub, type ScrubSpec } from './scrub';
 import { Glyph } from '../glyphs';
 import type { Color } from '../../../api/motion';
+import { t } from '../../../i18n';
 
 type NumProps = { value: number; onChange(v: number): void; step?: number; min?: number; max?: number; label?: string };
 
@@ -10,7 +11,7 @@ export function Num({ value, onChange, step = 1, min, max, label }: NumProps) {
   const s = useScrub({ value, onChange, step, min, max });
   return (
     <span className="insp-num">
-      {label && <span className="insp-grip" title={`Drag to change ${label}`} onPointerDown={s.onPointerDown} onPointerMove={s.onPointerMove} onPointerUp={s.onPointerUp}>{label}</span>}
+      {label && <span className="insp-grip" title={t("Drag to change {label}", { label })} onPointerDown={s.onPointerDown} onPointerMove={s.onPointerMove} onPointerUp={s.onPointerUp}>{label}</span>}
       <input type="number" value={Number.isFinite(value) ? +value.toFixed(4) : 0} step={step} min={min} max={max} onChange={(e) => e.target.value !== '' && onChange(s.clamp(+e.target.value))} />
     </span>
   );
@@ -41,14 +42,14 @@ export function ColorInput({ value, onChange }: { value: Color; onChange(c: Colo
   return (
     <span className="insp-color">
       <input type="color" value={hexOf(value)} onChange={(e) => onChange(colorFromHex(e.target.value, value[3]))} />
-      <Num value={value[3]} step={0.05} min={0} max={1} label="A" onChange={(a) => onChange([value[0], value[1], value[2], a])} />
+      <Num value={value[3]} step={0.05} min={0} max={1} label={t("A")} onChange={(a) => onChange([value[0], value[1], value[2], a])} />
     </span>
   );
 }
 
 function ScrubLabel({ label, spec }: { label: string; spec: ScrubSpec }) {
   const s = useScrub(spec);
-  return <span className="insp-label scrub" title={`Drag to change ${label}`} onPointerDown={s.onPointerDown} onPointerMove={s.onPointerMove} onPointerUp={s.onPointerUp}>{label}</span>;
+  return <span className="insp-label scrub" title={t("Drag to change {label}", { label })} onPointerDown={s.onPointerDown} onPointerMove={s.onPointerMove} onPointerUp={s.onPointerUp}>{label}</span>;
 }
 
 export function Row({ label, children, scrub }: { label: string; children: React.ReactNode; scrub?: ScrubSpec }) {

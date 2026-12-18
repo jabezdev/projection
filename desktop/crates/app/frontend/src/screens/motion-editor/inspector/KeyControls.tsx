@@ -1,6 +1,7 @@
 import type { Prop } from '../../../api/motion';
 import { Glyph } from '../glyphs';
 import { isKeys, keyIndexAt, toggleAnimated, withKey, withoutKey } from './props';
+import { t } from '../../../i18n';
 
 type Props = { prop: Prop<unknown>; time: number; value: unknown; commit(p: Prop<unknown>): void; select(i: number): void };
 
@@ -21,9 +22,9 @@ export function KeyControls({ prop, time, value, commit, select }: Props) {
   };
   return (
     <span className={`prop-keys${keys ? ' on' : ''}`} onClick={(e) => e.stopPropagation()}>
-      <button className="prop-nav" disabled={!keys} title="Previous keyframe" onClick={() => nav(-1)}><Glyph name="left" size={12}/></button>
-      <button className={`prop-key${atKey >= 0 ? ' at' : ''}`} title={atKey >= 0 ? `Remove keyframe at ${at}` : `Add keyframe at ${at}`} onClick={toggle}><Glyph name="key" size={12} filled={atKey >= 0}/></button>
-      <button className="prop-nav" disabled={!keys} title="Next keyframe" onClick={() => nav(1)}><Glyph name="right" size={12}/></button>
+      <button className="prop-nav" disabled={!keys} title={t("Previous keyframe")} onClick={() => nav(-1)}><Glyph name="left" size={12}/></button>
+      <button className={`prop-key${atKey >= 0 ? ' at' : ''}`} title={atKey >= 0 ? t("Remove keyframe at {at}", { at }) : t("Add keyframe at {at}", { at })} onClick={toggle}><Glyph name="key" size={12} filled={atKey >= 0}/></button>
+      <button className="prop-nav" disabled={!keys} title={t("Next keyframe")} onClick={() => nav(1)}><Glyph name="right" size={12}/></button>
     </span>
   );
 }

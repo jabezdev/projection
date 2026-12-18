@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { invoke } from '../../api/tauri';
+import { t, tp } from '../../i18n';
 
 type RemoteStatus = {
   lan_enabled: boolean; port: number; listening: boolean; error: string | null; remote_clients: number;
@@ -12,7 +13,8 @@ type RemoteStatus = {
 type Settings = { lan_enabled: boolean; feed_enabled: boolean; port: number; osc_enabled: boolean; osc_port: number; osc_allowed: string[] };
 
 const settingsOf = (s: RemoteStatus): Settings => ({ lan_enabled: s.lan_enabled, feed_enabled: s.feed.enabled, port: s.port, osc_enabled: s.osc.enabled, osc_port: s.osc.port, osc_allowed: s.osc.allowed });
-const ago = (ms: number) => ms < 60_000 ? `${Math.round(ms / 1000)} s ago` : ms < 3_600_000 ? `${Math.round(ms / 60_000)} min ago` : `${Math.round(ms / 3_600_000)} h ago`;
+const OSC_ADDRESSES = ['next', 'previous', 'next_item', 'previous_item', 'live', 'black', 'clear', 'logo', 'play_pause', 'stop'].map(name => `/palto/${name}`).join(', ');
+const ago = (ms: number) => ms < 60_000 ? t("{n} s ago", { n: Math.round(ms / 1000) }) : ms < 3_600_000 ? t("{n} min ago", { n: Math.round(ms / 60_000) }) : t("{n} h ago", { n: Math.round(ms / 3_600_000) });
 
 export default function RemoteSettings() {
   const [status, setStatus] = useState<RemoteStatus | null>(null);
@@ -27,7 +29,7 @@ export default function RemoteSettings() {
     const timer = window.setInterval(() => void load().catch(() => {}), 1000);
     return () => window.clearInterval(timer);
   }, [load]);
-  if (!status) return <div className="settings-fields"><p>Loading…</p>{error && <p role="alert" className="ui-error">{error}</p>}</div>;
+  if (!status) return <div className="settings-fields"><p>{t("Loading…")}</p>{error && <p role="alert" className="ui-error">{error}</p>}</div>;
 
   const save = async (patch: Partial<Settings>) => {
     setError('');
@@ -38,38 +40,38 @@ export default function RemoteSettings() {
   const last = status.osc.last;
   return <div className="settings-fields remote-settings">
     {error && <p role="alert" className="ui-error">{error}</p>}
-    <fieldset><legend>Network access</legend>
-      <label className="setting-check"><input type="checkbox" checked={status.lan_enabled} onChange={e => void save({ lan_enabled: e.target.checked })}/>Allow phones and other computers on this network</label>
-      <label>Port<input aria-label="Remote port" inputMode="numeric" value={port} onChange={e => setPort(e.target.value)} onBlur={() => { if (Number(port) !== status.port) void save({ port: Number(port) }); }}/></label>
-      <small>{status.error ?? (!status.lan_enabled ? 'Off: only programs on this computer can connect.' : status.listening ? `On. ${status.remote_clients ? `${status.remote_clients} device${status.remote_clients > 1 ? 's' : ''} connected.` : 'No devices connected.'} Devices must be paired first.` : 'Starting…')}</small>
-      {status.lan_enabled && <small>If phones cannot connect, check that Windows treats this network as Private (Settings → Network → Properties).</small>}
+    <fieldset><legend>{t("Network access")}</legend>
+      <label className="setting-check"><input type="checkbox" checked={status.lan_enabled} onChange={e => void save({ lan_enabled: e.target.checked })}/>{t("Allow phones and other computers on this network")}</label>
+      <label>{t("Port")}<input aria-label={t("Remote port")} inputMode="numeric" value={port} onChange={e => setPort(e.target.value)} onBlur={() => { if (Number(port) !== status.port) void save({ port: Number(port) }); }}/></label>
+      <small>{status.error ?? (!status.lan_enabled ? t("Off: only programs on this computer can connect.") : status.listening ? `${status.remote_clients ? tp(status.remote_clients, "On. {n} device connected. Devices must be paired first.", "On. {n} devices connected. Devices must be paired first.") : t("On. No devices connected. Devices must be paired first.")}` : t("Starting…"))}</small>
+      {status.lan_enabled && <small>{t("If phones cannot connect, check that Windows treats this network as Private (Settings → Network → Properties).")}</small>}
     </fieldset>
-    {status.lan_enabled && <fieldset><legend>Phone remote</legend>
-      <small>Open this on the phone (same Wi-Fi):</small>
+    {status.lan_enabled && <fieldset><legend>{t("Phone remote")}</legend>
+      <small>{t("Open this on the phone (same Wi-Fi):")}</small>
       <code className="remote-url">{status.name_url}</code>
       {status.address_urls[0] && <code className="remote-url">{status.address_urls[0]}</code>}
-      {status.address_urls.length > 1 && <details><summary><small>Other addresses ({status.address_urls.length - 1})</small></summary>{status.address_urls.slice(1).map(url => <code key={url} className="remote-url">{url}</code>)}</details>}
-      {status.qr_svg && <div className="remote-qr" aria-label={`QR code for ${status.address_urls[0]}`} dangerouslySetInnerHTML={{ __html: status.qr_svg }}/>}
-      <small>Scan the code with the phone's camera. Some phones do not open palto.local addresses; use the numbered address then.</small>
+      {status.address_urls.length > 1 && <details><summary><small>{t("Other addresses ({v})", { v: status.address_urls.length - 1 })}</small></summary>{status.address_urls.slice(1).map(url => <code key={url} className="remote-url">{url}</code>)}</details>}
+      {status.qr_svg && <div className="remote-qr" aria-label={t("QR code for {v}", { v: status.address_urls[0] })} dangerouslySetInnerHTML={{ __html: status.qr_svg }}/>}
+      <small>{t("Scan the code with the phone's camera. Some phones do not open palto.local addresses; use the numbered address then.")}</small>
     </fieldset>}
-    {status.lan_enabled && <fieldset><legend>Pairing</legend>
+    {status.lan_enabled && <fieldset><legend>{t("Pairing")}</legend>
       {status.pairing_code
-        ? <><div className="pairing-code" aria-label="Pairing code">{status.pairing_code}</div><small>Enter this code on the device. It works for {Math.ceil(status.pairing_seconds_left / 60)} more minute{status.pairing_seconds_left > 60 ? 's' : ''}.</small><button onClick={() => run('stop_pairing')}>Stop pairing</button></>
-        : <><button onClick={() => run('start_pairing')}>Pair a device</button><small>Shows a code for 5 minutes. Each device pairs once and is remembered.</small></>}
-      {status.devices.length > 0 && <ul className="remote-devices">{status.devices.map(d => <li key={d.id}><span>{d.name}<small>Last used {ago(Math.max(0, loadedAt - d.last_seen_ms))}</small></span><button onClick={() => run('remove_remote_device', { id: d.id })}>Remove</button></li>)}</ul>}
+        ? <><div className="pairing-code" aria-label={t("Pairing code")}>{status.pairing_code}</div><small>{tp(Math.ceil(status.pairing_seconds_left / 60), "Enter this code on the device. It works for {n} more minute.", "Enter this code on the device. It works for {n} more minutes.")}</small><button onClick={() => run('stop_pairing')}>{t("Stop pairing")}</button></>
+        : <><button onClick={() => run('start_pairing')}>{t("Pair a device")}</button><small>{t("Shows a code for 5 minutes. Each device pairs once and is remembered.")}</small></>}
+      {status.devices.length > 0 && <ul className="remote-devices">{status.devices.map(d => <li key={d.id}><span>{d.name}<small>{t("Last used {v}", { v: ago(Math.max(0, loadedAt - d.last_seen_ms)) })}</small></span><button onClick={() => run('remove_remote_device', { id: d.id })}>{t("Remove")}</button></li>)}</ul>}
     </fieldset>}
-    <fieldset><legend>OBS (livestream computer)</legend>
-      <label className="setting-check"><input type="checkbox" checked={status.feed.enabled} onChange={e => void save({ feed_enabled: e.target.checked })}/>Share lyrics with OBS on this network</label>
-      <small>Install the PALTO plugin in OBS, then add a PALTO Lyrics, Song Info or Section source. OBS finds this computer as “{status.feed.name}”. It only reads what is on screen and cannot control PALTO.</small>
-      {status.feed.enabled && <small>{status.feed.clients.length ? `Connected: ${status.feed.clients.map(ip => `OBS on ${ip}`).join(', ')}.` : 'No OBS connected.'}</small>}
+    <fieldset><legend>{t("OBS (livestream computer)")}</legend>
+      <label className="setting-check"><input type="checkbox" checked={status.feed.enabled} onChange={e => void save({ feed_enabled: e.target.checked })}/>{t("Share lyrics with OBS on this network")}</label>
+      <small>{t("Install the PALTO plugin in OBS, then add a PALTO Lyrics, Song Info or Section source. OBS finds this computer as “{name}”. It only reads what is on screen and cannot control PALTO.", { name: status.feed.name })}</small>
+      {status.feed.enabled && <small>{status.feed.clients.length ? t("Connected: {clients}.", { clients: status.feed.clients.map(ip => t("OBS on {ip}", { ip })).join(', ') }) : t("No OBS connected.")}</small>}
     </fieldset>
-    <fieldset><legend>OSC (Companion and controllers)</legend>
-      <label className="setting-check"><input type="checkbox" checked={status.osc.enabled} onChange={e => void save({ osc_enabled: e.target.checked })}/>Accept OSC messages</label>
+    <fieldset><legend>{t("OSC (Companion and controllers)")}</legend>
+      <label className="setting-check"><input type="checkbox" checked={status.osc.enabled} onChange={e => void save({ osc_enabled: e.target.checked })}/>{t("Accept OSC messages")}</label>
       <fieldset className="setting-group" disabled={!status.osc.enabled}>
-        <label>UDP port<input aria-label="OSC port" inputMode="numeric" value={oscPort} onChange={e => setOscPort(e.target.value)} onBlur={() => { if (Number(oscPort) !== status.osc.port) void save({ osc_port: Number(oscPort) }); }}/></label>
-        <label>Other computers allowed to send (IP addresses, one per line)<textarea aria-label="OSC allowed computers" rows={3} value={allowed} onChange={e => setAllowed(e.target.value)} onBlur={() => void save({ osc_allowed: allowed.split(/\s+/).filter(Boolean) })}/></label>
-        <small>Send <code>/palto/next</code>, <code>/palto/previous</code>, <code>/palto/next_item</code>, <code>/palto/previous_item</code>, <code>/palto/live</code>, <code>/palto/black</code>, <code>/palto/clear</code>, <code>/palto/logo</code>, <code>/palto/play_pause</code> or <code>/palto/stop</code>. A value of 0 (a button release) is ignored. This computer can always send; other computers need LAN access on and their address listed.</small>
-        <small>{status.osc.error ?? (status.osc.enabled ? (last ? `Last message: ${last[1]} from ${last[0]}, ${ago(last[2])}${last[3] ? ' (ignored: not on the allowed list)' : ''}.` : 'No messages yet.') : '')}</small>
+        <label>{t("UDP port")}<input aria-label={t("OSC port")} inputMode="numeric" value={oscPort} onChange={e => setOscPort(e.target.value)} onBlur={() => { if (Number(oscPort) !== status.osc.port) void save({ osc_port: Number(oscPort) }); }}/></label>
+        <label>{t("Other computers allowed to send (IP addresses, one per line)")}<textarea aria-label={t("OSC allowed computers")} rows={3} value={allowed} onChange={e => setAllowed(e.target.value)} onBlur={() => void save({ osc_allowed: allowed.split(/\s+/).filter(Boolean) })}/></label>
+        <small>{t("Send")} <code>{OSC_ADDRESSES}</code>{t(". A value of 0 (a button release) is ignored. This computer can always send; other computers need LAN access on and their address listed.")}</small>
+        <small>{status.osc.error ?? (status.osc.enabled ? (last ? t(last[3] ? "Last message: {message} from {from}, {ago} (ignored: not on the allowed list)." : "Last message: {message} from {from}, {ago}.", { message: last[1], from: last[0], ago: ago(last[2]) }) : t("No messages yet.")) : '')}</small>
       </fieldset>
     </fieldset>
   </div>;

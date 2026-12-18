@@ -1,4 +1,5 @@
 import type { ServiceItem } from '../api/models.ts';
+import { t } from '../i18n/translate.ts';
 
 function isHeader(item: ServiceItem): boolean {
   return item.content.kind === 'header';
@@ -32,8 +33,8 @@ function deepEqual(a: unknown, b: unknown): boolean {
 
 function formatFieldList(fields: string[]): string {
   if (fields.length === 1) return fields[0];
-  if (fields.length === 2) return `${fields[0]} and ${fields[1]}`;
-  return `${fields.slice(0, -1).join(', ')}, and ${fields[fields.length - 1]}`;
+  if (fields.length === 2) return t("{a} and {b}", { a: fields[0], b: fields[1] });
+  return t("{list}, and {last}", { list: fields.slice(0, -1).join(', '), last: fields[fields.length - 1] });
 }
 
 export function insertItems(items: ServiceItem[], added: ServiceItem[], after: string | null): ServiceItem[] {
@@ -54,7 +55,7 @@ export function moveItems(items: ServiceItem[], id: string, targetId: string, be
 
   if (isHeader(items[from]) && !isHeader(items[targetIndex])) {
     while (targetIndex > 0 && !isHeader(items[targetIndex])) targetIndex--;
-    if (!isHeader(items[targetIndex])) throw new Error('Drop a section onto another section heading to keep its items together.');
+    if (!isHeader(items[targetIndex])) throw new Error(t("Drop a section onto another section heading to keep its items together."));
     targetId = items[targetIndex].id;
   }
 
@@ -83,7 +84,7 @@ export function replaceItem(items: ServiceItem[], saved: ServiceItem, original?:
   }
   const index = items.findIndex(item => item.id === saved.id);
   if (index < 0) {
-    throw new Error('This item was removed from the service and cannot be saved.');
+    throw new Error(t("This item was removed from the service and cannot be saved."));
   }
   if (original === undefined) {
     return [...items.slice(0, index), structuredClone(saved), ...items.slice(index + 1)];
@@ -123,7 +124,7 @@ export function replaceItem(items: ServiceItem[], saved: ServiceItem, original?:
 
   if (conflicts.length > 0) {
     throw new Error(
-      `Conflict: this item's ${formatFieldList(conflicts)} changed while you were editing. Reopen it to review the latest version.`,
+      t("Conflict: this item's {fields} changed while you were editing. Reopen it to review the latest version.", { fields: formatFieldList(conflicts) }),
     );
   }
 

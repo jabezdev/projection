@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Icon } from '../../ui/Icons';
 import { newId, type ServiceItem, type ServiceTemplate, type TemplatePart } from '../../api/models';
 import Modal from '../../ui/modal/Modal';
+import { t, tp } from '../../i18n';
 
 type Props = {
   templates: ServiceTemplate[];
@@ -12,7 +13,7 @@ type Props = {
   onClose: () => void;
 };
 
-const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const DAYS = [t("Sunday"), t("Monday"), t("Tuesday"), t("Wednesday"), t("Thursday"), t("Friday"), t("Saturday")];
 const clock = (minutes?: number) => minutes === undefined ? '' : `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
 const minutesOf = (value: string) => value ? Number(value.slice(0, 2)) * 60 + Number(value.slice(3, 5)) : undefined;
 
@@ -35,53 +36,53 @@ export default function TemplatesDialog({ templates, initialId, describe, onSave
   };
   const toggleOpen = (id: string) => { const next = new Set(open); if (next.has(id)) next.delete(id); else next.add(id); setOpen(next); };
   async function create() {
-    const template: ServiceTemplate = { id: newId(), name: 'New template', parts: [{ id: newId(), title: 'Welcoming', items: [] }] };
+    const template: ServiceTemplate = { id: newId(), name: t("New template"), parts: [{ id: newId(), title: t("Welcoming"), items: [] }] };
     await onSave(template);
     setSelected(template.id);
   }
 
   return <Modal onDismiss={onClose}>
-    <section className="compact-modal templates-modal" role="dialog" aria-modal="true" aria-label="Service templates">
-      <header>Service templates<button className="icon-button" aria-label="Close" onClick={onClose}><Icon name="close"/></button></header>
+    <section className="compact-modal templates-modal" role="dialog" aria-modal="true" aria-label={t("Service templates")}>
+      <header>{t("Service templates")}<button className="icon-button" aria-label={t("Close")} onClick={onClose}><Icon name="close"/></button></header>
       <div className="template-picker">
-        <select aria-label="Template" value={selected} onChange={e => setSelected(e.target.value)}>
+        <select aria-label={t("Template")} value={selected} onChange={e => setSelected(e.target.value)}>
           {templates.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
         </select>
-        <button onClick={() => void create()}><Icon name="plus"/>New template</button>
+        <button onClick={() => void create()}><Icon name="plus"/>{t("New template")}</button>
       </div>
-      {!draft ? <p className="field-hint">No templates yet. A template is the usual order of a service; each part becomes a section.</p> : <>
+      {!draft ? <p className="field-hint">{t("No templates yet. A template is the usual order of a service; each part becomes a section.")}</p> : <>
         <div className="settings-fields template-fields">
-          <label>Template name<input value={draft.name} onChange={e => setDraft({ ...draft, name: e.target.value })} onBlur={() => commit(draft)}/></label>
-          <label>Service name<input placeholder={draft.name} value={draft.title ?? ''} onChange={e => setDraft({ ...draft, title: e.target.value || undefined })} onBlur={() => commit(draft)}/></label>
-          <label>Usual day<select value={draft.weekday ?? ''} onChange={e => commit({ ...draft, weekday: e.target.value === '' ? undefined : Number(e.target.value) })}>
-            <option value="">Any day</option>{DAYS.map((d, i) => <option key={d} value={i}>{d}</option>)}
+          <label>{t("Template name")}<input value={draft.name} onChange={e => setDraft({ ...draft, name: e.target.value })} onBlur={() => commit(draft)}/></label>
+          <label>{t("Service name")}<input placeholder={draft.name} value={draft.title ?? ''} onChange={e => setDraft({ ...draft, title: e.target.value || undefined })} onBlur={() => commit(draft)}/></label>
+          <label>{t("Usual day")}<select value={draft.weekday ?? ''} onChange={e => commit({ ...draft, weekday: e.target.value === '' ? undefined : Number(e.target.value) })}>
+            <option value="">{t("Any day")}</option>{DAYS.map((d, i) => <option key={d} value={i}>{d}</option>)}
           </select></label>
-          <label>Usual time<input type="time" value={clock(draft.startMinutes)} onChange={e => commit({ ...draft, startMinutes: minutesOf(e.target.value) })}/></label>
+          <label>{t("Usual time")}<input type="time" value={clock(draft.startMinutes)} onChange={e => commit({ ...draft, startMinutes: minutesOf(e.target.value) })}/></label>
         </div>
-        <ol className="template-parts-list" aria-label="Parts">
+        <ol className="template-parts-list" aria-label={t("Parts")}>
           {draft.parts.map((part, index) => <li key={part.id} className={`template-part ${dragged === part.id ? 'is-dragging' : ''}`} draggable
             onDragStart={e => { setDragged(part.id); e.dataTransfer.effectAllowed = 'move'; }} onDragEnd={() => setDragged(null)}
             onDragOver={e => { if (dragged) e.preventDefault(); }} onDrop={e => { e.preventDefault(); if (dragged) moveTo(dragged, part.id); setDragged(null); }}>
             <div className="template-part-row">
               <Icon name="grip" className="drag-handle"/>
-              <button className="icon-button" aria-label={open.has(part.id) ? `Hide items of ${part.title}` : `Show items of ${part.title}`} aria-expanded={open.has(part.id)} onClick={() => toggleOpen(part.id)} disabled={!part.items.length}><Icon name={open.has(part.id) ? 'chevron' : 'right'}/></button>
-              <input aria-label="Part name" value={part.title} onChange={e => setDraft({ ...draft, parts: draft.parts.map(p => p.id === part.id ? { ...p, title: e.target.value } : p) })} onBlur={() => commit(draft)}/>
-              <small>{part.items.length ? `${part.items.length} item${part.items.length > 1 ? 's' : ''}` : 'empty'}</small>
-              <label className="setting-check" title="Optional parts start unticked when you plan a service"><input type="checkbox" checked={!!part.optional} onChange={e => setPart(part.id, { optional: e.target.checked || undefined })}/>Optional</label>
-              <button className="icon-button" aria-label={`Move ${part.title} up`} disabled={index === 0} onClick={() => moveTo(part.id, draft.parts[index - 1].id)}><Icon name="up"/></button>
-              <button className="icon-button" aria-label={`Move ${part.title} down`} disabled={index === draft.parts.length - 1} onClick={() => moveTo(part.id, draft.parts[index + 1].id)}><Icon name="down"/></button>
-              <button className="icon-button" aria-label={`Remove ${part.title}`} onClick={() => commit({ ...draft, parts: draft.parts.filter(p => p.id !== part.id) })}><Icon name="close"/></button>
+              <button className="icon-button" aria-label={open.has(part.id) ? t("Hide items of {title}", { title: part.title }) : t("Show items of {title}", { title: part.title })} aria-expanded={open.has(part.id)} onClick={() => toggleOpen(part.id)} disabled={!part.items.length}><Icon name={open.has(part.id) ? 'chevron' : 'right'}/></button>
+              <input aria-label={t("Part name")} value={part.title} onChange={e => setDraft({ ...draft, parts: draft.parts.map(p => p.id === part.id ? { ...p, title: e.target.value } : p) })} onBlur={() => commit(draft)}/>
+              <small>{part.items.length ? tp(part.items.length, "{n} item", "{n} items") : t("empty")}</small>
+              <label className="setting-check" title={t("Optional parts start unticked when you plan a service")}><input type="checkbox" checked={!!part.optional} onChange={e => setPart(part.id, { optional: e.target.checked || undefined })}/>{t("Optional")}</label>
+              <button className="icon-button" aria-label={t("Move {title} up", { title: part.title })} disabled={index === 0} onClick={() => moveTo(part.id, draft.parts[index - 1].id)}><Icon name="up"/></button>
+              <button className="icon-button" aria-label={t("Move {title} down", { title: part.title })} disabled={index === draft.parts.length - 1} onClick={() => moveTo(part.id, draft.parts[index + 1].id)}><Icon name="down"/></button>
+              <button className="icon-button" aria-label={t("Remove {title}", { title: part.title })} onClick={() => commit({ ...draft, parts: draft.parts.filter(p => p.id !== part.id) })}><Icon name="close"/></button>
             </div>
-            {open.has(part.id) && <ul className="template-part-items">{part.items.map(item => <li key={item.id}><span>{describe(item)}</span><button className="icon-button" aria-label={`Remove ${describe(item)} from the template`} onClick={() => setPart(part.id, { items: part.items.filter(i => i.id !== item.id) })}><Icon name="close"/></button></li>)}</ul>}
+            {open.has(part.id) && <ul className="template-part-items">{part.items.map(item => <li key={item.id}><span>{describe(item)}</span><button className="icon-button" aria-label={t("Remove {v} from the template", { v: describe(item) })} onClick={() => setPart(part.id, { items: part.items.filter(i => i.id !== item.id) })}><Icon name="close"/></button></li>)}</ul>}
           </li>)}
         </ol>
         <div className="modal-actions">
-          <button className="danger-action" onClick={() => void onDelete(draft).then(() => setSelected(templates.find(t => t.id !== draft.id)?.id ?? ''))}>Delete template</button>
+          <button className="danger-action" onClick={() => void onDelete(draft).then(() => setSelected(templates.find(t => t.id !== draft.id)?.id ?? ''))}>{t("Delete template")}</button>
           <span className="grow"/>
-          <button onClick={() => commit({ ...draft, parts: [...draft.parts, { id: newId(), title: 'New part', items: [] }] })}><Icon name="plus"/>Add part</button>
-          <button className="primary-action" onClick={onClose}>Done</button>
+          <button onClick={() => commit({ ...draft, parts: [...draft.parts, { id: newId(), title: t("New part"), items: [] }] })}><Icon name="plus"/>{t("Add part")}</button>
+          <button className="primary-action" onClick={onClose}>{t("Done")}</button>
         </div>
-        <p className="field-hint">To give a part fixed items, like a countdown video or an offering slide, build a service with them and use “Save as template” from the service menu.</p>
+        <p className="field-hint">{t("To give a part fixed items, like a countdown video or an offering slide, build a service with them and use “Save as template” from the service menu.")}</p>
       </>}
     </section>
   </Modal>;

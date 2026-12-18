@@ -35,7 +35,7 @@ export function SlidePreview({ text, parallel, background, className = '', confi
   const box: CSSProperties = { background: withOpacity(c.boxColor, c.boxOpacity), border: c.border > 0 ? `${px(c.border)} solid ${c.borderColor}` : undefined, padding: '0.4cqw 1cqw' };
   const type: CSSProperties = {
     fontFamily: `${JSON.stringify(c.font)}, sans-serif`, fontSize: `${c.size}cqw`, fontWeight: c.weight, fontStyle: c.italic ? 'italic' : 'normal',
-    lineHeight: c.lineHeight, letterSpacing: px(c.letterSpacing), color: c.color, textAlign: c.align, textTransform: c.caps ? 'uppercase' : 'none',
+    lineHeight: c.lineHeight, letterSpacing: px(c.letterSpacing), color: c.color, textAlign: c.align === 'left' ? 'start' : c.align, unicodeBidi: 'plaintext', textTransform: c.caps ? 'uppercase' : 'none',
     textShadow: shadows || 'none',
     WebkitTextStroke: c.textOutline && c.outlineWidth > 0 ? `${px(c.outlineWidth * 2)} ${c.outlineColor}` : undefined, paintOrder: 'stroke fill',
   };

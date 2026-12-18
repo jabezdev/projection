@@ -4,6 +4,7 @@ import { parseSheet, toSheet, type Parsed } from '../../song/sheet';
 import type { Credits, EmphasisCue, Song, SongLook } from '../../api/models';
 import { authorsText, parseAuthors } from '../../song/credits';
 import { editHistory, stepEdit, type History } from '../../api/history';
+import { t } from '../../i18n';
 
 export type PerSlide = number | null;
 
@@ -47,7 +48,7 @@ export function useSongState(song: Song | undefined, onStepped?: () => Promise<v
 
   function build(): Song | string {
     const { sections, arrangement } = parsed;
-    if (!name.trim() || !arrangement.length || sections.some(s => !slides(s).length && arrangement.includes(s.id))) return 'Name the song and add lyrics. A heading with no words needs the same heading with words somewhere else.';
+    if (!name.trim() || !arrangement.length || sections.some(s => !slides(s).length && arrangement.includes(s.id))) return t("Name the song and add lyrics. A heading with no words needs the same heading with words somewhere else.");
     const people = parseAuthors(authors);
     const kept = cues.filter(c => !c.sectionId || sections.some(s => s.id === c.sectionId));
     const lookKept = look.id || Object.keys(look.changes ?? {}).length ? { ...(look.id ? { id: look.id } : {}), ...(Object.keys(look.changes ?? {}).length ? { changes: look.changes } : {}) } : undefined;

@@ -3,6 +3,7 @@ import { Icon } from '../../ui/Icons';
 import { running, sendMedia, type MediaAction, type PlaybackState } from '../../api/playback';
 import type { SessionItem } from '../../api/models';
 import { MediaThumb } from '../../library/Thumbs';
+import { t } from '../../i18n';
 
 const FADE_MS = 2000;
 const FADE_STEPS = 20;
@@ -55,28 +56,28 @@ export default function MediaTransport({ playback, items, nextItemId }: { playba
       }
     }, FADE_MS / FADE_STEPS);
   }
-  return <section className={`now-playing ${paused ? 'is-paused' : 'is-playing'}`} aria-label="Now playing">
+  return <section className={`now-playing ${paused ? 'is-paused' : 'is-playing'}`} aria-label={t("Now playing")}>
     <div className="np-what">
       <MediaThumb kind={playback.kind} path={playback.path}/>
       <span className="np-title"><strong>{item?.title || playback.path.split(/[\\/]/).pop()}</strong>
-        <small>{playback.error ? <span className="cue-problem">{playback.error}</span> : playback.looping ? 'Loops until the next cue' : next ? <>Next: {next.title || next.kind.kind}</> : 'Last item in the service'}</small>
+        <small>{playback.error ? <span className="cue-problem">{playback.error}</span> : playback.looping ? t("Loops until the next cue") : next ? <>{t("Next: {v}", { v: next.title || next.kind.kind })}</> : t("Last item in the service")}</small>
       </span>
     </div>
     <div className="np-transport">
-      <button className="np-key" aria-label="Stop" title="Stop and go back to the start" disabled={fading} onClick={() => send({ type: 'stop' })}><Icon name="black"/></button>
-      <button className="np-key np-play" aria-label={paused ? 'Play' : 'Pause'} title="Play / pause (Space)" disabled={fading} onClick={() => send({ type: paused ? 'play' : 'pause' })}><Icon name={paused ? 'play' : 'pause'}/></button>
+      <button className="np-key" aria-label={t("Stop")} title={t("Stop and go back to the start")} disabled={fading} onClick={() => send({ type: 'stop' })}><Icon name="black"/></button>
+      <button className="np-key np-play" aria-label={paused ? t("Play") : t("Pause")} title={t("Play / pause (Space)")} disabled={fading} onClick={() => send({ type: paused ? 'play' : 'pause' })}><Icon name={paused ? 'play' : 'pause'}/></button>
       <span className="np-time tabular">{clock(position - start)}</span>
-      <input className="np-scrub" type="range" aria-label="Position" min={start} max={Math.max(start + 1, end)} step={100} value={position} disabled={!end || fading}
+      <input className="np-scrub" type="range" aria-label={t("Position")} min={start} max={Math.max(start + 1, end)} step={100} value={position} disabled={!end || fading}
         onChange={e => setScrub(Number(e.target.value))}
         onPointerUp={() => { if (scrub !== null) { send({ type: 'seek', payload: { position_ms: Math.round(scrub) } }); setScrub(null); } }}
         onKeyUp={() => { if (scrub !== null) { send({ type: 'seek', payload: { position_ms: Math.round(scrub) } }); setScrub(null); } }}
         style={{ '--progress': `${end > start ? ((position - start) / (end - start)) * 100 : 0}%` } as React.CSSProperties}/>
-      <span className="np-remaining tabular" title="Time remaining">{end ? `−${clock(remaining)}` : '–:––'}</span>
+      <span className="np-remaining tabular" title={t("Time remaining")}>{end ? `−${clock(remaining)}` : '–:––'}</span>
     </div>
     <div className="np-level">
-      <button className="np-key small" aria-label={playback.muted ? 'Unmute' : 'Mute'} aria-pressed={playback.muted} onClick={() => send({ type: 'set_muted', payload: { muted: !playback.muted } })}><Icon name={playback.muted ? 'mute' : 'volume'}/></button>
-      <input className="np-volume" type="range" aria-label="Volume" min={0} max={100} value={playback.volume} disabled={fading} onChange={e => send({ type: 'set_volume', payload: { volume: Number(e.target.value) } })}/>
-      <button className="np-fade" disabled={fading || paused} onClick={fadeOut} title="Lower the volume over two seconds, then stop">{fading ? 'Fading…' : 'Fade out'}</button>
+      <button className="np-key small" aria-label={playback.muted ? t("Unmute") : t("Mute")} aria-pressed={playback.muted} onClick={() => send({ type: 'set_muted', payload: { muted: !playback.muted } })}><Icon name={playback.muted ? 'mute' : 'volume'}/></button>
+      <input className="np-volume" type="range" aria-label={t("Volume")} min={0} max={100} value={playback.volume} disabled={fading} onChange={e => send({ type: 'set_volume', payload: { volume: Number(e.target.value) } })}/>
+      <button className="np-fade" disabled={fading || paused} onClick={fadeOut} title={t("Lower the volume over two seconds, then stop")}>{fading ? t("Fading…") : t("Fade out")}</button>
     </div>
     {error && <p className="np-error" role="alert">{error}</p>}
   </section>;

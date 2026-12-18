@@ -1,9 +1,10 @@
 import type { Entry, Section, SectionKind, SectionPatch, SessionItem, Song, SongItem, SongVersion } from '../api/models';
+import { t } from '../i18n/translate.ts';
 
 export const splitSlides = (lyrics: string) => lyrics.replace(/\r\n?/g, '\n').split(/\n[ \t]*\n(?:[ \t]*\n)*/).map(slide => slide.split('\n').map(line => line.trim()).join('\n').trim()).filter(Boolean);
 export const sectionKinds: { kind: SectionKind; label: string }[] = [
-  { kind: 'verse', label: 'Verse' }, { kind: 'pre_chorus', label: 'Pre-chorus' }, { kind: 'chorus', label: 'Chorus' }, { kind: 'bridge', label: 'Bridge' },
-  { kind: 'intro', label: 'Intro' }, { kind: 'outro', label: 'Outro' }, { kind: 'tag', label: 'Tag' }, { kind: 'other', label: 'Other' },
+  { kind: 'verse', label: t("Verse") }, { kind: 'pre_chorus', label: t("Pre-chorus") }, { kind: 'chorus', label: t("Chorus") }, { kind: 'bridge', label: t("Bridge") },
+  { kind: 'intro', label: t("Intro") }, { kind: 'outro', label: t("Outro") }, { kind: 'tag', label: t("Tag") }, { kind: 'other', label: t("Other") },
 ];
 const colors: Record<SectionKind, string> = { verse: '#4f91e8', chorus: '#e76774', pre_chorus: '#efa34a', bridge: '#aa84df', intro: '#50c6d6', outro: '#ddbd53', tag: '#79c56b', other: '#a3a8b2' };
 const prefixes: Record<SectionKind, string> = { verse: 'V', pre_chorus: 'PC', chorus: 'C', bridge: 'BR', intro: 'I', outro: 'O', tag: 'T', other: '' };
@@ -11,7 +12,7 @@ export const kindColor = (kind: SectionKind) => colors[kind];
 export const sectionColor = (section: Section) => section.color || colors[section.kind];
 export const verseCode = (caption?: string) => caption?.match(/(\d+(?::\d+)?) \(/)?.[1];
 export const sectionCode = (section: Section) => `${section.kind === 'other' ? (verseCode(section.name) || section.name?.trim()[0]?.toUpperCase() || 'P') : prefixes[section.kind]}${section.number ?? ''}`;
-export const sectionLabel = (section: Section) => section.kind === 'other' ? (section.name?.trim() || 'Part') : `${sectionKinds.find(k => k.kind === section.kind)?.label}${section.number != null ? ` ${section.number}` : ''}${section.name ? ` (${section.name})` : ''}`;
+export const sectionLabel = (section: Section) => section.kind === 'other' ? (section.name?.trim() || t("Part")) : `${sectionKinds.find(k => k.kind === section.kind)?.label}${section.number != null ? ` ${section.number}` : ''}${section.name ? ` (${section.name})` : ''}`;
 export const slides = (section: Section) => splitSlides(section.lyrics);
 
 export type SongDraft = { sections: Section[]; arrangement: string[]; background?: string };
@@ -106,7 +107,7 @@ export function occurrences(item: SessionItem): Occurrence[] {
     });
     return runs;
   }
-  const sections: Section[] = item.song?.sections ?? [{ id: 'text', kind: 'other', name: 'Text', lyrics: item.kind.data.steps.join('\n\n') }];
+  const sections: Section[] = item.song?.sections ?? [{ id: 'text', kind: 'other', name: t("Text"), lyrics: item.kind.data.steps.join('\n\n') }];
   let offset = 0;
   return sections.map((section, index) => {
     const lines = item.song ? slides(section) : (item.kind.kind === 'text' ? item.kind.data.steps : []);

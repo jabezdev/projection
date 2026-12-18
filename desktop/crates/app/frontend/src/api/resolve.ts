@@ -1,6 +1,7 @@
 import type { LiveService, MediaFile, Service, ServiceItem, SessionItem, SessionItemKind, Song, SongVersion } from './models';
 import { resolveSong, slides } from '../song/song';
 import { placeCues } from '../song/cues';
+import { t } from '../i18n';
 
 export type Catalog = { songs: Map<string, Song>; versions: Map<string, SongVersion>; media: Map<string, MediaFile> };
 
@@ -58,7 +59,7 @@ export function resolveItem(item: ServiceItem, { songs, versions, media }: Catal
 
 export function scriptureTitle(content: { reference: string; translation: string; parallel?: string }) {
   const names = [content.translation, content.parallel ?? ''].filter(Boolean).map(name => name.toUpperCase());
-  const reference = content.reference.trim() || 'Bible passage';
+  const reference = content.reference.trim() || t("Bible passage");
   return names.length ? `${reference} (${names.join(', ')})` : reference;
 }
 

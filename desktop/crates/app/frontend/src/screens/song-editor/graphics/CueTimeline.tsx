@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import type { EmphasisCue } from '../../../api/models';
 import { sectionCode, sectionColor } from '../../../song/song';
 import { cueLabelOf, spots, type Step } from './steps';
+import { t, N_ } from '../../../i18n';
 
 export type Zoom = 'Sections' | 'Slides' | 'Lines';
 type Cell = { step: Step; line: number; head: string; text: string; starts: boolean };
@@ -24,11 +25,11 @@ export default function CueTimeline({ steps, cues, at, selected, zoom, onZoom, o
   const marks = cells.map(() => [] as { cue: EmphasisCue; repeat: boolean }[]);
   for (const cue of cues) spots(cue, steps).forEach((step, n) => { const i = cellFor(cells, step, cue, zoom); if (i >= 0) marks[i].push({ cue, repeat: n > 0 }); });
   const grid: CSSProperties = { gridTemplateColumns: `repeat(${Math.max(1, cells.length)}, minmax(${zoom === 'Lines' ? 64 : 90}px, 1fr))` };
-  return <section className="cue-timeline" aria-label="Graphics timeline">
+  return <section className="cue-timeline" aria-label={t("Graphics timeline")}>
     <header>
-      <div className="seam-row" role="group" aria-label="Zoom">{(['Sections', 'Slides', 'Lines'] as Zoom[]).map(z => <button key={z} aria-pressed={zoom === z} onClick={() => onZoom(z)}>{z}</button>)}</div>
-      <span className="cue-timeline-legend">▼ fires by itself<span>◆ fired by hand</span><span>↻ repeat</span></span>
-      {placing && <strong className="cue-timeline-placing">Click a spot to place “{placing}”</strong>}
+      <div className="seam-row" role="group" aria-label={t("Zoom")}>{([N_("Sections"), N_("Slides"), N_("Lines")] as Zoom[]).map(z => <button key={z} aria-pressed={zoom === z} onClick={() => onZoom(z)}>{t(z)}</button>)}</div>
+      <span className="cue-timeline-legend">{t("▼ fires by itself")}<span>{t("◆ fired by hand")}</span><span>{t("↻ repeat")}</span></span>
+      {placing && <strong className="cue-timeline-placing">{t("Click a spot to place “{placing}”", { placing })}</strong>}
     </header>
     <div className="cue-timeline-scroll">
       <div className="cue-timeline-marks" style={grid}>{marks.map((list, i) => <div key={i} onClick={() => onCell(cells[i].step, cells[i].line)}>

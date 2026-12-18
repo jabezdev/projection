@@ -4,6 +4,7 @@ import type { MediaFile, Service, ServiceItem, ServiceTemplate, Song } from '../
 import NewServiceDialog from './NewServiceDialog';
 import TemplatesDialog from './TemplatesDialog';
 import SaveTemplateDialog from './SaveTemplateDialog';
+import { t } from '../../i18n';
 
 type Options = { onCreated: (service: Service) => Promise<void>; onError: (message: string) => void };
 type Open = { kind: 'new' } | { kind: 'edit'; id?: string } | { kind: 'save'; service: Service } | null;
@@ -21,10 +22,10 @@ export function useTemplateFlows({ onCreated, onError }: Options): { dialogs: Re
   const describe = (item: ServiceItem) => {
     if (item.title) return item.title;
     const c = item.content;
-    if (c.kind === 'song') return names.songs.find(s => s.id === c.songId)?.title ?? 'A song';
-    if (c.kind === 'media') return names.media.find(m => m.id === c.mediaId)?.title ?? 'A media file';
-    if (c.kind === 'text') return c.steps[0]?.split('\n')[0] || 'Text';
-    return c.kind === 'capture' ? 'Screen capture' : c.kind === 'presentation' ? 'Slides' : 'Item';
+    if (c.kind === 'song') return names.songs.find(s => s.id === c.songId)?.title ?? t("A song");
+    if (c.kind === 'media') return names.media.find(m => m.id === c.mediaId)?.title ?? t("A media file");
+    if (c.kind === 'text') return c.steps[0]?.split('\n')[0] || t("Text");
+    return c.kind === 'capture' ? t("Screen capture") : c.kind === 'presentation' ? t("Slides") : t("Item");
   };
   const dialogs = <>
     {open?.kind === 'new' && <NewServiceDialog templates={templates} onClose={() => setOpen(null)} onEditTemplates={() => show({ kind: 'edit' })}

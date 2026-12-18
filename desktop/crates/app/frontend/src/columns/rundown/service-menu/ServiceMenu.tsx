@@ -6,6 +6,7 @@ import { useTemplateFlows } from '../../../modals/templates/useTemplateFlows';
 import ServicePopover from './ServicePopover';
 import { day } from './serviceDates';
 import { useServiceCommands } from './useServiceCommands';
+import { t } from '../../../i18n';
 
 type Props = {
   live: LiveService | null;
@@ -59,18 +60,18 @@ export default function ServiceMenu({ live, services, persist, onLoad, onEdit, o
     <div className="service-menu rundown-service" ref={root}>
       <div className="service-heading">
         <div className="service-box">
-          <button ref={trigger} className="service-name" aria-label={project ? `Switch service, ${project.title}` : 'Choose a service'} aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? popoverId : undefined} disabled={working}
+          <button ref={trigger} className="service-name" aria-label={project ? t("Switch service, {title}", { title: project.title }) : t("Choose a service")} aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? popoverId : undefined} disabled={working}
             onClick={() => open ? close() : setOpen(true)}>
-            <span>{project?.title || 'Choose a service'}</span>{project && <small>{day(project.scheduledAtMs)}</small>}<Icon name="chevron"/>
+            <span>{project?.title || t("Choose a service")}</span>{project && <small>{day(project.scheduledAtMs)}</small>}<Icon name="chevron"/>
           </button>
-        {!project && <button className="service-new" disabled={working} onClick={newService} aria-label="New service" title="New service"><Icon name="plus"/></button>}
-        {project && <ActionMenu label="Service actions" disabled={working}>
-          <button role="menuitem" onClick={newService}><Icon name="plus"/>New service</button>
-          <button role="menuitem" onClick={() => { close(); onEdit(); }}><Icon name="edit"/>Service details</button>
-          <button role="menuitem" onClick={() => void act(() => commands.duplicate(project, true))}><Icon name="copy"/>Duplicate service</button>
-          <button role="menuitem" onClick={() => saveAsTemplate(project)}><Icon name="template"/>Save as template…</button>
-          <button role="menuitem" onClick={editTemplates}><Icon name="template"/>Manage templates…</button>
-          {!isPast(project) && <button role="menuitem" onClick={() => void act(() => commands.end(project))}>End service…</button>}
+        {!project && <button className="service-new" disabled={working} onClick={newService} aria-label={t("New service")} title={t("New service")}><Icon name="plus"/></button>}
+        {project && <ActionMenu label={t("Service actions")} disabled={working}>
+          <button role="menuitem" onClick={newService}><Icon name="plus"/>{t("New service")}</button>
+          <button role="menuitem" onClick={() => { close(); onEdit(); }}><Icon name="edit"/>{t("Service details")}</button>
+          <button role="menuitem" onClick={() => void act(() => commands.duplicate(project, true))}><Icon name="copy"/>{t("Duplicate service")}</button>
+          <button role="menuitem" onClick={() => saveAsTemplate(project)}><Icon name="template"/>{t("Save as template…")}</button>
+          <button role="menuitem" onClick={editTemplates}><Icon name="template"/>{t("Manage templates…")}</button>
+          {!isPast(project) && <button role="menuitem" onClick={() => void act(() => commands.end(project))}>{t("End service…")}</button>}
         </ActionMenu>}
         </div>
         {actions}

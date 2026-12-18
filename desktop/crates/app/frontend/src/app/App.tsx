@@ -26,6 +26,7 @@ import { useDialogs } from './dialogs/useDialogs';
 import { useCatalog } from './useCatalog';
 import { useShortcuts } from './useShortcuts';
 import type { Operator } from './operator';
+import { t } from '../i18n';
 
 export default function App() {
   const [outputConfig, setOutputConfig] = useOutputState('config', defaultOutputConfig);
@@ -60,7 +61,7 @@ export default function App() {
   const setDisplay = useCallback((value: DisplayMode) => void run(() => invoke('set_display', { display: value })), [run]);
   const sendLayer = useCallback((command: LayerCommand) => void run(() => layerCommand(command)), [run]);
   async function loadService(serviceId: string) {
-    if (outputsShown && live && live.service.id !== serviceId && !(await confirm('The outputs are shown. Load another service? Its first item goes on air.', 'Load service'))) return false;
+    if (outputsShown && live && live.service.id !== serviceId && !(await confirm(t("The outputs are shown. Load another service? Its first item goes on air."), t("Load service")))) return false;
     await saveQueue.current; dialogs.setInsertion(null); await invoke('load_service', { serviceId });
     return true;
   }

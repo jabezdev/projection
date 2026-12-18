@@ -7,6 +7,7 @@ import { backgroundPath } from '../../api/resolve';
 import LyricPart from './LyricPart';
 import Arrangement from './Arrangement';
 import BackgroundButton from './BackgroundButton';
+import { t } from '../../i18n';
 
 type Props = {
   title: string;
@@ -40,13 +41,13 @@ export default function SongWorkspace({ title, onTitle, song, onSong, background
   const shownSlides = shownPart ? slides(shownPart) : [];
   const shownIndex = cursorPart ? Math.min(cursor.slide, Math.max(0, shownSlides.length - 1)) : 0;
   return <div className="song-workspace">
-    <section className="song-text" aria-label="Lyrics">
+    <section className="song-text" aria-label={t("Lyrics")}>
       <div className="song-text-head">
-        <span className="label-text">Lyrics <small>A blank line starts a new slide</small></span>
-        <div className="add-parts" role="group" aria-label="Add a part">{sectionKinds.map(({ kind, label }) => <button key={kind} style={{ '--part-color': kindColor(kind) } as CSSProperties} onClick={() => addPart(kind)}><span className="part-dot"/>{label}</button>)}</div>
+        <span className="label-text">{t("Lyrics")} <small>{t("A blank line starts a new slide")}</small></span>
+        <div className="add-parts" role="group" aria-label={t("Add a part")}>{sectionKinds.map(({ kind, label }) => <button key={kind} style={{ '--part-color': kindColor(kind) } as CSSProperties} onClick={() => addPart(kind)}><span className="part-dot"/>{label}</button>)}</div>
       </div>
       <div className="song-text-scroll">
-        {!song.sections.length && <p className="empty-panel">Add a part above, then type or paste its lyrics. Each part is added to the arrangement.</p>}
+        {!song.sections.length && <p className="empty-panel">{t("Add a part above, then type or paste its lyrics. Each part is added to the arrangement.")}</p>}
         {song.sections.map(part => <LyricPart key={part.id} part={part} active={shownPart?.id === part.id}
           onLyrics={lyrics => setPart(part.id, { lyrics })}
           onColor={color => setPart(part.id, { color })}
@@ -56,16 +57,16 @@ export default function SongWorkspace({ title, onTitle, song, onSong, background
           onDelete={() => update({ sections: song.sections.filter(p => p.id !== part.id), arrangement: song.arrangement.filter(id => id !== part.id) })}/>)}
       </div>
     </section>
-    <aside className="song-panel" aria-label="Song details and preview">
+    <aside className="song-panel" aria-label={t("Song details and preview")}>
       {notice}
       <div className="song-preview">
         <SlidePreview text={shownSlides[shownIndex] || ''} background={backgroundPath(song.background, backgrounds)}/>
-        <div className="song-preview-caption"><span>As on the projection</span>{shownPart && <span className="tabular">{sectionCode(shownPart)}: slide {shownIndex + 1} of {Math.max(1, shownSlides.length)}</span>}</div>
+        <div className="song-preview-caption"><span>{t("As on the projection")}</span>{shownPart && <span className="tabular">{t("{v}: slide {v2} of {v3}", { v: sectionCode(shownPart), v2: shownIndex + 1, v3: Math.max(1, shownSlides.length) })}</span>}</div>
       </div>
-      <label className="song-field song-title-field">Title<input aria-label="Song title" placeholder="Untitled song" value={title} autoFocus={autoFocusTitle} onChange={e => onTitle(e.target.value)}/></label>
+      <label className="song-field song-title-field">{t("Title")}<input aria-label={t("Song title")} placeholder={t("Untitled song")} value={title} autoFocus={autoFocusTitle} onChange={e => onTitle(e.target.value)}/></label>
       {details}
       <Arrangement song={song} onChange={arrangement => update({ arrangement })} onPreview={partId => setCursor({ partId, slide: 0 })}/>
-      <div className="song-field">Background<BackgroundButton value={song.background ?? ''} backgrounds={backgrounds} onChange={background => update({ background: background || undefined })}/></div>
+      <div className="song-field">{t("Background")}<BackgroundButton value={song.background ?? ''} backgrounds={backgrounds} onChange={background => update({ background: background || undefined })}/></div>
       {cues && onCues && <CueList sections={song.sections} cues={cues} onChange={onCues} anchor={shownPart ? { sectionId: shownPart.id, slide: shownIndex } : undefined} onError={onError}/>}
     </aside>
   </div>;

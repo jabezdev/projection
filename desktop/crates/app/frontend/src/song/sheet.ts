@@ -1,5 +1,6 @@
 import { newId, type Section, type SectionKind } from '../api/models.ts';
 import { sectionCode, sectionLabel, slides as slidesOf } from './song.ts';
+import { t } from '../i18n/translate.ts';
 
 export type Found = { id: string; code: string; label: string; auto: string | null; slides: number; line: number };
 export type Parsed = { sections: Section[]; arrangement: string[]; found: Found[]; at: (line: number) => { sectionId: string; slide: number } | null };
@@ -64,17 +65,17 @@ function detect(blocks: Block[]): (Spec & { auto: string | null })[] {
   let chorusesSoFar = 0;
   return blocks.map((b, i) => {
     if (b.heading) return { ...b.heading, auto: null };
-    const t = text(b);
+    const body = text(b);
     const next = blocks[i + 1] && !blocks[i + 1].heading ? text(blocks[i + 1]) : null;
     let spec: Spec & { auto: string | null };
-    if (t === chorus) spec = { kind: 'chorus', auto: `repeats ${count(i)} times` };
-    else if (count(i) > 1 && next === chorus) spec = { kind: 'pre_chorus', auto: 'always before the chorus' };
-    else if (count(i) === 1 && chorusesSoFar >= 2) spec = { kind: 'bridge', auto: 'new words after the 2nd chorus' };
+    if (body === chorus) spec = { kind: 'chorus', auto: t("repeats {n} times", { n: count(i) }) };
+    else if (count(i) > 1 && next === chorus) spec = { kind: 'pre_chorus', auto: t("always before the chorus") };
+    else if (count(i) === 1 && chorusesSoFar >= 2) spec = { kind: 'bridge', auto: t("new words after the 2nd chorus") };
     else {
-      if (!verses.includes(t)) verses.push(t);
-      spec = { kind: 'verse', number: verses.indexOf(t) + 1, auto: 'new words' };
+      if (!verses.includes(body)) verses.push(body);
+      spec = { kind: 'verse', number: verses.indexOf(body) + 1, auto: t("new words") };
     }
-    if (t === chorus) chorusesSoFar++;
+    if (body === chorus) chorusesSoFar++;
     return spec;
   });
 }

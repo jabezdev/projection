@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { invoke, isTauri, listen } from '../api/tauri';
 import { useVideoPoster } from '../library/useVideoPoster';
 import { coverChanged, monitorOverlays, visibleMonitorRect, type MonitorRect } from './monitorVisibility';
+import { t } from '../i18n';
 
 type Target = 'projection' | 'confidence' | 'style' | 'confidence-style';
 export function NativePreview({ target, label }: { target: Target; label: string }) {
@@ -32,7 +33,7 @@ export function NativePreview({ target, label }: { target: Target; label: string
 
 export function VideoPosterPreview({ path }: { path: string }) {
   const poster = useVideoPoster(path);
-  return poster ? <img className="native-preview" src={poster} alt="Confidence video" draggable={false}/> : <div className="native-preview is-empty" role="img" aria-label="Confidence video"/>;
+  return poster ? <img className="native-preview" src={poster} alt={t("Confidence video")} draggable={false}/> : <div className="native-preview is-empty" role="img" aria-label={t("Confidence video")}/>;
 }
 
 export function LiveMonitor({ target, label }: { target: 'projection' | 'confidence'; label: string }) {

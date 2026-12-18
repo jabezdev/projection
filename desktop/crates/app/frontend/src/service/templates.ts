@@ -1,4 +1,5 @@
 import { newId, type Service, type ServiceItem, type ServiceTemplate } from '../api/models.ts';
+import { t } from '../i18n/translate.ts';
 
 export const defaultParts = (template: ServiceTemplate) => template.parts.filter(p => !p.optional).map(p => p.id);
 
@@ -29,7 +30,7 @@ export function templateFromService(id: string, name: string, service: Service, 
   for (const item of service.items) {
     if (item.content.kind === 'header') { parts.push({ id: newId(), title: item.title ?? '', ...(item.notes ? { notes: item.notes } : {}), items: [] }); continue; }
     if (item.content.kind === 'song' && !keepSongs) continue;
-    if (!parts.length) parts.push({ id: newId(), title: 'Start', items: [] });
+    if (!parts.length) parts.push({ id: newId(), title: t("Start"), items: [] });
     parts[parts.length - 1].items.push(freshItem(item));
   }
   return { id, name, title: service.title, parts };

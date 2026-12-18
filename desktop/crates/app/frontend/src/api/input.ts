@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { invoke, isTauri, listen } from './tauri';
+import { t } from '../i18n';
 
 export type InputAction = 'next' | 'previous' | 'next_item' | 'previous_item' | 'live' | 'black' | 'clear' | 'logo' | 'play_pause' | 'stop'
   | 'clear_all' | 'clear_slide' | 'clear_background' | 'clear_audio' | 'clear_messages' | 'clear_graphics' | 'restore_clears' | 'freeze';
@@ -12,10 +13,10 @@ export type InputBinding = { trigger: InputTrigger; action: InputAction };
 export type InputBindings = { version: number; bindings: InputBinding[] };
 
 export const actionLabels: Record<InputAction, string> = {
-  next: 'Next', previous: 'Previous', next_item: 'Next item', previous_item: 'Previous item',
-  live: 'Live', black: 'Black (toggle)', clear: 'Clear text (toggle)', logo: 'Logo (toggle)', play_pause: 'Play / pause media', stop: 'Stop media',
-  clear_all: 'Clear text and graphics', clear_slide: 'Clear text, layer key (toggle)', clear_background: 'Clear background (toggle)', clear_audio: 'Clear audio (toggle)',
-  clear_messages: 'Clear messages (toggle)', clear_graphics: 'Clear graphics (toggle)', restore_clears: 'Restore last clear', freeze: 'Freeze outputs (toggle)',
+  next: t("Next"), previous: t("Previous"), next_item: t("Next item"), previous_item: t("Previous item"),
+  live: t("Live"), black: t("Black (toggle)"), clear: t("Clear text (toggle)"), logo: t("Logo (toggle)"), play_pause: t("Play / pause media"), stop: t("Stop media"),
+  clear_all: t("Clear text and graphics"), clear_slide: t("Clear text, layer key (toggle)"), clear_background: t("Clear background (toggle)"), clear_audio: t("Clear audio (toggle)"),
+  clear_messages: t("Clear messages (toggle)"), clear_graphics: t("Clear graphics (toggle)"), restore_clears: t("Restore last clear"), freeze: t("Freeze outputs (toggle)"),
 };
 export const inputActions = Object.keys(actionLabels) as InputAction[];
 
@@ -30,8 +31,8 @@ export function triggerLabel(trigger: InputTrigger): string {
     const key = keyNames[trigger.key] || (trigger.key.length === 1 ? trigger.key.toUpperCase() : trigger.key);
     return [trigger.ctrl && 'Ctrl', trigger.alt && 'Alt', trigger.shift && 'Shift', key].filter(Boolean).join('+');
   }
-  if (trigger.device === 'midi') return `MIDI ${trigger.message === 'note' ? 'note' : trigger.message === 'control' ? 'CC' : 'program'} ${trigger.number} (channel ${trigger.channel})`;
-  return `Stream Deck key ${trigger.button + 1}`;
+  if (trigger.device === 'midi') return t("MIDI {kind} {number} (channel {channel})", { kind: trigger.message === 'note' ? t("note") : trigger.message === 'control' ? 'CC' : t("program"), number: trigger.number, channel: trigger.channel });
+  return t("Stream Deck key {number}", { number: trigger.button + 1 });
 }
 
 export const sameTrigger = (a: InputTrigger, b: InputTrigger) => JSON.stringify(a) === JSON.stringify(b);

@@ -3,6 +3,7 @@ import type { Change } from './types';
 import { invoke } from '../../../api/tauri';
 import type { MediaFile, ServiceItem, Song, SongItem, SongVersion } from '../../../api/models';
 import SongItemEditor from './SongItemEditor';
+import { t } from '../../../i18n';
 
 type Loaded<T> = { id: string; value: T | null };
 
@@ -26,9 +27,9 @@ export default function SongSource({ item, song, songs, media, onChange, notes }
     invoke<SongVersion>('get_song_version', { id: wanted }).then(value => { if (!disposed) setPinned({ id: wanted, value }); }, () => { if (!disposed) setPinned({ id: wanted, value: null }); });
     return () => { disposed = true; };
   }, [wanted]);
-  if (!library) return <div className="item-layout"><p className="empty-panel">{fetched?.id === song.songId ? 'This song is no longer in the library.' : 'Loading this song…'}</p>{notes}</div>;
+  if (!library) return <div className="item-layout"><p className="empty-panel">{fetched?.id === song.songId ? t("This song is no longer in the library.") : t("Loading this song…")}</p>{notes}</div>;
   const version = !wanted ? library.current : pinned?.id === wanted ? pinned.value : undefined;
-  if (version === null) return <div className="item-layout"><p className="empty-panel">The version of this song kept by the service can't be loaded.</p>{notes}</div>;
-  if (!version) return <div className="item-layout"><p className="empty-panel">Loading this song…</p></div>;
+  if (version === null) return <div className="item-layout"><p className="empty-panel">{t("The version of this song kept by the service can't be loaded.")}</p>{notes}</div>;
+  if (!version) return <div className="item-layout"><p className="empty-panel">{t("Loading this song…")}</p></div>;
   return <SongItemEditor item={item} song={song} library={library} version={version} media={media} onChange={onChange} notes={notes}/>;
 }

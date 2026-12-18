@@ -1,4 +1,5 @@
 import type { Service } from './models.ts';
+import { t } from '../i18n/translate.ts';
 
 export function sameValue(a: unknown, b: unknown): boolean {
   if (a === b) return true;
@@ -21,7 +22,7 @@ export class ServiceSaves {
       this.waiting.add(pending);
       timer = setTimeout(() => {
         this.waiting.delete(pending);
-        reject(new Error('The Operator did not receive the updated schedule. Reopen the item to check its latest changes.'));
+        reject(new Error(t("The Operator did not receive the updated schedule. Reopen the item to check its latest changes.")));
       }, timeoutMs);
     });
     return { applied, cancel: () => pending.resolve() };

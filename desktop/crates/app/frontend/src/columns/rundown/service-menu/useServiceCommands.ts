@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { invoke } from '../../../api/tauri';
 import type { Service } from '../../../api/models';
 import { copyItem } from '../../../service/serviceItems';
+import { t } from '../../../i18n';
 
 type Options = {
   project: Service | null;
@@ -40,11 +41,11 @@ export function useServiceCommands({ project, persist, onLoad, onListChanged, co
     return service;
   }
   async function end(service: Service) {
-    if (!(await confirm(`End “${service.title}”? Its songs keep the words they have now, even if the library changes later.`, 'End service'))) return;
+    if (!(await confirm(t("End “{title}”? Its songs keep the words they have now, even if the library changes later.", { title: service.title }), t("End service")))) return;
     await invoke('end_service', { serviceId: service.id }); await onListChanged();
   }
   async function remove(service: Service) {
-    if (!(await confirm(`Delete “${service.title}”? This cannot be undone.`, 'Delete'))) return;
+    if (!(await confirm(t("Delete “{title}”? This cannot be undone.", { title: service.title }), t("Delete")))) return;
     await invoke('delete_service', { serviceId: service.id }); await onListChanged();
   }
   return { working, act, load, rename, duplicate, addDemo, end, remove };

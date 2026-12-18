@@ -1,13 +1,14 @@
 import type { CueEffect, CueEffects } from '../api/models';
+import { t } from '../i18n';
 
 export type Phase = 'off' | 'in' | 'hold' | 'out';
 export type Envelope = { opacity: number; scale: number; dx: number; dy: number };
 export type EffectChoice = { kind: string; label: string };
 
 export const effectChoices: Record<'in' | 'hold' | 'out', EffectChoice[]> = {
-  in: [{ kind: '', label: 'Theme’s own' }, { kind: 'cut', label: 'Cut' }, { kind: 'fade', label: 'Fade' }, { kind: 'rise', label: 'Rise up' }, { kind: 'sweep', label: 'Sweep in' }, { kind: 'scale', label: 'Scale up' }, { kind: 'pop', label: 'Pop' }],
-  hold: [{ kind: '', label: 'Theme’s own' }, { kind: 'pulse', label: 'Pulse' }, { kind: 'float', label: 'Float' }, { kind: 'breathe', label: 'Breathe' }],
-  out: [{ kind: '', label: 'Theme’s own' }, { kind: 'cut', label: 'Cut' }, { kind: 'fade', label: 'Fade' }, { kind: 'drop', label: 'Drop' }, { kind: 'sweep', label: 'Sweep out' }, { kind: 'shrink', label: 'Shrink' }],
+  in: [{ kind: '', label: t("Theme’s own") }, { kind: 'cut', label: t("Cut") }, { kind: 'fade', label: t("Fade") }, { kind: 'rise', label: t("Rise up") }, { kind: 'sweep', label: t("Sweep in") }, { kind: 'scale', label: t("Scale up") }, { kind: 'pop', label: t("Pop") }],
+  hold: [{ kind: '', label: t("Theme’s own") }, { kind: 'pulse', label: t("Pulse") }, { kind: 'float', label: t("Float") }, { kind: 'breathe', label: t("Breathe") }],
+  out: [{ kind: '', label: t("Theme’s own") }, { kind: 'cut', label: t("Cut") }, { kind: 'fade', label: t("Fade") }, { kind: 'drop', label: t("Drop") }, { kind: 'sweep', label: t("Sweep out") }, { kind: 'shrink', label: t("Shrink") }],
 };
 
 const STILL: Envelope = { opacity: 1, scale: 1, dx: 0, dy: 0 };

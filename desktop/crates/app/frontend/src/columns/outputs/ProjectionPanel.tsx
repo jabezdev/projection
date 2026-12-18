@@ -6,6 +6,7 @@ import LayerControls from './LayerControls';
 import PreviewFrame from './PreviewFrame';
 import ProjectionKeys from './ProjectionKeys';
 import StatusChip from './StatusChip';
+import { t } from '../../i18n';
 
 type Props = {
   panelRef: RefObject<HTMLElement | null>; stageRef: RefObject<HTMLDivElement | null>; height?: number;
@@ -15,17 +16,17 @@ type Props = {
 
 export default function ProjectionPanel({ panelRef, stageRef, height, aspect, display, cleared, frozen, loading, screens, onDisplay, onLayer }: Props) {
   const style = height ? { height } as CSSProperties : undefined;
-  return <section ref={panelRef} className={`output-panel projection-panel ${frozen ? 'is-frozen' : ''}`} style={style} aria-label="Projection">
+  return <section ref={panelRef} className={`output-panel projection-panel ${frozen ? 'is-frozen' : ''}`} style={style} aria-label={t("Projection")}>
     <header className="output-bar">
-      <h2>Projection</h2>
+      <h2>{t("Projection")}</h2>
       <StatusChip display={display} frozen={frozen} loading={loading}/>
       <span className="output-bar-fill"/>
       <ScreenSwitch output="projection" name="Projection" screens={screens}/>
     </header>
     <div className="projection-deck">
       <div ref={stageRef} className="projection-stage">
-        <PreviewFrame target="projection" label="Projection output" aspect={aspect}/>
-        {frozen && <div className="frozen-banner" role="status"><strong>Frozen</strong><span>The audience still sees this</span></div>}
+        <PreviewFrame target="projection" label={t("Projection output")} aspect={aspect}/>
+        {frozen && <div className="frozen-banner" role="status"><strong>{t("Frozen")}</strong><span>{t("The audience still sees this")}</span></div>}
       </div>
       <ProjectionKeys cleared={cleared} display={display} frozen={frozen} onDisplay={onDisplay} onCommand={onLayer}/>
       <LayerControls cleared={cleared} display={display} onDisplay={onDisplay} onCommand={onLayer}/>

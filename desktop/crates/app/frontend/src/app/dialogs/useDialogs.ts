@@ -5,6 +5,7 @@ import { invoke } from '../../api/tauri';
 import { headerItem } from '../../service/serviceItems';
 import { overlayOpen } from '../../ui/overlayOpen';
 import type { Destination, Insertion, Operator } from '../operator';
+import { t } from '../../i18n';
 
 export type SongEditing = { song?: Song; destination?: Destination };
 export type ItemEditing = { item: ServiceItem; serviceId: string; creating?: Destination };
@@ -36,7 +37,7 @@ export function useDialogs({ live, serviceRef, catalog }: Operator) {
     const service = serviceRef.current;
     if (!service) return;
     const box = anchor.getBoundingClientRect();
-    const where = after === service.items.at(-1)?.id ? 'At the end of the service' : after ? `After “${live?.items.find(i => i.id === after)?.title || 'item'}”` : 'At the top of the service';
+    const where = after === service.items.at(-1)?.id ? t("At the end of the service") : after ? t("After “{title}”", { title: live?.items.find(i => i.id === after)?.title || t("item") }) : t("At the top of the service");
     await catalog.refresh();
     if (serviceRef.current?.id !== service.id) return;
     setInsertion({ serviceId: service.id, after, where, top: Math.max(12, Math.min(box.bottom + 4, window.innerHeight - 520)), left: Math.max(12, Math.min(box.left, window.innerWidth - 580)) });
@@ -44,7 +45,7 @@ export function useDialogs({ live, serviceRef, catalog }: Operator) {
   function addSection(after: string | null) {
     const service = serviceRef.current;
     if (!service) return;
-    setItemEditor({ item: headerItem('New section'), serviceId: service.id, creating: { serviceId: service.id, after } });
+    setItemEditor({ item: headerItem(t("New section")), serviceId: service.id, creating: { serviceId: service.id, after } });
   }
   async function editLibrarySong(id: string) { setSongEditor({ song: await invoke<Song>('get_song', { id }) }); }
 

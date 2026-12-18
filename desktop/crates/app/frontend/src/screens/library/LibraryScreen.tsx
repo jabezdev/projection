@@ -13,6 +13,7 @@ import Inspector from './inspector/Inspector';
 import { Arrangement, Credits, Graphics, Slides } from './inspector/SongPages';
 import { Info, Playback, Player } from './inspector/MediaPages';
 import { Collections, UsedIn } from './inspector/SharedPages';
+import { t, tp } from '../../i18n';
 
 type MissingMedia = { path: string; title: string | null; services: string[] };
 type Props = {
@@ -58,21 +59,21 @@ export default function LibraryScreen({ songs, media: allMedia, onClose, onCatal
     const imported = await invoke<MediaFile[]>('import_media_files');
     if (!imported.length) return;
     await onCatalogChanged();
-    setNotice(`Imported ${imported.length} file${imported.length === 1 ? '' : 's'}.`);
+    setNotice(tp(imported.length, "Imported {n} file.", "Imported {n} files."));
     setSelected(`m${imported[0].id}`);
   }
   async function importOpenLyrics() {
     const result = await invoke<{ imported: Song[]; failed: string[] }>('import_openlyrics');
     if (result.imported.length) await onCatalogChanged();
-    setNotice(result.imported.length ? `Imported ${result.imported.length} song${result.imported.length === 1 ? '' : 's'}.` : '');
-    if (result.failed.length) setError(`Not imported: ${result.failed.join('; ')}`);
+    setNotice(result.imported.length ? tp(result.imported.length, "Imported {n} song.", "Imported {n} songs.") : '');
+    if (result.failed.length) setError(t("Not imported: {list}", { list: result.failed.join('; ') }));
   }
   async function relink() {
     const result = await invoke<{ found: number; missing: number } | null>('relink_media');
     if (!result) return;
     setMissing(await invoke<MissingMedia[]>('list_missing_media'));
     await onCatalogChanged();
-    setNotice(result.found ? `Relinked ${result.found} file${result.found === 1 ? '' : 's'}.${result.missing ? ` ${result.missing} still missing.` : ''}` : 'No missing files were found in that folder.');
+    setNotice(result.found ? tp(result.found, "Relinked {n} file.", "Relinked {n} files.") + (result.missing ? ' ' + t("{missing} still missing.", { missing: result.missing }) : '') : t("No missing files were found in that folder."));
   }
   const saveMedia = (m: MediaFile, patch: Partial<MediaFile>) => run(async () => {
     const next = { ...m, ...patch };
@@ -91,14 +92,14 @@ export default function LibraryScreen({ songs, media: allMedia, onClose, onCatal
       const used = usesOf(entry, latest).map(s => s.title);
       const name = titleOf(entry);
       const message = entry.kind === 'song'
-        ? `Delete “${name}” from the library?${used.length ? ` Services that use it (${used.join(', ')}) keep showing it.` : ''}`
-        : `Remove “${name}” from the library?${used.length ? ` It is used in ${used.join(', ')}; remove its uses before deleting it.` : ''}`;
-      if (!(await confirm(message, 'Delete'))) return;
+        ? (used.length ? t("Delete “{name}” from the library? Services that use it ({used}) keep showing it.", { name, used: used.join(', ') }) : t("Delete “{name}” from the library?", { name }))
+        : (used.length ? t("Remove “{name}” from the library? It is used in {used}; remove its uses before deleting it.", { name, used: used.join(', ') }) : t("Remove “{name}” from the library?", { name }));
+      if (!(await confirm(message, t("Delete")))) return;
       if (entry.kind === 'song') await invoke('archive_song', { id: entry.song.id, archived: true });
       else await invoke('delete_media', { id: entry.media.id });
       setSelected(null);
       await onCatalogChanged();
-      setNotice(`Deleted ${name}.`);
+      setNotice(t("Deleted {name}.", { name }));
     } catch (e) { setError(String(e)); } finally { setBusy(false); }
   }
 
@@ -113,31 +114,31 @@ export default function LibraryScreen({ songs, media: allMedia, onClose, onCatal
   }
 
   const open = (entry: Entry) => { if (entry.kind === 'song' && !busy) onEditSong(entry.song.id); };
-  const empty = query.trim() ? 'Nothing matches. Song lyrics are searched too.' : view === 'all' ? 'Your library is empty. Create a song or import files.' : 'Nothing here yet.';
+  const empty = query.trim() ? t("Nothing matches. Song lyrics are searched too.") : view === 'all' ? t("Your library is empty. Create a song or import files.") : t("Nothing here yet.");
   return <Modal onDismiss={() => { if (!busy) onClose(); }}>
-    <section className="library-modal" role="dialog" aria-modal="true" aria-label="Library">
+    <section className="library-modal" role="dialog" aria-modal="true" aria-label={t("Library")}>
       <header className="library-modal-head">
-        <h2>Library</h2>
-        <div className="library-search-box"><Icon name="search"/><input autoFocus aria-label="Search the library" placeholder="Search titles and lyrics…" value={query} onChange={e => setQuery(e.target.value)}/></div>
+        <h2>{t("Library")}</h2>
+        <div className="library-search-box"><Icon name="search"/><input autoFocus aria-label={t("Search the library")} placeholder={t("Search titles and lyrics…")} value={query} onChange={e => setQuery(e.target.value)}/></div>
         <span className="grow"/>
-        <ActionMenu label="Add to the library" className="primary-action" trigger={<><Icon name="plus"/>Add</>} disabled={busy}>
-          <button role="menuitem" onClick={onNewSong}><Icon name="edit"/>New song</button>
-          <button role="menuitem" disabled={!isTauri()} onClick={() => void run(importFiles)}><Icon name="import"/>Import files…</button>
-          <button role="menuitem" disabled={!isTauri()} onClick={() => void run(importOpenLyrics)}><Icon name="import"/>Import OpenLyrics…</button>
+        <ActionMenu label={t("Add to the library")} className="primary-action" trigger={<><Icon name="plus"/>{t("Add")}</>} disabled={busy}>
+          <button role="menuitem" onClick={onNewSong}><Icon name="edit"/>{t("New song")}</button>
+          <button role="menuitem" disabled={!isTauri()} onClick={() => void run(importFiles)}><Icon name="import"/>{t("Import files…")}</button>
+          <button role="menuitem" disabled={!isTauri()} onClick={() => void run(importOpenLyrics)}><Icon name="import"/>{t("Import OpenLyrics…")}</button>
         </ActionMenu>
-        <button className="icon-button" aria-label="Close library" disabled={busy} onClick={onClose}><Icon name="close"/></button>
+        <button className="icon-button" aria-label={t("Close library")} disabled={busy} onClick={onClose}><Icon name="close"/></button>
       </header>
       {error && <p className="ui-error" role="alert">{error}</p>}
       {notice && <p className="library-notice" role="status">{notice}</p>}
       <div className={`library-modal-body ${current ? 'has-detail' : ''}`}>
         <LibrarySidebar views={views} entries={all} active={active.id} onPick={setView} canFile={!!current && !busy} onNewCollection={name => { if (current && !tagsOf(current).includes(name)) void saveTags(current, [...tagsOf(current), name]); }}/>
         <div className="library-main">
-          <div className="library-main-head"><strong>{active.label}</strong><small>{shown.length} {shown.length === 1 ? 'item' : 'items'}</small></div>
-          {active.id === 'missing' && missing.length > 0 && <div className="library-banner" role="status"><span>{missing.length} file{missing.length === 1 ? ' is' : 's are'} missing (moved, or on another computer).</span><button disabled={busy} onClick={() => void run(relink)}>{busy ? 'Searching…' : 'Find them in a folder…'}</button></div>}
+          <div className="library-main-head"><strong>{active.label}</strong><small>{tp(shown.length, "{n} item", "{n} items")}</small></div>
+          {active.id === 'missing' && missing.length > 0 && <div className="library-banner" role="status"><span>{tp(missing.length, "{n} file is missing (moved, or on another computer).", "{n} files are missing (moved, or on another computer).")}</span><button disabled={busy} onClick={() => void run(relink)}>{busy ? t("Searching…") : t("Find them in a folder…")}</button></div>}
           <LibraryGrid entries={shown} media={media} selected={selected} missing={missingPaths} empty={empty} onSelect={entry => setSelected(selected === key(entry) ? null : key(entry))} onOpen={open}/>
         </div>
         {current && <Inspector key={key(current)} entry={current} pages={pagesFor(current)} tab={tab} onTab={setTab} busy={busy} onClose={() => setSelected(null)}
-          onAdd={onAdd ? () => void run(async () => { await onAdd(current.kind === 'song' ? { kind: 'song', song: current.song } : { kind: 'media', media: current.media }); await loadServices(); setNotice('Added to the loaded service.'); }) : undefined}
+          onAdd={onAdd ? () => void run(async () => { await onAdd(current.kind === 'song' ? { kind: 'song', song: current.song } : { kind: 'media', media: current.media }); await loadServices(); setNotice(t("Added to the loaded service.")); }) : undefined}
           onEdit={current.kind === 'song' ? () => open(current) : undefined}
           onDelete={() => void remove(current)}/>}
       </div>

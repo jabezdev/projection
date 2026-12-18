@@ -4,6 +4,7 @@ import { keyId, moveKeys, parseKey, sortKeys, toggleAnimated, type KeyRef } from
 import type { Editor } from './useEditor';
 import { Glyph } from './glyphs';
 import { KIND_GLYPH } from './kinds';
+import { t } from '../../i18n';
 
 type Props = { ed: Editor; pps: number; width: number; open: Set<string>; setOpen: (s: Set<string>) => void };
 
@@ -73,7 +74,7 @@ export default function TimelineRows({ ed, pps, width, open, setOpen }: Props) {
           <div key={l.id}>
             <div className={`me-row${selected && !ed.selection.propPath ? ' selected' : ''}`}>
               <div className="me-label" onClick={() => select(l, null)}>
-                <button className="me-icon" title={expanded ? 'Hide properties' : 'Show properties'} onClick={e => { e.stopPropagation(); toggleOpen(l.id); }}><Glyph name={expanded ? 'down' : 'right'}/></button>
+                <button className="me-icon" title={expanded ? t("Hide properties") : t("Show properties")} onClick={e => { e.stopPropagation(); toggleOpen(l.id); }}><Glyph name={expanded ? 'down' : 'right'}/></button>
                 <span className="me-tl-kind"><Glyph name={KIND_GLYPH[l.kind.kind]} size={12}/></span>
                 <span className="me-tl-name">{l.name}</span>
               </div>
@@ -91,7 +92,7 @@ export default function TimelineRows({ ed, pps, width, open, setOpen }: Props) {
                 <div key={path} className={`me-row me-prop${selected && ed.selection.propPath === path ? ' selected' : ''}`}>
                   <div className="me-label" onClick={() => select(l, path)}>
                     <span className="me-tl-name">{propLabel(path)}</span>
-                    <button className={`me-icon me-tl-key${keyed ? ' on' : ''}`} title={keyed ? 'Stop animating (keeps the current value)' : `Animate: add keyframe at ${ed.time.toFixed(2)}s`} onClick={e => { e.stopPropagation(); ed.set(toggleAnimated(template, l.id, path, ed.time)); }}><Glyph name="key" size={12} filled={keyed}/></button>
+                    <button className={`me-icon me-tl-key${keyed ? ' on' : ''}`} title={keyed ? t("Stop animating (keeps the current value)") : t("Animate: add keyframe at {v}s", { v: ed.time.toFixed(2) })} onClick={e => { e.stopPropagation(); ed.set(toggleAnimated(template, l.id, path, ed.time)); }}><Glyph name="key" size={12} filled={keyed}/></button>
                   </div>
                   <div className="me-track me-prop-track" style={{ width }}>
                     {keyed && (v as { t: number }[]).map((k, i) => {

@@ -14,6 +14,7 @@ import PassageGrid from './PassageGrid';
 import SlidesPanel from './SlidesPanel';
 import LookTiles from './LookTiles';
 import { scriptureConfig } from '../../output/looks';
+import { t } from '../../i18n';
 
 export type Where = 'live' | 'end';
 type Props = {
@@ -73,7 +74,7 @@ export default function BibleDialog({ live, activeItemId, activeStep, media, con
   }
 
   async function add(where: Where) {
-    try { await onInsert(build(), where); setStatus(`Added ${reference} ${where === 'end' ? 'to the end' : 'after the item on air'}.`); } catch (e) { setStatus(String(e)); }
+    try { await onInsert(build(), where); setStatus((where === 'end' ? t("Added {reference} to the end.", { reference }) : t("Added {reference} after the item on air.", { reference }))); } catch (e) { setStatus(String(e)); }
   }
 
   function keys(e: KeyboardEvent<HTMLElement>) {
@@ -86,28 +87,28 @@ export default function BibleDialog({ live, activeItemId, activeStep, media, con
 
   const none = !reference || !live;
   return <Modal onDismiss={onClose}>
-    <section className="compact-modal bible-dialog" role="dialog" aria-modal="true" aria-label="Bible" onKeyDown={keys}>
-      <header className="bible-dialog-head"><Icon name="bible"/><h2>Bible</h2><button type="button" className="icon-button" aria-label="Close" onClick={onClose}><Icon name="close"/></button></header>
+    <section className="compact-modal bible-dialog" role="dialog" aria-modal="true" aria-label={t("Bible")} onKeyDown={keys}>
+      <header className="bible-dialog-head"><Icon name="bible"/><h2>{t("Bible")}</h2><button type="button" className="icon-button" aria-label={t("Close")} onClick={onClose}><Icon name="close"/></button></header>
       <div className="bible-dialog-body" ref={split.box} style={{ gridTemplateColumns: `minmax(0, 1fr) 9px ${split.column}` }}>
         <div className="bible-finder">
           <SearchBar query={query} onQuery={setQuery} onClear={() => { setQuery(''); picks.clear(); }} bibles={bibles} translation={pref.translation} parallel={pref.parallel}
             onVersion={(translation, parallel) => choose({ translation, parallel })} hits={hits} words={words} onHit={(hit, more) => more ? picks.add(hit) : picks.choose([hit])}/>
           <PassageGrid outline={outline} picks={picks} hits={words ? hits ?? [] : []} liveVerse={onAirPlace && onAirPlace.book === picks.view.book && onAirPlace.chapter === picks.view.chapter ? onAirPlace.verse : null}/>
         </div>
-        <div className="bible-split" role="separator" aria-orientation="vertical" aria-label="Resize the slides" tabIndex={0} onPointerDown={split.start} onKeyDown={split.keys}/>
+        <div className="bible-split" role="separator" aria-orientation="vertical" aria-label={t("Resize the slides")} tabIndex={0} onPointerDown={split.start} onKeyDown={split.keys}/>
         <SlidesPanel passage={passage} reference={reference} config={lookConfig} background={background} onAir={onAirPlace} size={layout.previewSize} onSize={previewSize => changeLayout({ previewSize })}
           follow={layout.follow} onFollow={follow => changeLayout({ follow })} following={onAir.following}
           onSlide={(slide, double) => { if (double || (onAir.following && layout.follow)) void show(slide); }}>
           <LookTiles config={config} sample={passage?.slides[0]?.text ?? 'For God so loved the world'} media={media} look={pref.look} onLook={look => choose({ look })} onEditLooks={onEditLooks}
             background={pref.background} onBackground={bg => choose({ background: bg })}/>
           <div className="bible-actions">
-            <button type="button" className="primary-action bible-show" disabled={none} onClick={() => void show()}>Show now</button>
+            <button type="button" className="primary-action bible-show" disabled={none} onClick={() => void show()}>{t("Show now")}</button>
             <div className="bible-add">
-              <button type="button" disabled={none} onClick={() => void add('end')}>Add to the end</button>
-              <button type="button" disabled={none} onClick={() => void add('live')}>Add after the item on air</button>
+              <button type="button" disabled={none} onClick={() => void add('end')}>{t("Add to the end")}</button>
+              <button type="button" disabled={none} onClick={() => void add('live')}>{t("Add after the item on air")}</button>
             </div>
           </div>
-          {(status || !live) && <p className="field-hint bible-status" role="status">{live ? status : 'Load a service first.'}</p>}
+          {(status || !live) && <p className="field-hint bible-status" role="status">{live ? status : t("Load a service first.")}</p>}
         </SlidesPanel>
       </div>
     </section>

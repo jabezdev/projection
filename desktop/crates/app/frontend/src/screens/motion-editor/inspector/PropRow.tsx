@@ -3,6 +3,7 @@ import { ColorInput, Num, Row } from './Fields';
 import { EaseEditor } from './EaseEditor';
 import { KeyControls } from './KeyControls';
 import { getPath, isKeys, sample, setPath, withEase, withKey, type LayerCtx } from './props';
+import { t } from '../../../i18n';
 
 export type PropKind = 'number' | 'vec2' | 'color';
 
@@ -24,8 +25,8 @@ export function PropRow({ ctx, path, label, kind, step = 1, min, max }: { ctx: L
         {kind === 'number' && <Num value={value} step={step} min={min} max={max} onChange={edit} />}
         {kind === 'vec2' && (
           <>
-            <Num value={value[0]} step={step} label="X" onChange={(v) => edit([v, value[1]])} />
-            <Num value={value[1]} step={step} label="Y" onChange={(v) => edit([value[0], v])} />
+            <Num value={value[0]} step={step} label={t("X")} onChange={(v) => edit([v, value[1]])} />
+            <Num value={value[1]} step={step} label={t("Y")} onChange={(v) => edit([value[0], v])} />
           </>
         )}
         {kind === 'color' && <ColorInput value={value as Color} onChange={edit} />}
@@ -35,7 +36,7 @@ export function PropRow({ ctx, path, label, kind, step = 1, min, max }: { ctx: L
         <div className="prop-frames">
           <div className="prop-chips">
             {prop.map((k, i) => (
-              <button key={i} aria-pressed={keyIdx === i} onClick={() => select(i)}>{k.t.toFixed(2)}s</button>
+              <button key={i} aria-pressed={keyIdx === i} onClick={() => select(i)}>{t("{v}s", { v: k.t.toFixed(2) })}</button>
             ))}
           </div>
           {keyIdx != null && keyIdx < prop.length - 1 && <EaseEditor ease={prop[keyIdx].ease} onChange={(e) => commit(withEase(prop, keyIdx, e))} />}

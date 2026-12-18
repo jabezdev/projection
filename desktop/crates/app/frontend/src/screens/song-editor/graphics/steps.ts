@@ -1,5 +1,6 @@
 import type { EmphasisCue, Section } from '../../../api/models';
 import { sectionCode, slides } from '../../../song/song';
+import { t } from '../../../i18n';
 
 export type Step = { index: number; section: Section; slide: number; occurrence: number; text: string };
 
@@ -28,13 +29,13 @@ const nth = (n: number) => ['1st', '2nd', '3rd'][n] ?? `${n + 1}th`;
 
 export function whereLabel(cue: EmphasisCue, sections: Section[]): string {
   const section = sections.find(s => s.id === cue.sectionId);
-  if (!section) return 'Not placed: fire it any time';
+  if (!section) return t("Not placed: fire it any time");
   const code = sectionCode(section);
-  const spot = unitOf(cue) === 'section' ? `Start of ${code}` : unitOf(cue) === 'line' ? `${code} slide ${cue.slide + 1}, line ${(cue.line ?? 0) + 1}` : `${code} slide ${cue.slide + 1}`;
-  return `${spot}, ${cue.occurrence === undefined ? 'every time' : `${nth(cue.occurrence)} time only`}`;
+  const spot = unitOf(cue) === 'section' ? t("Start of {code}", { code }) : unitOf(cue) === 'line' ? t("{code} slide {slide}, line {line}", { code, slide: cue.slide + 1, line: (cue.line ?? 0) + 1 }) : t("{code} slide {slide}", { code, slide: cue.slide + 1 });
+  return cue.occurrence === undefined ? t("{spot}, every time", { spot }) : t("{spot}, {nth} time only", { spot, nth: nth(cue.occurrence) });
 }
 
-export const cueLabelOf = (cue: EmphasisCue) => Object.values(cue.fields).find(v => v.trim())?.split('\n')[0] || 'Graphic';
+export const cueLabelOf = (cue: EmphasisCue) => Object.values(cue.fields).find(v => v.trim())?.split('\n')[0] || t("Graphic");
 
 export function ordered(cues: EmphasisCue[], steps: Step[]) {
   const first = (cue: EmphasisCue) => { const at = spots(cue, steps)[0]; return at ? at.index * 100 + (cue.line ?? 0) : Infinity; };

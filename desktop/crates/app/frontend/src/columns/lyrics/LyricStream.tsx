@@ -11,6 +11,7 @@ import SongCard from './stream/SongCard';
 import TextCard from './stream/TextCard';
 import VideoCard from './stream/VideoCard';
 import { itemTone, type CardProps, type Marks } from './stream/types';
+import { t } from '../../i18n';
 
 type Cue = (item: SessionItem, index?: number) => void;
 type EditItem = (itemId: string, change: (source: ServiceItem) => ServiceItem) => void;
@@ -50,12 +51,12 @@ const StreamItem = memo(function StreamItem({ item, marks, grid, columns, advanc
 const LyricStream = memo(function LyricStream({ items, tally, ...shared }: { items?: SessionItem[]; tally: Tally } & Shared) {
   const groups = useMemo(() => groupsOf(items ?? []), [items]);
   const marksOf = (id: string): Marks => ({ live: stepIn(tally.live, id), ready: stepIn(tally.ready, id), next: stepIn(tally.next, id), cleared: tally.cleared });
-  if (!items?.length) return <p className="empty-panel">Your service lyrics will appear here.</p>;
+  if (!items?.length) return <p className="empty-panel">{t("Your service lyrics will appear here.")}</p>;
   return <>{groups.map((group, i) => <section key={group.header?.id ?? `lead-${i}`} className="stream-group" data-item-id={group.header?.id}>
-    <div className="stream-spine"><b>{group.header ? `${group.number}. ${group.header.title || 'Section'}` : ''}</b></div>
+    <div className="stream-spine"><b>{group.header ? `${group.number}. ${group.header.title || t("Section")}` : ''}</b></div>
     <div className="stream-items">
       {group.items.map(item => <StreamItem key={item.id} item={item} marks={marksOf(item.id)} {...shared}/>)}
-      {!group.items.length && <p className="stream-empty">No items in this section.</p>}
+      {!group.items.length && <p className="stream-empty">{t("No items in this section.")}</p>}
     </div>
   </section>)}</>;
 });

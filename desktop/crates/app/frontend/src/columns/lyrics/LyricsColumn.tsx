@@ -7,6 +7,7 @@ import NowPlaying from './NowPlaying';
 import { useTally } from './tally';
 import { useLyricsView } from './useLyricsView';
 import { useGraphicOnAir } from './useGraphicOnAir';
+import { t } from '../../i18n';
 
 const NO_ITEMS: SessionItem[] = [];
 
@@ -26,7 +27,7 @@ export default function LyricsColumn({ streamRef, items, program, onSelect, onEd
   const [view, setView] = useLyricsView();
   const tally = useTally(items ?? NO_ITEMS, program);
   const style = { '--grid-cols': view.columns } as CSSProperties;
-  return <section className="lyrics-pane" aria-label="Continuous lyrics">
+  return <section className="lyrics-pane" aria-label={t("Continuous lyrics")}>
     <LyricsBar view={view} onView={setView}/>
     <div ref={streamRef} className={`pane-scroll lyric-stream ${view.mode === 'grid' ? 'is-grid' : ''}`} style={style}>
       <LyricStream items={items} tally={tally} grid={view.mode === 'grid'} columns={view.columns} advanceAt={program?.advance_at_ms}

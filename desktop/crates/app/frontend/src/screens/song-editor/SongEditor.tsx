@@ -8,12 +8,13 @@ import CreditsPopover from './CreditsPopover';
 import WordsPage from './words/WordsPage';
 import GraphicsPage from './graphics/GraphicsPage';
 import LookPage from './look/LookPage';
+import { t, N_ } from '../../i18n';
 
 type Props = { song?: Song; backgrounds?: MediaFile[]; heading?: string; onClose: () => void; onSave: (song: Song) => Promise<void>; onStepped?: () => Promise<void> };
 type Page = 'Words' | 'Look' | 'Graphics';
-const pages: Page[] = ['Words', 'Look', 'Graphics'];
+const pages: Page[] = [N_('Words'), N_('Look'), N_('Graphics')] as Page[];
 
-export default function SongEditor({ song, backgrounds = [], heading = 'Library song', onClose, onSave, onStepped }: Props) {
+export default function SongEditor({ song, backgrounds = [], heading = t("Library song"), onClose, onSave, onStepped }: Props) {
   const s = useSongState(song, onStepped);
   const [page, setPage] = useState<Page>('Words');
   useEffect(() => {
@@ -33,13 +34,13 @@ export default function SongEditor({ song, backgrounds = [], heading = 'Library 
       if (key) { e.preventDefault(); void s.step(key === 'redo'); }
     }}>
       <header className="song-editor-bar">
-        <input className="song-editor-title" aria-label="Song title" placeholder="Untitled song" autoFocus={!song} value={s.name} onChange={e => s.setName(e.target.value)}/>
-        <nav className="song-editor-pages" role="tablist" aria-label="Song editor pages">{pages.map(p => <button key={p} role="tab" aria-selected={page === p} onClick={() => setPage(p)}>{p}</button>)}</nav>
+        <input className="song-editor-title" aria-label={t("Song title")} placeholder={t("Untitled song")} autoFocus={!song} value={s.name} onChange={e => s.setName(e.target.value)}/>
+        <nav className="song-editor-pages" role="tablist" aria-label={t("Song editor pages")}>{pages.map(p => <button key={p} role="tab" aria-selected={page === p} onClick={() => setPage(p)}>{t(p)}</button>)}</nav>
         <span className="grow"/>
         <CreditsPopover s={s}/>
-        {song && <HistoryButtons history={s.history} busy={s.busy} blocked={s.dirty ? 'Save or cancel your changes to step through saved edits' : undefined} onStep={redo => void s.step(redo)}/>}
-        <button disabled={s.busy} onClick={onClose}>Cancel</button>
-        <button className="primary-action" disabled={s.busy} onClick={() => void save()}>{s.busy ? 'Saving…' : 'Save song'}</button>
+        {song && <HistoryButtons history={s.history} busy={s.busy} blocked={s.dirty ? t("Save or cancel your changes to step through saved edits") : undefined} onStep={redo => void s.step(redo)}/>}
+        <button disabled={s.busy} onClick={onClose}>{t("Cancel")}</button>
+        <button className="primary-action" disabled={s.busy} onClick={() => void save()}>{s.busy ? t("Saving…") : t("Save song")}</button>
       </header>
       {s.error && <p className="ui-error" role="alert">{s.error}</p>}
       {page === 'Words' && <WordsPage s={s} backgrounds={backgrounds}/>}

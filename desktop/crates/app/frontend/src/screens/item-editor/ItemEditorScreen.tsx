@@ -6,21 +6,22 @@ import ServiceItemEditor from './ServiceItemEditor';
 import PresentationEditor from '../presentation/PresentationEditor';
 import Modal from '../../ui/modal/Modal';
 import AlertDialog from '../../ui/modal/AlertDialog';
+import { t } from '../../i18n';
 
 
 type Props = { item: ServiceItem; songs: Song[]; media: MediaFile[]; activeItemId?: string | null; isNew?: boolean; onSave: (item: ServiceItem) => Promise<void>; onClose: () => void };
 
-const kindNames: Record<ServiceItem['content']['kind'], string> = { song: 'Song', text: 'Text', media: 'Media', presentation: 'Presentation', capture: 'Screen capture', scripture: 'Bible passage', header: 'Section' };
+const kindNames: Record<ServiceItem['content']['kind'], string> = { song: t("Song"), text: t("Text"), media: t("Media"), presentation: t("Presentation"), capture: t("Screen capture"), scripture: t("Bible passage"), header: t("Section") };
 
 function problem(item: ServiceItem) {
   const content = item.content;
-  if (content.kind === 'text' && !content.steps.some(step => step.trim())) return 'Type the text for at least one slide.';
-  if (content.kind === 'scripture' && !content.reference.trim()) return 'Type a Bible reference, like John 3:16.';
-  if (content.kind === 'scripture' && !content.translation) return 'Choose a translation.';
-  if (content.kind === 'presentation' && !content.slides.length) return 'Add at least one slide.';
-  if (content.kind === 'presentation' && !item.title?.trim()) return 'Give the presentation a title.';
-  if (content.kind === 'header' && !item.title?.trim()) return 'Give the section a name.';
-  if (content.kind === 'media' && content.options.end_ms !== null && content.options.end_ms <= content.options.start_ms) return 'The end time must be after the start time.';
+  if (content.kind === 'text' && !content.steps.some(step => step.trim())) return t("Type the text for at least one slide.");
+  if (content.kind === 'scripture' && !content.reference.trim()) return t("Type a Bible reference, like John 3:16.");
+  if (content.kind === 'scripture' && !content.translation) return t("Choose a translation.");
+  if (content.kind === 'presentation' && !content.slides.length) return t("Add at least one slide.");
+  if (content.kind === 'presentation' && !item.title?.trim()) return t("Give the presentation a title.");
+  if (content.kind === 'header' && !item.title?.trim()) return t("Give the section a name.");
+  if (content.kind === 'media' && content.options.end_ms !== null && content.options.end_ms <= content.options.start_ms) return t("The end time must be after the start time.");
   return '';
 }
 
@@ -52,7 +53,7 @@ export default function ItemEditorScreen({ item, songs, media, activeItemId, isN
       if (next.content.kind === 'scripture') {
         const { reference, translation, parallel } = next.content;
         const passage = await invoke<Passage>('bible_passage', { reference, translation, parallel: parallel || null });
-        if (!passage.slides.length) throw new Error(passage.warning || 'No verses were found. Check the reference and translation.');
+        if (!passage.slides.length) throw new Error(passage.warning || t("No verses were found. Check the reference and translation."));
       }
       await onSave(next);
     }
@@ -69,22 +70,22 @@ export default function ItemEditorScreen({ item, songs, media, activeItemId, isN
   if (slides && draft.content.kind === 'presentation') return <PresentationEditor key="slides" images={media} item={draft} onClose={() => setSlides(false)} onSave={async saved => { setDraft(saved); setError(''); setSlides(false); }}/>;
 
   return <Modal key="item" onDismiss={close} onKeyDown={keys}>
-    <section ref={dialog} className={`item-editor-modal ${song ? 'is-song' : ''}`} role="dialog" aria-modal="true" aria-label={`Edit ${name} for this service`} aria-busy={busy}>
+    <section ref={dialog} className={`item-editor-modal ${song ? 'is-song' : ''}`} role="dialog" aria-modal="true" aria-label={t("Edit {name} for this service", { name })} aria-busy={busy}>
       <header className="item-editor-bar">
         <span className="item-editor-name">{name}</span>
-        {dirty && <span className="item-editor-dirty">Unsaved changes</span>}
-        <button disabled={busy} onClick={close}>Cancel</button>
-        <button className="primary-action" disabled={busy} onClick={() => void save()}>{busy ? 'Saving…' : isNew ? 'Add to service' : 'Save'}</button>
+        {dirty && <span className="item-editor-dirty">{t("Unsaved changes")}</span>}
+        <button disabled={busy} onClick={close}>{t("Cancel")}</button>
+        <button className="primary-action" disabled={busy} onClick={() => void save()}>{busy ? t("Saving…") : isNew ? t("Add to service") : t("Save")}</button>
       </header>
-      {live && <div className="edited-notice item-editor-live" role="status"><Icon name="edit"/><span>This item is on the output now. Saving updates what's showing.</span></div>}
+      {live && <div className="edited-notice item-editor-live" role="status"><Icon name="edit"/><span>{t("This item is on the output now. Saving updates what's showing.")}</span></div>}
       {error && <p className="ui-error" role="alert">{error}</p>}
       <div className="item-editor-body" inert={busy || discarding}>
         <ServiceItemEditor key={item.id} item={draft} songs={songs} media={media} onChange={change => { setError(''); setDraft(change); }} onEditSlides={() => setSlides(true)}/>
       </div>
     </section>
-    {discarding && <AlertDialog label="Discard changes" message={<>Discard your changes to “{name}”? The service stays as it was.</>} onDismiss={() => setDiscarding(false)}>
-      <button autoFocus onClick={() => setDiscarding(false)}>Keep editing</button>
-      <button className="primary-action" onClick={onClose}>Discard</button>
+    {discarding && <AlertDialog label={t("Discard changes")} message={<>{t("Discard your changes to “{name}”? The service stays as it was.", { name })}</>} onDismiss={() => setDiscarding(false)}>
+      <button autoFocus onClick={() => setDiscarding(false)}>{t("Keep editing")}</button>
+      <button className="primary-action" onClick={onClose}>{t("Discard")}</button>
     </AlertDialog>}
   </Modal>;
 }

@@ -7,6 +7,7 @@ import Ruler from './Ruler';
 import { useTimelineKeys } from './useTimelineKeys';
 import type { Editor } from './useEditor';
 import './timeline.css';
+import { t } from '../../i18n';
 
 const LABEL = 200;
 
@@ -41,14 +42,14 @@ export default function Timeline({ ed }: { ed: Editor }) {
 
   return (
     <section className={`me-timeline${height == null ? ' auto' : ''}`} ref={rootRef} style={height == null ? undefined : { height }}>
-      <div className="me-splitter" onPointerDown={resize} onDoubleClick={() => setHeight(null)} title="Drag to resize. Double-click to fit."/>
+      <div className="me-splitter" onPointerDown={resize} onDoubleClick={() => setHeight(null)} title={t("Drag to resize. Double-click to fit.")}/>
       <div className="me-tl-bar">
-        <button className="me-btn me-square" onClick={() => ed.setPlaying(!ed.playing)} title={ed.playing ? 'Pause (Space)' : 'Play (Space)'}><Glyph name={ed.playing ? 'pause' : 'play'}/></button>
-        <button className={`me-btn me-square me-toggle${ed.loop ? ' on' : ''}`} onClick={() => ed.setLoop(!ed.loop)} title={ed.loop ? 'Looping' : 'Play once'} aria-pressed={ed.loop}><Glyph name="loop"/></button>
-        <span className="me-time"><b>{ed.time.toFixed(2)}s</b> / {length.toFixed(2)}s</span>
-        <span className="me-time me-region-now">Previewing {REGION_LABEL[ed.region]}</span>
+        <button className="me-btn me-square" onClick={() => ed.setPlaying(!ed.playing)} title={ed.playing ? t("Pause (Space)") : t("Play (Space)")}><Glyph name={ed.playing ? 'pause' : 'play'}/></button>
+        <button className={`me-btn me-square me-toggle${ed.loop ? ' on' : ''}`} onClick={() => ed.setLoop(!ed.loop)} title={ed.loop ? t("Looping") : t("Play once")} aria-pressed={ed.loop}><Glyph name="loop"/></button>
+        <span className="me-time"><b>{t("{v}s", { v: ed.time.toFixed(2) })}</b> {t("/ {v}s", { v: length.toFixed(2) })}</span>
+        <span className="me-time me-region-now">{t("Previewing {v}", { v: REGION_LABEL[ed.region] })}</span>
         <span className="me-spacer"/>
-        <label className="me-zoom">Zoom<input type="range" min={60} max={600} value={pps} onChange={e => setPps(Number(e.target.value))}/></label>
+        <label className="me-zoom">{t("Zoom")}<input type="range" min={60} max={600} value={pps} onChange={e => setPps(Number(e.target.value))}/></label>
       </div>
       <div className="me-tl-scroll">
         <div className="me-tl-inner" style={{ width: width + LABEL + 24 }}>

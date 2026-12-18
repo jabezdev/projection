@@ -21,6 +21,7 @@ import { useRundownDrag } from './useRundownDrag';
 import { usePaneWidth } from './usePaneWidth';
 import { useScrolling } from './useScrolling';
 import { cueStatus, groupRundown } from './rundown';
+import { t, tp } from '../../i18n';
 
 type Props = {
   live: LiveService | null;
@@ -73,13 +74,13 @@ export default function RundownColumn({ live, pending, projectionShown, serviceR
   function remove(id: string) {
     const current = serviceRef.current;
     const section = current && sectionsOf(current.items).find(section => section.header.id === id);
-    if (section && section.end > section.start + 1) setRemoving({ id, title: section.header.title || 'Section', count: section.end - section.start - 1 });
+    if (section && section.end > section.start + 1) setRemoving({ id, title: section.header.title || t("Section"), count: section.end - section.start - 1 });
     else void run(() => actions.remove(id));
   }
   function sourceOf(id: string) {
     const service = serviceRef.current;
     const source = service?.items.find(item => item.id === id);
-    if (!service || !source) throw new Error('This item changed. Try again.');
+    if (!service || !source) throw new Error(t("This item changed. Try again."));
     return { service, source };
   }
   const applyWords = (item: SessionItem, part: Part, text: string) => run(async () => {
@@ -124,19 +125,19 @@ export default function RundownColumn({ live, pending, projectionShown, serviceR
   });
   const gap = (after: string | null, itemOnly = false) => <InsertGap dragging={!!dragged} disabled={actions.busy || !!dragged} itemOnly={itemOnly}
     onInsert={anchor => onInsert(after, anchor)} onSection={() => onAddSection(after)}
-    label={after ? `Insert after ${live?.items.find(item => item.id === after)?.title || 'this item'}` : 'Insert at the top'}/>;
+    label={after ? t("Insert after {title}", { title: live?.items.find(item => item.id === after)?.title || t("this item") }) : t("Insert at the top")}/>;
 
-  return <section ref={pane} className="session-pane rundown-pane" aria-label="Service rundown">
+  return <section ref={pane} className="session-pane rundown-pane" aria-label={t("Service rundown")}>
     <header className="rundown-head">
       <ServiceMenu live={live} services={services} persist={persist} onLoad={onLoadService} onEdit={() => onEditService()} onListChanged={onServicesChanged} confirm={confirm} onError={onError}
-        tools={<><SyncButton onSettings={() => onOpenSettings('sync')}/><button className="header-status" aria-label="Open settings" title="Settings" onClick={() => onOpenSettings()}><Icon name="settings"/></button></>}
+        tools={<><SyncButton onSettings={() => onOpenSettings('sync')}/><button className="header-status" aria-label={t("Open settings")} title={t("Settings")} onClick={() => onOpenSettings()}><Icon name="settings"/></button></>}
         actions={live && <RundownToolbar lastId={items.at(-1)?.id ?? null} sections={sections} templates={templates} busy={actions.busy} history={actions.history}
           onInsert={onInsert} onAddSection={onAddSection} onLoadTemplates={() => void run(async () => setTemplates(await invoke<ServiceTemplate[]>('list_templates')))}
           onAddPart={(template, partId) => void run(() => actions.addPart(template, partId))} onStep={redo => void run(() => actions.step(redo))}
           onCollapse={setCollapsed} onRemoveEmpty={() => void run(actions.removeEmpty)}/>}/>
     </header>
     <div className="rundown-scroll-frame">
-      <div tabIndex={0} ref={list} className="pane-scroll run-list" aria-label="Service items"
+      <div tabIndex={0} ref={list} className="pane-scroll run-list" aria-label={t("Service items")}
         onDragOver={event => { if (dragged) event.preventDefault(); }}
         onDrop={event => { event.preventDefault(); if (dragged && drop) void run(() => actions.move(dragged, drop.id, drop.before)); drag.finish(); }}
         onDragLeave={event => { if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) drag.setDrop(null); }}>
@@ -147,8 +148,8 @@ export default function RundownColumn({ live, pending, projectionShown, serviceR
           canMove={(id, direction) => !!moveTarget(id, direction)} gap={gap} onToggle={hide => group.section && setCollapsed(group.section.id, hide)} onInsert={onInsert}/>)}
       </div>
     </div>
-    {dragged && <div className="rundown-drag-notice" role="status">{draggedSection ? `Moving section and ${draggedSection.end - draggedSection.start - 1} items together` : 'Drop between items to reorder'}</div>}
-    {actions.notice && <div className="schedule-notice" role="status"><span>{actions.notice}</span>{actions.history.undo && <button disabled={actions.busy} onClick={() => void run(() => actions.step(false))}>Undo</button>}</div>}
+    {dragged && <div className="rundown-drag-notice" role="status">{draggedSection ? tp(draggedSection.end - draggedSection.start - 1, "Moving section and {n} item together", "Moving section and {n} items together") : t("Drop between items to reorder")}</div>}
+    {actions.notice && <div className="schedule-notice" role="status"><span>{actions.notice}</span>{actions.history.undo && <button disabled={actions.busy} onClick={() => void run(() => actions.step(false))}>{t("Undo")}</button>}</div>}
     <SessionFooter onOpenLibrary={onOpenLibrary} onOpenBible={onOpenBible} onOpenThemes={onOpenThemes} onOpenSearch={onOpenSearch}/>
     {live && quickOpen && <QuickPanel live={live} program={program} target={target} onTarget={setPicked} onApply={applyWords} onCue={(item, index) => handlers.cue(item, index)} onEdit={onEditService} onClose={() => { setPicked(null); setQuickOpen(false); }}/>}
     {removing && <RemoveSectionDialog removal={removing} onClose={() => setRemoving(null)} onRemove={withItems => void run(() => withItems ? actions.remove(removing.id, true) : actions.remove(removing.id))}/>}

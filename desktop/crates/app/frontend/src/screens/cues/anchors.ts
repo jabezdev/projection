@@ -1,5 +1,6 @@
 import type { EmphasisCue, Section } from '../../api/models';
 import { sectionCode, slides } from '../../song/song';
+import { t } from '../../i18n';
 
 export type Anchor = { sectionId?: string; slide: number };
 export type AnchorOption = Anchor & { key: string; label: string };
@@ -14,6 +15,6 @@ export function anchorOptions(sections: Section[]): AnchorOption[] {
 }
 
 export function anchorLabel(cue: EmphasisCue, options: AnchorOption[]) {
-  if (!cue.sectionId) return 'Not tied to a line';
-  return options.find(o => o.key === anchorKey(cue))?.label ?? 'Its line was removed';
+  if (!cue.sectionId) return t("Not tied to a line");
+  return options.find(o => o.key === anchorKey(cue))?.label ?? t("Its line was removed");
 }
