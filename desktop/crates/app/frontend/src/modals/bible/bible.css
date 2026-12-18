@@ -9,7 +9,7 @@
 .passage-verses small { grid-row: span 2; color: #c9a24a; font-family: var(--font-label); font-weight: 600; font-size: 13px; }
 .passage-parallel { color: var(--fg-2); }
 .bible-list { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
-.bible-list li { display: grid; grid-template-columns: 70px 1fr auto auto; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--radius); background: var(--bg-2); font-size: 13px; }
+.bible-list li { display: grid; grid-template-columns: 70px 1fr auto auto auto; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--radius); background: var(--bg-2); font-size: 13px; }
 .bible-list small { color: var(--fg-3); }
 .passage-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
 .passage-title small { color: var(--fg-3); }

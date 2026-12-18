@@ -7,6 +7,8 @@ use flate2::write::GzEncoder;
 use flate2::Compression;
 use serde::{Deserialize, Serialize};
 
+use crate::versification::{detect_versification, Versification};
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct BibleInfo {
@@ -15,6 +17,8 @@ pub struct BibleInfo {
     pub abbreviation: String,
     pub language: String,
     pub bundled: bool,
+    #[serde(default)]
+    pub versification: Versification,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -97,7 +101,15 @@ impl Bible {
     pub fn to_tsv_gz(&self) -> Result<Vec<u8>> {
         let mut out = GzEncoder::new(Vec::new(), Compression::best());
         let info = &self.info;
-        writeln!(out, "#id\t{}\n#name\t{}\n#abbreviation\t{}\n#language\t{}", info.id, info.name, info.abbreviation, info.language)?;
+        writeln!(
+            out,
+            "#id\t{}\n#name\t{}\n#abbreviation\t{}\n#language\t{}\n#versification\t{}",
+            info.id,
+            info.name,
+            info.abbreviation,
+            info.language,
+            info.versification.as_str()
+        )?;
         for v in &self.verses {
             writeln!(out, "{}\t{}\t{}\t{}", v.book, v.chapter, v.verse, v.text)?;
         }
@@ -107,7 +119,15 @@ impl Bible {
     pub fn from_tsv_gz(bytes: &[u8], bundled: bool) -> Result<Self> {
         let mut text = String::new();
         GzDecoder::new(bytes).read_to_string(&mut text).context("read bible data")?;
-        let mut info = BibleInfo { id: String::new(), name: String::new(), abbreviation: String::new(), language: "en".into(), bundled };
+        let mut info = BibleInfo {
+            id: String::new(),
+            name: String::new(),
+            abbreviation: String::new(),
+            language: "en".into(),
+            bundled,
+            versification: Versification::English,
+        };
+        let mut has_versification = false;
         let mut verses = Vec::new();
         for line in text.lines() {
             if let Some(meta) = line.strip_prefix('#') {
@@ -118,6 +138,12 @@ impl Bible {
                     "name" => info.name = value,
                     "abbreviation" => info.abbreviation = value,
                     "language" => info.language = value,
+                    "versification" => {
+                        if let Some(v) = Versification::parse(&value) {
+                            info.versification = v;
+                            has_versification = true;
+                        }
+                    }
                     _ => {}
                 }
                 continue;
@@ -127,7 +153,11 @@ impl Bible {
             verses.push(Verse { book: b.parse()?, chapter: c.parse()?, verse: v.parse()?, text: t.to_string() });
         }
         anyhow::ensure!(!info.id.is_empty(), "bible data has no id");
-        Ok(Self::new(info, verses))
+        let mut bible = Self::new(info, verses);
+        if !has_versification {
+            bible.info.versification = detect_versification(&bible);
+        }
+        Ok(bible)
     }
 }
 

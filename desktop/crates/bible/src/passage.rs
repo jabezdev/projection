@@ -1,6 +1,7 @@
 use crate::books::book;
 use crate::reference::{format_reference, parse_reference, END};
 use crate::store::Bibles;
+use crate::versification::map_verse;
 
 const MAX_SLIDES: usize = 300;
 
@@ -66,12 +67,33 @@ pub fn passage(bibles: &Bibles, reference: &str, translation: &str, parallel: Op
                     warnings.push(format!("Only the first {MAX_SLIDES} verses are shown"));
                     break 'spans;
                 }
-                let parallel = second
-                    .as_ref()
-                    .and_then(|s| s.chapter(span.book, chapter).iter().find(|v| v.verse == verse.verse).map(|v| v.text.clone()))
-                    .unwrap_or_default();
+                let (parallel, parallel_place) = match second.as_ref() {
+                    Some(s) => {
+                        let (pb, pc, pv) = map_verse(primary.info.versification, s.info.versification, span.book, chapter, verse.verse);
+                        let text = s
+                            .chapter(pb, pc)
+                            .iter()
+                            .find(|v| v.verse == pv)
+                            .map(|v| v.text.clone())
+                            .unwrap_or_default();
+                        let diff = (pb, pc, pv) != (span.book, chapter, verse.verse);
+                        let place = diff.then(|| {
+                            if book(pb).is_some_and(|b| b.single_chapter()) {
+                                format!("{pv}")
+                            } else {
+                                format!("{pc}:{pv}")
+                            }
+                        });
+                        (text, place)
+                    }
+                    None => (String::new(), None),
+                };
                 let place = if info.single_chapter() { format!("{}", verse.verse) } else { format!("{chapter}:{}", verse.verse) };
-                slides.push(Slide { text: verse.text.clone(), parallel, caption: format!("{} {place} ({names})", info.name(&language)), book: span.book, chapter, verse: verse.verse });
+                let caption = match (&second, parallel_place) {
+                    (Some(s), Some(p_place)) => format!("{} {place} ({}), {p_place} ({})", info.name(&language), primary.info.abbreviation, s.info.abbreviation),
+                    _ => format!("{} {place} ({names})", info.name(&language)),
+                };
+                slides.push(Slide { text: verse.text.clone(), parallel, caption, book: span.book, chapter, verse: verse.verse });
             }
         }
     }

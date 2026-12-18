@@ -75,8 +75,17 @@ fn finish(parsed: Parsed, stem: &str) -> Result<Bible> {
         .filter(|a| !a.trim().is_empty() && a.len() <= 12)
         .unwrap_or_else(|| abbreviate(&name));
     let language = parsed.language.map(|l| l.to_lowercase()).filter(|l| !l.is_empty()).unwrap_or_else(|| "en".into());
-    let info = BibleInfo { id: String::new(), name: name.trim().to_string(), abbreviation: abbreviation.trim().to_string(), language, bundled: false };
-    Ok(Bible::new(info, parsed.verses))
+    let info = BibleInfo {
+        id: String::new(),
+        name: name.trim().to_string(),
+        abbreviation: abbreviation.trim().to_string(),
+        language,
+        bundled: false,
+        versification: crate::versification::Versification::English,
+    };
+    let mut bible = Bible::new(info, parsed.verses);
+    bible.info.versification = crate::versification::detect_versification(&bible);
+    Ok(bible)
 }
 
 fn abbreviate(name: &str) -> String {

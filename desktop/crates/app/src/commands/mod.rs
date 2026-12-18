@@ -40,6 +40,7 @@ pub fn handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static 
         crate::library::bibles::bible_outline,
         crate::library::bibles::import_bible,
         crate::library::bibles::remove_bible,
+        crate::library::bibles::set_bible_versification,
         open_logs_folder,
         get_app_info,
         crate::settings::get_video_decoding,

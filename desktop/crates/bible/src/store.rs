@@ -4,6 +4,7 @@ use std::sync::{Arc, Mutex};
 use anyhow::{bail, Context, Result};
 
 use crate::bible::{Bible, BibleInfo};
+use crate::versification::Versification;
 
 const BUNDLED: &[(&str, &[u8])] = &[("kjv", include_bytes!("../data/kjv.tsv.gz")), ("adb1905", include_bytes!("../data/adb1905.tsv.gz"))];
 const KEEP_LOADED: usize = 3;
@@ -84,6 +85,21 @@ impl Bibles {
         Ok(bible.info.clone())
     }
 
+    pub fn set_versification(&self, id: &str, versification: Versification) -> Result<BibleInfo> {
+        if BUNDLED.iter().any(|(b, _)| *b == id) {
+            bail!("Bundled Bibles use fixed versification");
+        }
+        let dir = self.dir.as_ref().context("no folder for imported Bibles")?;
+        let path = self.path(id).context("no folder for imported Bibles")?;
+        let mut bible = self.read(id)?;
+        bible.info.versification = versification;
+        let tmp = dir.join(format!("{id}.tsv.gz.tmp"));
+        std::fs::write(&tmp, bible.to_tsv_gz()?)?;
+        std::fs::rename(&tmp, &path)?;
+        self.forget(id);
+        Ok(bible.info)
+    }
+
     pub fn remove(&self, id: &str) -> Result<()> {
         if BUNDLED.iter().any(|(b, _)| *b == id) {
             bail!("Bundled Bibles cannot be removed");
@@ -113,7 +129,14 @@ impl Bibles {
 
 fn header(bytes: &[u8], bundled: bool) -> Result<BibleInfo> {
     use std::io::{BufRead, BufReader};
-    let mut info = BibleInfo { id: String::new(), name: String::new(), abbreviation: String::new(), language: "en".into(), bundled };
+    let mut info = BibleInfo {
+        id: String::new(),
+        name: String::new(),
+        abbreviation: String::new(),
+        language: "en".into(),
+        bundled,
+        versification: Versification::English,
+    };
     let reader = BufReader::new(flate2::read::GzDecoder::new(bytes));
     for line in reader.lines() {
         let line = line?;
@@ -124,6 +147,11 @@ fn header(bytes: &[u8], bundled: bool) -> Result<BibleInfo> {
             "name" => info.name = value.into(),
             "abbreviation" => info.abbreviation = value.into(),
             "language" => info.language = value.into(),
+            "versification" => {
+                if let Some(v) = Versification::parse(value) {
+                    info.versification = v;
+                }
+            }
             _ => {}
         }
     }

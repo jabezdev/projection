@@ -2,8 +2,8 @@ import books from '../../../../../fixtures/bible-books.json';
 import type { BibleHit, BibleInfo, BookOutline, Passage, PassageSlide, SessionItem } from '../api/models';
 
 const BIBLES: BibleInfo[] = [
-  { id: 'kjv', name: 'King James Version', abbreviation: 'KJV', language: 'en', bundled: true },
-  { id: 'adb1905', name: 'Ang Dating Biblia (1905)', abbreviation: 'ADB1905', language: 'tl', bundled: true },
+  { id: 'kjv', name: 'King James Version', abbreviation: 'KJV', language: 'en', bundled: true, versification: 'english' },
+  { id: 'adb1905', name: 'Ang Dating Biblia (1905)', abbreviation: 'ADB1905', language: 'tl', bundled: true, versification: 'english' },
 ];
 
 const KNOWN: Record<string, string> = {
@@ -80,6 +80,7 @@ export function runBibleCommand(command: string, args: Record<string, unknown> =
     case 'bible_outline': return { done: true, value: outline(String(args.translation ?? 'kjv')) };
     case 'import_bible': return { done: true, value: null };
     case 'remove_bible': return { done: true };
+    case 'set_bible_versification': return { done: true, value: BIBLES.find(b => b.id === args.id) ?? BIBLES[0] };
     default: return { done: false };
   }
 }

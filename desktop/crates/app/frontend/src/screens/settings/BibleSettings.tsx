@@ -1,11 +1,18 @@
 import { useState } from 'react';
 import { invoke, isTauri } from '../../api/tauri';
-import type { BibleInfo } from '../../api/models';
+import type { BibleInfo, Versification } from '../../api/models';
 import { readPreference, useBibles, writePreference } from '../../api/bible';
 import { TranslationPicker } from '../../modals/bible/ScriptureFields';
 import { Icon } from '../../ui/Icons';
 import type { OutputConfig } from '../../output/outputState';
 import BibleLooks from './BibleLooks';
+
+const VERSIFICATIONS: [Versification, string][] = [
+  ['english', 'English / KJV'],
+  ['synodal', 'Synodal / LXX'],
+  ['vulgate', 'Vulgate'],
+  ['hebrew', 'Hebrew / Luther'],
+];
 
 export default function BibleSettings({ config, update }: { config: OutputConfig; update: (patch: Partial<OutputConfig>) => void }) {
   const [revision, setRevision] = useState(0);
@@ -23,6 +30,12 @@ export default function BibleSettings({ config, update }: { config: OutputConfig
   async function remove(bible: BibleInfo) {
     try { await invoke('remove_bible', { id: bible.id }); setRevision(r => r + 1); } catch (e) { setMessage(String(e)); }
   }
+  async function setVersification(bible: BibleInfo, versification: Versification) {
+    try {
+      await invoke('set_bible_versification', { id: bible.id, versification });
+      setRevision(r => r + 1);
+    } catch (e) { setMessage(String(e)); }
+  }
   const choose = (next: typeof preference) => { setPreference(next); writePreference(next); };
   return <div className="settings-fields bible-settings">
     <p className="field-hint">New Bible passages use these. Each passage can still pick its own.</p>
@@ -31,6 +44,9 @@ export default function BibleSettings({ config, update }: { config: OutputConfig
     <h3>Bibles on this computer</h3>
     <ul className="bible-list">{bibles.map(b => <li key={b.id}>
       <strong>{b.abbreviation}</strong><span>{b.name}</span><small className="metadata-row"><span>{b.bundled ? 'Included' : 'Imported'}</span><span>{b.language}</span></small>
+      {!b.bundled ? <select aria-label={`${b.name} versification`} value={b.versification ?? 'english'} onChange={e => void setVersification(b, e.target.value as Versification)}>
+        {VERSIFICATIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+      </select> : <span/>}
       {!b.bundled && <button className="icon-button" aria-label={`Remove ${b.name}`} onClick={() => void remove(b)}><Icon name="trash"/></button>}
     </li>)}</ul>
     <div><button disabled={busy || !isTauri()} title={isTauri() ? undefined : 'Needs the desktop app'} onClick={() => void importBible()}><Icon name="import"/>{busy ? 'Importing…' : 'Import a Bible…'}</button></div>

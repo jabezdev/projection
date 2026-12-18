@@ -64,7 +64,8 @@ export function newId() {
 export const startOfToday = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); };
 export const isPast = (service: Service, todayStartsAt = startOfToday()) => service.endedAtMs != null || service.scheduledAtMs < todayStartsAt;
 
-export type BibleInfo = { id: string; name: string; abbreviation: string; language: string; bundled: boolean };
+export type Versification = 'english' | 'synodal' | 'vulgate' | 'hebrew';
+export type BibleInfo = { id: string; name: string; abbreviation: string; language: string; bundled: boolean; versification?: Versification };
 export type VersePlace = { book: number; chapter: number; verse: number };
 export type PassageSlide = VersePlace & { text: string; parallel: string; caption: string };
 export type Passage = { title: string; warning?: string | null; slides: PassageSlide[] };

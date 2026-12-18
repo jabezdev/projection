@@ -114,3 +114,75 @@ fn search_finds_verses_from_remembered_words_and_chapters_know_their_length() {
     let slide = &passage(&bibles, "John 3:16, 18", "kjv", None).slides[1];
     assert_eq!((slide.book, slide.chapter, slide.verse), (42, 3, 18));
 }
+
+#[test]
+fn versification_maps_synodal_vulgate_and_hebrew_numbering() {
+    assert_eq!(map_verse(Versification::English, Versification::Synodal, 18, 23, 1), (18, 22, 1));
+    assert_eq!(map_verse(Versification::Synodal, Versification::English, 18, 22, 1), (18, 23, 1));
+    assert_eq!(map_verse(Versification::English, Versification::Synodal, 18, 51, 1), (18, 50, 3));
+    assert_eq!(map_verse(Versification::Synodal, Versification::English, 18, 50, 3), (18, 51, 1));
+    assert_eq!(map_verse(Versification::English, Versification::Synodal, 18, 10, 1), (18, 9, 22));
+    assert_eq!(map_verse(Versification::English, Versification::Synodal, 18, 115, 1), (18, 113, 9));
+    assert_eq!(map_verse(Versification::English, Versification::Synodal, 18, 116, 10), (18, 115, 1));
+    assert_eq!(map_verse(Versification::English, Versification::Synodal, 18, 147, 12), (18, 147, 1));
+    assert_eq!(map_verse(Versification::English, Versification::Vulgate, 18, 23, 1), (18, 22, 1));
+    assert_eq!(map_verse(Versification::English, Versification::Hebrew, 28, 2, 28), (28, 3, 1));
+    assert_eq!(map_verse(Versification::Hebrew, Versification::English, 28, 3, 1), (28, 2, 28));
+    assert_eq!(map_verse(Versification::English, Versification::Hebrew, 38, 4, 1), (38, 3, 19));
+    assert_eq!(map_verse(Versification::Hebrew, Versification::English, 38, 3, 19), (38, 4, 1));
+    assert_eq!(map_verse(Versification::English, Versification::Synodal, 31, 1, 17), (31, 2, 1));
+    assert_eq!(map_verse(Versification::English, Versification::English, 18, 23, 1), (18, 23, 1));
+}
+
+#[test]
+fn versification_detects_synodal_and_aligns_parallel_passages() {
+    let dir = std::env::temp_dir().join(format!("bible-versification-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let mut verses = Vec::new();
+    for v in 1..=9 {
+        verses.push(Verse { book: 18, chapter: 3, verse: v, text: format!("Syn Ps 3:{v}") });
+    }
+    for v in 1..=6 {
+        verses.push(Verse { book: 18, chapter: 22, verse: v, text: format!("Господь — Пастырь мой ({v})") });
+    }
+    for v in 1..=10 {
+        verses.push(Verse { book: 18, chapter: 23, verse: v, text: format!("Syn Ps 23:{v}") });
+    }
+    for v in 1..=21 {
+        verses.push(Verse { book: 18, chapter: 50, verse: v, text: format!("Syn Ps 50:{v}") });
+    }
+    for v in 1..=100 {
+        verses.push(Verse { book: 42, chapter: 1, verse: v, text: format!("Syn Jn 1:{v}") });
+    }
+    let syn_info = BibleInfo {
+        id: "syn".into(),
+        name: "Synodal".into(),
+        abbreviation: "SYN".into(),
+        language: "ru".into(),
+        bundled: false,
+        versification: Versification::English,
+    };
+    let mut syn = Bible::new(syn_info, verses);
+    syn.info.versification = detect_versification(&syn);
+    assert_eq!(syn.info.versification, Versification::Synodal);
+
+    let bibles_dir = dir.join("bibles");
+    std::fs::create_dir_all(&bibles_dir).unwrap();
+    std::fs::write(bibles_dir.join("syn.tsv.gz"), syn.to_tsv_gz().unwrap()).unwrap();
+    let store = Bibles::new(Some(bibles_dir));
+    let listed = store.list();
+    assert_eq!(listed.iter().find(|b| b.id == "syn").unwrap().versification, Versification::Synodal);
+    let p = passage(&store, "Ps 23:1", "kjv", Some("syn"));
+    assert_eq!(p.slides.len(), 1);
+    assert!(p.slides[0].text.contains("shepherd"));
+    assert_eq!(p.slides[0].parallel, "Господь — Пастырь мой (1)");
+    assert_eq!(p.slides[0].caption, "Psalms 23:1 (KJV), 22:1 (SYN)");
+
+    let updated = store.set_versification("syn", Versification::English).unwrap();
+    assert_eq!(updated.versification, Versification::English);
+    let p2 = passage(&store, "Ps 23:1", "kjv", Some("syn"));
+    assert_eq!(p2.slides[0].parallel, "Syn Ps 23:1");
+    assert_eq!(p2.slides[0].caption, "Psalms 23:1 (KJV, SYN)");
+    std::fs::remove_dir_all(&dir).unwrap();
+}

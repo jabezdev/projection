@@ -138,3 +138,10 @@ pub fn remove_bible(app: tauri::AppHandle, id: String) -> Result<(), String> {
     store(&app).remove(&id).map_err(|e| format!("{e:#}"))?;
     app.state::<AppState>().send(EngineCommand::RefreshService)
 }
+
+#[tauri::command]
+pub fn set_bible_versification(app: tauri::AppHandle, id: String, versification: bible::Versification) -> Result<BibleInfo, String> {
+    let info = store(&app).set_versification(&id, versification).map_err(|e| format!("{e:#}"))?;
+    app.state::<AppState>().send(EngineCommand::RefreshService)?;
+    Ok(info)
+}
