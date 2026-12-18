@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { invoke, listen } from './tauri';
 import { startOfToday, type LiveService, type MediaFile, type Service } from './models';
 import type { MotionState } from './motion';
+import type { ActiveAnnouncement, ActiveAudienceMessage, ActiveProp, AudienceMessageRequest } from '../output/overlays';
 import { sameValue, ServiceSaves } from './serviceSave';
 import { describeIssue, type Issue } from './issues';
 
@@ -25,6 +26,10 @@ export type ProgramState = {
   motion?: MotionState;
   layered?: MotionState[];
   advance_at_ms?: number;
+  audience_message?: ActiveAudienceMessage | null;
+  audience_queue?: AudienceMessageRequest[];
+  active_props?: ActiveProp[];
+  announcements?: ActiveAnnouncement[];
 };
 export type Layer = 'background' | 'slide' | 'audio' | 'messages' | 'graphics' | 'lower_third' | 'overlays';
 export type Cleared = Record<Layer, boolean>;

@@ -8,6 +8,7 @@ import type { UnlistenFn } from '../api/tauri';
 import { DemoLayers } from './layers';
 import { DemoMusic } from './music';
 import { defaultOutputLayers, defaultOutputMask, defaultOutputsConfig, type OutputDef, type OutputKind, type OutputsConfig } from '../output/outputs';
+import { defaultOverlaysConfig, type OverlaysConfig } from '../output/overlays';
 
 export const UI_ONLY_DURATIONS: Record<string, number> = { '/demo/countdown.mp4': 10_000, '/demo/worship-loop.mp4': 8_000, '/demo/offering-music.mp3': 20_000 };
 
@@ -23,6 +24,7 @@ export class UiOnlyEngine {
   layers = new DemoLayers();
   advanceTimer: ReturnType<typeof setTimeout> | undefined;
   outputsConfig: OutputsConfig = structuredClone(defaultOutputsConfig);
+  overlaysConfig: OverlaysConfig = structuredClone(defaultOverlaysConfig);
   screens: Record<string, UiOnlyOutput> = {
     projection: { monitor: 1, shown: false, fullscreen: true, size: null, aspect: null, pattern: 'none' },
     confidence: { monitor: 2, shown: false, fullscreen: true, size: null, aspect: null, pattern: 'none' },

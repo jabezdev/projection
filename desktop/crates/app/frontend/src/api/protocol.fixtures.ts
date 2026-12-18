@@ -3,6 +3,7 @@ import type { MediaAction, MediaDirective, MusicCommand, PlaybackReport, Playbac
 import type { Conflict, LiveService, MediaFile, Service, ServiceTemplate, SessionItem, Song, SyncStatus } from './models';
 import type { OutputConfig } from '../output/outputState';
 import type { OutputsConfig } from '../output/outputs';
+import type { OverlaysConfig } from '../output/overlays';
 import type { InputBindings } from './input';
 import type { MotionCommand, Theme } from './motion';
 import type { LayerCommand, ProgramState, TimerAction } from './useEngine';
@@ -1478,6 +1479,220 @@ export const outputsConfig = {
     }
   ]
 } satisfies OutputsConfig;
+export const overlaysConfig = {
+  "version": 1,
+  "templates": [
+    {
+      "id": "tpl-nursery",
+      "name": "Nursery call",
+      "template": "Parent of child #{code}, please come to the Nursery",
+      "style": "corner",
+      "position": "top_right",
+      "severity": "notice",
+      "durationSecs": 45,
+      "tickerPasses": 0,
+      "tickerSpeed": 120,
+      "targets": {
+        "mode": "audience_only"
+      }
+    },
+    {
+      "id": "tpl-parking",
+      "name": "Parking alert",
+      "template": "Owner of vehicle {plate}, please move your car",
+      "style": "ticker",
+      "position": "bottom",
+      "severity": "urgent",
+      "durationSecs": 0,
+      "tickerPasses": 3,
+      "tickerSpeed": 120,
+      "targets": {
+        "mode": "audience_only"
+      }
+    },
+    {
+      "id": "tpl-announcement",
+      "name": "Scrolling notice",
+      "template": "{message}",
+      "style": "ticker",
+      "position": "bottom",
+      "severity": "normal",
+      "durationSecs": 0,
+      "tickerPasses": 2,
+      "tickerSpeed": 110,
+      "targets": {
+        "mode": "audience_only"
+      }
+    },
+    {
+      "id": "tpl-welcome",
+      "name": "Silence phones",
+      "template": "Welcome! Please silence mobile phones during the service.",
+      "style": "banner",
+      "position": "bottom",
+      "severity": "normal",
+      "durationSecs": 20,
+      "tickerPasses": 0,
+      "tickerSpeed": 120,
+      "targets": {
+        "mode": "audience_only"
+      }
+    }
+  ],
+  "history": [],
+  "props": [
+    {
+      "id": "prop-logo-bug",
+      "name": "Church logo bug",
+      "content": {
+        "kind": "logo_badge",
+        "path": "",
+        "scale_pct": 11.0,
+        "opacity": 75.0
+      },
+      "anchor": "bottom_right",
+      "marginX": 2.5,
+      "marginY": 3.0,
+      "style": {
+        "background": "#121316",
+        "backgroundOpacity": 84.0,
+        "color": "#ffffff",
+        "accent": "#f4b942",
+        "fontSizePct": 2.6
+      },
+      "locked": true,
+      "targets": {
+        "mode": "all_audience"
+      }
+    },
+    {
+      "id": "prop-clock",
+      "name": "Corner clock",
+      "content": {
+        "kind": "clock",
+        "format_24h": false,
+        "show_seconds": false,
+        "label": ""
+      },
+      "anchor": "top_right",
+      "marginX": 2.5,
+      "marginY": 3.0,
+      "style": {
+        "background": "#121316",
+        "backgroundOpacity": 84.0,
+        "color": "#ffffff",
+        "accent": "#f4b942",
+        "fontSizePct": 2.4
+      },
+      "locked": true,
+      "targets": {
+        "mode": "audience_only"
+      }
+    },
+    {
+      "id": "prop-countdown",
+      "name": "Service countdown",
+      "content": {
+        "kind": "countdown",
+        "label": "Starting soon"
+      },
+      "anchor": "bottom_center",
+      "marginX": 3.0,
+      "marginY": 5.0,
+      "style": {
+        "background": "#121316",
+        "backgroundOpacity": 84.0,
+        "color": "#ffffff",
+        "accent": "#f4b942",
+        "fontSizePct": 3.2
+      },
+      "locked": false,
+      "targets": {
+        "mode": "audience_only"
+      }
+    },
+    {
+      "id": "prop-welcome-strap",
+      "name": "Guest Wi-Fi",
+      "content": {
+        "kind": "text_banner",
+        "text": "Welcome to Sunday Service",
+        "subtext": "Guest Wi-Fi available in the foyer"
+      },
+      "anchor": "bottom_left",
+      "marginX": 3.0,
+      "marginY": 4.5,
+      "style": {
+        "background": "#121316",
+        "backgroundOpacity": 84.0,
+        "color": "#ffffff",
+        "accent": "#f4b942",
+        "fontSizePct": 2.6
+      },
+      "locked": false,
+      "autoClearSecs": 20,
+      "targets": {
+        "mode": "audience_only"
+      }
+    }
+  ],
+  "announcements": [
+    {
+      "id": "loop-preservice",
+      "name": "Pre-service announcements",
+      "intervalSecs": 8,
+      "shuffle": false,
+      "displayMode": "fullscreen",
+      "stopOnCue": true,
+      "targets": {
+        "mode": "audience_only"
+      },
+      "slides": [
+        {
+          "id": "ann-1",
+          "title": "Welcome to Sunday Service",
+          "body": "We are glad you are here today. Service begins shortly.",
+          "enabled": true
+        },
+        {
+          "id": "ann-2",
+          "title": "Midweek Prayer & Bible Study",
+          "body": "Wednesdays at 7:00 PM in the Fellowship Hall. Everyone is welcome.",
+          "enabled": true
+        },
+        {
+          "id": "ann-3",
+          "title": "Coffee & Fellowship",
+          "body": "Stay after the service for coffee and refreshments in the foyer.",
+          "enabled": true
+        }
+      ]
+    }
+  ],
+  "logo": {
+    "backgroundColor": "#000000",
+    "fit": "contain",
+    "scalePct": 75.0,
+    "standbyText": "",
+    "showWhenIdle": false,
+    "watermarkEnabled": false,
+    "watermarkAnchor": "bottom_right",
+    "watermarkScalePct": 12.0,
+    "watermarkOpacity": 70.0
+  },
+  "signage": {
+    "enabled": false,
+    "loopId": "loop-preservice",
+    "title": "Welcome",
+    "tagline": "",
+    "showClock": true,
+    "clock24h": false,
+    "showLogo": true,
+    "showLiveStatus": true,
+    "mirrorLive": false,
+    "showAlerts": true
+  }
+} satisfies OverlaysConfig;
 export const inputBindings = {
   "version": 4,
   "bindings": [

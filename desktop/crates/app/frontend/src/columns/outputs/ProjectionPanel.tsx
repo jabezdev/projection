@@ -11,14 +11,14 @@ import StatusChip from './StatusChip';
 type Props = {
   panelRef: RefObject<HTMLElement | null>; stageRef: RefObject<HTMLDivElement | null>; height?: number;
   aspect: number; display: DisplayMode; cleared?: Cleared; frozen: boolean; loading?: boolean; screens: ReturnType<typeof useScreens>;
-  outputCount: number; subStep: number; subSteps: number;
+  outputCount: number; overlayCount: number; subStep: number; subSteps: number;
   onDisplay: (display: DisplayMode) => void; onLayer: (command: LayerCommand) => void;
-  onOpenMultiview: () => void; onStepSubSlide: (delta: number) => void;
+  onOpenMultiview: () => void; onOpenOverlays: () => void; onStepSubSlide: (delta: number) => void;
 };
 
 export default function ProjectionPanel({
   panelRef, stageRef, height, aspect, display, cleared, frozen, loading, screens,
-  outputCount, subStep, subSteps, onDisplay, onLayer, onOpenMultiview, onStepSubSlide,
+  outputCount, overlayCount, subStep, subSteps, onDisplay, onLayer, onOpenMultiview, onOpenOverlays, onStepSubSlide,
 }: Props) {
   const style = height ? { height } as CSSProperties : undefined;
   return <section ref={panelRef} className={`output-panel projection-panel ${frozen ? 'is-frozen' : ''}`} style={style} aria-label="Projection">
@@ -31,6 +31,9 @@ export default function ProjectionPanel({
         <button type="button" aria-label="Next sub-slide" disabled={subStep + 1 >= subSteps} onClick={() => onStepSubSlide(1)}>&rsaquo;</button>
       </div>}
       <span className="output-bar-fill"/>
+      <button type="button" className={`output-bar-action${overlayCount > 0 ? ' is-active' : ''}`} title="Audience messages, props, announcements and signage (Ctrl+M)" onClick={onOpenOverlays}>
+        <Icon name="message"/><span>{overlayCount > 0 ? `Overlays (${overlayCount})` : 'Overlays'}</span>
+      </button>
       <button type="button" className="output-bar-action" title="Open multiview for all outputs" onClick={onOpenMultiview}>
         <Icon name="grid"/><span>{outputCount > 2 ? `All (${outputCount})` : 'All'}</span>
       </button>

@@ -3,8 +3,10 @@ import type { InputBindings } from '../../api/input';
 import type { MediaFile, ServiceItem, Song } from '../../api/models';
 import type { OutputConfig } from '../../output/outputState';
 import type { OutputsConfig } from '../../output/outputs';
+import type { OverlaysConfig } from '../../output/overlays';
 import type { Screens } from '../../columns/outputs/screens/useScreens';
 import MultiviewModal from '../../modals/multiview/MultiviewModal';
+import OverlaysModal from '../../modals/overlays/OverlaysModal';
 import { readPreference } from '../../api/bible';
 import { captureItem, mediaItem, scriptureItem, songItem, textItem } from '../../service/serviceItems';
 import { mergeDetails } from '../../service/serviceDetails';
@@ -27,11 +29,13 @@ import type { Dialogs as DialogState } from './useDialogs';
 
 type Props = {
   operator: Operator; dialogs: DialogState; config: OutputConfig; onConfig: (config: OutputConfig) => Promise<void>;
-  bindings: InputBindings | null; outputs: OutputsConfig; screens: Screens; subStep: number; subSteps: number;
+  bindings: InputBindings | null; outputs: OutputsConfig; overlaysConfig: OverlaysConfig;
+  onSaveOverlaysConfig: (next: OverlaysConfig) => Promise<void>;
+  screens: Screens; subStep: number; subSteps: number;
   onStepSubSlide: (delta: number) => void;
 };
 
-export default function Dialogs({ operator, dialogs, config, onConfig, bindings, outputs, screens, subStep, subSteps, onStepSubSlide }: Props) {
+export default function Dialogs({ operator, dialogs, config, onConfig, bindings, outputs, overlaysConfig, onSaveOverlaysConfig, screens, subStep, subSteps, onStepSubSlide }: Props) {
   const { live, program, serviceRef, media, outputsShown, run, actions, confirm, catalog } = operator;
   const { settings, songEditor, itemEditor, details, insertion, slides } = dialogs;
 
@@ -62,9 +66,11 @@ export default function Dialogs({ operator, dialogs, config, onConfig, bindings,
   }
 
   return <>
-    {settings && <SettingsScreen config={config} onChange={onConfig} bindings={bindings} initialTab={settings.tab} onClose={() => dialogs.setSettings(null)}/>}
+    {settings && <SettingsScreen config={config} onChange={onConfig} overlaysConfig={overlaysConfig} onSaveOverlaysConfig={onSaveOverlaysConfig} bindings={bindings} initialTab={settings.tab} onClose={() => dialogs.setSettings(null)}/>}
     {dialogs.multiview && <MultiviewModal outputs={outputs} screens={screens} subStep={subStep} subSteps={subSteps} onStepSubSlide={onStepSubSlide}
       onConfigure={() => { dialogs.setMultiview(false); dialogs.setSettings({ tab: 'outputs' }); }} onClose={() => dialogs.setMultiview(false)}/>}
+    {dialogs.overlays && <OverlaysModal config={overlaysConfig} program={program} outputs={outputs.outputs} media={media}
+      onSaveConfig={onSaveOverlaysConfig} onError={message => void run(() => Promise.reject(new Error(message)))} onClose={() => dialogs.setOverlays(false)}/>}
     {songEditor && <SongEditor backgrounds={media} song={songEditor.song} heading={songEditor.song ? 'Library song' : 'New library song'} onClose={() => dialogs.setSongEditor(null)} onStepped={catalog.refresh} onSave={saveSong}/>}
     {itemEditor && <ItemEditorScreen key={itemEditor.item.id} isNew={!!itemEditor.creating} item={itemEditor.item} songs={catalog.songs} media={media} activeItemId={outputsShown ? program?.active_item_id : null} onClose={() => dialogs.setItemEditor(null)} onSave={async item => {
       if (itemEditor.creating) await actions.insert(itemEditor.serviceId, [item], itemEditor.creating.after);

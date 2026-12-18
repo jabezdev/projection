@@ -8,9 +8,10 @@ import { runBibleCommand } from './bible';
 import { runLibraryCommand } from './libraryCommands';
 import { runServiceCommand } from './serviceCommands';
 import { runProgramCommand } from './programCommands';
+import { runOverlayCommand } from './overlays';
 import type { Handled } from './records';
 
-const runners: ((engine: UiOnlyEngine, command: string, args: Record<string, unknown> | undefined, now: number) => Handled)[] = [runLibraryCommand, runServiceCommand, runProgramCommand];
+const runners: ((engine: UiOnlyEngine, command: string, args: Record<string, unknown> | undefined, now: number) => Handled)[] = [runLibraryCommand, runServiceCommand, runProgramCommand, runOverlayCommand];
 
 export async function runDemoCommand<T = unknown>(engine: UiOnlyEngine, command: string, args?: Record<string, unknown>): Promise<T> {
   const now = Date.now();

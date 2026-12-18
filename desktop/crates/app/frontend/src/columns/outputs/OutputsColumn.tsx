@@ -12,14 +12,14 @@ import SplitDivider from './SplitDivider';
 
 type Props = {
   display: DisplayMode; cleared?: Cleared; frozen?: boolean; stage?: StageState; loading: Record<string, boolean>;
-  items?: SessionItem[]; media: MediaFile[]; screens: Screens; outputCount: number; subStep: number; subSteps: number;
+  items?: SessionItem[]; media: MediaFile[]; screens: Screens; outputCount: number; overlayCount: number; subStep: number; subSteps: number;
   onDisplay: (display: DisplayMode) => void; onLayer: (command: LayerCommand) => void;
-  onOpenMultiview: () => void; onStepSubSlide: (delta: number) => void; onError: (message: string) => void;
+  onOpenMultiview: () => void; onOpenOverlays: () => void; onStepSubSlide: (delta: number) => void; onError: (message: string) => void;
 };
 
 export default memo(function OutputsColumn({
-  display, cleared, frozen = false, stage, loading, items, media, screens, outputCount, subStep, subSteps,
-  onDisplay, onLayer, onOpenMultiview, onStepSubSlide, onError,
+  display, cleared, frozen = false, stage, loading, items, media, screens, outputCount, overlayCount, subStep, subSteps,
+  onDisplay, onLayer, onOpenMultiview, onOpenOverlays, onStepSubSlide, onError,
 }: Props) {
   const outputSizes = useOutputSizes(true);
   const split = useProjectionSplit(outputSizes.projection ?? 16 / 9);
@@ -28,8 +28,8 @@ export default memo(function OutputsColumn({
     <div ref={split.splitRef} className="output-split">
       <ProjectionPanel panelRef={split.panelRef} stageRef={split.stageRef} height={split.height} aspect={outputSizes.projection ?? 16 / 9}
         display={display} cleared={cleared} frozen={frozen} loading={loading.projection} screens={screens}
-        outputCount={outputCount} subStep={subStep} subSteps={subSteps}
-        onDisplay={onDisplay} onLayer={onLayer} onOpenMultiview={onOpenMultiview} onStepSubSlide={onStepSubSlide}/>
+        outputCount={outputCount} overlayCount={overlayCount} subStep={subStep} subSteps={subSteps}
+        onDisplay={onDisplay} onLayer={onLayer} onOpenMultiview={onOpenMultiview} onOpenOverlays={onOpenOverlays} onStepSubSlide={onStepSubSlide}/>
       <SplitDivider split={split}/>
       <div className="output-lower">
         <ConfidencePanel aspect={outputSizes.confidence ?? 1.5} loading={loading.confidence} screens={screens} stage={stage} onError={onError}/>

@@ -34,7 +34,7 @@ Built: one data model shared with Convex (song versions, service-only variations
 - [ ] **11. Copyright and reporting.** Copyright line on slides, song usage, CCLI reporting.
 - [ ] **12. Chords and musicians** (after 5). Chords, transpose, per-device transpose, capo, Nashville numbers, chord sheets, metronome, multitracks, sheet music.
 - [ ] **13. Stage screen** (after 4). Stage layout editor, count-up and count-to-time timers, clocks, stage on phones, speaker notes and next slide for presentations.
-- [ ] **14. Audience messages and overlays** (after 1). Nursery calls, tickers, persistent overlays, announcement loops, signage.
+- [x] **14. Audience messages and overlays** (after 1). Built on branch `group-14-audience-messages` (see `BRANCH.md`).
 - [ ] **15. Running the service.** Planned times and on-track, start at a time, auto-advance and loops, single-button mode, shown markers, insert while live, quick text, print the order.
 - [ ] **16. Planning outside PALTO.** Planning Center and other planners, recurring services, calendar, team roles, sermon tools, liturgy.
 - [ ] **17. Media.** Media library, watched folders, transcoding, video in/out and speed, background blur and dim, alpha video, image slideshows, generated backgrounds, stock media, trimming.

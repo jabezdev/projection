@@ -9,6 +9,7 @@ import { layerCommand } from '../columns/outputs/layerCommand';
 import type { ServiceItem, SessionItem } from '../api/models';
 import { defaultOutputConfig, useOutputState } from '../output/outputState';
 import { useOutputsConfig } from '../output/outputs';
+import { useOverlaysConfig } from '../output/overlays';
 import { OutputConfigContext } from '../output/preview';
 import { useOutputsLoading, useOutputsShown, useSubSteps } from '../output/useOutputs';
 import { useScreens } from '../columns/outputs/screens/useScreens';
@@ -41,6 +42,7 @@ export default function App() {
   const outputsLoading = useOutputsLoading();
   const subSteps = useSubSteps();
   const { config: outputsConfig } = useOutputsConfig(setError);
+  const { config: overlaysConfig, save: saveOverlaysConfig } = useOverlaysConfig(setError);
   const screens = useScreens(setError);
   useEffect(() => {
     if (!isTauri()) return;
@@ -61,7 +63,7 @@ export default function App() {
   const operator: Operator = { live, program, serviceRef, saveQueue, media, outputsShown, run, actions, confirm, catalog };
   const dialogs = useDialogs(operator);
   const { streamRef, scrollToCue } = useLyricScroll();
-  useShortcuts({ run, quickSearch: dialogs.openQuickSearch, bible: () => dialogs.setBible(true) });
+  useShortcuts({ run, quickSearch: dialogs.openQuickSearch, bible: () => dialogs.setBible(true), overlays: () => dialogs.setOverlays(true) });
 
   const select = useCallback(async (item: SessionItem, index = 0) => { await invoke('cue', { itemId: item.id, index }); }, []);
   const cueFromRundown = (item: SessionItem, index = 0) => { requestAnimationFrame(() => scrollToCue(item.id, index)); return select(item, index); };
@@ -84,6 +86,8 @@ export default function App() {
     return true;
   }
 
+  const activeOverlayCount = (program?.audience_message ? 1 : 0) + (program?.active_props?.length ?? 0) + (program?.announcements?.length ?? 0);
+
   return <OutputConfigContext.Provider value={outputConfig}><MusicContext.Provider value={music}><div className="operator-shell" onKeyDown={event => {
     if (event.defaultPrevented || overlayOpen()) return;
     const key = historyKey(event);
@@ -100,12 +104,13 @@ export default function App() {
       <ColumnDivider index={1} columns={divider}/>
       <OutputsColumn display={program?.display || 'live'} cleared={program?.cleared} frozen={program?.frozen}
         stage={program?.stage} loading={outputsLoading} items={live?.items} media={media}
-        screens={screens} outputCount={outputsConfig.outputs.length} subStep={program?.output_sub_step ?? 0} subSteps={subSteps}
-        onDisplay={setDisplay} onLayer={sendLayer} onOpenMultiview={() => dialogs.setMultiview(true)} onStepSubSlide={stepSubSlide} onError={setError}/>
+        screens={screens} outputCount={outputsConfig.outputs.length} overlayCount={activeOverlayCount} subStep={program?.output_sub_step ?? 0} subSteps={subSteps}
+        onDisplay={setDisplay} onLayer={sendLayer} onOpenMultiview={() => dialogs.setMultiview(true)} onOpenOverlays={() => dialogs.setOverlays(true)} onStepSubSlide={stepSubSlide} onError={setError}/>
     </div>
     <StartupNotices onSettings={tab => dialogs.setSettings({ tab })} onError={setError}/>
     <Dialogs operator={operator} dialogs={dialogs} config={outputConfig} onConfig={setOutputConfig} bindings={bindings}
-      outputs={outputsConfig} screens={screens} subStep={program?.output_sub_step ?? 0} subSteps={subSteps} onStepSubSlide={stepSubSlide}/>
+      outputs={outputsConfig} overlaysConfig={overlaysConfig} onSaveOverlaysConfig={async next => { await saveOverlaysConfig(next); }}
+      screens={screens} subStep={program?.output_sub_step ?? 0} subSteps={subSteps} onStepSubSlide={stepSubSlide}/>
     <Toasts issue={issue} onDismissIssue={() => setError('')} onSettings={tab => dialogs.setSettings({ tab })}/>
     {confirmDialog}
   </div></MusicContext.Provider></OutputConfigContext.Provider>;

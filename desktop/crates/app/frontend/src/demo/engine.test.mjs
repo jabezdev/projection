@@ -55,3 +55,39 @@ test('demo engine supports adding, updating, and removing outputs', async () => 
   const afterRemove = await e.invoke('remove_output', { id: lt.id });
   expect(afterRemove.outputs.length).toBe(2);
 });
+
+test('demo engine supports audience messages, props, announcement loops and signage', async () => {
+  const e = engine();
+  const cfg = await e.invoke('get_overlays_config');
+  expect(cfg.templates.length).toBeGreaterThanOrEqual(4);
+  expect(cfg.props.length).toBeGreaterThanOrEqual(4);
+
+  await e.invoke('send_audience_message', {
+    message: { id: 'm1', text: 'Parent of #42', style: 'corner', position: 'top_right', severity: 'notice', duration_ms: 45_000, ticker_passes: 0, ticker_speed: 120, targets: { mode: 'audience_only' } },
+    templateId: 'tpl-nursery',
+    immediate: false,
+  });
+  await e.invoke('send_audience_message', {
+    message: { id: 'm2', text: 'Move car ABC', style: 'ticker', position: 'bottom', severity: 'urgent', duration_ms: 0, ticker_passes: 3, ticker_speed: 120, targets: { mode: 'audience_only' } },
+    templateId: 'tpl-parking',
+    immediate: false,
+  });
+  expect(e.store.program_state.audience_message.text).toBe('Parent of #42');
+  expect(e.store.program_state.audience_queue.length).toBe(1);
+  await e.invoke('dismiss_audience_message');
+  expect(e.store.program_state.audience_message.text).toBe('Move car ABC');
+  expect(e.store.program_state.audience_queue.length).toBe(0);
+
+  await e.invoke('toggle_prop', { propId: 'prop-clock' });
+  await e.invoke('toggle_prop', { propId: 'prop-welcome-strap' });
+  expect(e.store.program_state.active_props.length).toBe(2);
+  await e.invoke('clear_props', { includeLocked: false });
+  expect(e.store.program_state.active_props.map(p => p.prop_id)).toEqual(['prop-clock']);
+
+  await e.invoke('start_announcement_loop', { loopId: 'loop-preservice' });
+  expect(e.store.program_state.announcements[0].slide_index).toBe(0);
+  await e.invoke('control_announcement_loop', { loopId: 'loop-preservice', action: { type: 'next' } });
+  expect(e.store.program_state.announcements[0].slide_index).toBe(1);
+  await e.invoke('control_announcement_loop', { loopId: 'loop-preservice', action: { type: 'stop' } });
+  expect(e.store.program_state.announcements.length).toBe(0);
+});

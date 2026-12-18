@@ -4,6 +4,7 @@ import type { InputBindings } from '../../api/input';
 import { Icon } from '../../ui/Icons';
 import Modal from '../../ui/modal/Modal';
 import { defaultOutputConfig, type OutputConfig } from '../../output/outputState';
+import type { OverlaysConfig } from '../../output/overlays';
 import ProjectionTab from './output/ProjectionTab';
 import ConfidenceTab from './output/ConfidenceTab';
 import BackgroundsTab from './output/BackgroundsTab';
@@ -18,9 +19,9 @@ import AboutSettings from './AboutSettings';
 const TABS: [string, string][] = [['outputs', 'Outputs'], ['projection', 'Projection'], ['confidence', 'Confidence'], ['backgrounds', 'Logo & backgrounds'], ['system', 'System'], ['controls', 'Controls'], ['remote', 'Remote'], ['bible', 'Bible'], ['sync', 'Cloud sync'], ['about', 'About']];
 const FONTS = ['Geist', 'Arial', 'Verdana', 'Tahoma', 'Segoe UI', 'Georgia', 'Times New Roman', 'Trebuchet MS', 'Impact', 'sans-serif', 'serif', 'monospace'];
 
-type Props = { config: OutputConfig; onChange: (config: OutputConfig) => Promise<void>; bindings: InputBindings | null; initialTab?: string; onClose: () => void };
+type Props = { config: OutputConfig; onChange: (config: OutputConfig) => Promise<void>; overlaysConfig: OverlaysConfig; onSaveOverlaysConfig: (next: OverlaysConfig) => Promise<void>; bindings: InputBindings | null; initialTab?: string; onClose: () => void };
 
-export default function SettingsScreen({ config, onChange, bindings, initialTab, onClose }: Props) {
+export default function SettingsScreen({ config, onChange, overlaysConfig, onSaveOverlaysConfig, bindings, initialTab, onClose }: Props) {
   const [error, setError] = useState('');
   const [tab, setTab] = useState<string>(initialTab ?? 'projection');
   useEffect(() => { if (isTauri()) void invoke('preview_output_style', { config }).catch(e => setError(String(e))); }, [config]);
@@ -34,7 +35,7 @@ export default function SettingsScreen({ config, onChange, bindings, initialTab,
     {tab === 'outputs' && <OutputsTab config={config} onError={setError}/>}
     {tab === 'projection' && <ProjectionTab config={config} update={update} onReset={reset}/>}
     {tab === 'confidence' && <ConfidenceTab config={config} update={update} onReset={reset}/>}
-    {tab === 'backgrounds' && <BackgroundsTab config={config} update={update} onReset={reset} onError={setError}/>}
+    {tab === 'backgrounds' && <BackgroundsTab config={config} update={update} overlaysConfig={overlaysConfig} onSaveOverlaysConfig={onSaveOverlaysConfig} onReset={reset} onError={setError}/>}
     {tab === 'system' && <div className="settings-body settings-single"><div className="settings-fields">{isTauri() ? <SystemSettings onError={setError}/> : <p>System settings are available in the desktop app.</p>}</div></div>}
     {tab === 'controls' && <div className="settings-body settings-single"><ControlsSettings bindings={bindings}/></div>}
     {tab === 'remote' && <div className="settings-body settings-single"><RemoteSettings/></div>}
