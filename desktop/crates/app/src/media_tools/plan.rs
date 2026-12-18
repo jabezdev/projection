@@ -19,6 +19,9 @@ pub fn heavy_reasons(probe: &Probe) -> Vec<String> {
     if probe.bitrate_kbps.is_some_and(|k| k > MAX_KBPS) {
         reasons.push(format!("{} Mbps is a very high bit rate", probe.bitrate_kbps.unwrap_or(0) / 1000));
     }
+    if probe.video_codec.as_deref().is_some_and(|c| c.starts_with("prores")) {
+        reasons.push("ProRes files are very large and decode in software on Windows".into());
+    }
     reasons
 }
 
@@ -65,6 +68,13 @@ pub fn trim_args(input: &str, output: &str, start_ms: u64, end_ms: u64) -> Vec<S
     let mut args = Vec::new();
     push(&mut args, &["-nostdin", "-y", "-v", "error", "-nostats", "-progress", "pipe:1", "-ss", &seconds(start_ms), "-i", input]);
     push(&mut args, &["-t", &seconds(end_ms.saturating_sub(start_ms)), "-map", "0", "-c", "copy", "-avoid_negative_ts", "make_zero", output]);
+    args
+}
+
+pub fn extract_audio_args(input: &str, output: &str) -> Vec<String> {
+    let mut args = Vec::new();
+    push(&mut args, &["-nostdin", "-y", "-v", "error", "-nostats", "-progress", "pipe:1", "-i", input]);
+    push(&mut args, &["-vn", "-map", "0:a:0", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", output]);
     args
 }
 

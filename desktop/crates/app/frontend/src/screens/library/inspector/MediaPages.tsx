@@ -9,6 +9,7 @@ import { fileName } from '../../../library/search';
 import { kindName } from '../entries';
 import { clock, useMediaInfo, type MediaJob } from '../mediaJob';
 import TrimPreview from './TrimPreview';
+import ImageCrop, { type CropBox } from './ImageCrop';
 import { LighterCopy, RotateButtons, TechnicalFacts } from './MediaFacts';
 
 export function Player({ media, missing }: { media: MediaFile; missing: boolean }) {
@@ -44,11 +45,12 @@ export function Playback({ media, busy, job, missing, onSave }: PlaybackProps) {
   </form>;
 }
 
-type InfoProps = { media: MediaFile; missing: boolean; busy: boolean; job: MediaJob; onRename: (title: string) => void; onRotate: (quarterTurns: number) => void };
+type InfoProps = { media: MediaFile; missing: boolean; busy: boolean; job: MediaJob; onRename: (title: string) => void; onRotate: (quarterTurns: number) => void; onCrop: (box: CropBox) => void };
 
-export function Info({ media, missing, busy, job, onRename, onRotate }: InfoProps) {
+export function Info({ media, missing, busy, job, onRename, onRotate, onCrop }: InfoProps) {
   const [title, setTitle] = useState(media.title);
-  const info = useMediaInfo(media.id, !missing && (media.kind === 'video' || media.kind === 'audio'));
+  const [cropping, setCropping] = useState(false);
+  const info = useMediaInfo(media.id, !missing);
   const working = busy || !!job.status?.running;
   const changed = title.trim() && title.trim() !== media.title;
   return <div className="library-info">
@@ -62,7 +64,9 @@ export function Info({ media, missing, busy, job, onRename, onRotate }: InfoProp
       {info && <TechnicalFacts info={info}/>}
       {missing && <div><dt>Status</dt><dd>Missing</dd></div>}
     </dl>
-    {info && media.kind === 'video' && <LighterCopy info={info} busy={working} onMake={() => void job.start(media.id)}/>}
-    {media.kind === 'image' && !missing && <RotateButtons busy={working} onTurn={onRotate}/>}
+    {info && media.kind === 'video' && <LighterCopy info={info} busy={working} onMake={() => void job.start(media.id)} onExtractAudio={() => void job.extractAudio(media.id)}/>}
+    {media.kind === 'image' && !missing && (cropping && media.path
+      ? <ImageCrop path={media.path} busy={working} onSave={box => { setCropping(false); onCrop(box); }} onCancel={() => setCropping(false)}/>
+      : <RotateButtons busy={working} onTurn={onRotate} onCrop={() => setCropping(true)}/>)}
   </div>;
 }

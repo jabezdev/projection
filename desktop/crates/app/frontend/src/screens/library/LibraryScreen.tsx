@@ -12,6 +12,7 @@ import LibraryGrid from './LibraryGrid';
 import Inspector from './inspector/Inspector';
 import { Arrangement, Credits, Graphics, Slides } from './inspector/SongPages';
 import { Info, Playback, Player } from './inspector/MediaPages';
+import type { CropBox } from './inspector/ImageCrop';
 import { Collections, UsedIn } from './inspector/SharedPages';
 import WatchFoldersDialog from './WatchFolders';
 import { scanNotice, type WatchScan } from './watchScan';
@@ -32,6 +33,7 @@ type Props = {
 export default function LibraryScreen({ songs, media: allMedia, onClose, onCatalogChanged, onNewSong, onEditSong, onAdd, confirm }: Props) {
   const [query, setQuery] = useState('');
   const [view, setView] = useState('all');
+  const [sort, setSort] = useState<'name' | 'kind' | 'used'>('name');
   const [selected, setSelected] = useState<string | null>(null);
   const [tab, setTab] = useState('');
   const [busy, setBusy] = useState(false);
@@ -58,7 +60,13 @@ export default function LibraryScreen({ songs, media: allMedia, onClose, onCatal
   const all: Entry[] = useMemo(() => [...songs.map(song => ({ kind: 'song' as const, song })), ...media.map(m => ({ kind: 'media' as const, media: m }))], [songs, media]);
   const views = useMemo(() => buildViews(all, services, missingPaths), [all, services, missingPaths]);
   const active = views.find(v => v.id === view) ?? views[0];
-  const shown = useMemo(() => searchLibrary(query, songs, media, Infinity).map(r => all.find(e => key(e) === (r.kind === 'song' ? `s${r.song.id}` : `m${r.media.id}`))!).filter(active.test), [query, songs, media, all, active]);
+  const shown = useMemo(() => {
+    const filtered = searchLibrary(query, songs, media, Infinity).map(r => all.find(e => key(e) === (r.kind === 'song' ? `s${r.song.id}` : `m${r.media.id}`))!).filter(active.test);
+    if (query.trim() || sort === 'name') return filtered;
+    const rank = (e: Entry) => e.kind === 'song' ? '0' : e.media.kind;
+    if (sort === 'kind') return [...filtered].sort((a, b) => rank(a).localeCompare(rank(b)) || titleOf(a).localeCompare(titleOf(b)));
+    return [...filtered].sort((a, b) => usesOf(b, services).length - usesOf(a, services).length || titleOf(a).localeCompare(titleOf(b)));
+  }, [query, songs, media, all, active, sort, services]);
   const current = all.find(e => key(e) === selected) ?? null;
   const collections = [...new Set(all.flatMap(tagsOf))].sort((a, b) => a.localeCompare(b));
 
@@ -81,6 +89,12 @@ export default function LibraryScreen({ songs, media: allMedia, onClose, onCatal
   }
   async function rotate(m: MediaFile, quarterTurns: number) {
     const copy = await invoke<MediaFile>('rotate_image', { id: m.id, quarterTurns });
+    await onCatalogChanged();
+    setNotice(`Saved ${copy.title}.`);
+    setSelected(`m${copy.id}`);
+  }
+  async function crop(m: MediaFile, box: CropBox) {
+    const copy = await invoke<MediaFile>('crop_image', { id: m.id, ...box });
     await onCatalogChanged();
     setNotice(`Saved ${copy.title}.`);
     setSelected(`m${copy.id}`);
@@ -131,7 +145,7 @@ export default function LibraryScreen({ songs, media: allMedia, onClose, onCatal
     if (entry.kind === 'song') return { Slides: <Slides song={entry.song} media={media}/>, Arrangement: <Arrangement song={entry.song}/>, Graphics: <Graphics song={entry.song}/>, Credits: <Credits song={entry.song}/>, ...shared };
     const m = entry.media;
     const lost = !!m.path && missingPaths.has(m.path);
-    const info = <Info key={m.id} media={m} missing={lost} busy={busy} job={job} onRename={title => void saveMedia(m, { title })} onRotate={turns => void run(() => rotate(m, turns))}/>;
+    const info = <Info key={m.id} media={m} missing={lost} busy={busy} job={job} onRename={title => void saveMedia(m, { title })} onRotate={turns => void run(() => rotate(m, turns))} onCrop={box => void run(() => crop(m, box))}/>;
     if (m.kind === 'image') return { Preview: <Player media={m} missing={lost}/>, Info: info, ...shared };
     return { Player: <Player media={m} missing={lost}/>, Playback: <Playback key={m.id} media={m} busy={busy} job={job} missing={lost} onSave={defaults => void saveMedia(m, { defaults })}/>, Info: info, ...shared };
   }
@@ -158,7 +172,7 @@ export default function LibraryScreen({ songs, media: allMedia, onClose, onCatal
       <div className={`library-modal-body ${current ? 'has-detail' : ''}`}>
         <LibrarySidebar views={views} entries={all} active={active.id} onPick={setView} canFile={!!current && !busy} onNewCollection={name => { if (current && !tagsOf(current).includes(name)) void saveTags(current, [...tagsOf(current), name]); }}/>
         <div className="library-main">
-          <div className="library-main-head"><strong>{active.label}</strong><small>{shown.length} {shown.length === 1 ? 'item' : 'items'}</small></div>
+          <div className="library-main-head"><strong>{active.label}</strong><small>{shown.length} {shown.length === 1 ? 'item' : 'items'}</small><span className="grow"/><select className="library-sort" aria-label="Sort library" value={sort} onChange={e => setSort(e.target.value as 'name' | 'kind' | 'used')}><option value="name">Sort: Name</option><option value="kind">Sort: Type</option><option value="used">Sort: Most used</option></select></div>
           {active.id === 'missing' && missing.length > 0 && <div className="library-banner" role="status"><span>{missing.length} file{missing.length === 1 ? ' is' : 's are'} missing (moved, or on another computer).</span><button disabled={busy} onClick={() => void run(relink)}>{busy ? 'Searching…' : 'Find them in a folder…'}</button></div>}
           <LibraryGrid entries={shown} media={media} selected={selected} missing={missingPaths} empty={empty} onSelect={entry => setSelected(selected === key(entry) ? null : key(entry))} onOpen={open}/>
         </div>

@@ -60,3 +60,14 @@ fn trimming_copies_the_streams_between_the_two_times() {
     assert!(args.windows(2).any(|w| w == ["-t", "9.750"]));
     assert!(args.windows(2).any(|w| w == ["-c", "copy"]));
 }
+
+#[test]
+fn prores_is_flagged_heavy_and_audio_extraction_drops_video() {
+    let mut prores = probe(1920, 1080, 30.0, 8000, false);
+    prores.video_codec = Some("prores".into());
+    assert_eq!(heavy_reasons(&prores).len(), 1);
+    let args = extract_audio_args("in.mp4", "out.m4a");
+    assert!(args.iter().any(|a| a == "-vn"));
+    assert!(args.windows(2).any(|w| w == ["-map", "0:a:0"]));
+    assert_eq!(args.last().unwrap(), "out.m4a");
+}

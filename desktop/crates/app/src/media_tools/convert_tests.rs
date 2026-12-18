@@ -42,5 +42,12 @@ fn a_heavy_clip_becomes_a_1080p30_copy_and_a_trim_keeps_the_codec() {
     let cut = media_engine::probe(trimmed.to_str().unwrap()).unwrap();
     assert_eq!(cut.video_codec, probe.video_codec);
     assert!((800..=1300).contains(&cut.duration_ms.unwrap()), "{:?}", cut.duration_ms);
+
+    let sound = names::unique_copy(&dir, &input, "audio", "m4a");
+    let args = plan::extract_audio_args(input.to_str().unwrap(), sound.to_str().unwrap());
+    runner::run(&exe, &args, probe.duration_ms.unwrap() * 1000, &AtomicBool::new(false), |_| {}).unwrap();
+    let extracted = media_engine::probe(sound.to_str().unwrap()).unwrap();
+    assert!(extracted.video_codec.is_none());
+    assert!(extracted.audio_codec.is_some());
     std::fs::remove_dir_all(dir).unwrap();
 }
