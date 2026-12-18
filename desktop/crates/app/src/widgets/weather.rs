@@ -39,8 +39,8 @@ pub fn slides(body: &str, place: &str, fahrenheit: bool) -> Vec<String> {
     let daily = json.get("daily");
     let list = |key: &str| daily.and_then(|d| d.get(key)).and_then(Value::as_array).cloned().unwrap_or_default();
     let (dates, codes, highs, lows) = (list("time"), list("weather_code"), list("temperature_2m_max"), list("temperature_2m_min"));
-    for index in 1..dates.len() {
-        let day = dates[index].as_str().and_then(|d| NaiveDate::parse_from_str(d, "%Y-%m-%d").ok()).map(|d| weekday(d.weekday())).unwrap_or("");
+    for (index, date) in dates.iter().enumerate().skip(1) {
+        let day = date.as_str().and_then(|d| NaiveDate::parse_from_str(d, "%Y-%m-%d").ok()).map(|d| weekday(d.weekday())).unwrap_or("");
         let (Some(high), Some(low)) = (highs.get(index).and_then(Value::as_f64), lows.get(index).and_then(Value::as_f64)) else { continue };
         let sky = codes.get(index).and_then(Value::as_i64).map(describe).unwrap_or("");
         slides.push(format!("{day}\n\n{}° to {}°{unit}\n{sky}", low.round(), high.round()).trim_end().to_string());

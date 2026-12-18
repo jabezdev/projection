@@ -51,7 +51,7 @@ Built: one data model shared with Convex (song versions, service-only variations
 - [ ] **25. Speech and AI.** Live captions, translation, spoken verse detection, voice-following lyrics, an assistant, AI design, spoken announcements.
 - [ ] **26. Platforms.** macOS, native Wayland outputs, native phone app (**Open:** probably Tauri mobile), phone as the presenter, TV apps, ARM, displays on two GPUs only if a venue needs it.
 - [ ] **27. Business.** Licensing, trials, regional pricing, support, beta channel.
-- [ ] **Last.** Games and quizzes, weather and RSS, drawing on output, lyric videos, discs, Bible study tools, giving links.
+- [x] **Last.** Built on branch `group-28-last` (see `BRANCH.md`): quiz, news feed, weather and giving items, drawing on the projection, Bible cross references. Skipped: lyric video export, DVD and CD, Strong's and interlinear.
 
 ## Later (V2, not designed)
 
