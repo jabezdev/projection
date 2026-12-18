@@ -137,7 +137,7 @@ impl FeedHub {
         }
 
         state.window_shared = config.outputs.iter().filter(|o| o.share.is_some() && !o.is_windowless()).map(|o| o.id.clone()).collect();
-        state.text_defs = config.outputs.iter().filter_map(|o| o.text_file.clone().map(|t| (o.id.clone(), t))).collect();
+        state.text_defs = config.outputs.iter().filter_map(|o| o.text_file.clone().filter(|t| !t.path.trim().is_empty()).map(|t| (o.id.clone(), t))).collect();
         let State { texts, text_defs, last_text, .. } = &mut *state;
         texts.retain(|id| text_defs.contains_key(id));
         for (id, def) in text_defs.iter() {

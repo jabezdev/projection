@@ -1,0 +1,9 @@
+.feed-record-row { display: flex; align-items: center; gap: 10px; }
+.feed-record-row > button { padding: 6px 10px; border-radius: var(--radius); background: var(--bg-4); color: var(--fg-1); font-size: 12px; font-weight: 600; }
+.feed-record-row > button:hover { background: var(--bg-5); }
+.feed-record-row > button.feed-recording { background: var(--live); color: #fff; }
+.feed-record-row > span { font-family: var(--font-label); font-size: 12px; font-variant-numeric: tabular-nums; color: var(--fg-2); }
+.feed-link { display: flex; align-items: center; gap: 6px; }
+.feed-link > code { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.feed-link > button { flex: none; padding: 4px 8px; border-radius: var(--radius); background: var(--bg-4); color: var(--fg-1); font-size: 12px; font-weight: 600; }
+.feed-link > button:hover { background: var(--bg-5); }

@@ -18,6 +18,7 @@ type Props = {
 
 function outputSummary(def: OutputDef): string {
   const parts = [outputKindLabel(def.kind)];
+  if (def.feed) parts.push(`No window, ${def.feed.width} x ${def.feed.height}`);
   if (def.look) parts.push(`Look: ${def.look}`);
   if (def.maxLines > 0) parts.push(`Max ${def.maxLines} lines`);
   if (def.mask.shape !== 'none') parts.push(`Mask: ${def.mask.shape}`);
@@ -52,7 +53,7 @@ export default function MultiviewModal({ outputs, screens, subStep, subSteps, on
             <header className="multiview-card-head">
               <h3>{def.name}</h3>
               <span className="multiview-role">{outputKindLabel(def.kind)}</span>
-              <ScreenSwitch output={def.id} name={def.name} screens={screens}/>
+              {!def.feed && <ScreenSwitch output={def.id} name={def.name} screens={screens}/>}
             </header>
             <div className="multiview-card-preview">
               <PreviewFrame target={def.id} label={`${def.name} output`} aspect={aspect} live={false}/>

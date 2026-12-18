@@ -38,6 +38,23 @@ export type OutputGeometry = {
   height: number;
 };
 
+export type Backdrop = 'transparent' | 'chroma';
+export type TextFormat = 'text' | 'subtitles';
+
+export type FeedDef = {
+  width: number;
+  height: number;
+  fps: number;
+  backdrop: Backdrop;
+  color: string;
+  straightAlpha: boolean;
+  ndi?: { name: string; keySource: boolean };
+  record: { folder: string; alpha: boolean };
+};
+
+export type ShareDef = { key: string };
+export type TextFileDef = { path: string; format: TextFormat };
+
 export type OutputDef = {
   id: string;
   name: string;
@@ -50,6 +67,9 @@ export type OutputDef = {
   mask: OutputMask;
   wall?: OutputWall;
   hideCursor: boolean;
+  feed?: FeedDef;
+  share?: ShareDef;
+  textFile?: TextFileDef;
 };
 
 export type OutputsConfig = {
@@ -96,6 +116,10 @@ export function outputKindLabel(kind: OutputKind): string {
   return 'Audience';
 }
 
+export function isFeed(output: OutputDef): boolean {
+  return output.feed !== undefined;
+}
+
 export function useOutputsConfig(onError?: (message: string) => void) {
   const [config, setConfig] = useState<OutputsConfig>(defaultOutputsConfig);
   const load = useCallback(() => {
@@ -120,6 +144,11 @@ export function useOutputsConfig(onError?: (message: string) => void) {
     setConfig(next);
     return next;
   };
+  const addFeed = async (kind: OutputKind) => {
+    const next = await invoke<OutputsConfig>('add_feed_output', { kind });
+    setConfig(next);
+    return next;
+  };
   const update = async (output: OutputDef) => {
     const next = await invoke<OutputsConfig>('update_output', { output });
     setConfig(next);
@@ -130,5 +159,5 @@ export function useOutputsConfig(onError?: (message: string) => void) {
     setConfig(next);
     return next;
   };
-  return { config, add, update, remove, reload: load };
+  return { config, add, addFeed, update, remove, reload: load };
 }

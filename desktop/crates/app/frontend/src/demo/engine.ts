@@ -47,6 +47,18 @@ export class UiOnlyEngine {
     return structuredClone(this.outputsConfig);
   }
 
+  addDemoFeed(kind: OutputKind): OutputsConfig {
+    const next = this.addDemoOutput(kind);
+    const added = this.outputsConfig.outputs.at(-1);
+    if (added) {
+      delete this.screens[added.id];
+      const strip = kind === 'lowerThird';
+      added.name = strip ? 'Lower third feed' : 'Feed';
+      added.feed = { width: 1920, height: strip ? 360 : 1080, fps: 30, backdrop: 'transparent', color: '#00ff00', straightAlpha: true, record: { folder: '', alpha: false } };
+    }
+    return { ...next, outputs: structuredClone(this.outputsConfig.outputs) };
+  }
+
   constructor() {
     this.store = loadUiOnlyStore();
     window.addEventListener('storage', event => {

@@ -136,9 +136,6 @@ pub struct TextFileDef {
 
 impl TextFileDef {
     pub fn validate(&self) -> Result<(), String> {
-        if self.path.trim().is_empty() {
-            return Err("Choose a file for the text output".into());
-        }
         if self.path.contains('\0') {
             return Err("The text file path is not valid".into());
         }

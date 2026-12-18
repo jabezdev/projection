@@ -55,6 +55,18 @@ export default function App() {
     });
     return () => { disposed = true; cleanup?.(); };
   }, [setError]);
+  useEffect(() => {
+    if (!isTauri()) return;
+    let disposed = false;
+    let cleanup: (() => void) | undefined;
+    void listen<{ title: string; message: string }>('output:feed-notice', ({ payload }) => {
+      if (!disposed) setError(`${payload.title}. ${payload.message}`);
+    }).then(unlisten => {
+      if (disposed) unlisten();
+      else cleanup = unlisten;
+    });
+    return () => { disposed = true; cleanup?.(); };
+  }, [setError]);
   const [confirmDialog, confirm] = useConfirm();
   const catalog = useCatalog(setMedia, setServices);
   const actions = useServiceActions({ live, serviceRef, saveQueue, persist, adopt, activeItemId: program?.active_item_id, outputsShown, confirm });

@@ -15,6 +15,11 @@ import {
   type TestPattern,
 } from '../../../output/outputs';
 import { NativePreview } from '../../../output/NativePreview';
+import FeedSettings from './FeedSettings';
+import RecordingSettings from './RecordingSettings';
+import ShareSettings from './ShareSettings';
+import TextFileSettings from './TextFileSettings';
+import { useFeedStatus } from './feed-status';
 
 const MASK_SHAPES: [MaskShape, string][] = [['none', 'None'], ['rounded', 'Rounded'], ['ellipse', 'Ellipse'], ['arch', 'Arch']];
 const PATTERNS: [TestPattern, string][] = [['none', 'Off'], ['color_bars', 'Color bars'], ['grid', 'Alignment grid'], ['safe_area', 'Safe areas'], ['white', 'White field']];
@@ -23,7 +28,8 @@ const DEFAULT_WALL: OutputWall = { columns: 2, rows: 1, column: 0, row: 0, overl
 type Props = { config: OutputConfig; onError: (message: string) => void };
 
 export default function OutputsTab({ config, onError }: Props) {
-  const { config: outputs, add, update, remove } = useOutputsConfig(onError);
+  const { config: outputs, add, addFeed, update, remove } = useOutputsConfig(onError);
+  const { statuses, reload: reloadStatus } = useFeedStatus();
   const [selectedId, setSelectedId] = useState<string>('projection');
   const [patterns, setPatterns] = useState<Record<string, TestPattern>>({});
   useEffect(() => {
@@ -35,6 +41,8 @@ export default function OutputsTab({ config, onError }: Props) {
   const permanent = isPermanentOutput(selected.id);
   const canAdd = outputs.outputs.length < MAX_OUTPUTS;
   const pattern: TestPattern = patterns[selected.id] ?? 'none';
+  const feed = selected.feed;
+  const status = statuses[selected.id];
 
   const save = (next: OutputDef) => {
     void update(next).catch(e => onError(String(e)));
@@ -52,6 +60,12 @@ export default function OutputsTab({ config, onError }: Props) {
 
   const onAdd = (kind: OutputKind) => {
     void add(kind)
+      .then(next => { const added = next.outputs.at(-1); if (added) setSelectedId(added.id); })
+      .catch(e => onError(String(e)));
+  };
+
+  const onAddFeed = (kind: OutputKind) => {
+    void addFeed(kind)
       .then(next => { const added = next.outputs.at(-1); if (added) setSelectedId(added.id); })
       .catch(e => onError(String(e)));
   };
@@ -87,6 +101,8 @@ export default function OutputsTab({ config, onError }: Props) {
         <button type="button" disabled={!canAdd} onClick={() => onAdd('audience')}>+ Screen</button>
         <button type="button" disabled={!canAdd} onClick={() => onAdd('lowerThird')}>+ Lower third</button>
         <button type="button" disabled={!canAdd} onClick={() => onAdd('stage')}>+ Stage</button>
+        <button type="button" disabled={!canAdd} title="An output with no window, for NDI, OBS, recording or a lower-third strip" onClick={() => onAddFeed('audience')}>+ Feed</button>
+        <button type="button" disabled={!canAdd} title="A transparent lower-third strip with no window" onClick={() => onAddFeed('lowerThird')}>+ Lower-third feed</button>
         <button type="button" onClick={onIdentify}>Identify screens</button>
         {!permanent && <button type="button" className="outputs-remove" onClick={() => onRemove(selected.id)}>Remove output</button>}
       </div>
@@ -114,10 +130,10 @@ export default function OutputsTab({ config, onError }: Props) {
             <input type="range" min={0} max={8} step={1} value={selected.maxLines} onChange={e => patch({ maxLines: Number(e.target.value) })}/>
           </label>
         </>}
-        <label className="check">
+        {!feed && <label className="check">
           <input type="checkbox" checked={selected.hideCursor} onChange={e => patch({ hideCursor: e.target.checked })}/>
           Hide mouse cursor on this output
-        </label>
+        </label>}
       </fieldset>
 
       <fieldset>
@@ -135,6 +151,14 @@ export default function OutputsTab({ config, onError }: Props) {
         </>}
       </fieldset>
 
+      {feed && <>
+        <FeedSettings output={selected} feed={feed} status={status} onChange={next => patch({ feed: next })}/>
+        <RecordingSettings key={selected.id} output={selected} feed={feed} status={status} onChange={next => patch({ feed: next })} onError={onError} onToggled={reloadStatus}/>
+      </>}
+      <ShareSettings key={selected.id} output={selected} status={status} onChange={patch} onError={onError}/>
+      <TextFileSettings output={selected} onChange={patch}/>
+
+      {!feed && <>
       <fieldset>
         <legend>Geometry and shape</legend>
         <label>Safe overscan inset ({selected.inset.toFixed(0)}%)
@@ -194,6 +218,7 @@ export default function OutputsTab({ config, onError }: Props) {
           </select>
         </label>
       </fieldset>
+      </>}
     </div>
 
     <div className="settings-preview settings-native-preview">

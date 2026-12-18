@@ -147,7 +147,8 @@ fn sharing_and_text_files_need_their_details() {
     assert!(ShareDef { key: String::new() }.validate().is_err());
     assert!(ShareDef { key: "abcdefghijklmnop".into() }.validate().is_ok());
     assert!(ShareDef { key: "abcdefghijklmno!".into() }.validate().is_err());
-    assert!(TextFileDef::default().validate().is_err());
+    assert!(TextFileDef::default().validate().is_ok());
+    assert!(TextFileDef { path: "a\0b".into(), format: TextFormat::Text }.validate().is_err());
     assert!(TextFileDef { path: "/tmp/now.txt".into(), format: TextFormat::Subtitles }.validate().is_ok());
 }
 

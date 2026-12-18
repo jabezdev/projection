@@ -76,6 +76,14 @@ export async function runDemoCommand<T = unknown>(engine: UiOnlyEngine, command:
         emitUiOnly('output:displays-changed', null);
         return next as T;
       }
+      case 'add_feed_output': {
+        const next = engine.addDemoFeed(args?.kind as 'audience' | 'stage' | 'lowerThird');
+        emitUiOnly('output:list-changed', next);
+        return next as T;
+      }
+      case 'get_feed_status': return [] as T;
+      case 'start_recording': case 'stop_recording': throw new Error('Recording needs the desktop app.');
+      case 'get_output_links': throw new Error('Sharing needs the desktop app.');
       case 'update_output': {
         const updated = args?.output as { id: string };
         engine.outputsConfig = {

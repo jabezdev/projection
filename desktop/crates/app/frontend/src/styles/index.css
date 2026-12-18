@@ -48,6 +48,7 @@
 @import "../screens/presentation/presentation.css";
 @import "../screens/settings/settings.css";
 @import "../screens/settings/output/outputs-tab.css";
+@import "../screens/settings/output/feed-settings.css";
 @import "../modals/bible/bible.css";
 @import "../modals/multiview/multiview.css";
 @import "../modals/quick-search/quick-search.css";
