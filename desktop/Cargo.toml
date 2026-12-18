@@ -8,7 +8,8 @@ members = [
     "crates/protocol",
     "crates/render_engine",
     "crates/media_engine",
-    "crates/motion"
+    "crates/motion",
+    "crates/office"
 ]
 resolver = "2"
 
