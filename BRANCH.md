@@ -1,6 +1,6 @@
 # Group 24: Phones in the room (`group-24-phones-in-room`)
 
-Status: done (`bun run check` and `bun run test:rust` green) for the features below ( behaviour proven by unit and integration tests only, never run on the church PC, real phones or two real computers). Quizzes, media transfer between computers and controller mode are skipped.
+Status: done (`bun run check` and `bun run test:rust` green) for the features below (behaviour proven by unit and integration tests only, never run on the church PC, real phones or two real computers). Quizzes, media transfer between computers and controller mode are skipped.
 
 ## Goal
 
