@@ -1258,6 +1258,7 @@ export const outputConfig = {
   "shaderColorB": "#47c6bd",
   "shaderSpeed": 1.0,
   "shaderAnimate": true,
+  "reduceMotion": false,
   "confidenceSize": 4.0,
   "confidenceFont": "Geist",
   "confidenceLineHeight": 1.35,

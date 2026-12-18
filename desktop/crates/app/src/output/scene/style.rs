@@ -52,13 +52,14 @@ pub(super) fn opacity(mut color: render_engine::Rgba, percent: f64) -> render_en
 
 pub fn shader_key(config: &OutputConfig, path: &str) -> VideoKey {
     let preset = path.trim_start_matches(protocol::SHADER_PREFIX);
-    VideoKey::Shader(ShaderSpec::encode(preset, &config.shader_color_a, &config.shader_color_b, config.shader_speed as f32, config.shader_animate))
+    VideoKey::Shader(ShaderSpec::encode(preset, &config.shader_color_a, &config.shader_color_b, config.shader_speed as f32, config.shader_animate && !config.reduce_motion))
 }
 
 pub fn transition(config: &OutputConfig) -> Transition {
     use protocol::{Easing as E, TransitionDirection as D, TransitionKind as K};
+    let kind = if config.reduce_motion { K::Cut } else { config.transition_kind };
     Transition {
-        kind: match config.transition_kind {
+        kind: match kind {
             K::Fade => TransitionKind::Fade,
             K::Cut => TransitionKind::Cut,
             K::Slide => TransitionKind::Slide,
@@ -77,6 +78,10 @@ pub fn transition(config: &OutputConfig) -> Transition {
             D::Down => Direction::Down,
         },
     }
+}
+
+pub fn confidence_fade_ms(config: &OutputConfig) -> f32 {
+    if config.reduce_motion { 0.0 } else { config.confidence_transition as f32 }
 }
 
 pub fn confidence_style(config: &OutputConfig) -> ConfidenceStyle {

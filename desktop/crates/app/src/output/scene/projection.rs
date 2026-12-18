@@ -50,10 +50,10 @@ pub fn main_scene(config: &OutputConfig, program: &ProgramState, service: Option
         background,
         logo,
         style: lyric_style(&looked),
-        transition_ms: looked.transition as f32,
+        transition_ms: if config.reduce_motion { 0.0 } else { looked.transition as f32 },
         transition: transition(&looked),
-        motion: motion_input(program, &program.motion, themes),
-        layered: program.layered.iter().filter_map(|state| motion_input(program, state, themes)).collect(),
+        motion: motion_input(program, &program.motion, themes, config.reduce_motion),
+        layered: program.layered.iter().filter_map(|state| motion_input(program, state, themes, config.reduce_motion)).collect(),
     }
 }
 
@@ -66,12 +66,15 @@ fn phase(effect: Option<&protocol::model::CueEffect>) -> Option<PhaseEffect> {
     effect.map(|e| PhaseEffect { kind: e.kind.clone(), secs: e.ms as f32 / 1000.0 })
 }
 
-fn effects(state: &protocol::MotionState) -> PhaseEffects {
+fn effects(state: &protocol::MotionState, reduce: bool) -> PhaseEffects {
+    if reduce {
+        return PhaseEffects::default();
+    }
     let Some(e) = state.effects.as_ref() else { return PhaseEffects::default() };
     PhaseEffects { enter: phase(e.enter.as_ref()), hold: phase(e.hold.as_ref()), out: phase(e.out.as_ref()) }
 }
 
-fn motion_input(program: &ProgramState, state: &protocol::MotionState, themes: &[Theme]) -> Option<MotionSceneInput> {
+fn motion_input(program: &ProgramState, state: &protocol::MotionState, themes: &[Theme], reduce: bool) -> Option<MotionSceneInput> {
     if program.cleared.graphics || matches!(program.display, DisplayMode::Black | DisplayMode::Logo) {
         return None;
     }
@@ -79,5 +82,5 @@ fn motion_input(program: &ProgramState, state: &protocol::MotionState, themes: &
     let template = themes.iter().find(|t| t.id == id)?.motion.clone()?;
     let mut fields: std::collections::HashMap<String, String> = template.fields.iter().map(|f| (f.key.clone(), f.default.clone())).collect();
     fields.extend(state.fields.iter().map(|(k, v)| (k.clone(), v.clone())));
-    Some(MotionSceneInput { template, region: state.region, region_started_ms: state.region_started_ms, preview_time: None, fields, out_at_ms: state.out_at_ms, effects: effects(state) })
+    Some(MotionSceneInput { template, region: state.region, region_started_ms: state.region_started_ms, preview_time: None, fields, out_at_ms: state.out_at_ms, effects: effects(state, reduce) })
 }

@@ -28,7 +28,7 @@ pub fn confidence_sample_scene(config: &OutputConfig) -> ConfidenceScene {
         active: Some((1, 0)),
         size: config.confidence_size as f32,
         media: None,
-        transition_ms: config.confidence_transition as f32,
+        transition_ms: confidence_fade_ms(config),
         style: confidence_style(config),
         stage: StageOverlay::default(),
     }
@@ -109,7 +109,7 @@ pub fn confidence_scene(config: &OutputConfig, program: &ProgramState, service: 
         active,
         size: config.confidence_size as f32,
         media: capture.or(image).or_else(|| shows_video.then(|| foreground_video(item, playback)).flatten().map(|key| MediaLayer { source: MediaSource::Video(key), fit: Fit::Contain })),
-        transition_ms: config.confidence_transition as f32,
+        transition_ms: confidence_fade_ms(config),
         style: confidence_style(config),
         stage: stage_overlay(program),
     }

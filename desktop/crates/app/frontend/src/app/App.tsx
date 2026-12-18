@@ -29,6 +29,7 @@ import type { Operator } from './operator';
 
 export default function App() {
   const [outputConfig, setOutputConfig] = useOutputState('config', defaultOutputConfig);
+  useLayoutEffect(() => { document.documentElement.toggleAttribute('data-reduce-motion', !!outputConfig.reduceMotion); }, [outputConfig.reduceMotion]);
   const { live, serviceRef, services, setServices, program, media, setMedia, issue, setError, run, persist, adopt, saveQueue } = useEngine();
   const { panesRef, panesStyle, divider } = useColumns();
   const bindings = useInputBindings();

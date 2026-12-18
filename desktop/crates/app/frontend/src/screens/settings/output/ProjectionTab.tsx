@@ -31,7 +31,8 @@ export default function ProjectionTab({ config, update, onReset }: Props) {
     <fieldset><legend>Transition</legend>{select('transitionKind', 'Style', [['fade', 'Crossfade'], ['cut', 'Cut'], ['slide', 'Slide']])}
       {config.transitionKind !== 'cut' && <>{range('transition', 'Duration (ms)', 0, 1500, 50)}{select('transitionEasing', 'Easing', [['linear', 'Linear'], ['ease', 'Ease'], ['ease_in', 'Ease in'], ['ease_out', 'Ease out'], ['ease_in_out', 'Ease in and out']])}</>}
       {config.transitionKind === 'slide' && select('transitionDirection', 'Direction', [['left', 'To the left'], ['right', 'To the right'], ['up', 'Upward'], ['down', 'Downward']])}
-      <small>Applies to lyrics and to backgrounds, images and slides on the projection.</small></fieldset>
+      <small>Applies to lyrics and to backgrounds, images and slides on the projection.</small>
+      {toggle('reduceMotion', 'Reduce motion')}<small>Every transition becomes a cut on all screens, animated backgrounds hold still, cue effects and text animations are off, and this window stops animating.</small></fieldset>
     <fieldset><legend>Shadow</legend>{toggle('textShadow', 'Text shadow')}<fieldset className="setting-group" disabled={!config.textShadow}>{range('shadowSize', 'Blur', 0, 40)}{range('shadowOffsetX', 'Offset across', -30, 30)}{range('shadowOffsetY', 'Offset down', -30, 30)}{color('shadowColor', 'Color')}{range('shadowOpacity', 'Opacity (%)', 0, 100)}</fieldset></fieldset>
     <fieldset><legend>Outline & glow</legend>{toggle('textOutline', 'Outline')}<fieldset className="setting-group" disabled={!config.textOutline}>{range('outlineWidth', 'Outline width', 1, 24)}{color('outlineColor', 'Outline color')}</fieldset>
       {toggle('textGlow', 'Glow')}<fieldset className="setting-group" disabled={!config.textGlow}>{range('glowSize', 'Glow size', 1, 48)}{color('glowColor', 'Glow color')}{range('glowOpacity', 'Glow opacity (%)', 0, 100)}</fieldset>

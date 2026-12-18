@@ -16,7 +16,7 @@ export type OutputConfig = {
   textShadow: boolean; shadowSize: number; shadowOffsetX: number; shadowOffsetY: number; shadowColor: string; shadowOpacity: number;
   textOutline: boolean; outlineWidth: number; outlineColor: string;
   textGlow: boolean; glowSize: number; glowColor: string; glowOpacity: number;
-  shaderColorA: string; shaderColorB: string; shaderSpeed: number; shaderAnimate: boolean;
+  shaderColorA: string; shaderColorB: string; shaderSpeed: number; shaderAnimate: boolean; reduceMotion: boolean;
   confidenceSize: number; confidenceFont: string; confidenceLineHeight: number; confidenceWeight: number; confidenceCaps: boolean;
   confidenceFocus: number; confidenceTitles: boolean;
   confidenceClock: boolean; confidenceClock24h: boolean; confidenceTape: boolean; confidenceTimerWarn: number; confidenceTransition: number;
@@ -32,7 +32,7 @@ export const defaultOutputConfig: OutputConfig = {
   textShadow: false, shadowSize: 8, shadowOffsetX: 0, shadowOffsetY: 4, shadowColor: '#000000', shadowOpacity: 80,
   textOutline: false, outlineWidth: 3, outlineColor: '#000000',
   textGlow: false, glowSize: 12, glowColor: '#ffffff', glowOpacity: 60,
-  shaderColorA: '#14213d', shaderColorB: '#47c6bd', shaderSpeed: 1, shaderAnimate: true,
+  shaderColorA: '#14213d', shaderColorB: '#47c6bd', shaderSpeed: 1, shaderAnimate: true, reduceMotion: false,
   confidenceSize: 4, confidenceFont: 'Geist', confidenceLineHeight: 1.35, confidenceWeight: 600, confidenceCaps: false,
   confidenceFocus: 35, confidenceTitles: true,
   confidenceClock: true, confidenceClock24h: true, confidenceTape: true, confidenceTimerWarn: 2, confidenceTransition: 250,

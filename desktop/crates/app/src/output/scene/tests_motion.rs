@@ -1,0 +1,40 @@
+use protocol::{Background, BackgroundKind, LiveService, OutputConfig, ProgramState};
+use render_engine::{MediaSource, ShaderSpec, TransitionKind, VideoKey};
+
+use super::*;
+
+fn shader_program() -> ProgramState {
+    ProgramState { background: Some(Background { kind: BackgroundKind::Shader, path: "shader:aurora".into() }), ..Default::default() }
+}
+
+fn scene(config: &OutputConfig) -> render_engine::MainScene {
+    main_scene(config, &shader_program(), None::<&LiveService>, None, &[])
+}
+
+#[test]
+fn reduce_motion_turns_every_transition_into_a_cut() {
+    let config = OutputConfig { reduce_motion: true, transition_kind: protocol::TransitionKind::Slide, transition: 600.0, confidence_transition: 400.0, ..Default::default() };
+    let scene = scene(&config);
+    assert_eq!((scene.transition.kind, scene.transition_ms), (TransitionKind::Cut, 0.0));
+    assert_eq!(confidence_fade_ms(&config), 0.0);
+}
+
+#[test]
+fn reduce_motion_freezes_animated_backgrounds() {
+    let moving = scene(&OutputConfig::default());
+    let still = scene(&OutputConfig { reduce_motion: true, ..Default::default() });
+    let animate = |scene: render_engine::MainScene| {
+        let MediaSource::Video(VideoKey::Shader(spec)) = scene.background.unwrap().source else { panic!("a shader background") };
+        ShaderSpec::parse(&spec).unwrap().animate
+    };
+    assert!(animate(moving));
+    assert!(!animate(still));
+}
+
+#[test]
+fn without_reduce_motion_the_chosen_transition_stays() {
+    let config = OutputConfig { transition_kind: protocol::TransitionKind::Slide, transition: 600.0, ..Default::default() };
+    let scene = scene(&config);
+    assert_eq!((scene.transition.kind, scene.transition_ms), (TransitionKind::Slide, 600.0));
+    assert_eq!(confidence_fade_ms(&config), 250.0);
+}
