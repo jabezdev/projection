@@ -19,3 +19,11 @@
 .template-part-row .drag-handle { color: var(--fg-3); cursor: grab; }
 .template-part-items { display: grid; gap: 2px; margin: 0; padding: 0 8px 8px 64px; list-style: none; font-size: 13px; color: var(--fg-2); }
 .template-part-items li { display: flex; align-items: center; justify-content: space-between; }
+.plan-ahead-rows { display: grid; gap: 1px; margin: 0; padding: 0; list-style: none; max-height: 340px; overflow: auto; background: var(--seam); }
+.plan-ahead-rows li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 10px; background: var(--bg-2); }
+.plan-ahead-rows li.is-planned { color: var(--fg-3); }
+.plan-ahead-rows small { color: var(--fg-3); font-size: 11px; }
+.liturgy-hint { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 28px; }
+.liturgy-hint span { display: flex; align-items: center; gap: 10px; }
+.liturgy-hint small { color: var(--fg-2); font-size: 12px; }
+.liturgy-hint button { padding: 3px 8px; font-size: 12px; }

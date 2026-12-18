@@ -1,14 +1,17 @@
 import { useState, type ReactNode } from 'react';
 import { invoke } from '../../api/tauri';
 import type { MediaFile, Service, ServiceItem, ServiceTemplate, Song } from '../../api/models';
+import { defaultParts } from '../../service/templates';
 import NewServiceDialog from './NewServiceDialog';
 import TemplatesDialog from './TemplatesDialog';
 import SaveTemplateDialog from './SaveTemplateDialog';
+import PlanAheadDialog from './PlanAheadDialog';
+import type { Planned } from '../../service/recurrence';
 
-type Options = { onCreated: (service: Service) => Promise<void>; onError: (message: string) => void };
-type Open = { kind: 'new' } | { kind: 'edit'; id?: string } | { kind: 'save'; service: Service } | null;
+type Options = { onCreated: (service: Service) => Promise<void>; onError: (message: string) => void; onImportPlan: () => void; services: Service[]; onPlanned: () => Promise<void> };
+type Open = { kind: 'new' } | { kind: 'ahead' } | { kind: 'edit'; id?: string } | { kind: 'save'; service: Service } | null;
 
-export function useTemplateFlows({ onCreated, onError }: Options): { dialogs: ReactNode; newService: () => void; editTemplates: () => void; saveAsTemplate: (service: Service) => void } {
+export function useTemplateFlows({ onCreated, onError, onImportPlan, services, onPlanned }: Options): { dialogs: ReactNode; newService: () => void; planAhead: () => void; editTemplates: () => void; saveAsTemplate: (service: Service) => void } {
   const [open, setOpen] = useState<Open>(null);
   const [templates, setTemplates] = useState<ServiceTemplate[]>([]);
   const [names, setNames] = useState<{ songs: Song[]; media: MediaFile[] }>({ songs: [], media: [] });
@@ -26,13 +29,18 @@ export function useTemplateFlows({ onCreated, onError }: Options): { dialogs: Re
     if (c.kind === 'text') return c.steps[0]?.split('\n')[0] || 'Text';
     return c.kind === 'capture' ? 'Screen capture' : c.kind === 'presentation' ? 'Slides' : 'Item';
   };
+  const createAll = async (rows: Planned[]) => {
+    for (const { template, at } of rows) await invoke('create_service_from_template', { templateId: template.id, parts: defaultParts(template), title: template.title || template.name, scheduledAtMs: at });
+  };
   const dialogs = <>
-    {open?.kind === 'new' && <NewServiceDialog templates={templates} onClose={() => setOpen(null)} onEditTemplates={() => show({ kind: 'edit' })}
+    {open?.kind === 'new' && <NewServiceDialog templates={templates} onClose={() => setOpen(null)} onEditTemplates={() => show({ kind: 'edit' })} onImportPlan={() => { setOpen(null); onImportPlan(); }}
       onCreate={(templateId, parts, title, scheduledAtMs) => act(async () => {
         const service = await invoke<Service>('create_service_from_template', { templateId, parts, title, scheduledAtMs });
         setOpen(null);
         await onCreated(service);
       })}/>}
+    {open?.kind === 'ahead' && <PlanAheadDialog templates={templates} services={services} onClose={() => setOpen(null)} onEditTemplates={() => show({ kind: 'edit' })}
+      onCreate={rows => act(async () => { await createAll(rows); setOpen(null); await onPlanned(); })}/>}
     {open?.kind === 'edit' && <TemplatesDialog templates={templates} initialId={open.id} describe={describe} onClose={() => setOpen(null)}
       onSave={template => act(async () => { await invoke('save_template', { template }); await load(); })}
       onDelete={template => act(async () => { await invoke('delete_template', { templateId: template.id }); await load(); })}/>}
@@ -43,5 +51,5 @@ export function useTemplateFlows({ onCreated, onError }: Options): { dialogs: Re
         setOpen({ kind: 'edit', id: saved.id });
       })}/>}
   </>;
-  return { dialogs, newService: () => show({ kind: 'new' }), editTemplates: () => show({ kind: 'edit' }), saveAsTemplate: service => show({ kind: 'save', service }) };
+  return { dialogs, newService: () => show({ kind: 'new' }), planAhead: () => show({ kind: 'ahead' }), editTemplates: () => show({ kind: 'edit' }), saveAsTemplate: service => show({ kind: 'save', service }) };
 }

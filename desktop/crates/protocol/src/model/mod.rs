@@ -20,7 +20,7 @@ pub use section::split_slides;
 pub use service::{Entry, ItemContent, Service, ServiceItem, SongItem};
 pub use song::{Section, SectionKind, SectionPatch, Song, SongVersion};
 pub use theme::Theme;
-pub use template::{ServiceTemplate, TemplatePart, DEFAULT_TEMPLATE_ID};
+pub use template::{Repeat, ServiceTemplate, TemplatePart, DEFAULT_TEMPLATE_ID};
 
 #[cfg(test)]
 mod tests;

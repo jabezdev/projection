@@ -72,7 +72,8 @@ export type BibleHit = VersePlace & { reference: string; text: string };
 export type BookOutline = { name: string; short: string; verses: number[] };
 
 export type TemplatePart = { id: string; title: string; optional?: boolean; notes?: string; items: ServiceItem[] };
-export type ServiceTemplate = { id: string; name: string; title?: string; weekday?: number; startMinutes?: number; parts: TemplatePart[] };
+export type Repeat = { everyWeeks?: number; monthlyNth?: number; fromMs?: number };
+export type ServiceTemplate = { id: string; name: string; title?: string; weekday?: number; startMinutes?: number; repeat?: Repeat; parts: TemplatePart[] };
 
 export type RecordKind = 'song' | 'service' | 'template' | 'media';
 export type SyncState = 'off' | 'idle' | 'syncing' | 'offline' | 'error';

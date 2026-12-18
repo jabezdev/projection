@@ -25,7 +25,7 @@ pub fn create_service_from_template(state: tauri::State<AppState>, template_id: 
     let db = state.db.lock().map_err(|e| e.to_string())?;
     let template = match &template_id {
         Some(id) => db.template(id).map_err(|e| e.to_string())?.ok_or("That template was deleted")?,
-        None => ServiceTemplate { id: String::new(), name: "Service".into(), title: None, weekday: None, start_minutes: None, parts: vec![] },
+        None => ServiceTemplate { id: String::new(), name: "Service".into(), title: None, weekday: None, start_minutes: None, repeat: None, parts: vec![] },
     };
     let service = template.instantiate(&parts, Some(&title), scheduled_at_ms);
     db.save_service(&service, now_ms()).map_err(|e| e.to_string())?;

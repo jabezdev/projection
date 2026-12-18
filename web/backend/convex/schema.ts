@@ -91,6 +91,7 @@ export const templateFields = {
   title: v.optional(v.string()),
   weekday: v.optional(v.number()),
   startMinutes: v.optional(v.number()),
+  repeat: v.optional(v.object({ everyWeeks: v.optional(v.number()), monthlyNth: v.optional(v.number()), fromMs: v.optional(v.number()) })),
   parts: v.array(templatePart),
 };
 

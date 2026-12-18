@@ -6,6 +6,7 @@ mod engine_host;
 mod input;
 mod library;
 mod output;
+mod planning;
 mod remote;
 mod settings;
 mod shutdown;

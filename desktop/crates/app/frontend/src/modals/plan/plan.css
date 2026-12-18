@@ -1,0 +1,14 @@
+.import-plan-modal { width: min(640px, 100%); }
+.import-plan-fields { padding: 0; background: none; gap: 14px; }
+.import-plan-fields .wide { grid-column: 1 / -1; }
+.import-plan-fields textarea { width: 100%; resize: vertical; font-family: var(--mono, monospace); font-size: 13px; }
+.import-plan-plans ul { display: grid; gap: 1px; margin: 0; padding: 0; list-style: none; background: var(--seam); }
+.import-plan-plans li button { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px; align-items: center; width: 100%; padding: 10px 12px; background: var(--bg-2); text-align: left; }
+.import-plan-plans li button:hover:not(:disabled) { background: var(--bg-4); }
+.import-plan-plans small, .import-plan-rows small { color: var(--fg-3); font-size: 11px; }
+.import-plan-plans .link-action { margin-top: 10px; background: none; color: var(--fg-3); font-size: 12px; text-decoration: underline; }
+.import-plan-rows { display: grid; gap: 1px; margin: 0; padding: 0; list-style: none; max-height: 340px; overflow: auto; background: var(--seam); }
+.import-plan-rows li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 10px; background: var(--bg-2); }
+.import-plan-rows li.is-header { background: var(--bg-3); font-weight: 600; }
+.import-plan-rows li.is-skipped span { opacity: .45; text-decoration: line-through; }
+.import-plan-rows li.is-missing small { color: var(--select); }

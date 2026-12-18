@@ -3,6 +3,7 @@ import { Icon } from '../../../ui/Icons';
 import ActionMenu from '../../../ui/ActionMenu';
 import { isPast, type LiveService, type Service } from '../../../api/models';
 import { useTemplateFlows } from '../../../modals/templates/useTemplateFlows';
+import { usePlanImport } from '../../../modals/plan/usePlanImport';
 import ServicePopover from './ServicePopover';
 import { day } from './serviceDates';
 import { useServiceCommands } from './useServiceCommands';
@@ -32,7 +33,9 @@ export default function ServiceMenu({ live, services, persist, onLoad, onEdit, o
   const close = () => { setOpen(false); setRenaming(null); setQuery(''); };
   const commands = useServiceCommands({ project, persist, onLoad, onListChanged, confirm, onError, onLoaded: close });
   const { working, act } = commands;
-  const flows = useTemplateFlows({ onError, onCreated: async created => { await onListChanged(); await commands.load(created.id); } });
+  const created = async (service: Service) => { await onListChanged(); await commands.load(service.id); };
+  const planImport = usePlanImport({ onError, onCreated: created });
+  const flows = useTemplateFlows({ onError, onCreated: created, onImportPlan: planImport.open, services, onPlanned: onListChanged });
   useLayoutEffect(() => { if (open) search.current?.focus({ preventScroll: true }); }, [open]);
   useEffect(() => {
     if (!open) return;
@@ -53,6 +56,7 @@ export default function ServiceMenu({ live, services, persist, onLoad, onEdit, o
   }, [open, renaming]);
   const newService = () => { close(); flows.newService(); };
   const editTemplates = () => { close(); flows.editTemplates(); };
+  const planAhead = () => { close(); flows.planAhead(); };
   const saveAsTemplate = (service: Service) => { close(); flows.saveAsTemplate(service); };
 
   return <>
@@ -66,9 +70,11 @@ export default function ServiceMenu({ live, services, persist, onLoad, onEdit, o
         {!project && <button className="service-new" disabled={working} onClick={newService} aria-label="New service" title="New service"><Icon name="plus"/></button>}
         {project && <ActionMenu label="Service actions" disabled={working}>
           <button role="menuitem" onClick={newService}><Icon name="plus"/>New service</button>
+          <button role="menuitem" onClick={() => { close(); planImport.open(); }}><Icon name="import"/>Import a plan…</button>
           <button role="menuitem" onClick={() => { close(); onEdit(); }}><Icon name="edit"/>Service details</button>
           <button role="menuitem" onClick={() => void act(() => commands.duplicate(project, true))}><Icon name="copy"/>Duplicate service</button>
           <button role="menuitem" onClick={() => saveAsTemplate(project)}><Icon name="template"/>Save as template…</button>
+          <button role="menuitem" onClick={planAhead}><Icon name="plus"/>Plan ahead…</button>
           <button role="menuitem" onClick={editTemplates}><Icon name="template"/>Manage templates…</button>
           {!isPast(project) && <button role="menuitem" onClick={() => void act(() => commands.end(project))}>End service…</button>}
         </ActionMenu>}
@@ -77,8 +83,9 @@ export default function ServiceMenu({ live, services, persist, onLoad, onEdit, o
         {tools && <div className="service-status">{tools}</div>}
       </div>
       {open && <ServicePopover id={popoverId} search={search} services={services} currentId={project?.id} query={query} renaming={renaming} commands={commands}
-        onQuery={setQuery} onRenaming={setRenaming} onClose={close} onNewService={newService} onTemplates={editTemplates} onSaveAsTemplate={saveAsTemplate}/>}
+        onQuery={setQuery} onRenaming={setRenaming} onClose={close} onNewService={newService} onTemplates={editTemplates} onPlanAhead={planAhead} onSaveAsTemplate={saveAsTemplate}/>}
     </div>
     {flows.dialogs}
+    {planImport.dialogs}
   </>;
 }

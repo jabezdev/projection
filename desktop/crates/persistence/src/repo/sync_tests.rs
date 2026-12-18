@@ -94,7 +94,7 @@ fn a_pull_updates_clean_records_keeps_device_fields_and_skips_records_with_unpus
 #[test]
 fn a_remote_delete_removes_clean_records_and_spares_edited_ones() {
     let repo = repo();
-    let template = ServiceTemplate { id: new_id(), name: "Youth".into(), title: None, weekday: None, start_minutes: None, parts: vec![] };
+    let template = ServiceTemplate { id: new_id(), name: "Youth".into(), title: None, weekday: None, start_minutes: None, repeat: None, parts: vec![] };
     repo.save_template(&template, 0).unwrap();
     let svc = service("Sunday", NOV_1, vec![]);
     repo.save_service(&svc, 0).unwrap();

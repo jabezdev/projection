@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { isPast, type Service } from '../../api/models';
 import Modal from '../../ui/modal/Modal';
 import AlertDialog from '../../ui/modal/AlertDialog';
+import LiturgyHint from '../templates/LiturgyHint';
 import type { DetailsPatch } from '../../service/serviceDetails';
 
 type Patch = DetailsPatch;
@@ -40,6 +41,7 @@ export default function ServiceDetailsDialog({ service, onSave, onClose }: Props
       <fieldset className="settings-fields new-service-fields service-details-fields" disabled={busy || discarding}>
         <label className="wide">Name<input autoFocus value={title} onChange={e => { setTitle(e.target.value); setError(''); }}/></label>
         <label>Date and time<input type="datetime-local" required value={when} onChange={e => { setWhen(e.target.value); setError(''); }}/></label>
+        <LiturgyHint when={when} onUse={name => { setTitle(name); setError(''); }}/>
         <label>Leader<input value={leader} placeholder="Who leads the service" onChange={e => setLeader(e.target.value)}/></label>
         <label className="wide">Notes<textarea rows={5} value={notes} placeholder="Anything the team should know" onChange={e => setNotes(e.target.value)}/></label>
       </fieldset>

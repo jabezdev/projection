@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Icon } from '../../ui/Icons';
 import { newId, type ServiceItem, type ServiceTemplate, type TemplatePart } from '../../api/models';
 import Modal from '../../ui/modal/Modal';
+import { nextOccurrence } from '../../service/templates';
+import { repeatOptions, repeatValue } from '../../service/recurrence';
 
 type Props = {
   templates: ServiceTemplate[];
@@ -14,6 +16,7 @@ type Props = {
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const clock = (minutes?: number) => minutes === undefined ? '' : `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
+const withRepeat = (template: ServiceTemplate, repeat: ServiceTemplate['repeat']): ServiceTemplate => ({ ...template, repeat: repeat && repeat.everyWeeks && repeat.everyWeeks > 1 ? { ...repeat, fromMs: nextOccurrence(template) } : repeat });
 const minutesOf = (value: string) => value ? Number(value.slice(0, 2)) * 60 + Number(value.slice(3, 5)) : undefined;
 
 export default function TemplatesDialog({ templates, initialId, describe, onSave, onDelete, onClose }: Props) {
@@ -53,10 +56,13 @@ export default function TemplatesDialog({ templates, initialId, describe, onSave
         <div className="settings-fields template-fields">
           <label>Template name<input value={draft.name} onChange={e => setDraft({ ...draft, name: e.target.value })} onBlur={() => commit(draft)}/></label>
           <label>Service name<input placeholder={draft.name} value={draft.title ?? ''} onChange={e => setDraft({ ...draft, title: e.target.value || undefined })} onBlur={() => commit(draft)}/></label>
-          <label>Usual day<select value={draft.weekday ?? ''} onChange={e => commit({ ...draft, weekday: e.target.value === '' ? undefined : Number(e.target.value) })}>
+          <label>Usual day<select value={draft.weekday ?? ''} onChange={e => commit(withRepeat({ ...draft, weekday: e.target.value === '' ? undefined : Number(e.target.value) }, draft.repeat))}>
             <option value="">Any day</option>{DAYS.map((d, i) => <option key={d} value={i}>{d}</option>)}
           </select></label>
           <label>Usual time<input type="time" value={clock(draft.startMinutes)} onChange={e => commit({ ...draft, startMinutes: minutesOf(e.target.value) })}/></label>
+          <label title="Used by Plan ahead to make the coming services">Repeats<select disabled={draft.weekday === undefined} value={repeatValue(draft.repeat)} onChange={e => commit(withRepeat(draft, repeatOptions.find(o => o.value === e.target.value)?.repeat))}>
+            {repeatOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+          </select></label>
         </div>
         <ol className="template-parts-list" aria-label="Parts">
           {draft.parts.map((part, index) => <li key={part.id} className={`template-part ${dragged === part.id ? 'is-dragging' : ''}`} draggable

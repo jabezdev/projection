@@ -2,7 +2,8 @@ import { newId } from "./sections";
 import type { ItemRecord } from "./edits/types";
 
 export type TemplatePart = { id: string; title: string; optional?: boolean; notes?: string; items: ItemRecord[] };
-export type ServiceTemplate = { id: string; name: string; title?: string; weekday?: number; startMinutes?: number; parts: TemplatePart[] };
+export type Repeat = { everyWeeks?: number; monthlyNth?: number; fromMs?: number };
+export type ServiceTemplate = { id: string; name: string; title?: string; weekday?: number; startMinutes?: number; repeat?: Repeat; parts: TemplatePart[] };
 
 export const DEFAULT_TEMPLATE_ID = "sunday";
 

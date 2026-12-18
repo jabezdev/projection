@@ -9,8 +9,8 @@ import { templateFields } from "./schema";
 import { newId, sundayTemplate, templateFromService, templateItems, type ServiceTemplate } from "@magi/shared";
 
 export function templateOf(doc: Doc<"templates">): ServiceTemplate {
-  const { uid, name, title, weekday, startMinutes, parts } = doc;
-  return { id: uid, name, title, weekday, startMinutes, parts } as ServiceTemplate;
+  const { uid, name, title, weekday, startMinutes, repeat, parts } = doc;
+  return { id: uid, name, title, weekday, startMinutes, repeat, parts } as ServiceTemplate;
 }
 
 export async function templateByUid(ctx: QueryCtx, uid: string) {
@@ -22,7 +22,7 @@ export async function writeTemplate(ctx: MutationCtx, template: ServiceTemplate)
   const seq = await nextSeq(ctx);
   const existing = await templateByUid(ctx, id);
   const parts = fields.parts.map((part) => strip({ id: part.id, title: part.title, optional: part.optional || undefined, notes: part.notes, items: part.items.map((item) => strip({ id: item.id, title: item.title, notes: item.notes, background: item.background, content: cleanContent(item.content) })) }));
-  const doc = strip({ name: fields.name, title: fields.title, weekday: fields.weekday, startMinutes: fields.startMinutes, parts: parts as Doc<"templates">["parts"], seq });
+  const doc = strip({ name: fields.name, title: fields.title, weekday: fields.weekday, startMinutes: fields.startMinutes, repeat: fields.repeat, parts: parts as Doc<"templates">["parts"], seq });
   if (existing) await ctx.db.replace(existing._id, { uid: id, ...doc });
   else await ctx.db.insert("templates", { uid: id, ...doc });
   await revive(ctx, "template", id);

@@ -15,8 +15,21 @@ pub struct ServiceTemplate {
     pub weekday: Option<u8>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub start_minutes: Option<u16>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub repeat: Option<Repeat>,
     #[serde(default)]
     pub parts: Vec<TemplatePart>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Default)]
+#[serde(rename_all = "camelCase")]
+pub struct Repeat {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub every_weeks: Option<u8>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub monthly_nth: Option<u8>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub from_ms: Option<i64>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -65,7 +78,7 @@ impl ServiceTemplate {
             }
             parts.last_mut().expect("a part").items.push(fresh_item(item));
         }
-        ServiceTemplate { id, name, title: Some(service.title.clone()), weekday: None, start_minutes: None, parts }
+        ServiceTemplate { id, name, title: Some(service.title.clone()), weekday: None, start_minutes: None, repeat: None, parts }
     }
 }
 

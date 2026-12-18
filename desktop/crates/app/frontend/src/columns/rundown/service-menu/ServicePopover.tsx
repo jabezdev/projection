@@ -19,10 +19,11 @@ type Props = {
   onClose: () => void;
   onNewService: () => void;
   onTemplates: () => void;
+  onPlanAhead: () => void;
   onSaveAsTemplate: (service: Service) => void;
 };
 
-export default function ServicePopover({ id, search, services, currentId, query, renaming, commands, onQuery, onRenaming, onClose, onNewService, onTemplates, onSaveAsTemplate }: Props) {
+export default function ServicePopover({ id, search, services, currentId, query, renaming, commands, onQuery, onRenaming, onClose, onNewService, onTemplates, onPlanAhead, onSaveAsTemplate }: Props) {
   const { working, act } = commands;
   const queryText = query.trim().toLowerCase();
   const matches = services.filter(service => !queryText || `${service.title} ${service.leader ?? ''} ${when(service.scheduledAtMs)}`.toLowerCase().includes(queryText));
@@ -43,6 +44,7 @@ export default function ServicePopover({ id, search, services, currentId, query,
     <div className="service-popover-foot">
       <button className="primary-action" disabled={working} onClick={onNewService}><Icon name="plus"/>New service</button>
       <button disabled={working} onClick={onTemplates}><Icon name="template"/>Templates</button>
+      <button disabled={working} onClick={onPlanAhead}>Plan ahead</button>
       {isTauri() && <button disabled={working} aria-label="Add demo service" title="Add the bundled Demo Sunday Service" onClick={() => void act(async () => onQuery((await commands.addDemo()).title))}>Demo service</button>}
     </div>
   </div>;

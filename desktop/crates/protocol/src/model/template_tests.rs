@@ -45,3 +45,14 @@ fn a_template_from_a_service_keeps_sections_and_fixed_items_and_unpins_songs() {
     let ItemContent::Song(song) = &with.parts[1].items[0].content else { panic!("song") };
     assert_eq!(song.version_id, None);
 }
+
+#[test]
+fn a_repeat_rule_is_optional_and_kept_when_set() {
+    let plain: ServiceTemplate = serde_json::from_str(r#"{"id":"t","name":"Youth","parts":[]}"#).unwrap();
+    assert!(plain.repeat.is_none());
+    assert!(!serde_json::to_string(&plain).unwrap().contains("repeat"));
+    let json = r#"{"id":"t","name":"Youth","weekday":5,"repeat":{"everyWeeks":2,"fromMs":1000},"parts":[]}"#;
+    let repeating: ServiceTemplate = serde_json::from_str(json).unwrap();
+    assert_eq!(repeating.repeat, Some(crate::model::Repeat { every_weeks: Some(2), monthly_nth: None, from_ms: Some(1000) }));
+    assert!(serde_json::to_string(&repeating).unwrap().contains(r#""repeat":{"everyWeeks":2,"fromMs":1000}"#));
+}
