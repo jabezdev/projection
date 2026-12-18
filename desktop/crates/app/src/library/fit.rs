@@ -39,10 +39,10 @@ impl Fitter {
     }
 
     pub fn set_config(&self, config: &OutputConfig) -> bool {
-        let old = self.config.lock().expect("fitter poisoned").clone();
-        *self.config.lock().expect("fitter poisoned") = config.clone();
-        let changed = primary_fit_signature(&old, &self.outputs.lock().expect("fitter poisoned"), &self.sizes.lock().expect("fitter poisoned"))
-            != primary_fit_signature(config, &self.outputs.lock().expect("fitter poisoned"), &self.sizes.lock().expect("fitter poisoned"))
+        let outputs = self.outputs.lock().expect("fitter poisoned").clone();
+        let sizes = self.sizes.lock().expect("fitter poisoned").clone();
+        let old = std::mem::replace(&mut *self.config.lock().expect("fitter poisoned"), config.clone());
+        let changed = primary_fit_signature(&old, &outputs, &sizes) != primary_fit_signature(config, &outputs, &sizes)
             || old.bible_looks != config.bible_looks
             || old.looks != config.looks
             || old.default_look != config.default_look;
