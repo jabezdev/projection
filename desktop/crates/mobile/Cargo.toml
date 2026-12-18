@@ -1,0 +1,21 @@
+[package]
+name = "mobile"
+version = "0.5.0"
+edition = "2021"
+publish = false
+
+[lib]
+name = "palto_remote_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { workspace = true }
+
+[dependencies]
+tauri = { workspace = true }
+tokio = { workspace = true }
+futures-util = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+mdns-sd = "0.13"
+if-addrs = "0.13"

@@ -3397,6 +3397,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "mobile"
+version = "0.5.0"
+dependencies = [
+ "futures-util",
+ "if-addrs",
+ "mdns-sd",
+ "serde",
+ "serde_json",
+ "tauri",
+ "tauri-build",
+ "tokio",
+]
+
+[[package]]
 name = "motion"
 version = "0.1.0"
 dependencies = [

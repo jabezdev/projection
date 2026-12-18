@@ -1,0 +1,17 @@
+:root { color-scheme: dark; --bg: #121314; --panel: #1f2022; --line: #2e2f33; --fg: #ecebe6; --fg-2: #a6a59f; --live: #ff5a36; --error: #ff7a6b; }
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--fg); font: 16px/1.4 system-ui, sans-serif; }
+main { display: flex; flex-direction: column; gap: 14px; max-width: 440px; margin: 0 auto; padding: max(18px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom)); }
+h1 { margin: 0; font-size: 1.5rem; }
+p { margin: 0; color: var(--fg-2); }
+#status.error { color: var(--error); }
+ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+button { font: inherit; font-weight: 600; padding: 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--fg); text-align: left; }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--live); outline-offset: 2px; }
+li button { width: 100%; display: flex; flex-direction: column; gap: 2px; }
+li small { color: var(--fg-2); font-weight: 400; }
+form { display: flex; flex-direction: column; gap: 10px; }
+label { display: flex; flex-direction: column; gap: 4px; color: var(--fg-2); font-size: .9rem; }
+input { font: inherit; font-size: 1.1rem; padding: 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); }
+form button { background: var(--live); border-color: var(--live); color: #1b0a05; text-align: center; }
+#help { font-size: .9rem; }

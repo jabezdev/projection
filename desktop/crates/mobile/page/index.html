@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#121314">
+  <title>PALTO Remote</title>
+  <link rel="stylesheet" href="connect.css">
+</head>
+<body>
+  <main>
+    <h1>PALTO Remote</h1>
+    <p id="status" role="status">Looking for PALTO on this Wi-Fi network…</p>
+    <ul id="found"></ul>
+    <button id="again" type="button">Search again</button>
+    <form id="manual">
+      <label>PALTO address<input id="address" inputmode="url" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="192.168.1.20:8080"></label>
+      <button type="submit">Connect</button>
+    </form>
+    <p id="help">On the PALTO computer, open Settings, Remote, and turn on Allow phones and other computers on this network. The address is shown there.</p>
+  </main>
+  <script src="connect.js"></script>
+</body>
+</html>
