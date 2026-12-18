@@ -4,11 +4,12 @@ use std::time::Instant;
 
 use crate::media::MediaTextures;
 use crate::paint::{with_alpha, DrawList, Rect};
-use crate::scene::{Activity, Display, LyricStyle, MainScene, MediaLayer, TransitionKind};
+use crate::scene::{Activity, AnnouncementMode, Display, LyricStyle, MainScene, MediaLayer, TransitionKind};
 use crate::text::{layout, Fonts, TextAlign, TextLayout, TextStyle};
 
 use super::fit::{fit, Fitted, SlideText};
 use super::motion::{flush, now_ms, MotionContext, MotionStage};
+use super::overlays::OverlayRenderer;
 use crate::paint::Painter;
 use crate::Gpu;
 
@@ -21,8 +22,9 @@ pub struct MainRenderer {
     pub(super) lyrics: Lyrics,
     pub(super) layouts: HashMap<SlideText, Arc<Fitted>>,
     pub(super) layout_key: Option<(LyricGeometry, bool)>,
-    pub(super) logo_text: Option<(u32, Arc<TextLayout>)>,
+    pub(super) logo_text: Option<(u32, String, Arc<TextLayout>)>,
     pub(super) motion: MotionStage,
+    pub(super) overlays: OverlayRenderer,
     pub(super) overlay: Option<DrawList>,
 }
 
@@ -37,6 +39,7 @@ impl Default for MainRenderer {
             layout_key: None,
             logo_text: None,
             motion: MotionStage::default(),
+            overlays: OverlayRenderer::default(),
             overlay: None,
         }
     }
@@ -48,18 +51,20 @@ impl MainRenderer {
         self.background.set_transition(scene.transition);
         self.background.set(scene.background.as_ref(), media, now, fade);
         if scene.display == Display::Logo {
-            let logo = scene.logo.clone().map(|source| MediaLayer { source, fit: crate::scene::Fit::Contain });
+            let logo = scene.logo.clone().map(|source| MediaLayer { source, fit: scene.logo_style.fit });
             self.logo.set(logo.as_ref(), media, now, fade);
         } else {
             self.logo.clear();
         }
-        let slide = if scene.display == Display::Live {
+        let fullscreen_announcement = scene.announcement.as_ref().is_some_and(|a| a.mode == AnnouncementMode::Fullscreen);
+        let slide = if scene.display == Display::Live && !fullscreen_announcement {
             SlideText { text: scene.text.clone(), parallel: scene.parallel.clone(), caption: scene.caption.clone() }
         } else {
             SlideText::default()
         };
         self.lyrics.set(&slide, now, fade, scene.transition);
         self.motion.set(scene.motion.iter().chain(&scene.layered).cloned().collect());
+        self.overlays.set_scene(scene.announcement.as_ref(), &scene.props, media, now, fade);
         self.scene = scene;
     }
 
@@ -70,6 +75,7 @@ impl MainRenderer {
             .and(self.logo.activity(now))
             .and(Activity { redraw: lyrics, settled: !lyrics, generation: 0, loading: false })
             .and(self.motion.activity(now_ms()))
+            .and(self.overlays.activity(&self.scene.props, self.scene.audience_message.as_ref(), now))
     }
 
     pub fn frame(&mut self, fonts: &Arc<Fonts>, size: (u32, u32), now: Instant) -> DrawList {
@@ -81,8 +87,10 @@ impl MainRenderer {
         let full = Rect::new(0.0, 0.0, w, h);
         let mut list = DrawList::new();
         self.background.draw(&mut list, full, now);
-        if matches!(self.scene.display, Display::Black | Display::Logo) {
+        if self.scene.display == Display::Black {
             list.fill(full, [0.0, 0.0, 0.0, 1.0]);
+        } else if self.scene.display == Display::Logo {
+            list.fill(full, self.scene.logo_style.background);
         }
 
         let style = self.scene.style.clone();
@@ -94,15 +102,30 @@ impl MainRenderer {
         }
         let mut top = DrawList::new();
         let motion = self.motion.active();
-        self.draw_lyrics(fonts, if motion { &mut top } else { &mut list }, &geometry, &style, now);
-        if motion {
-            self.draw_logo(fonts, &mut top, &geometry, size, now);
-            self.overlay = Some(top);
-        } else {
-            self.overlay = None;
-            self.draw_logo(fonts, &mut list, &geometry, size, now);
-        }
+        let target = if motion { &mut top } else { &mut list };
+        self.draw_lyrics(fonts, target, &geometry, &style, now);
+        self.draw_logo(fonts, target, &geometry, size, now);
+        self.draw_overlays(fonts, target, size, now, fade);
+        self.overlay = if motion { Some(top) } else { None };
         list
+    }
+
+    fn draw_overlays(&mut self, fonts: &Arc<Fonts>, list: &mut DrawList, size: (u32, u32), now: Instant, fade: f32) {
+        if self.scene.display == Display::Black {
+            return;
+        }
+        if self.scene.display != Display::Logo {
+            if let Some(announcement) = self.scene.announcement.clone() {
+                self.overlays.draw_announcement(list, fonts, size, &announcement, now, fade);
+            }
+        }
+        if !self.scene.props.is_empty() {
+            let props = self.scene.props.clone();
+            self.overlays.draw_props(list, fonts, size, &props);
+        }
+        if let Some(message) = self.scene.audience_message.as_ref() {
+            self.overlays.draw_audience_message(list, fonts, size, message);
+        }
     }
 
     fn draw_lyrics(&mut self, fonts: &Arc<Fonts>, list: &mut DrawList, geometry: &LyricGeometry, style: &LyricStyle, now: Instant) {
@@ -145,15 +168,24 @@ impl MainRenderer {
         let w = size.0 as f32;
         if self.scene.display == Display::Logo {
             if self.scene.logo.is_some() {
-                self.logo.draw(list, geometry.area, now);
+                let scale = self.scene.logo_style.scale.clamp(0.1, 1.0);
+                let area = if scale >= 0.999 {
+                    geometry.area
+                } else {
+                    let lw = geometry.area.w * scale;
+                    let lh = geometry.area.h * scale;
+                    Rect::new(geometry.area.x + (geometry.area.w - lw) / 2.0, geometry.area.y + (geometry.area.h - lh) / 2.0, lw, lh)
+                };
+                self.logo.draw(list, area, now);
             } else {
                 let cq = w / 100.0;
+                let text = if self.scene.logo_style.standby_text.trim().is_empty() { "MAGI" } else { self.scene.logo_style.standby_text.trim() };
                 let laid = match &self.logo_text {
-                    Some((width, laid)) if *width == size.0 => laid.clone(),
+                    Some((width, cached, laid)) if *width == size.0 && cached == text => laid.clone(),
                     _ => {
                         let style = TextStyle { weight: 800, line_height: 15.0 * cq, align: TextAlign::Center, ..TextStyle::new("Geist", 10.0 * cq) };
-                        let laid = Arc::new(layout(fonts, "MAGI", &style, Some(geometry.area.w)));
-                        self.logo_text = Some((size.0, laid.clone()));
+                        let laid = Arc::new(layout(fonts, text, &style, Some(geometry.area.w)));
+                        self.logo_text = Some((size.0, text.to_string(), laid.clone()));
                         laid
                     }
                 };

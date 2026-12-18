@@ -80,3 +80,67 @@ fn per_output_max_lines_and_aspect_split_independently() {
     let tall = split_to_fit_with_lines(&fonts(), &style, (1080, 1920), 0, &slide("One\nTwo\nThree\nFour\nFive\nSix\nSeven\nEight"));
     assert!(wide.len() > tall.len(), "wider aspect has less vertical room than portrait");
 }
+
+#[test]
+fn overlay_draw_lists_and_activity_stay_idle_for_static_and_animate_for_tickers() {
+    use crate::scene::{
+        AnnouncementLayer, AnnouncementMode, AudienceMessageLayer, AudienceMessagePosition, AudienceMessageStyle,
+        Display, LogoStyle, MainScene, OverlayAnchor, PropLayer, PropLayerKind,
+    };
+
+    let mut renderer = MainRenderer::default();
+    let now = std::time::Instant::now();
+    let fonts = fonts();
+
+    let banner_scene = MainScene {
+        display: Display::Live,
+        audience_message: Some(AudienceMessageLayer {
+            text: "Parent of #42".into(),
+            style: AudienceMessageStyle::Corner,
+            position: AudienceMessagePosition::TopRight,
+            background: [0.08, 0.08, 0.1, 0.92],
+            color: [1.0, 1.0, 1.0, 1.0],
+            accent: [0.95, 0.72, 0.25, 1.0],
+            started_at_ms: 0,
+            ticker_speed: 120.0,
+        }),
+        props: vec![PropLayer {
+            id: "wifi".into(),
+            kind: PropLayerKind::TextBanner { text: "Guest Wi-Fi".into(), subtext: "ChurchGuest".into() },
+            anchor: OverlayAnchor::BottomLeft,
+            margin_x: 0.03,
+            margin_y: 0.04,
+            background: [0.1, 0.1, 0.12, 0.85],
+            color: [1.0, 1.0, 1.0, 1.0],
+            accent: [0.95, 0.72, 0.25, 1.0],
+            font_size_pct: 2.5,
+        }],
+        announcement: Some(AnnouncementLayer {
+            mode: AnnouncementMode::Fullscreen,
+            title: "Welcome".into(),
+            body: "Service starts soon".into(),
+            image: None,
+            slide_index: 0,
+            slide_count: 3,
+            background: [0.06, 0.08, 0.12, 1.0],
+            color: [1.0, 1.0, 1.0, 1.0],
+            accent: [0.95, 0.72, 0.25, 1.0],
+        }),
+        ..MainScene::default()
+    };
+    renderer.scene = banner_scene;
+    let list = renderer.frame(&fonts, (1280, 720), now);
+    assert!(!list.is_empty());
+    assert!(!renderer.activity(now).redraw, "static overlays do not spin the GPU");
+
+    renderer.scene.audience_message.as_mut().unwrap().style = AudienceMessageStyle::Ticker;
+    assert!(renderer.activity(now).redraw, "scrolling ticker requests redraws");
+
+    renderer.scene.display = Display::Logo;
+    renderer.scene.logo_style = LogoStyle { background: [0.1, 0.15, 0.25, 1.0], standby_text: "Grace Church".into(), ..LogoStyle::default() };
+    renderer.scene.audience_message = None;
+    let logo_list = renderer.frame(&fonts, (1280, 720), now);
+    assert!(!logo_list.is_empty());
+    assert_eq!(super::overlays::format_countdown(65_000), "1:05");
+    assert_eq!(super::overlays::format_countdown(-2_000), "+0:02");
+}

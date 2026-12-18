@@ -33,8 +33,11 @@ pub use output::{OutputRole, OutputStats, StatusSink};
 pub use paint::{css_color, Rgba, TextEffects};
 pub use preview::{PreviewTarget, Snapshot, SnapshotSink};
 pub use scene::{
-    ConfidenceGroup, ConfidenceScene, ConfidenceStyle, Direction, Display, Easing, Fit, LyricStyle, MainScene, MediaLayer, MediaSource, MotionSceneInput, OutputTransform, OverlayPattern, PhaseEffect, PhaseEffects, PostMask, PostMaskShape, PostWall, Scene, Shadow, StageClock, StageOverlay, Stroke,
-    Transition, TransitionKind, Vertical,
+    AnnouncementLayer, AnnouncementMode, AudienceMessageLayer, AudienceMessagePosition, AudienceMessageStyle,
+    ConfidenceGroup, ConfidenceScene, ConfidenceStyle, Direction, Display, Easing, Fit, LogoStyle, LyricStyle,
+    MainScene, MediaLayer, MediaSource, MotionSceneInput, OutputTransform, OverlayAnchor, OverlayPattern, PhaseEffect,
+    PhaseEffects, PostMask, PostMaskShape, PostWall, PropLayer, PropLayerKind, Scene, Shadow, StageClock,
+    StageOverlay, Stroke, Transition, TransitionKind, Vertical,
 };
 pub use shader_bg::{ShaderSpec, SHADER_SIZE};
 pub use test_source::TestPatternSource;

@@ -1,9 +1,14 @@
 mod confidence;
+mod overlays;
 mod style;
 mod transform;
 mod transition;
 
 pub use confidence::{ConfidenceGroup, ConfidenceScene, ConfidenceStyle, StageClock, StageOverlay};
+pub use overlays::{
+    AnnouncementLayer, AnnouncementMode, AudienceMessageLayer, AudienceMessagePosition, AudienceMessageStyle,
+    LogoStyle, OverlayAnchor, PropLayer, PropLayerKind,
+};
 pub use style::{LyricStyle, Shadow, Stroke, Vertical};
 pub use transform::{OutputTransform, OverlayPattern, PostMask, PostMaskShape, PostWall};
 pub(crate) use transition::{millis, Fade};
@@ -59,6 +64,10 @@ pub struct MainScene {
     pub transition: Transition,
     pub motion: Option<MotionSceneInput>,
     pub layered: Vec<MotionSceneInput>,
+    pub logo_style: LogoStyle,
+    pub audience_message: Option<AudienceMessageLayer>,
+    pub props: Vec<PropLayer>,
+    pub announcement: Option<AnnouncementLayer>,
 }
 
 #[derive(Debug, Clone, PartialEq, Default)]

@@ -343,3 +343,68 @@ fn output_masks_video_walls_inset_and_test_patterns_render() {
     );
     assert!(identify.as_chunks::<4>().0.iter().filter(|p| p[0] > 200 && p[1] > 120).count() > 100);
 }
+
+#[test]
+fn audience_messages_props_announcements_and_custom_logo_backdrop_render() {
+    use render_engine::{
+        AnnouncementLayer, AnnouncementMode, AudienceMessageLayer, AudienceMessagePosition, AudienceMessageStyle,
+        LogoStyle, OverlayAnchor, PropLayer, PropLayerKind,
+    };
+    let Some(mut capture) = capture(OutputRole::Projection) else { return };
+    let t0 = Instant::now();
+
+    capture.set_scene(
+        Scene::Main(MainScene {
+            display: Display::Live,
+            audience_message: Some(AudienceMessageLayer {
+                text: "Parent of child #42".into(),
+                style: AudienceMessageStyle::Banner,
+                position: AudienceMessagePosition::Top,
+                background: [0.1, 0.1, 0.14, 0.95],
+                color: [1.0, 1.0, 1.0, 1.0],
+                accent: [1.0, 0.75, 0.2, 1.0],
+                started_at_ms: 0,
+                ticker_speed: 120.0,
+            }),
+            props: vec![PropLayer {
+                id: "strap".into(),
+                kind: PropLayerKind::TextBanner { text: "Guest Wi-Fi".into(), subtext: "Welcome".into() },
+                anchor: OverlayAnchor::BottomLeft,
+                margin_x: 0.03,
+                margin_y: 0.04,
+                background: [0.12, 0.14, 0.2, 0.9],
+                color: [1.0, 1.0, 1.0, 1.0],
+                accent: [0.2, 0.8, 0.5, 1.0],
+                font_size_pct: 2.8,
+            }],
+            announcement: Some(AnnouncementLayer {
+                mode: AnnouncementMode::CornerCard,
+                title: "Prayer Night".into(),
+                body: "Wednesday 7 PM".into(),
+                image: None,
+                slide_index: 0,
+                slide_count: 2,
+                background: [0.1, 0.12, 0.18, 0.92],
+                color: [1.0, 1.0, 1.0, 1.0],
+                accent: [0.95, 0.72, 0.25, 1.0],
+            }),
+            ..main_scene("")
+        }),
+        t0,
+    );
+    let frame = capture.render(SIZE, t0);
+    let top_lit = (0..SIZE.0).filter(|&x| (0..60).any(|y| pixel(&frame, x, y)[0] > 180)).count();
+    assert!(top_lit > 40, "top banner message renders visible text and accent");
+
+    capture.set_scene(
+        Scene::Main(MainScene {
+            display: Display::Logo,
+            logo_style: LogoStyle { background: [0.0, 0.0, 0.8, 1.0], standby_text: "Grace Church".into(), ..LogoStyle::default() },
+            ..main_scene("")
+        }),
+        t0,
+    );
+    let logo = capture.render(SIZE, t0);
+    let bg = pixel(&logo, 4, 4);
+    assert!(bg[2] > 180 && bg[0] < 20, "custom logo background color fills frame: {bg:?}");
+}
