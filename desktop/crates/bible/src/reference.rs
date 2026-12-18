@@ -22,7 +22,7 @@ fn ordinal(word: &str) -> Option<&'static str> {
     }
 }
 
-pub(crate) fn normalize_book(text: &str) -> String {
+pub fn normalize_book(text: &str) -> String {
     let mut spaced = String::new();
     let mut previous: Option<char> = None;
     for c in text.to_lowercase().chars() {
@@ -52,7 +52,7 @@ pub(crate) fn normalize_book(text: &str) -> String {
     out.join(" ")
 }
 
-fn keys() -> &'static [(String, u8)] {
+pub fn book_keys() -> &'static [(String, u8)] {
     static KEYS: std::sync::OnceLock<Vec<(String, u8)>> = std::sync::OnceLock::new();
     KEYS.get_or_init(|| {
         let mut keys = Vec::new();
@@ -73,14 +73,14 @@ pub(crate) fn find_book(text: &str) -> Result<u8> {
     if query.is_empty() {
         bail!("Type a book name, like John 3:16");
     }
-    if let Some((_, book)) = keys().iter().find(|(k, _)| *k == query) {
+    if let Some((_, book)) = book_keys().iter().find(|(k, _)| *k == query) {
         return Ok(*book);
     }
     let letters = query.chars().filter(|c| c.is_alphabetic()).count();
     if letters < 2 {
         bail!("“{}” is too short for a book name", text.trim());
     }
-    let mut found: Vec<u8> = keys().iter().filter(|(k, _)| k.starts_with(&query)).map(|(_, b)| *b).collect();
+    let mut found: Vec<u8> = book_keys().iter().filter(|(k, _)| k.starts_with(&query)).map(|(_, b)| *b).collect();
     found.sort_unstable();
     found.dedup();
     match found.as_slice() {

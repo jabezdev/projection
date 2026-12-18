@@ -9,7 +9,7 @@ pub use bible::{Bible, BibleInfo, Verse};
 pub use books::{book, books, Book};
 pub use import::import_file;
 pub use passage::{passage, Passage, Slide};
-pub use reference::{format_reference, parse_reference, Span};
+pub use reference::{book_keys, format_reference, normalize_book, parse_reference, Span, END};
 pub use store::Bibles;
 
 #[cfg(test)]
