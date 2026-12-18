@@ -38,3 +38,13 @@ fn without_reduce_motion_the_chosen_transition_stays() {
     assert_eq!((scene.transition.kind, scene.transition_ms), (TransitionKind::Slide, 600.0));
     assert_eq!(confidence_fade_ms(&config), 250.0);
 }
+
+#[test]
+fn text_bands_follow_the_look_settings() {
+    use protocol::BandMode;
+    use render_engine::BandMode as Mode;
+    assert!(lyric_style(&OutputConfig::default()).band.is_none(), "bands start off");
+    let config = OutputConfig { band_mode: BandMode::Widest, band_color: "#ff0000".into(), band_opacity: 50.0, band_padding: 40.0, ..Default::default() };
+    let band = lyric_style(&config).band.unwrap();
+    assert_eq!((band.mode, band.color, band.padding), (Mode::Widest, [1.0, 0.0, 0.0, 0.5], 40.0));
+}

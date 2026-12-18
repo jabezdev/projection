@@ -41,7 +41,8 @@ export default function BibleLooks({ config, update }: { config: OutputConfig; u
         <fieldset><legend>Typography</legend>{fields.fontField('font', 'Font family')}{fields.range('size', 'Font size (% of screen width)', 1, 16, .1)}{fields.range('weight', 'Font weight', 100, 900, 100)}
           {fields.toggle('italic', 'Italic')}{fields.toggle('caps', 'All caps')}{fields.color('color', 'Text color')}{fields.range('lineHeight', 'Line height', .8, 2, .05)}</fieldset>
         <fieldset><legend>Placement</legend>{fields.select('vertical', 'Vertical position', [['top', 'Top'], ['center', 'Center'], ['bottom', 'Bottom']])}{fields.select('align', 'Text alignment', [['left', 'Left'], ['center', 'Center'], ['right', 'Right']])}{fields.range('marginX', 'Horizontal safe margin (%)', 0, 30)}{fields.range('marginY', 'Vertical safe margin (%)', 0, 30)}</fieldset>
-        <fieldset><legend>Text box</legend>{fields.color('boxColor', 'Box fill')}{fields.range('boxOpacity', 'Box opacity (%)', 0, 100)}{fields.range('border', 'Border width', 0, 10)}{fields.color('borderColor', 'Border color')}</fieldset>
+        <fieldset><legend>Text box</legend>{fields.color('boxColor', 'Box fill')}{fields.range('boxOpacity', 'Box opacity (%)', 0, 100)}{fields.range('border', 'Border width', 0, 10)}{fields.color('borderColor', 'Border color')}
+          {fields.select('bandMode', 'Band behind lines', [['off', 'Off'], ['line', 'Fit each line'], ['widest', 'Widest line'], ['full', 'Full width']])}{fields.color('bandColor', 'Band color')}{fields.range('bandOpacity', 'Band opacity (%)', 0, 100)}</fieldset>
         <fieldset><legend>Effects</legend>{fields.toggle('textShadow', 'Text shadow')}{fields.range('shadowSize', 'Shadow blur', 0, 40)}{fields.toggle('textOutline', 'Outline')}{fields.range('outlineWidth', 'Outline width', 1, 24)}{fields.color('outlineColor', 'Outline color')}</fieldset>
       </div>
     </div>}

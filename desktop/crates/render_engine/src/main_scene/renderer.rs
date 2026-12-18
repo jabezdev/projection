@@ -124,6 +124,16 @@ impl MainRenderer {
             for (laid, progress, incoming) in &layouts {
                 let (dx, dy) = if sliding { slide_offset(&transition, *incoming, *progress, inner) } else { (0.0, 0.0) };
                 let opacity = if sliding { 1.0 } else { *progress };
+                if let Some(band) = &style.band {
+                    let pad = band.padding / 100.0 * geometry.text_style.size;
+                    let (columns, column) = (laid.parallel.is_some(), geometry.column_width());
+                    let span = if columns { (x + dx, column) } else { (inner.x + dx, inner.w) };
+                    bands::draw(list, &laid.text, band, pad, (x + dx, y + dy), span, opacity);
+                    if let Some(parallel) = &laid.parallel {
+                        let shifted = x + dx + column + geometry.column_gap();
+                        bands::draw(list, parallel, band, pad, (shifted, y + dy), (shifted, column), opacity);
+                    }
+                }
                 let (color, effects) = (with_alpha(style.color, opacity), geometry.effects.with_alpha(opacity));
                 list.text_with_effects(&laid.text, x + dx, y + dy, color, effects);
                 if let Some(parallel) = &laid.parallel {

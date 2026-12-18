@@ -23,6 +23,21 @@ pub struct Stroke {
     pub size: f32,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum BandMode {
+    #[default]
+    Line,
+    Widest,
+    Full,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Band {
+    pub mode: BandMode,
+    pub color: Rgba,
+    pub padding: f32,
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct LyricStyle {
     pub font: String,
@@ -40,6 +55,7 @@ pub struct LyricStyle {
     pub border: f32,
     pub border_color: Rgba,
     pub box_color: Rgba,
+    pub band: Option<Band>,
     pub shadow: Option<Shadow>,
     pub outline: Option<Stroke>,
     pub glow: Option<Stroke>,
@@ -63,6 +79,7 @@ impl Default for LyricStyle {
             border: 0.0,
             border_color: [1.0, 1.0, 1.0, 1.0],
             box_color: [0.0, 0.0, 0.0, 0.0],
+            band: None,
             shadow: None,
             outline: None,
             glow: None,

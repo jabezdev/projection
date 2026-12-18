@@ -6,6 +6,7 @@ import { isTauri } from '../api/tauri';
 import { mediaSource } from '../library/media';
 import { withDefaultLook } from '../output/looks';
 import type { OutputConfig } from '../output/outputState';
+import { bandStyle } from './bandStyle';
 
 export function Background({ path, fit, small }: { path: string; fit?: 'cover' | 'contain'; small?: boolean }) {
   const config = useOutputConfig();
@@ -39,9 +40,11 @@ export function SlidePreview({ text, parallel, background, className = '', confi
     textShadow: shadows || 'none',
     WebkitTextStroke: c.textOutline && c.outlineWidth > 0 ? `${px(c.outlineWidth * 2)} ${c.outlineColor}` : undefined, paintOrder: 'stroke fill',
   };
+  const band = bandStyle(c);
+  const line = (t: string, i: number, extra?: CSSProperties) => <p key={i} style={{ ...type, ...band.paragraph, ...extra }}>{band.span ? <span style={band.span}>{t}</span> : t}</p>;
   return <div className={`slide-preview ${className}`}>
     <Background path={background}/>
-    {text && !parallel && <div className="slide-area" style={area}><div style={box}><p style={type}>{text}</p></div></div>}
-    {text && parallel && <div className="slide-area" style={area}><div className="slide-parallel" style={box}>{[text, parallel].map((t, i) => <p key={i} style={{ ...type, fontSize: `${c.size * 0.55}cqw` }}>{t}</p>)}</div></div>}
+    {text && !parallel && <div className="slide-area" style={area}><div style={box}>{line(text, 0)}</div></div>}
+    {text && parallel && <div className="slide-area" style={area}><div className="slide-parallel" style={box}>{[text, parallel].map((t, i) => line(t, i, { fontSize: `${c.size * 0.55}cqw` }))}</div></div>}
   </div>;
 }

@@ -3,7 +3,7 @@ mod style;
 mod transition;
 
 pub use confidence::{ConfidenceGroup, ConfidenceScene, ConfidenceStyle, StageClock, StageOverlay};
-pub use style::{LyricStyle, Shadow, Stroke, Vertical};
+pub use style::{Band, BandMode, LyricStyle, Shadow, Stroke, Vertical};
 pub(crate) use transition::{millis, Fade};
 pub use transition::{Direction, Easing, Transition, TransitionKind};
 

@@ -2,7 +2,7 @@ use protocol::{
     OutputConfig, TextAlign as ConfigAlign, VerticalAlign,
 };
 use render_engine::{
-    css_color, ConfidenceStyle, Direction, Easing, LyricStyle, Shadow, ShaderSpec, Stroke, TextAlign, Transition, TransitionKind, Vertical, VideoKey,
+    css_color, Band, BandMode, ConfidenceStyle, Direction, Easing, LyricStyle, Shadow, ShaderSpec, Stroke, TextAlign, Transition, TransitionKind, Vertical, VideoKey,
 };
 
 pub fn lyric_style(config: &OutputConfig) -> LyricStyle {
@@ -32,6 +32,7 @@ pub fn lyric_style(config: &OutputConfig) -> LyricStyle {
         border: config.border as f32,
         border_color: css_color(&config.border_color, [1.0, 1.0, 1.0, 1.0]),
         box_color,
+        band: band(config),
         shadow: config.text_shadow.then(|| Shadow {
             color: opacity(css_color(&config.shadow_color, [0.0, 0.0, 0.0, 1.0]), config.shadow_opacity),
             x: config.shadow_offset_x as f32,
@@ -43,6 +44,17 @@ pub fn lyric_style(config: &OutputConfig) -> LyricStyle {
         glow: (config.text_glow && config.glow_size > 0.0)
             .then(|| Stroke { color: opacity(css_color(&config.glow_color, [1.0; 4]), config.glow_opacity), size: config.glow_size as f32 }),
     }
+}
+
+fn band(config: &OutputConfig) -> Option<Band> {
+    use protocol::BandMode as M;
+    let mode = match config.band_mode {
+        M::Off => return None,
+        M::Line => BandMode::Line,
+        M::Widest => BandMode::Widest,
+        M::Full => BandMode::Full,
+    };
+    Some(Band { mode, color: opacity(css_color(&config.band_color, [0.0, 0.0, 0.0, 1.0]), config.band_opacity), padding: config.band_padding as f32 })
 }
 
 pub(super) fn opacity(mut color: render_engine::Rgba, percent: f64) -> render_engine::Rgba {

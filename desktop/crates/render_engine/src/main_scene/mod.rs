@@ -1,9 +1,12 @@
+mod bands;
 mod fit;
 mod geometry;
 mod lyrics;
 mod media_stage;
 mod motion;
 mod renderer;
+#[cfg(test)]
+mod tests_bands;
 
 pub use fit::{split_to_fit, SlideText};
 pub use geometry::LyricGeometry;

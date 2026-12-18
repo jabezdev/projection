@@ -47,9 +47,18 @@ pub struct PlacedGlyph {
     pub line: usize,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
+pub struct LineBox {
+    pub x: f32,
+    pub y: f32,
+    pub w: f32,
+    pub h: f32,
+}
+
 #[derive(Debug, Clone, Default)]
 pub struct TextLayout {
     pub glyphs: Vec<PlacedGlyph>,
+    pub line_boxes: Vec<LineBox>,
     pub width: f32,
     pub height: f32,
     pub lines: usize,
@@ -152,8 +161,10 @@ pub(super) fn layout_with(fonts: &Fonts, system: &mut FontSystem, family: &Famil
             let content = ascent + descent;
             let line_height = if style.line_height > 0.0 { style.line_height } else { content + gap };
             let baseline = top + (line_height - content) / 2.0 + ascent;
+            let mut left = f32::MAX;
             for glyph in &line.glyphs {
                 let physical = glyph.physical((0.0, baseline), 1.0);
+                left = left.min(physical.x as f32);
                 out.glyphs.push(PlacedGlyph {
                     key: physical.cache_key,
                     x: physical.x,
@@ -161,6 +172,9 @@ pub(super) fn layout_with(fonts: &Fonts, system: &mut FontSystem, family: &Famil
                     char_index: char_base + paragraph[..glyph.start.min(paragraph.len())].chars().count(),
                     line: out.lines,
                 });
+            }
+            if !line.glyphs.is_empty() {
+                out.line_boxes.push(LineBox { x: left, y: top, w: line.w, h: line_height });
             }
             out.width = out.width.max(line.w);
             top += line_height;

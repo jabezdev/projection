@@ -28,6 +28,9 @@ export default function ProjectionTab({ config, update, onReset }: Props) {
     </fieldset>
     <fieldset><legend>Placement</legend>{select('vertical', 'Vertical position', [['top', 'Top'], ['center', 'Center'], ['bottom', 'Bottom']])}{select('align', 'Text alignment', [['left', 'Left'], ['center', 'Center'], ['right', 'Right']])}{range('marginX', 'Horizontal safe margin (%)', 0, 30)}{range('marginY', 'Vertical safe margin (%)', 0, 30)}</fieldset>
     <fieldset><legend>Text box</legend>{range('border', 'Border width', 0, 10)}{color('borderColor', 'Border color')}{color('boxColor', 'Box fill')}{range('boxOpacity', 'Box opacity (%)', 0, 100)}</fieldset>
+    <fieldset><legend>Text band</legend>{select('bandMode', 'Band behind lines', [['off', 'Off'], ['line', 'Fit each line'], ['widest', 'Widest line'], ['full', 'Full width']])}
+      <fieldset className="setting-group" disabled={config.bandMode === 'off'}>{color('bandColor', 'Band color')}{range('bandOpacity', 'Band opacity (%)', 0, 100)}{range('bandPadding', 'Band padding (% of size)', 0, 100)}</fieldset>
+      <small>A band behind each line keeps words readable over busy backgrounds. It is drawn in the same place on the projection and in every preview.</small></fieldset>
     <fieldset><legend>Transition</legend>{select('transitionKind', 'Style', [['fade', 'Crossfade'], ['cut', 'Cut'], ['slide', 'Slide']])}
       {config.transitionKind !== 'cut' && <>{range('transition', 'Duration (ms)', 0, 1500, 50)}{select('transitionEasing', 'Easing', [['linear', 'Linear'], ['ease', 'Ease'], ['ease_in', 'Ease in'], ['ease_out', 'Ease out'], ['ease_in_out', 'Ease in and out']])}</>}
       {config.transitionKind === 'slide' && select('transitionDirection', 'Direction', [['left', 'To the left'], ['right', 'To the right'], ['up', 'Upward'], ['down', 'Downward']])}

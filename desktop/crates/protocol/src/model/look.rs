@@ -7,9 +7,9 @@ use crate::OutputConfig;
 
 pub type LookChanges = BTreeMap<String, String>;
 
-pub const LOOK_KEYS: [&str; 33] = [
+pub const LOOK_KEYS: [&str; 37] = [
     "font", "size", "weight", "italic", "caps", "color", "align", "vertical", "marginX", "marginY", "lineHeight", "letterSpacing",
-    "border", "borderColor", "boxColor", "boxOpacity", "transition", "transitionKind", "transitionEasing", "transitionDirection",
+    "border", "borderColor", "boxColor", "boxOpacity", "bandMode", "bandColor", "bandOpacity", "bandPadding", "transition", "transitionKind", "transitionEasing", "transitionDirection",
     "textShadow", "shadowSize", "shadowOffsetX", "shadowOffsetY", "shadowColor", "shadowOpacity", "textOutline", "outlineWidth",
     "outlineColor", "textGlow", "glowSize", "glowColor", "glowOpacity",
 ];
@@ -107,6 +107,14 @@ mod tests {
         let config = OutputConfig { default_look: "outlined".into(), ..OutputConfig::default() };
         assert!(config.for_song(None).text_outline);
         assert!(config.for_song(Some(&SongLook { id: Some("missing".into()), changes: LookChanges::new() })).text_outline);
+    }
+
+    #[test]
+    fn a_look_can_switch_text_bands_on() {
+        let looked = OutputConfig::default().with_changes(&changes(&[("bandMode", "widest"), ("bandOpacity", "40")]));
+        assert_eq!((looked.band_mode, looked.band_opacity), (crate::BandMode::Widest, 40.0));
+        let ignored = OutputConfig::default().with_changes(&changes(&[("bandMode", "sideways")]));
+        assert_eq!(ignored.band_mode, crate::BandMode::Off);
     }
 
     #[test]

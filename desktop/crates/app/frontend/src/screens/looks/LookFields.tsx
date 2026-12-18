@@ -29,6 +29,10 @@ export default function LookFields({ config, base, baseLabel, onChange }: Props)
     <fieldset><legend>Box</legend>
       {range('boxOpacity', 'Box opacity (%)', 0, 100)}{color('boxColor', 'Box colour')}{range('border', 'Border', 0, 10)}{color('borderColor', 'Border colour')}
     </fieldset>
+    <fieldset><legend>Text band</legend>
+      {select('bandMode', 'Band behind lines', [['off', 'Off'], ['line', 'Fit each line'], ['widest', 'Widest line'], ['full', 'Full width']])}
+      {config.bandMode !== 'off' && <>{color('bandColor', 'Band colour')}{range('bandOpacity', 'Band opacity (%)', 0, 100)}{config.bandMode !== 'full' && range('bandPadding', 'Band padding (% of size)', 0, 100)}</>}
+    </fieldset>
     <fieldset><legend>Shadow, outline and glow</legend>
       {toggle('textShadow', 'Shadow')}{config.textShadow && <>{range('shadowSize', 'Shadow blur', 0, 40)}{range('shadowOffsetY', 'Shadow drop', -30, 30)}{color('shadowColor', 'Shadow colour')}{range('shadowOpacity', 'Shadow opacity (%)', 0, 100)}</>}
       {toggle('textOutline', 'Outline')}{config.textOutline && <>{range('outlineWidth', 'Outline width', 1, 24)}{color('outlineColor', 'Outline colour')}</>}
