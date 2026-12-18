@@ -17,16 +17,16 @@ import { scriptureConfig } from '../../output/looks';
 
 export type Where = 'live' | 'end';
 type Props = {
-  live: LiveService | null; activeItemId: string | null; activeStep: number | null; media: MediaFile[]; config: OutputConfig;
+  initialQuery?: string; live: LiveService | null; activeItemId: string | null; activeStep: number | null; media: MediaFile[]; config: OutputConfig;
   onInsert: (item: ServiceItem, where: Where) => Promise<void>; onSave: (item: ServiceItem, original: ServiceItem) => Promise<void>;
   onCue: (itemId: string, index: number) => Promise<void>; onEditLooks: () => void; onClose: () => void;
 };
 
-export default function BibleDialog({ live, activeItemId, activeStep, media, config, onInsert, onSave, onCue, onEditLooks, onClose }: Props) {
+export default function BibleDialog({ initialQuery = '', live, activeItemId, activeStep, media, config, onInsert, onSave, onCue, onEditLooks, onClose }: Props) {
   const bibles = useBibles();
   const [pref, setPref] = useState(readPreference);
   const [layout, setLayout] = useState(readLayout);
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(initialQuery);
   const [status, setStatus] = useState('');
   const picks = usePicks();
   const outline = useOutline(pref.translation);

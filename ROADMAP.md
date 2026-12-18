@@ -48,7 +48,7 @@ Built: one data model shared with Convex (song versions, service-only variations
 - [ ] **22. Operator polish.** Layouts and docking, slide views, dark theme, zoom and touch, profiles, first run, help, accessibility.
 - [ ] **23. Production gear.** OBS control and dock, ATEM, PJLink projectors, DMX lighting, driving other presenters.
 - [ ] **24. Phones in the room** (after 2 and 6). Congregation view, operator chat, uploads from phones and guests, polls and Q&A, several computers.
-- [ ] **25. Speech and AI.** Live captions, translation, spoken verse detection, voice-following lyrics, an assistant, AI design, spoken announcements.
+- [x] **25. Speech and AI.** Built on branch `group-25-speech-ai` (see its `BRANCH.md`): captions, translation, spoken verse suggestions, voice commands, lyric following, assistant, AI looks, spoken announcements.
 - [ ] **26. Platforms.** macOS, native Wayland outputs, native phone app (**Open:** probably Tauri mobile), phone as the presenter, TV apps, ARM, displays on two GPUs only if a venue needs it.
 - [ ] **27. Business.** Licensing, trials, regional pricing, support, beta channel.
 - [ ] **Last.** Games and quizzes, weather and RSS, drawing on output, lyric videos, discs, Bible study tools, giving links.

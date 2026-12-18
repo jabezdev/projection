@@ -10,6 +10,8 @@ import { buildViews } from './views';
 import LibrarySidebar from './LibrarySidebar';
 import LibraryGrid from './LibraryGrid';
 import Inspector from './inspector/Inspector';
+import TranslateSongDialog from './inspector/TranslateSongDialog';
+import type { SpeechSettings } from '../../api/speech';
 import { Arrangement, Credits, Graphics, Slides } from './inspector/SongPages';
 import { Info, Playback, Player } from './inspector/MediaPages';
 import { Collections, UsedIn } from './inspector/SharedPages';
@@ -32,6 +34,8 @@ export default function LibraryScreen({ songs, media: allMedia, onClose, onCatal
   const [selected, setSelected] = useState<string | null>(null);
   const [tab, setTab] = useState('');
   const [busy, setBusy] = useState(false);
+  const [translating, setTranslating] = useState<Song | null>(null);
+  const [language, setLanguage] = useState('');
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   const [missing, setMissing] = useState<MissingMedia[]>([]);
@@ -139,8 +143,10 @@ export default function LibraryScreen({ songs, media: allMedia, onClose, onCatal
         {current && <Inspector key={key(current)} entry={current} pages={pagesFor(current)} tab={tab} onTab={setTab} busy={busy} onClose={() => setSelected(null)}
           onAdd={onAdd ? () => void run(async () => { await onAdd(current.kind === 'song' ? { kind: 'song', song: current.song } : { kind: 'media', media: current.media }); await loadServices(); setNotice('Added to the loaded service.'); }) : undefined}
           onEdit={current.kind === 'song' ? () => open(current) : undefined}
+          onTranslate={current.kind === 'song' && isTauri() ? () => { void invoke<SpeechSettings>('get_speech_settings').then(s => setLanguage(s.translateTo)).catch(() => setLanguage('')); setTranslating(current.song); } : undefined}
           onDelete={() => void remove(current)}/>}
       </div>
+      {translating && <TranslateSongDialog song={translating} defaultLanguage={language} onClose={() => setTranslating(null)} onDone={async copy => { await onCatalogChanged(); setNotice(`Made “${copy.title}”. Check it before using it.`); }}/>}
     </section>
   </Modal>;
 }

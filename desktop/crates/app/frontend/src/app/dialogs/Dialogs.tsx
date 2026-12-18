@@ -14,6 +14,7 @@ import PresentationEditor from '../../screens/presentation/PresentationEditor';
 import ServiceDetailsDialog from '../../modals/service-details/ServiceDetailsDialog';
 import QuickSearch from '../../modals/quick-search/QuickSearch';
 import BibleDialog from '../../modals/bible/BibleDialog';
+import AssistantDialog from '../../modals/assistant/AssistantDialog';
 import ThemesScreen from '../../screens/themes/ThemesScreen';
 import { themesChanged } from '../../screens/themes/useThemeList';
 import { MotionEditor } from '../../screens/motion-editor';
@@ -76,7 +77,8 @@ export default function Dialogs({ operator, dialogs, config, onConfig, bindings 
     {dialogs.themes && <div hidden={!!dialogs.themeEditor}><ThemesScreen confirm={confirm} onEdit={dialogs.setThemeEditor} onClose={() => dialogs.setThemes(false)}/></div>}
     {dialogs.themeEditor && <MotionEditor key={dialogs.themeEditor.id} theme={dialogs.themeEditor} onClose={() => dialogs.setThemeEditor(null)}
       onSave={theme => void run(async () => { await saveTheme(theme); dialogs.setThemeEditor(theme); themesChanged(); })}/>}
-    {dialogs.bible && <BibleDialog live={live} activeItemId={program?.active_item_id ?? null} activeStep={program?.active_step_index ?? null} media={media} config={config}
+    {dialogs.assistant && <AssistantDialog activeItemId={program?.active_item_id ?? null} onBible={dialogs.openBible} onSettings={() => { dialogs.setAssistant(false); dialogs.setSettings({ tab: 'speech' }); }} onClose={() => dialogs.setAssistant(false)}/>}
+    {dialogs.bible && <BibleDialog initialQuery={dialogs.bibleQuery} live={live} activeItemId={program?.active_item_id ?? null} activeStep={program?.active_step_index ?? null} media={media} config={config}
       onClose={() => dialogs.setBible(false)} onEditLooks={() => { dialogs.setBible(false); dialogs.setSettings({ tab: 'bible' }); }}
       onInsert={async (item, where) => {
         const current = serviceRef.current;

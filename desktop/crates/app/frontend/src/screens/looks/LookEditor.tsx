@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import Modal from '../../ui/modal/Modal';
 import { Icon } from '../../ui/Icons';
+import { isTauri } from '../../api/tauri';
+import DesignWithAi from './DesignWithAi';
 import { SlidePreview } from '../../song/SlidePreview';
 import { withChanges } from '../../output/looks';
 import type { OutputConfig } from '../../output/outputState';
@@ -26,6 +28,7 @@ export default function LookEditor({ looks, id, startFrom, sample = SAMPLE, back
         <button className="icon-button" aria-label="Close" onClick={() => onClose()}><Icon name="close"/></button>
       </header>
       <p className="look-editor-hint">{existing ? 'Saving changes every song that uses this look, except settings a song changed for itself.' : 'New looks start from the one you were looking at.'}</p>
+      {isTauri() && <DesignWithAi onDesign={design => { setStyled(s => withChanges(s, design.changes)); if (!existing) setName(design.name); }}/>}
       <div className="look-editor-body">
         <div className="look-editor-preview"><SlidePreview text={sample} background={background} config={styled}/></div>
         <LookFields config={styled} onChange={patch => setStyled(s => ({ ...s, ...patch }))}/>

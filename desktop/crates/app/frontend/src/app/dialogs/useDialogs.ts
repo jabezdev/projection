@@ -19,9 +19,12 @@ export function useDialogs({ live, serviceRef, catalog }: Operator) {
   const [slides, setSlides] = useState<Destination | null>(null);
   const [quickSearch, setQuickSearch] = useState(false);
   const [bible, setBible] = useState(false);
+  const [bibleQuery, setBibleQuery] = useState('');
+  const [assistant, setAssistant] = useState(false);
   const [themes, setThemes] = useState(false);
   const [themeEditor, setThemeEditor] = useState<Theme | null>(null);
 
+  function openBible(query = '') { if (overlayOpen()) return; setBibleQuery(query); setBible(true); }
   async function openLibrary() { await catalog.refresh(); setLibrary(true); }
   async function openQuickSearch() { if (overlayOpen()) return; await catalog.refresh(); setQuickSearch(true); }
   async function openService(itemId?: string) {
@@ -50,7 +53,7 @@ export function useDialogs({ live, serviceRef, catalog }: Operator) {
 
   return {
     settings, setSettings, library, setLibrary, songEditor, setSongEditor, itemEditor, setItemEditor,
-    details, setDetails, insertion, setInsertion, slides, setSlides, quickSearch, setQuickSearch, bible, setBible,
+    details, setDetails, insertion, setInsertion, slides, setSlides, quickSearch, setQuickSearch, bible, setBible, bibleQuery, openBible, assistant, setAssistant,
     themes, setThemes, themeEditor, setThemeEditor,
     openLibrary, openQuickSearch, openService, openInsert, addSection, editLibrarySong,
   };

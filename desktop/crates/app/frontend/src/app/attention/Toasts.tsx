@@ -3,16 +3,19 @@ import type { Issue } from '../../api/issues';
 import { Icon } from '../../ui/Icons';
 import { useSyncStatus } from '../../screens/settings/sync/useSyncStatus';
 import { useUpdateReady } from './useUpdateReady';
+import { useSpeechToasts } from './useSpeechToasts';
+import type { SpeechStatus } from '../../api/speech';
 
-type Props = { issue: Issue | null; onDismissIssue: () => void; onSettings: (tab: string) => void };
-type Toast = { id: string; tone: 'error' | 'notice'; title: string; detail: string; action?: [string, () => void]; dismiss: () => void };
+type Props = { issue: Issue | null; speech: SpeechStatus | null; onDismissIssue: () => void; onSettings: (tab: string) => void; onBible: (reference: string) => void };
+export type Toast = { id: string; tone: 'error' | 'notice'; title: string; detail: string; action?: [string, () => void]; dismiss: () => void };
 
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
 
-export default function Toasts({ issue, onDismissIssue, onSettings }: Props) {
+export default function Toasts({ issue, speech, onDismissIssue, onSettings, onBible }: Props) {
   const [updateReady, dismissUpdate] = useUpdateReady();
   const [syncStatus] = useSyncStatus();
   const [seenConflicts, setSeenConflicts] = useState(0);
+  const spoken = useSpeechToasts(speech, onSettings, onBible);
   const conflicts = syncStatus?.conflicts ?? 0;
   const toasts: Toast[] = [
     issue && { id: 'issue', tone: 'error' as const, ...issue, dismiss: onDismissIssue },
@@ -21,6 +24,7 @@ export default function Toasts({ issue, onDismissIssue, onSettings }: Props) {
       action: ['Review', () => onSettings('sync')] as [string, () => void], dismiss: () => setSeenConflicts(conflicts) },
     updateReady && { id: 'update', tone: 'notice' as const, title: `PALTO ${updateReady} is ready to install`,
       detail: 'Install it from Settings, System once the service is over.', action: ['Open', () => onSettings('system')] as [string, () => void], dismiss: dismissUpdate },
+    ...spoken,
   ].filter(Boolean) as Toast[];
   if (!toasts.length) return null;
   return <div className="toasts">{toasts.map(toast => <div key={toast.id} className="toast" data-tone={toast.tone} role={toast.tone === 'error' ? 'alert' : 'status'}>

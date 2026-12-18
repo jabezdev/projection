@@ -13,6 +13,7 @@ import { useOutputsLoading, useOutputsShown } from '../output/useOutputs';
 import { useServiceActions } from '../service/useServiceActions';
 import { useConfirm } from '../modals/confirm/ConfirmDialog';
 import { overlayOpen } from '../ui/overlayOpen';
+import { useSpeechStatus } from '../api/speech';
 import { useColumns } from '../columns/useColumns';
 import ColumnDivider from '../columns/ColumnDivider';
 import RundownColumn from '../columns/rundown/RundownColumn';
@@ -32,6 +33,7 @@ export default function App() {
   const { live, serviceRef, services, setServices, program, media, setMedia, issue, setError, run, persist, adopt, saveQueue } = useEngine();
   const { panesRef, panesStyle, divider } = useColumns();
   const bindings = useInputBindings();
+  const speech = useSpeechStatus();
   const music = useMusic();
   useKeyboardInput(bindings, setError);
   const outputsShown = useOutputsShown();
@@ -43,7 +45,7 @@ export default function App() {
   const operator: Operator = { live, program, serviceRef, saveQueue, media, outputsShown, run, actions, confirm, catalog };
   const dialogs = useDialogs(operator);
   const { streamRef, scrollToCue } = useLyricScroll();
-  useShortcuts({ run, quickSearch: dialogs.openQuickSearch, bible: () => dialogs.setBible(true) });
+  useShortcuts({ run, quickSearch: dialogs.openQuickSearch, bible: () => dialogs.openBible(), assistant: () => dialogs.setAssistant(true) });
 
   const select = useCallback(async (item: SessionItem, index = 0) => { await invoke('cue', { itemId: item.id, index }); }, []);
   const cueFromRundown = (item: SessionItem, index = 0) => { requestAnimationFrame(() => scrollToCue(item.id, index)); return select(item, index); };
@@ -73,7 +75,7 @@ export default function App() {
     <div ref={panesRef} className="operator-panes" style={panesStyle}>
       <RundownColumn live={live} pending={outputsLoading.projection} projectionShown={projectionShown} serviceRef={serviceRef} services={services} media={media} program={program} run={run} persist={persist} actions={actions}
         onInsert={(after, anchor) => void run(() => dialogs.openInsert(after, anchor))} onAddSection={dialogs.addSection}
-        onOpenSettings={tab => dialogs.setSettings({ tab })} onOpenSearch={() => void run(dialogs.openQuickSearch)} onOpenBible={() => dialogs.setBible(true)} onOpenThemes={() => dialogs.setThemes(true)}
+        onOpenSettings={tab => dialogs.setSettings({ tab })} onOpenSearch={() => void run(dialogs.openQuickSearch)} onOpenBible={() => dialogs.openBible()} onOpenAssistant={() => dialogs.setAssistant(true)} onOpenThemes={() => dialogs.setThemes(true)}
         onLoadService={loadService} onEditService={itemId => void run(() => dialogs.openService(itemId))} onOpenLibrary={() => void run(dialogs.openLibrary)}
         onServicesChanged={catalog.refreshServices} confirm={confirm} onError={setError} onCue={cueFromRundown}/>
       <ColumnDivider index={0} columns={divider}/>
@@ -85,7 +87,7 @@ export default function App() {
     </div>
     <StartupNotices onSettings={tab => dialogs.setSettings({ tab })} onError={setError}/>
     <Dialogs operator={operator} dialogs={dialogs} config={outputConfig} onConfig={setOutputConfig} bindings={bindings}/>
-    <Toasts issue={issue} onDismissIssue={() => setError('')} onSettings={tab => dialogs.setSettings({ tab })}/>
+    <Toasts issue={issue} speech={speech} onDismissIssue={() => setError('')} onSettings={tab => dialogs.setSettings({ tab })} onBible={dialogs.openBible}/>
     {confirmDialog}
   </div></MusicContext.Provider></OutputConfigContext.Provider>;
 }

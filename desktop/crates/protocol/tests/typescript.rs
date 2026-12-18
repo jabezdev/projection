@@ -170,7 +170,7 @@ fn generated() -> String {
         ),
         sample(
             "stageCommands",
-            "({ type: 'stage_timer'; payload: { action: TimerAction } } | { type: 'set_stage_message'; payload: { text: string } })[]",
+            "({ type: 'stage_timer'; payload: { action: TimerAction } } | { type: 'set_stage_message'; payload: { text: string } } | { type: 'set_captions'; payload: { text: string } })[]",
             [
                 EngineCommand::StageTimer { action: TimerAction::Start { duration_ms: 1_800_000 } },
                 EngineCommand::StageTimer { action: TimerAction::Pause },
@@ -178,6 +178,7 @@ fn generated() -> String {
                 EngineCommand::StageTimer { action: TimerAction::Adjust { delta_ms: -60_000 } },
                 EngineCommand::StageTimer { action: TimerAction::Clear },
                 EngineCommand::SetStageMessage { text: "Wrap up".into() },
+                EngineCommand::SetCaptions { text: "Welcome, everyone".into() },
             ],
         ),
         sample(

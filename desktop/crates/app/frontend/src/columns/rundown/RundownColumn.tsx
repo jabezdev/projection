@@ -38,6 +38,7 @@ type Props = {
   onOpenSettings: (tab?: string) => void;
   onOpenSearch: () => void;
   onOpenBible: () => void;
+  onOpenAssistant: () => void;
   onOpenThemes: () => void;
   onLoadService: (serviceId: string) => Promise<boolean>;
   onEditService: (itemId?: string) => void;
@@ -50,7 +51,7 @@ type Props = {
 
 const anchorFor = (root: HTMLElement | null, id: string | null | undefined) => [...(root?.querySelectorAll<HTMLElement>('[data-rundown-item]') ?? [])].find(element => element.dataset.rundownItem === id);
 
-export default function RundownColumn({ live, pending, projectionShown, serviceRef, services, media, program, run, persist, actions, onInsert, onAddSection, onOpenSettings, onOpenSearch, onOpenBible, onOpenThemes, onLoadService, onEditService, onOpenLibrary, onServicesChanged, confirm, onError, onCue }: Props) {
+export default function RundownColumn({ live, pending, projectionShown, serviceRef, services, media, program, run, persist, actions, onInsert, onAddSection, onOpenSettings, onOpenSearch, onOpenBible, onOpenAssistant, onOpenThemes, onLoadService, onEditService, onOpenLibrary, onServicesChanged, confirm, onError, onCue }: Props) {
   const [collapsed, setCollapsed] = useCollapsed();
   const [removing, setRemoving] = useState<Removal | null>(null);
   const [templates, setTemplates] = useState<ServiceTemplate[]>([]);
@@ -128,7 +129,7 @@ export default function RundownColumn({ live, pending, projectionShown, serviceR
 
   return <section ref={pane} className="session-pane rundown-pane" aria-label="Service rundown">
     <header className="rundown-head">
-      <ServiceMenu live={live} services={services} persist={persist} onLoad={onLoadService} onEdit={() => onEditService()} onListChanged={onServicesChanged} confirm={confirm} onError={onError}
+      <ServiceMenu live={live} services={services} persist={persist} onLoad={onLoadService} onEdit={() => onEditService()} onAssistant={onOpenAssistant} onListChanged={onServicesChanged} confirm={confirm} onError={onError}
         tools={<><SyncButton onSettings={() => onOpenSettings('sync')}/><button className="header-status" aria-label="Open settings" title="Settings" onClick={() => onOpenSettings()}><Icon name="settings"/></button></>}
         actions={live && <RundownToolbar lastId={items.at(-1)?.id ?? null} sections={sections} templates={templates} busy={actions.busy} history={actions.history}
           onInsert={onInsert} onAddSection={onAddSection} onLoadTemplates={() => void run(async () => setTemplates(await invoke<ServiceTemplate[]>('list_templates')))}

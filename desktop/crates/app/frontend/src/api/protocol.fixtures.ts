@@ -501,8 +501,14 @@ export const stageCommands = [
     "payload": {
       "text": "Wrap up"
     }
+  },
+  {
+    "type": "set_captions",
+    "payload": {
+      "text": "Welcome, everyone"
+    }
   }
-] satisfies ({ type: 'stage_timer'; payload: { action: TimerAction } } | { type: 'set_stage_message'; payload: { text: string } })[];
+] satisfies ({ type: 'stage_timer'; payload: { action: TimerAction } } | { type: 'set_stage_message'; payload: { text: string } } | { type: 'set_captions'; payload: { text: string } })[];
 export const layerCommands = [
   {
     "type": "clear_layer",

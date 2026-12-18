@@ -84,6 +84,7 @@ pub fn handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static 
         crate::speech::start_listening,
         crate::speech::stop_listening,
         crate::speech::dismiss_suggestion,
+        crate::speech::clear_speech_error,
         crate::speech::list_microphones,
         crate::speech::list_speech_models,
         crate::speech::download_speech_model,

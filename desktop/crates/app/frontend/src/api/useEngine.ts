@@ -18,6 +18,7 @@ export type ProgramState = {
   active_caption?: string;
   background: Background | null;
   stage?: StageState;
+  captions?: string;
   cleared?: Cleared;
   frozen?: boolean;
   can_restore?: boolean;

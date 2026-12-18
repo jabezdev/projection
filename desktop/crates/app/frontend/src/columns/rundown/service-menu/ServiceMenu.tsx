@@ -13,6 +13,7 @@ type Props = {
   persist: (service: Service) => Promise<void>;
   onLoad: (serviceId: string) => Promise<boolean>;
   onEdit: () => void;
+  onAssistant: () => void;
   onListChanged: () => Promise<void>;
   confirm: (message: string, action: string) => Promise<boolean>;
   onError: (message: string) => void;
@@ -20,7 +21,7 @@ type Props = {
   actions?: ReactNode;
 };
 
-export default function ServiceMenu({ live, services, persist, onLoad, onEdit, onListChanged, confirm, onError, tools, actions }: Props) {
+export default function ServiceMenu({ live, services, persist, onLoad, onEdit, onAssistant, onListChanged, confirm, onError, tools, actions }: Props) {
   const project = live?.service ?? null;
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -67,6 +68,7 @@ export default function ServiceMenu({ live, services, persist, onLoad, onEdit, o
         {project && <ActionMenu label="Service actions" disabled={working}>
           <button role="menuitem" onClick={newService}><Icon name="plus"/>New service</button>
           <button role="menuitem" onClick={() => { close(); onEdit(); }}><Icon name="edit"/>Service details</button>
+          <button role="menuitem" onClick={() => { close(); onAssistant(); }}><Icon name="sparkle"/>Assistant…</button>
           <button role="menuitem" onClick={() => void act(() => commands.duplicate(project, true))}><Icon name="copy"/>Duplicate service</button>
           <button role="menuitem" onClick={() => saveAsTemplate(project)}><Icon name="template"/>Save as template…</button>
           <button role="menuitem" onClick={editTemplates}><Icon name="template"/>Manage templates…</button>

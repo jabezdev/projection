@@ -75,6 +75,11 @@ pub fn dismiss_suggestion(app: tauri::AppHandle, id: Option<u64>) {
 }
 
 #[tauri::command]
+pub fn clear_speech_error(app: tauri::AppHandle) {
+    state(&app).update(&app, |s| s.error = None);
+}
+
+#[tauri::command]
 pub fn list_microphones() -> Vec<String> {
     capture::microphones()
 }
