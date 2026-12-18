@@ -103,6 +103,10 @@ pub enum SessionItemKind {
         slides: Vec<String>,
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         sections: Vec<SlideSection>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        advance_ms: Option<u64>,
+        #[serde(default, skip_serializing_if = "is_false")]
+        looping: bool,
     },
     Capture {
         source: CaptureSource,
@@ -206,4 +210,8 @@ pub struct VideoOptions {
 }
 impl Default for VideoOptions {
     fn default() -> Self { Self { confidence: false, looping: false, start_ms: 0, end_ms: None, volume: 100, rate_percent: 100, fit: None, advance_ms: None } }
+}
+
+fn is_false(value: &bool) -> bool {
+    !*value
 }

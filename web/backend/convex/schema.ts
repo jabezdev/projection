@@ -74,7 +74,7 @@ export const itemContent = v.union(
   songContent,
   v.object({ kind: v.literal("text"), steps: v.array(v.string()) }),
   v.object({ kind: v.literal("media"), mediaId: v.string(), options: videoOptions }),
-  v.object({ kind: v.literal("presentation"), mediaId: v.optional(v.string()), sections: v.optional(v.array(v.object({ name: v.string(), start: v.number() }))) }),
+  v.object({ kind: v.literal("presentation"), mediaId: v.optional(v.string()), sections: v.optional(v.array(v.object({ name: v.string(), start: v.number() }))), advance_ms: v.optional(v.number()), looping: v.optional(v.boolean()) }),
   v.object({ kind: v.literal("capture"), options: captureOptions }),
   v.object({ kind: v.literal("scripture"), reference: v.string(), translation: v.string(), parallel: v.optional(v.string()), look: v.optional(v.string()) }),
   v.object({ kind: v.literal("header") }),

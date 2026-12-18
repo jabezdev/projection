@@ -94,8 +94,26 @@ impl Engine {
         }
         self.observe(ports, |engine, ports, errors| {
             engine.state.program_state.advance_at_ms = None;
-            engine.apply(EngineCommand::NextItem, ports, errors)
+            let cmd = engine.auto_advance_command();
+            engine.apply(cmd, ports, errors)
         })
+    }
+
+    fn auto_advance_command(&self) -> EngineCommand {
+        let active = self.state.program_state.active_item_id.as_deref()
+            .and_then(|id| self.state.service.as_ref()?.item(id));
+        if let Some(protocol::SessionItemKind::Presentation { slides, advance_ms, looping, .. }) = active.map(|i| &i.kind) {
+            if advance_ms.is_some_and(|ms| ms > 0) && !slides.is_empty() {
+                let step = self.state.program_state.active_step_index.unwrap_or(0) as usize;
+                if step + 1 < slides.len() {
+                    return EngineCommand::GoToStep { index: (step + 1) as u32 };
+                }
+                if *looping {
+                    return EngineCommand::GoToStep { index: 0 };
+                }
+            }
+        }
+        EngineCommand::NextItem
     }
 
     pub fn handle_report(&mut self, report: PlaybackReport, ports: &mut Ports) -> Vec<EngineEvent> {

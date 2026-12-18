@@ -56,6 +56,10 @@ pub enum ItemContent {
         slides: Vec<String>,
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         sections: Vec<SlideSection>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        advance_ms: Option<u64>,
+        #[serde(default, skip_serializing_if = "is_false")]
+        looping: bool,
     },
     Capture {
         #[serde(default)]
@@ -103,11 +107,21 @@ pub struct Entry {
 impl ItemContent {
     pub fn without_device_fields(&self) -> ItemContent {
         match self {
-            ItemContent::Presentation { media_id, sections, .. } => ItemContent::Presentation { media_id: media_id.clone(), slides: Vec::new(), sections: sections.clone() },
+            ItemContent::Presentation { media_id, sections, advance_ms, looping, .. } => ItemContent::Presentation {
+                media_id: media_id.clone(),
+                slides: Vec::new(),
+                sections: sections.clone(),
+                advance_ms: *advance_ms,
+                looping: *looping,
+            },
             ItemContent::Capture { options, .. } => ItemContent::Capture { options: options.clone(), source: None, inputs: Vec::new() },
             other => other.clone(),
         }
     }
+}
+
+fn is_false(value: &bool) -> bool {
+    !*value
 }
 
 impl SongItem {

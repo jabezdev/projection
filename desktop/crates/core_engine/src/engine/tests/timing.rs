@@ -48,3 +48,46 @@ fn a_capture_step_picks_its_input_and_next_leaves_the_item() {
     h.send(EngineCommand::Next);
     assert_eq!(selection(&h.engine).0, Some(30));
 }
+
+#[test]
+fn a_slideshow_advances_through_its_slides_and_loops_when_enabled() {
+    let mut h = setup();
+    h.items()[1].kind = SessionItemKind::Presentation {
+        path: "s1.png".into(),
+        slides: vec!["s1.png".into(), "s2.png".into()],
+        sections: vec![],
+        advance_ms: Some(5_000),
+        looping: true,
+    };
+    h.load();
+    h.send(EngineCommand::GoToItem { item_id: "20".into() });
+    assert_eq!(selection(&h.engine), (Some(20), Some(0), ""));
+    assert_eq!(h.engine.snapshot().program_state.advance_at_ms, Some(6_000));
+    h.now_ms = 6_000;
+    assert!(!tick(&mut h).is_empty());
+    assert_eq!(selection(&h.engine), (Some(20), Some(1), ""));
+    assert_eq!(h.engine.snapshot().program_state.advance_at_ms, Some(11_000));
+    h.now_ms = 11_000;
+    assert!(!tick(&mut h).is_empty());
+    assert_eq!(selection(&h.engine), (Some(20), Some(0), ""), "looping returns to the first slide");
+}
+
+#[test]
+fn a_non_looping_slideshow_moves_to_the_next_item_after_its_last_slide() {
+    let mut h = setup();
+    h.items()[1].kind = SessionItemKind::Presentation {
+        path: "s1.png".into(),
+        slides: vec!["s1.png".into(), "s2.png".into()],
+        sections: vec![],
+        advance_ms: Some(4_000),
+        looping: false,
+    };
+    h.load();
+    h.send(EngineCommand::GoToItem { item_id: "20".into() });
+    h.now_ms = 5_000;
+    tick(&mut h);
+    assert_eq!(selection(&h.engine), (Some(20), Some(1), ""));
+    h.now_ms = 9_000;
+    tick(&mut h);
+    assert_eq!(selection(&h.engine), (Some(30), Some(0), "c"));
+}

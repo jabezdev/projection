@@ -13,6 +13,14 @@ export function withSections(source: ServiceItem, sections: SlideSection[]): Ser
   return { ...source, content: { ...source.content, sections: sorted.length ? sorted : undefined } };
 }
 
+export function withPresentation(source: ServiceItem, change: { advance_ms?: number; looping?: boolean }): ServiceItem {
+  if (source.content.kind !== 'presentation') return source;
+  const next = { ...source.content, ...change };
+  if (!next.advance_ms) delete next.advance_ms;
+  if (!next.looping) delete next.looping;
+  return { ...source, content: next };
+}
+
 export function inputsOf(source: ServiceItem): CaptureInput[] {
   if (source.content.kind !== 'capture') return [];
   if (source.content.inputs?.length) return source.content.inputs;

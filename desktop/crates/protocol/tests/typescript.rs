@@ -63,7 +63,7 @@ fn service(options: VideoOptions) -> Service {
         ]), cues: Some(vec![EmphasisCue { auto_out_ms: None, section_id: None, slide: 0, ..cue() }]) }),
         ItemContent::Text { steps: vec!["Welcome".into()] },
         ItemContent::Media { media_id: "med1".into(), options },
-        ItemContent::Presentation { media_id: Some("med2".into()), slides: vec!["/media/p1.png".into()], sections: vec![SlideSection { name: "Intro".into(), start: 0 }] },
+        ItemContent::Presentation { media_id: Some("med2".into()), slides: vec!["/media/p1.png".into()], sections: vec![SlideSection { name: "Intro".into(), start: 0 }], advance_ms: Some(10_000), looping: true },
         ItemContent::Capture {
             options: CaptureOptions::default(),
             source: Some(CaptureSource { kind: CaptureKind::Screen, id: "screen:1".into(), name: "Main".into() }),
@@ -155,7 +155,7 @@ fn generated() -> String {
                 item(2, SessionItemKind::Image { path: "/media/a.png".into(), options: options.clone() }),
                 item(3, SessionItemKind::Video { path: "/media/b.mp4".into(), options: options.clone() }),
                 item(4, SessionItemKind::Audio { path: "/media/c.mp3".into(), options }),
-                item(5, SessionItemKind::Presentation { path: "/media/d.png".into(), slides: vec!["/media/d.png".into()], sections: vec![SlideSection { name: "Point 1".into(), start: 0 }] }),
+                item(5, SessionItemKind::Presentation { path: "/media/d.png".into(), slides: vec!["/media/d.png".into()], sections: vec![SlideSection { name: "Point 1".into(), start: 0 }], advance_ms: Some(10_000), looping: true }),
                 item(
                     6,
                     SessionItemKind::Capture {

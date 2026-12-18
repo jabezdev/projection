@@ -42,7 +42,7 @@ export function resolveItem(item: ServiceItem, { songs, versions, media }: Catal
       kind = file?.kind === 'video' || file?.kind === 'audio' ? { kind: file.kind, data: { path, options: content.options } } : { kind: 'image', data: { path, options: content.options } };
       break;
     }
-    case 'presentation': kind = { kind: 'presentation', data: { path: content.slides[0] ?? (content.mediaId ? media.get(content.mediaId)?.path ?? '' : ''), slides: content.slides, sections: content.sections } }; break;
+    case 'presentation': kind = { kind: 'presentation', data: { path: content.slides[0] ?? (content.mediaId ? media.get(content.mediaId)?.path ?? '' : ''), slides: content.slides, sections: content.sections, ...(content.advance_ms ? { advance_ms: content.advance_ms } : {}), ...(content.looping ? { looping: true } : {}) } }; break;
     case 'capture': {
       const first = content.inputs?.[0];
       kind = first ? { kind: 'capture', data: { source: first.source, options: first.options, inputs: content.inputs } }

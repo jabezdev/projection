@@ -45,13 +45,13 @@ impl Repository {
                     _ => SessionItemKind::Image { path, options: options.clone() },
                 }
             }
-            ItemContent::Presentation { media_id, slides, sections } => {
+            ItemContent::Presentation { media_id, slides, sections, advance_ms, looping } => {
                 let source = match media_id {
                     Some(id) => self.media_file(id)?.and_then(|m| m.path),
                     None => None,
                 };
                 let path = slides.first().cloned().or(source).unwrap_or_default();
-                SessionItemKind::Presentation { path, slides: slides.clone(), sections: sections.clone() }
+                SessionItemKind::Presentation { path, slides: slides.clone(), sections: sections.clone(), advance_ms: *advance_ms, looping: *looping }
             }
             ItemContent::Capture { options, source, inputs } => match (inputs.first(), source) {
                 (Some(first), _) => SessionItemKind::Capture { source: first.source.clone(), options: first.options.clone(), inputs: inputs.clone() },

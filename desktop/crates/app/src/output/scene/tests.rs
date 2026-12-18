@@ -175,7 +175,7 @@ fn image_item(id: i64, path: &str) -> SessionItem {
 fn the_cues_either_side_are_prepared() {
     let mut song = song_item(2);
     song.background = Some("/bg/next-loop.mp4".into());
-    let slides = SessionItem { id: "4".into(), title: None, kind: SessionItemKind::Presentation { path: "/s/1.png".into(), slides: vec!["/s/1.png".into(), "/s/2.png".into(), "/s/3.png".into()], sections: vec![] }, song: None, background: None };
+    let slides = SessionItem { id: "4".into(), title: None, kind: SessionItemKind::Presentation { path: "/s/1.png".into(), slides: vec!["/s/1.png".into(), "/s/2.png".into(), "/s/3.png".into()], sections: vec![], advance_ms: None, looping: false }, song: None, background: None };
     let project = project(vec![image_item(1, "/i/before.png"), video_item(3, false), song, slides]);
     let config = OutputConfig { logo_path: "/logo/spin.mov".into(), ..Default::default() };
 
@@ -263,7 +263,7 @@ fn cleared_layers_drop_out_of_the_scenes() {
 
 #[test]
 fn clearing_the_words_hides_a_presentation_slide() {
-    let slides = SessionItem { id: "1".into(), title: None, kind: SessionItemKind::Presentation { path: "/p/1.png".into(), slides: vec!["/p/1.png".into()], sections: vec![] }, song: None, background: None };
+    let slides = SessionItem { id: "1".into(), title: None, kind: SessionItemKind::Presentation { path: "/p/1.png".into(), slides: vec!["/p/1.png".into()], sections: vec![], advance_ms: None, looping: false }, song: None, background: None };
     let project = project(vec![slides]);
     let mut program = ProgramState { active_item_id: Some("1".into()), active_step_index: Some(0), background: Some(Background { kind: BackgroundKind::Image, path: "/p/1.png".into() }), ..Default::default() };
     program.cleared.background = true;

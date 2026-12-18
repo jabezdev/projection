@@ -387,7 +387,9 @@ export const items = [
             "name": "Point 1",
             "start": 0
           }
-        ]
+        ],
+        "advance_ms": 10000,
+        "looping": true
       }
     }
   },
@@ -978,7 +980,9 @@ export const service = {
             "name": "Intro",
             "start": 0
           }
-        ]
+        ],
+        "advance_ms": 10000,
+        "looping": true
       }
     },
     {
@@ -1142,7 +1146,9 @@ export const serviceEvent = {
                   "name": "Intro",
                   "start": 0
                 }
-              ]
+              ],
+              "advance_ms": 10000,
+              "looping": true
             }
           },
           {

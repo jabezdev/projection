@@ -32,7 +32,7 @@ export type ItemContent =
   | ({ kind: 'song' } & SongItem)
   | { kind: 'text'; steps: string[] }
   | { kind: 'media'; mediaId: string; options: VideoOptions }
-  | { kind: 'presentation'; mediaId?: string; slides: string[]; sections?: SlideSection[] }
+  | { kind: 'presentation'; mediaId?: string; slides: string[]; sections?: SlideSection[]; advance_ms?: number; looping?: boolean }
   | { kind: 'capture'; options: CaptureOptions; source?: CaptureSource; inputs?: CaptureInput[] }
   | { kind: 'scripture'; reference: string; translation: string; parallel?: string; look?: string }
   | { kind: 'header' };
@@ -45,7 +45,7 @@ export type SessionItemKind =
   | { kind: 'text'; data: { steps: string[]; parallel?: string[]; captions?: string[] } }
   | { kind: 'image'; data: { path: string; options?: VideoOptions } }
   | { kind: 'video' | 'audio'; data: { path: string; options?: VideoOptions } }
-  | { kind: 'presentation'; data: { path: string; slides?: string[]; sections?: SlideSection[] } }
+  | { kind: 'presentation'; data: { path: string; slides?: string[]; sections?: SlideSection[]; advance_ms?: number; looping?: boolean } }
   | { kind: 'capture'; data: { source: CaptureSource; options?: CaptureOptions; inputs?: CaptureInput[] } }
   | { kind: 'section'; data: Record<string, never> };
 export type SessionItem = { id: string; title: string | null; kind: SessionItemKind; song?: LiveSong; background?: string };

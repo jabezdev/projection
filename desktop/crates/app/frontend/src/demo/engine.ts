@@ -185,17 +185,24 @@ export class UiOnlyEngine {
       }
       this.store.program_state.active_text = '';
     }
-    if (before.id !== itemId) this.scheduleAdvance(item);
+    if (before.id !== itemId || before.step !== this.store.program_state.active_step_index) this.scheduleAdvance(item);
     this.layers.navigated(this.store.program_state, before.id !== itemId, before.step !== this.store.program_state.active_step_index);
   }
 
   scheduleAdvance(item: SessionItem | null) {
     clearTimeout(this.advanceTimer);
-    const ms = item?.kind.kind === 'image' ? item.kind.data.options?.advance_ms : undefined;
+    const ms = item?.kind.kind === 'image' ? item.kind.data.options?.advance_ms
+      : item?.kind.kind === 'presentation' ? item.kind.data.advance_ms : undefined;
     this.store.program_state.advance_at_ms = ms ? Date.now() + ms : undefined;
     if (!ms || !item) return;
     this.advanceTimer = setTimeout(() => {
       if (this.store.program_state.active_item_id !== item.id) return;
+      if (item.kind.kind === 'presentation') {
+        const slides = item.kind.data.slides ?? [];
+        const step = this.store.program_state.active_step_index ?? 0;
+        if (step + 1 < slides.length) { this.setActiveItem(item.id, step + 1); this.bumpVersion(); this.persistAndBroadcast(); return; }
+        if (item.kind.data.looping && slides.length > 1) { this.setActiveItem(item.id, 0); this.bumpVersion(); this.persistAndBroadcast(); return; }
+      }
       const items = this.items();
       const next = items.slice(items.findIndex(i => i.id === item.id) + 1).find(i => !['section', 'audio'].includes(i.kind.kind));
       if (!next) return;

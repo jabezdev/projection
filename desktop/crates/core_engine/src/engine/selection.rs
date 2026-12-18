@@ -31,9 +31,17 @@ impl Engine {
         program.active_parallel = sel.parallel;
         program.active_caption = sel.caption;
 
-        if item_changed {
+        if item_changed || step_changed || force_media {
             program.advance_at_ms = match active_item.as_ref().map(|it| &it.kind) {
-                Some(SessionItemKind::Image { options, .. }) => options.advance_ms.map(|ms| ports.now_ms + ms as i64),
+                Some(SessionItemKind::Image { options, .. }) if item_changed || force_media => {
+                    options.advance_ms.filter(|&ms| ms > 0).map(|ms| ports.now_ms + ms as i64)
+                }
+                Some(SessionItemKind::Image { .. }) => program.advance_at_ms,
+                Some(SessionItemKind::Presentation { slides, advance_ms, looping, .. })
+                    if !slides.is_empty() && (slides.len() > 1 || !looping) =>
+                {
+                    advance_ms.filter(|&ms| ms > 0).map(|ms| ports.now_ms + ms as i64)
+                }
                 _ => None,
             };
         }
