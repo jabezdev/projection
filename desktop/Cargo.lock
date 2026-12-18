@@ -187,6 +187,7 @@ dependencies = [
  "persistence",
  "pipewire",
  "protocol",
+ "quick-xml",
  "raw-window-handle",
  "render_engine",
  "reqwest",

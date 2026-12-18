@@ -12,6 +12,7 @@ mod shutdown;
 mod startup;
 mod sync;
 mod system;
+mod widgets;
 
 use std::sync::{Arc, Mutex, MutexGuard, RwLock};
 

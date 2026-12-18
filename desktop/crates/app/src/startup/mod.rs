@@ -116,6 +116,7 @@ pub(crate) fn run(app: &mut tauri::App, channels: Channels) -> Result<(), Box<dy
     start_fitting(app, &fitter, &channels);
     start_engine_thread(channels, media, store)?;
     crate::sync::start(app.handle(), dir.clone())?;
+    crate::widgets::start(app.handle());
     crate::system::check::start_if_due(app.handle(), &dir);
     Ok(())
 }
