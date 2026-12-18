@@ -13,6 +13,7 @@ import Inspector from './inspector/Inspector';
 import { Arrangement, Credits, Graphics, Slides } from './inspector/SongPages';
 import { Info, Playback, Player } from './inspector/MediaPages';
 import { Collections, UsedIn } from './inspector/SharedPages';
+import WatchFoldersDialog, { scanNotice, type WatchScan } from './WatchFolders';
 
 type MissingMedia = { path: string; title: string | null; services: string[] };
 type Props = {
@@ -36,9 +37,11 @@ export default function LibraryScreen({ songs, media: allMedia, onClose, onCatal
   const [error, setError] = useState('');
   const [missing, setMissing] = useState<MissingMedia[]>([]);
   const [services, setServices] = useState<Service[]>([]);
+  const [watching, setWatching] = useState(false);
   const media = useMemo(() => allMedia.filter(m => m.kind !== 'presentation'), [allMedia]);
   const loadServices = async () => setServices(await invoke<Service[]>('list_services'));
   useEffect(() => { if (isTauri()) void invoke<MissingMedia[]>('list_missing_media').then(setMissing).catch(() => {}); }, []);
+  useEffect(() => { if (isTauri()) void invoke<WatchScan>('scan_watch_folders').then(scan => { if (scanNotice(scan)) void watched(scan); }).catch(() => {}); }, []);
   useEffect(() => {
     let disposed = false;
     void invoke<Service[]>('list_services').then(all => { if (!disposed) setServices(all); }).catch(() => {});
@@ -60,6 +63,10 @@ export default function LibraryScreen({ songs, media: allMedia, onClose, onCatal
     await onCatalogChanged();
     setNotice(`Imported ${imported.length} file${imported.length === 1 ? '' : 's'}.`);
     setSelected(`m${imported[0].id}`);
+  }
+  async function watched(scan: WatchScan) {
+    if (scan.imported) await onCatalogChanged();
+    setNotice(scanNotice(scan) || (scan.folders ? 'No new files in the watched folders.' : ''));
   }
   async function importOpenLyrics() {
     const result = await invoke<{ imported: Song[]; failed: string[] }>('import_openlyrics');
@@ -124,6 +131,7 @@ export default function LibraryScreen({ songs, media: allMedia, onClose, onCatal
           <button role="menuitem" onClick={onNewSong}><Icon name="edit"/>New song</button>
           <button role="menuitem" disabled={!isTauri()} onClick={() => void run(importFiles)}><Icon name="import"/>Import files…</button>
           <button role="menuitem" disabled={!isTauri()} onClick={() => void run(importOpenLyrics)}><Icon name="import"/>Import OpenLyrics…</button>
+          <button role="menuitem" disabled={!isTauri()} onClick={() => setWatching(true)}><Icon name="import"/>Watched folders…</button>
         </ActionMenu>
         <button className="icon-button" aria-label="Close library" disabled={busy} onClick={onClose}><Icon name="close"/></button>
       </header>
@@ -142,5 +150,6 @@ export default function LibraryScreen({ songs, media: allMedia, onClose, onCatal
           onDelete={() => void remove(current)}/>}
       </div>
     </section>
+    {watching && <WatchFoldersDialog onScanned={watched} onClose={() => setWatching(false)}/>}
   </Modal>;
 }

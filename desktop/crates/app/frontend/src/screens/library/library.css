@@ -76,3 +76,9 @@
 .library-playback input, .library-playback select { width: 100%; min-width: 0; box-sizing: border-box; }
 .library-playback input[type=checkbox] { width: auto; }
 .library-playback .seam-row label { flex: 1 1 0; min-width: 0; padding: 6px; background: var(--bg-3); }
+
+.watch-folders { width: min(560px, 100%); }
+.watch-folder-list { display: grid; gap: 1px; margin: 0; padding: 0; list-style: none; background: var(--seam); }
+.watch-folder-list li { display: flex; align-items: center; gap: 10px; padding: 6px 10px; background: var(--bg-2); font-size: 13px; }
+.watch-folder-list li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.watch-folder-list .watch-folder-empty { color: var(--fg-3); }

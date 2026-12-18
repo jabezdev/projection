@@ -67,6 +67,7 @@ pub struct AppConfig {
     pub master_volume: u8,
     pub decoder_chosen: bool,
     pub system_check_version: String,
+    pub watch_folders: Vec<String>,
 }
 
 impl Default for AppConfig {
@@ -85,6 +86,7 @@ impl Default for AppConfig {
             master_volume: 100,
             decoder_chosen: false,
             system_check_version: String::new(),
+            watch_folders: Vec::new(),
         }
     }
 }

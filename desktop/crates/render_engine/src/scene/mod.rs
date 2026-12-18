@@ -51,6 +51,7 @@ pub struct MainScene {
     pub caption: String,
     pub display: Display,
     pub background: Option<MediaLayer>,
+    pub background_dim: f32,
     pub logo: Option<MediaSource>,
     pub style: LyricStyle,
     pub transition_ms: f32,

@@ -11,7 +11,7 @@ export type OutputConfig = {
   color: string; align: 'left' | 'center' | 'right'; vertical: 'top' | 'center' | 'bottom';
   marginX: number; marginY: number; lineHeight: number; letterSpacing: number;
   border: number; borderColor: string; boxColor: string; boxOpacity: number;
-  backgroundFit: 'cover' | 'contain'; transition: number;
+  backgroundFit: 'cover' | 'contain'; backgroundDim: number; transition: number;
   transitionKind: TransitionKind; transitionEasing: Easing; transitionDirection: TransitionDirection;
   textShadow: boolean; shadowSize: number; shadowOffsetX: number; shadowOffsetY: number; shadowColor: string; shadowOpacity: number;
   textOutline: boolean; outlineWidth: number; outlineColor: string;
@@ -28,7 +28,7 @@ export type OutputConfig = {
 export const defaultOutputConfig: OutputConfig = {
   font: 'Geist', size: 6, weight: 800, italic: false, caps: false, color: '#ffffff', align: 'center', vertical: 'bottom',
   marginX: 5, marginY: 10, lineHeight: 1.2, letterSpacing: 0, border: 0, borderColor: '#ffffff', boxColor: '#000000', boxOpacity: 0,
-  backgroundFit: 'cover', transition: 250, transitionKind: 'fade', transitionEasing: 'linear', transitionDirection: 'left',
+  backgroundFit: 'cover', backgroundDim: 0, transition: 250, transitionKind: 'fade', transitionEasing: 'linear', transitionDirection: 'left',
   textShadow: false, shadowSize: 8, shadowOffsetX: 0, shadowOffsetY: 4, shadowColor: '#000000', shadowOpacity: 80,
   textOutline: false, outlineWidth: 3, outlineColor: '#000000',
   textGlow: false, glowSize: 12, glowColor: '#ffffff', glowOpacity: 60,

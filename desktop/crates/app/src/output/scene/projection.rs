@@ -20,6 +20,7 @@ pub fn main_scene(config: &OutputConfig, program: &ProgramState, service: Option
     let cleared = program.cleared;
     let background_cleared = if is_presentation { cleared.slide } else { cleared.background };
     let fit = item_fit(item, Fit::cover(config.background_fit == BackgroundFit::Cover));
+    let shows_media = matches!(item.map(|i| &i.kind), Some(SessionItemKind::Image { .. } | SessionItemKind::Video { .. } | SessionItemKind::Presentation { .. }));
     let capture = capture_on(item, program, false).map(|(key, fit)| MediaLayer { source: MediaSource::Video(key), fit });
     let background = capture.or_else(|| program.background.as_ref().and_then(|bg| match bg.kind {
         BackgroundKind::Image => Some(MediaLayer { source: MediaSource::Image(bg.path.clone()), fit }),
@@ -47,6 +48,7 @@ pub fn main_scene(config: &OutputConfig, program: &ProgramState, service: Option
             DisplayMode::Black => Display::Black,
             DisplayMode::Logo => Display::Logo,
         },
+        background_dim: background_dim(config, shows_media || capture_on(item, program, false).is_some()),
         background,
         logo,
         style: lyric_style(&looked),
@@ -55,6 +57,10 @@ pub fn main_scene(config: &OutputConfig, program: &ProgramState, service: Option
         motion: motion_input(program, &program.motion, themes),
         layered: program.layered.iter().filter_map(|state| motion_input(program, state, themes)).collect(),
     }
+}
+
+fn background_dim(config: &OutputConfig, shows_media: bool) -> f32 {
+    if shows_media { 0.0 } else { (config.background_dim.clamp(0.0, 80.0) / 100.0) as f32 }
 }
 
 pub fn style_sample_scene(config: &OutputConfig) -> MainScene {
