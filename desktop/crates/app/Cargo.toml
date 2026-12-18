@@ -15,6 +15,7 @@ protocol = { path = "../protocol" }
 bible = { path = "../bible" }
 render_engine = { path = "../render_engine" }
 media_engine = { path = "../media_engine" }
+gear = { path = "../gear" }
 tokio = { workspace = true }
 crossbeam = { workspace = true }
 anyhow = { workspace = true }

@@ -8,7 +8,8 @@ use crate::pjlink::{ProjectorCommand, ProjectorLink, Target as ProjectorTarget};
 use crate::presenters::{PresenterCommand, PresenterLink};
 use crate::status::{GearStatus, Named};
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(tag = "kind", content = "value", rename_all = "snake_case")]
 pub enum GearAction {
     ObsStartStream,
     ObsStopStream,

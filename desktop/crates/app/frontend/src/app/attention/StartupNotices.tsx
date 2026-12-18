@@ -2,11 +2,11 @@ import { useEffect, useState } from 'react';
 import { invoke } from '../../api/tauri';
 import Modal from '../../ui/modal/Modal';
 
-type Action = 'logs' | 'projection' | 'controls';
+type Action = 'logs' | 'projection' | 'controls' | 'gear';
 type StartupNotice = { title: string; detail: string; next: string; action: Action | null };
 type Props = { onSettings: (tab: string) => void; onError: (message: string) => void };
 
-const ACTION_LABELS: Record<Action, string> = { logs: 'Open the log folder', projection: 'Open Projection settings', controls: 'Open Controls settings' };
+const ACTION_LABELS: Record<Action, string> = { logs: 'Open the log folder', projection: 'Open Projection settings', controls: 'Open Controls settings', gear: 'Open Gear settings' };
 
 export default function StartupNotices({ onSettings, onError }: Props) {
   const [notices, setNotices] = useState<StartupNotice[]>([]);

@@ -1,0 +1,18 @@
+.gear-settings .gear-intro, .gear-settings .gear-looks { grid-column: 1 / -1; }
+.gear-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+.gear-settings button:not(.primary-action) { padding: 6px 10px; border-radius: var(--radius); background: var(--bg-3); box-shadow: inset 0 1px 0 var(--sheen); font-size: 12px; justify-self: start; }
+.gear-settings button:not(.primary-action):hover { background: var(--bg-4); }
+.gear-settings button:disabled { opacity: .4; }
+.gear-device { display: grid; gap: 8px; padding: 10px 0 10px 12px; box-shadow: inset 2px 0 var(--bg-5); }
+.gear-request { display: grid; grid-template-columns: minmax(0, 1fr) 90px; gap: 8px; }
+.gear-status { color: var(--fg-3); box-shadow: inset 3px 0 var(--fg-3); padding-left: 8px; }
+.gear-status.is-connected { box-shadow: inset 3px 0 #5fd08a; color: var(--fg-2); }
+.gear-status.is-connecting { box-shadow: inset 3px 0 var(--fg-1); }
+.gear-status.is-failed { box-shadow: inset 3px 0 #e0b050; color: var(--fg-2); }
+.gear-dock summary { cursor: pointer; padding: 4px 0; }
+.gear-looks table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.gear-looks th, .gear-looks td { padding: 4px 6px 4px 0; text-align: left; font-weight: 500; }
+.gear-looks thead th { color: var(--fg-3); font-size: 11px; }
+.gear-looks tbody th { color: var(--fg-1); white-space: nowrap; }
+.gear-looks tr + tr > * { border-top: 1px solid var(--seam); }
+.gear-looks td { min-width: 130px; }

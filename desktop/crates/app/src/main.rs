@@ -3,6 +3,7 @@
 mod capture;
 mod commands;
 mod engine_host;
+mod gear;
 mod input;
 mod library;
 mod output;

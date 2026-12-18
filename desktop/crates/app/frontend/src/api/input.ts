@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { invoke, isTauri, listen } from './tauri';
 
 export type InputAction = 'next' | 'previous' | 'next_item' | 'previous_item' | 'live' | 'black' | 'clear' | 'logo' | 'play_pause' | 'stop'
-  | 'clear_all' | 'clear_slide' | 'clear_background' | 'clear_audio' | 'clear_messages' | 'clear_graphics' | 'restore_clears' | 'freeze';
+  | 'clear_all' | 'clear_slide' | 'clear_background' | 'clear_audio' | 'clear_messages' | 'clear_graphics' | 'restore_clears' | 'freeze'
+  | 'obs_start_stream' | 'obs_stop_stream' | 'obs_start_recording' | 'obs_stop_recording' | 'projectors_on' | 'projectors_off' | 'projectors_blank' | 'projectors_unblank' | 'atem_cut' | 'atem_auto' | 'lights_off';
 export type MidiMessage = 'note' | 'control' | 'program';
 export type InputTrigger =
   | { device: 'key'; key: string; ctrl: boolean; alt: boolean; shift: boolean }
@@ -16,6 +17,9 @@ export const actionLabels: Record<InputAction, string> = {
   live: 'Live', black: 'Black (toggle)', clear: 'Clear text (toggle)', logo: 'Logo (toggle)', play_pause: 'Play / pause media', stop: 'Stop media',
   clear_all: 'Clear text and graphics', clear_slide: 'Clear text, layer key (toggle)', clear_background: 'Clear background (toggle)', clear_audio: 'Clear audio (toggle)',
   clear_messages: 'Clear messages (toggle)', clear_graphics: 'Clear graphics (toggle)', restore_clears: 'Restore last clear', freeze: 'Freeze outputs (toggle)',
+  obs_start_stream: 'OBS: start stream', obs_stop_stream: 'OBS: stop stream', obs_start_recording: 'OBS: start recording', obs_stop_recording: 'OBS: stop recording',
+  projectors_on: 'Projectors: switch on', projectors_off: 'Projectors: switch off', projectors_blank: 'Projectors: blank picture', projectors_unblank: 'Projectors: show picture',
+  atem_cut: 'ATEM: cut', atem_auto: 'ATEM: auto transition', lights_off: 'Lights off',
 };
 export const inputActions = Object.keys(actionLabels) as InputAction[];
 

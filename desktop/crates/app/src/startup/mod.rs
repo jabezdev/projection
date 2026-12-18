@@ -2,6 +2,7 @@ mod automatic_backups;
 mod crash_recovery;
 pub(crate) mod demo;
 mod event_bridge;
+mod gear_service;
 mod notices;
 mod operator_window;
 mod outputs;
@@ -94,6 +95,7 @@ pub(crate) fn run(app: &mut tauri::App, channels: Channels) -> Result<(), Box<dy
     theme_store::persist(db.clone(), &channels);
     warnings.extend(crash_recovery::restore_last_service(app, &dir, &db, &channels)?);
 
+    warnings.extend(gear_service::load(app, &dir));
     app.manage(StartupWarnings(warnings));
     app.manage(ChosenPdf::default());
     app.manage(updates::Updates::new(&dir));
@@ -112,6 +114,7 @@ pub(crate) fn run(app: &mut tauri::App, channels: Channels) -> Result<(), Box<dy
     operator_window::exit_app_on_close(app, &channels, config.clone(), config_path);
     remote_server::start(app, &channels, &config, &dir);
     event_bridge::forward_engine_events(app.handle().clone(), &channels);
+    gear_service::follow(app, &channels);
     let media = outputs::start(app, &channels, &config, &dir)?;
     start_fitting(app, &fitter, &channels);
     start_engine_thread(channels, media, store)?;

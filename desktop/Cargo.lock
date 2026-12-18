@@ -177,6 +177,7 @@ dependencies = [
  "elgato-streamdeck",
  "env_logger",
  "futures-util",
+ "gear",
  "gtk",
  "image",
  "log",

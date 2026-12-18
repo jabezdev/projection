@@ -23,10 +23,21 @@ pub enum InputAction {
     ClearGraphics,
     RestoreClears,
     Freeze,
+    ObsStartStream,
+    ObsStopStream,
+    ObsStartRecording,
+    ObsStopRecording,
+    ProjectorsOn,
+    ProjectorsOff,
+    ProjectorsBlank,
+    ProjectorsUnblank,
+    AtemCut,
+    AtemAuto,
+    LightsOff,
 }
 
 impl InputAction {
-    pub const ALL: [InputAction; 18] = [
+    pub const ALL: [InputAction; 29] = [
         InputAction::Next,
         InputAction::Previous,
         InputAction::NextItem,
@@ -45,6 +56,17 @@ impl InputAction {
         InputAction::ClearGraphics,
         InputAction::RestoreClears,
         InputAction::Freeze,
+        InputAction::ObsStartStream,
+        InputAction::ObsStopStream,
+        InputAction::ObsStartRecording,
+        InputAction::ObsStopRecording,
+        InputAction::ProjectorsOn,
+        InputAction::ProjectorsOff,
+        InputAction::ProjectorsBlank,
+        InputAction::ProjectorsUnblank,
+        InputAction::AtemCut,
+        InputAction::AtemAuto,
+        InputAction::LightsOff,
     ];
 }
 

@@ -76,10 +76,25 @@ pub fn commands(action: InputAction, display: DisplayMode, frozen: bool, playing
         InputAction::ClearGraphics => vec![EngineCommand::ClearLayer { layer: Layer::Graphics }],
         InputAction::RestoreClears => vec![EngineCommand::RestoreClears],
         InputAction::Freeze => vec![EngineCommand::SetFrozen { frozen: !frozen }],
+        InputAction::ObsStartStream
+        | InputAction::ObsStopStream
+        | InputAction::ObsStartRecording
+        | InputAction::ObsStopRecording
+        | InputAction::ProjectorsOn
+        | InputAction::ProjectorsOff
+        | InputAction::ProjectorsBlank
+        | InputAction::ProjectorsUnblank
+        | InputAction::AtemCut
+        | InputAction::AtemAuto
+        | InputAction::LightsOff => Vec::new(),
     }
 }
 
 pub fn perform(app: &tauri::AppHandle, action: InputAction) -> Result<(), String> {
+    if let Some(gear_action) = crate::gear::action(action) {
+        app.state::<crate::gear::GearState>().gear.act(gear_action);
+        return Ok(());
+    }
     let state = app.state::<AppState>();
     let (display, frozen, playing) = {
         let snapshot = state.snapshot.read().map_err(|_| "snapshot lock poisoned")?;

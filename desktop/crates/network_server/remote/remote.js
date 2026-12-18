@@ -28,8 +28,14 @@ function show(screen) {
   $('remote').hidden = screen !== 'remote';
 }
 
+const onThisComputer = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+
 async function check() {
   const token = storage.get(TOKEN);
+  if (!token && onThisComputer) {
+    show('remote');
+    return connect();
+  }
   if (!token) return show('pair');
   try {
     const response = await fetch(`/api/check?token=${encodeURIComponent(token)}`);
