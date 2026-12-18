@@ -1,3 +1,4 @@
+import type { Drawing } from '../columns/outputs/draw/drawing';
 import type { UiOnlyEngine } from './engine';
 import type { UiOnlyProgramState } from './types';
 import type { LayerCommand, TimerAction } from '../api/useEngine';
@@ -32,6 +33,10 @@ export function runProgramCommand(engine: UiOnlyEngine, command: string, args: R
       if (cmd?.type === 'close_music') engine.music.close();
       if (cmd && ['clear_layer', 'clear_all', 'toggle_black', 'restore_clears', 'set_frozen'].includes(cmd.type)) {
         engine.layers.apply(engine.store.program_state, cmd as unknown as LayerCommand);
+        engine.bumpVersion(); engine.persistAndBroadcast();
+      }
+      if (cmd?.type === 'set_drawing') {
+        engine.store.program_state.drawing = (cmd.payload as unknown as { drawing: Drawing }).drawing;
         engine.bumpVersion(); engine.persistAndBroadcast();
       }
       if (cmd?.type === 'set_stage_message' || cmd?.type === 'stage_timer') {

@@ -57,6 +57,7 @@ pub struct MainScene {
     pub transition: Transition,
     pub motion: Option<MotionSceneInput>,
     pub layered: Vec<MotionSceneInput>,
+    pub drawing: crate::main_scene::DrawingScene,
 }
 
 #[derive(Debug, Clone, PartialEq, Default)]

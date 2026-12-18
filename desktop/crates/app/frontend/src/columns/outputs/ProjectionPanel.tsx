@@ -6,20 +6,23 @@ import LayerControls from './LayerControls';
 import PreviewFrame from './PreviewFrame';
 import ProjectionKeys from './ProjectionKeys';
 import StatusChip from './StatusChip';
+import DrawKey from './draw/DrawKey';
+import type { Drawing } from './draw/drawing';
 
 type Props = {
   panelRef: RefObject<HTMLElement | null>; stageRef: RefObject<HTMLDivElement | null>; height?: number;
-  aspect: number; display: DisplayMode; cleared?: Cleared; frozen: boolean; loading?: boolean; screens: ReturnType<typeof useScreens>;
+  aspect: number; text: string; drawing?: Drawing; display: DisplayMode; cleared?: Cleared; frozen: boolean; loading?: boolean; screens: ReturnType<typeof useScreens>;
   onDisplay: (display: DisplayMode) => void; onLayer: (command: LayerCommand) => void;
 };
 
-export default function ProjectionPanel({ panelRef, stageRef, height, aspect, display, cleared, frozen, loading, screens, onDisplay, onLayer }: Props) {
+export default function ProjectionPanel({ panelRef, stageRef, height, aspect, text, drawing, display, cleared, frozen, loading, screens, onDisplay, onLayer }: Props) {
   const style = height ? { height } as CSSProperties : undefined;
   return <section ref={panelRef} className={`output-panel projection-panel ${frozen ? 'is-frozen' : ''}`} style={style} aria-label="Projection">
     <header className="output-bar">
       <h2>Projection</h2>
       <StatusChip display={display} frozen={frozen} loading={loading}/>
       <span className="output-bar-fill"/>
+      <DrawKey aspect={aspect} text={text} drawing={drawing}/>
       <ScreenSwitch output="projection" name="Projection" screens={screens}/>
     </header>
     <div className="projection-deck">

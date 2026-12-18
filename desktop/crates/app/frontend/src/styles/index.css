@@ -32,6 +32,7 @@
 @import "../columns/outputs/outputs.css";
 @import "../output/native-preview.css";
 @import "../columns/outputs/screens/screens.css";
+@import "../columns/outputs/draw/draw.css";
 @import "../columns/outputs/stage/stage.css";
 @import "../columns/outputs/audio/audio.css";
 @import "../screens/library/library.css";

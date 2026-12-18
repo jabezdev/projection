@@ -25,7 +25,7 @@ mod yuv;
 
 pub use capture::Capture;
 pub use frame::{FramePixels, PixelFrame, SharedFrame, VideoFrames, VideoKey};
-pub use main_scene::{split_to_fit, LyricGeometry, SlideText};
+pub use main_scene::{split_to_fit, DrawingScene, LyricGeometry, PenStroke, SlideText};
 pub use media::MediaTextures;
 pub use monitor::MonitorSpec;
 pub use output::{OutputRole, OutputStats, StatusSink};

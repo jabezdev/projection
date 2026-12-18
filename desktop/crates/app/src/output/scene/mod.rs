@@ -5,12 +5,14 @@ use protocol::{
 use render_engine::{Fit, VideoKey};
 
 mod confidence;
+mod drawing;
 mod feed;
 mod media_plan;
 mod projection;
 mod style;
 
 pub use confidence::*;
+use drawing::drawing_scene;
 pub use feed::*;
 pub use media_plan::*;
 pub use projection::*;

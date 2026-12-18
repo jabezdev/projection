@@ -54,6 +54,7 @@ pub fn main_scene(config: &OutputConfig, program: &ProgramState, service: Option
         transition: transition(&looked),
         motion: motion_input(program, &program.motion, themes),
         layered: program.layered.iter().filter_map(|state| motion_input(program, state, themes)).collect(),
+        drawing: drawing_scene(&program.drawing),
     }
 }
 

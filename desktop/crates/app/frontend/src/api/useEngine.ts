@@ -4,6 +4,7 @@ import { startOfToday, type LiveService, type MediaFile, type Service } from './
 import type { MotionState } from './motion';
 import { sameValue, ServiceSaves } from './serviceSave';
 import { describeIssue, type Issue } from './issues';
+import type { Drawing } from '../columns/outputs/draw/drawing';
 
 export type DisplayMode = 'logo' | 'black' | 'clear' | 'live';
 export type Background = { kind: 'image' | 'video' | 'shader'; path: string };
@@ -24,6 +25,7 @@ export type ProgramState = {
   motion?: MotionState;
   layered?: MotionState[];
   advance_at_ms?: number;
+  drawing?: Drawing;
 };
 export type Layer = 'background' | 'slide' | 'audio' | 'messages' | 'graphics';
 export type Cleared = Record<Layer, boolean>;

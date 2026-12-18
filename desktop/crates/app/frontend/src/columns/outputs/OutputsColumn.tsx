@@ -9,21 +9,22 @@ import AudioPanel from './audio/AudioPanel';
 import ConfidencePanel from './ConfidencePanel';
 import ProjectionPanel from './ProjectionPanel';
 import SplitDivider from './SplitDivider';
+import type { Drawing } from './draw/drawing';
 
 type Props = {
-  display: DisplayMode; cleared?: Cleared; frozen?: boolean; stage?: StageState; loading: Record<string, boolean>;
+  display: DisplayMode; text?: string; drawing?: Drawing; cleared?: Cleared; frozen?: boolean; stage?: StageState; loading: Record<string, boolean>;
   items?: SessionItem[]; media: MediaFile[];
   onDisplay: (display: DisplayMode) => void; onLayer: (command: LayerCommand) => void; onError: (message: string) => void;
 };
 
-export default memo(function OutputsColumn({ display, cleared, frozen = false, stage, loading, items, media, onDisplay, onLayer, onError }: Props) {
+export default memo(function OutputsColumn({ display, text = '', drawing, cleared, frozen = false, stage, loading, items, media, onDisplay, onLayer, onError }: Props) {
   const outputSizes = useOutputSizes(true);
   const screens = useScreens(onError);
   const split = useProjectionSplit(outputSizes.projection);
   useMotionKeys(onError);
   return <aside className="operator-controls" aria-label="Output controls and previews">
     <div ref={split.splitRef} className="output-split">
-      <ProjectionPanel panelRef={split.panelRef} stageRef={split.stageRef} height={split.height} aspect={outputSizes.projection}
+      <ProjectionPanel panelRef={split.panelRef} stageRef={split.stageRef} height={split.height} aspect={outputSizes.projection} text={text} drawing={drawing}
         display={display} cleared={cleared} frozen={frozen} loading={loading.projection} screens={screens}
         onDisplay={onDisplay} onLayer={onLayer}/>
       <SplitDivider split={split}/>

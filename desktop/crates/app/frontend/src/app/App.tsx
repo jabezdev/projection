@@ -79,7 +79,7 @@ export default function App() {
       <ColumnDivider index={0} columns={divider}/>
       <LyricsColumn streamRef={streamRef} items={live?.items} program={program} onSelect={cueItem} onEdit={editItem} onError={setError}/>
       <ColumnDivider index={1} columns={divider}/>
-      <OutputsColumn display={program?.display || 'live'} cleared={program?.cleared} frozen={program?.frozen}
+      <OutputsColumn display={program?.display || 'live'} text={program?.active_text} drawing={program?.drawing} cleared={program?.cleared} frozen={program?.frozen}
         stage={program?.stage} loading={outputsLoading} items={live?.items} media={media}
         onDisplay={setDisplay} onLayer={sendLayer} onError={setError}/>
     </div>

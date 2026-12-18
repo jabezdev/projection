@@ -7,6 +7,7 @@ use crate::paint::{with_alpha, DrawList, Rect};
 use crate::scene::{Activity, Display, LyricStyle, MainScene, MediaLayer, TransitionKind};
 use crate::text::{layout, Fonts, TextAlign, TextLayout, TextStyle};
 
+use super::drawing::DrawingStage;
 use super::fit::{fit, Fitted, SlideText};
 use super::motion::{flush, now_ms, MotionContext, MotionStage};
 use crate::paint::Painter;
@@ -24,6 +25,7 @@ pub struct MainRenderer {
     pub(super) logo_text: Option<(u32, Arc<TextLayout>)>,
     pub(super) motion: MotionStage,
     pub(super) overlay: Option<DrawList>,
+    pub(super) drawing: DrawingStage,
 }
 
 impl Default for MainRenderer {
@@ -38,6 +40,7 @@ impl Default for MainRenderer {
             logo_text: None,
             motion: MotionStage::default(),
             overlay: None,
+            drawing: DrawingStage::default(),
         }
     }
 }
@@ -169,6 +172,9 @@ impl MainRenderer {
         if let Some(top) = self.overlay.take() {
             flush(gpu, encoder);
             painter.paint_in(&gpu.device, &gpu.queue, fonts, &top, view, area, encoder);
+        }
+        if self.scene.display == Display::Live {
+            self.drawing.paint(gpu, encoder, view, format, area, &self.scene.drawing);
         }
         painter.clear = Some(wgpu::Color::BLACK);
     }
