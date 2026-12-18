@@ -5,6 +5,7 @@ use anyhow::Context;
 
 use crate::*;
 
+mod feeds;
 mod scenes;
 mod windows;
 
@@ -37,6 +38,7 @@ pub struct RenderEngine {
     patterns: Mutex<HashMap<String, OverlayPattern>>,
     previews: Mutex<Option<Previews>>,
     monitors: Mutex<HashMap<String, MonitorWorker>>,
+    feeds: Mutex<HashMap<String, FeedWorker>>,
     preloads: Mutex<HashSet<String>>,
 }
 
@@ -95,6 +97,7 @@ impl RenderEngine {
             patterns: Mutex::default(),
             previews: Mutex::default(),
             monitors: Mutex::default(),
+            feeds: Mutex::default(),
             preloads: Mutex::default(),
         })
     }
@@ -138,6 +141,7 @@ impl RenderEngine {
             worker.signal_stop();
             worker.join();
         }
+        self.remove_feed(id);
         if let Some(monitor) = self.monitors.lock().expect("monitors poisoned").remove(id) {
             monitor.signal_stop();
             monitor.join();
@@ -170,6 +174,13 @@ impl RenderEngine {
         }
         if let Some(pump) = self.pump.take() {
             pump.stop();
+        }
+        let feeds: Vec<_> = self.feeds.lock().map(|mut f| f.drain().map(|(_, w)| w).collect()).unwrap_or_default();
+        for feed in &feeds {
+            feed.signal_stop();
+        }
+        for feed in feeds {
+            feed.join();
         }
         let workers: Vec<_> = self.outputs.lock().map(|mut o| o.drain().map(|(_, w)| w).collect()).unwrap_or_default();
         for worker in &workers {

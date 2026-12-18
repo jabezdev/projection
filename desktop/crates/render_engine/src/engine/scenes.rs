@@ -109,6 +109,9 @@ impl RenderEngine {
         if let Some(monitor) = self.monitors.lock().expect("monitors poisoned").get(id) {
             monitor.set_scene(scene.clone());
         }
+        if let Some(feed) = self.feeds.lock().expect("feeds poisoned").get(id) {
+            feed.set_scene(scene.clone());
+        }
         if let Some(worker) = self.outputs.lock().expect("outputs poisoned").get(id) {
             worker.set_scene(scene);
         }

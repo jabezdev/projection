@@ -8,6 +8,7 @@ pub mod benchmark;
 mod capture;
 pub mod compositor;
 mod confidence;
+mod feed;
 mod frame;
 mod main_scene;
 mod media;
@@ -25,6 +26,7 @@ pub mod text;
 mod yuv;
 
 pub use capture::Capture;
+pub use feed::{key_matte, to_straight, FeedFrame, FeedSpec, FrameSink};
 pub use frame::{FramePixels, PixelFrame, SharedFrame, VideoFrames, VideoKey};
 pub use main_scene::{split_to_fit, split_to_fit_with_lines, LyricGeometry, SlideText};
 pub use media::MediaTextures;
@@ -41,6 +43,7 @@ pub use test_source::TestPatternSource;
 pub use text::{Fonts, TextAlign};
 pub use yuv::{YuvLayout, YuvMatrix, YuvPixels};
 
+use feed::FeedWorker;
 use monitor::MonitorWorker;
 use output::{OutputWorker, Resources};
 use preview::Previews;
