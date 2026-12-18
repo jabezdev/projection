@@ -9,6 +9,7 @@ mod icons;
 mod kerning;
 mod layout;
 mod sdf;
+mod uploads;
 mod units;
 
 pub use atlas::*;
@@ -16,6 +17,7 @@ pub use icons::expand_icons;
 pub use layout::*;
 pub use sdf::*;
 pub use units::glyph_units;
+pub use uploads::{font_families, is_font_file, set_upload_dir, FONT_EXTENSIONS};
 use fonts::*;
 use icons::*;
 use kerning::*;

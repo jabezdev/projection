@@ -4,6 +4,7 @@ use cosmic_text::{
     Family, FontSystem,
 };
 
+use super::uploads::load_uploads;
 use super::*;
 
 impl Fonts {
@@ -17,6 +18,7 @@ impl Fonts {
                     system.db_mut().load_font_data(font.to_vec());
                 }
                 system.db_mut().load_font_data(ICON_FONT.to_vec());
+                load_uploads(&mut system);
                 system
             })
             .expect("spawning font loader");

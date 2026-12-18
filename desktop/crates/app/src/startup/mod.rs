@@ -112,6 +112,7 @@ pub(crate) fn run(app: &mut tauri::App, channels: Channels) -> Result<(), Box<dy
     operator_window::exit_app_on_close(app, &channels, config.clone(), config_path);
     remote_server::start(app, &channels, &config, &dir);
     event_bridge::forward_engine_events(app.handle().clone(), &channels);
+    render_engine::set_upload_dir(crate::library::fonts::folder(&dir));
     let media = outputs::start(app, &channels, &config, &dir)?;
     start_fitting(app, &fitter, &channels);
     start_engine_thread(channels, media, store)?;

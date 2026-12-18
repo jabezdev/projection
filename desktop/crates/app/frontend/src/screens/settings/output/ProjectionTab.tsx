@@ -5,6 +5,7 @@ import LookCard from '../../looks/LookCard';
 import LookEditor from '../../looks/LookEditor';
 import { looksApi } from '../../looks/useLooks';
 import { configFields } from './configFields';
+import FontUploads from './FontUploads';
 import StylePreview from './StylePreview';
 
 type Props = { config: OutputConfig; update: (patch: Partial<OutputConfig>) => void; onReset: () => void };
@@ -27,6 +28,7 @@ export default function ProjectionTab({ config, update, onReset }: Props) {
       <div className="setting-toggles"><button aria-pressed={config.weight >= 700} onClick={() => update({ weight: config.weight >= 700 ? 400 : 700 })}><b>Bold</b></button><button aria-pressed={config.italic} onClick={() => update({ italic: !config.italic })}><i>Italic</i></button><button aria-pressed={config.caps} onClick={() => update({ caps: !config.caps })}>ALL CAPS</button></div>
       {color('color', 'Text color')}{range('lineHeight', 'Line height', .8, 2, .05)}{range('letterSpacing', 'Letter spacing', -2, 15, .5)}
     </fieldset>
+    <FontUploads/>
     <fieldset><legend>Placement</legend>{select('vertical', 'Vertical position', [['top', 'Top'], ['center', 'Center'], ['bottom', 'Bottom']])}{select('align', 'Text alignment', [['left', 'Left'], ['center', 'Center'], ['right', 'Right']])}{range('marginX', 'Horizontal safe margin (%)', 0, 30)}{range('marginY', 'Vertical safe margin (%)', 0, 30)}</fieldset>
     <fieldset><legend>Text box</legend>{range('border', 'Border width', 0, 10)}{color('borderColor', 'Border color')}{color('boxColor', 'Box fill')}{range('boxOpacity', 'Box opacity (%)', 0, 100)}</fieldset>
     <fieldset><legend>Text band</legend>{select('bandMode', 'Band behind lines', [['off', 'Off'], ['line', 'Fit each line'], ['widest', 'Widest line'], ['full', 'Full width']])}

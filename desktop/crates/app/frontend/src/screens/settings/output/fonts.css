@@ -1,0 +1,6 @@
+.font-uploads { display: grid; gap: 8px; }
+.font-upload-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--seam); font-size: 13px; }
+.font-upload-row span { display: grid; min-width: 0; }
+.font-upload-row small { color: var(--fg-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.font-uploads > button, .font-upload-row button { justify-self: start; padding: 6px 12px; border-radius: var(--radius); background: var(--bg-4); box-shadow: inset 0 1px 0 var(--sheen); font-size: 12px; font-weight: 600; }
+.font-uploads > button:hover, .font-upload-row button:hover { background: var(--bg-5); }

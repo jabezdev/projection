@@ -1,3 +1,4 @@
+mod fonts;
 mod history;
 mod media;
 use crate::output::displays;
@@ -12,6 +13,7 @@ mod motion_preview;
 mod system;
 mod transport;
 
+pub use fonts::*;
 pub use history::*;
 pub use media::*;
 pub use missing_media::*;
@@ -85,6 +87,10 @@ pub fn handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static 
         image_thumbnail,
         choose_presentation_images,
         choose_pdf,
+        list_fonts,
+        upload_font,
+        read_font,
+        remove_font,
         read_chosen_pdf,
         save_slide_image,
         play,

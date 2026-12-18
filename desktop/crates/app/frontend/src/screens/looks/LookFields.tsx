@@ -1,11 +1,10 @@
 import type { ReactNode } from 'react';
 import type { OutputConfig } from '../../output/outputState';
+import FontOptions from '../../output/FontOptions';
 import { textIns, transitionKinds, usesDirection } from '../../output/transitions';
 
 type Key = keyof OutputConfig;
 type Props = { config: OutputConfig; base?: OutputConfig; baseLabel?: string; onChange: (patch: Partial<OutputConfig>) => void };
-
-const FONTS = ['Geist', 'Arial', 'Verdana', 'Tahoma', 'Segoe UI', 'Georgia', 'Times New Roman', 'Trebuchet MS', 'Impact', 'sans-serif', 'serif', 'monospace'];
 
 export default function LookFields({ config, base, baseLabel, onChange }: Props) {
   const changed = (key: Key) => !!base && base[key] !== config[key];
@@ -16,7 +15,7 @@ export default function LookFields({ config, base, baseLabel, onChange }: Props)
   const toggle = (key: Key, label: string) => row(key, label, <input type="checkbox" checked={Boolean(config[key])} onChange={e => onChange({ [key]: e.target.checked })}/>);
   const select = (key: Key, label: string, options: [string, string][]) => row(key, label, <select value={String(config[key])} onChange={e => onChange({ [key]: e.target.value } as Partial<OutputConfig>)}>{options.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select>);
   return <div className="look-fields">
-    <datalist id="look-fonts">{FONTS.map(f => <option key={f}>{f}</option>)}</datalist>
+    <FontOptions id="look-fonts"/>
     <fieldset><legend>Text</legend>
       {row('font', 'Font', <input list="look-fonts" value={config.font} onChange={e => onChange({ font: e.target.value })}/>)}
       {range('size', 'Size', 1, 16, .1)}{range('weight', 'Weight', 100, 900, 100)}

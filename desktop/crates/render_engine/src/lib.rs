@@ -37,7 +37,7 @@ pub use scene::{
 };
 pub use shader_bg::{ShaderSpec, SHADER_SIZE};
 pub use test_source::TestPatternSource;
-pub use text::{Fonts, TextAlign};
+pub use text::{font_families, is_font_file, set_upload_dir, Fonts, TextAlign, FONT_EXTENSIONS};
 pub use yuv::{YuvLayout, YuvMatrix, YuvPixels};
 
 use monitor::MonitorWorker;
