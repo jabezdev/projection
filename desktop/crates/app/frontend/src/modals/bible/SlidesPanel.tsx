@@ -6,11 +6,11 @@ import { samePlace } from './picks';
 
 type Props = {
   passage: Passage | null; reference: string; config: OutputConfig; background: string; onAir: VersePlace | null;
-  size: number; onSize: (size: number) => void; follow: boolean; onFollow: (follow: boolean) => void; following: boolean;
+  extra?: ReactNode; size: number; onSize: (size: number) => void; follow: boolean; onFollow: (follow: boolean) => void; following: boolean;
   onSlide: (slide: PassageSlide, show: boolean) => void; children: ReactNode;
 };
 
-export default function SlidesPanel({ passage, reference, config, background, onAir, size, onSize, follow, onFollow, following, onSlide, children }: Props) {
+export default function SlidesPanel({ passage, reference, config, background, onAir, extra, size, onSize, follow, onFollow, following, onSlide, children }: Props) {
   const slides = reference ? passage?.slides ?? [] : [];
   return <section className="bible-slides" aria-label="Slides">
     <header>
@@ -32,6 +32,7 @@ export default function SlidesPanel({ passage, reference, config, background, on
       </button>)}
       {!slides.length && <p className="field-hint">{reference ? 'Loading the verses…' : 'Drag across verse numbers on the left, or type a reference or a few words.'}</p>}
     </div>
+    {extra}
     <footer>{children}</footer>
   </section>;
 }

@@ -108,3 +108,11 @@ body.is-resizing { cursor: col-resize; user-select: none; }
 .bible-look-head { display: flex; flex-wrap: wrap; align-items: end; gap: 6px; }
 .bible-look-head label { display: grid; gap: 4px; flex: 1; min-width: 180px; }
 .bible-look-preview { max-width: 520px; }
+
+.bible-crossrefs { display: grid; gap: 4px; max-height: 190px; overflow-y: auto; }
+.bible-crossrefs h3 { margin: 0; color: var(--fg-3); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.bible-crossrefs ul { display: grid; gap: 1px; margin: 0; padding: 0; list-style: none; }
+.bible-crossrefs li button { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 8px; width: 100%; height: auto; min-height: 26px; padding: 4px 8px; border-radius: 0; background: var(--bg-4); text-align: left; font-size: 12px; }
+.bible-crossrefs li button:hover { background: var(--bg-5); }
+.bible-crossrefs li strong { color: #c9a24a; font-weight: 600; }
+.bible-crossrefs li span { overflow: hidden; color: var(--fg-2); text-overflow: ellipsis; white-space: nowrap; }

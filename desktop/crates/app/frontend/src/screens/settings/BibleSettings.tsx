@@ -6,6 +6,7 @@ import { TranslationPicker } from '../../modals/bible/ScriptureFields';
 import { Icon } from '../../ui/Icons';
 import type { OutputConfig } from '../../output/outputState';
 import BibleLooks from './BibleLooks';
+import CrossReferenceSettings from './CrossReferenceSettings';
 
 export default function BibleSettings({ config, update }: { config: OutputConfig; update: (patch: Partial<OutputConfig>) => void }) {
   const [revision, setRevision] = useState(0);
@@ -35,6 +36,7 @@ export default function BibleSettings({ config, update }: { config: OutputConfig
     </li>)}</ul>
     <div><button disabled={busy || !isTauri()} title={isTauri() ? undefined : 'Needs the desktop app'} onClick={() => void importBible()}><Icon name="import"/>{busy ? 'Importing…' : 'Import a Bible…'}</button></div>
     <p className="field-hint">Zefania XML, OSIS XML or USFM (a file or a zip of book files). Only import translations the church has a license for. Imported Bibles stay on this computer and never sync.</p>
+    <CrossReferenceSettings onMessage={setMessage}/>
     {message && <p role="status" className="field-hint">{message}</p>}
     <BibleLooks config={config} update={update}/>
   </div>;

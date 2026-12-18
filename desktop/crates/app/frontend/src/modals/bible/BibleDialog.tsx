@@ -13,6 +13,7 @@ import SearchBar from './SearchBar';
 import PassageGrid from './PassageGrid';
 import SlidesPanel from './SlidesPanel';
 import LookTiles from './LookTiles';
+import CrossRefs from './CrossRefs';
 import { scriptureConfig } from '../../output/looks';
 
 export type Where = 'live' | 'end';
@@ -95,7 +96,7 @@ export default function BibleDialog({ live, activeItemId, activeStep, media, con
           <PassageGrid outline={outline} picks={picks} hits={words ? hits ?? [] : []} liveVerse={onAirPlace && onAirPlace.book === picks.view.book && onAirPlace.chapter === picks.view.chapter ? onAirPlace.verse : null}/>
         </div>
         <div className="bible-split" role="separator" aria-orientation="vertical" aria-label="Resize the slides" tabIndex={0} onPointerDown={split.start} onKeyDown={split.keys}/>
-        <SlidesPanel passage={passage} reference={reference} config={lookConfig} background={background} onAir={onAirPlace} size={layout.previewSize} onSize={previewSize => changeLayout({ previewSize })}
+        <SlidesPanel passage={passage} reference={reference} config={lookConfig} background={background} onAir={onAirPlace} extra={<CrossRefs translation={pref.translation} place={onAirPlace ?? passage?.slides[0] ?? null} onPick={place => picks.choose([place])}/>} size={layout.previewSize} onSize={previewSize => changeLayout({ previewSize })}
           follow={layout.follow} onFollow={follow => changeLayout({ follow })} following={onAir.following}
           onSlide={(slide, double) => { if (double || (onAir.following && layout.follow)) void show(slide); }}>
           <LookTiles config={config} sample={passage?.slides[0]?.text ?? 'For God so loved the world'} media={media} look={pref.look} onLook={look => choose({ look })} onEditLooks={onEditLooks}

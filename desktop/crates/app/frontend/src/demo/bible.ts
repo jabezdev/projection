@@ -80,6 +80,10 @@ export function runBibleCommand(command: string, args: Record<string, unknown> =
     case 'bible_outline': return { done: true, value: outline(String(args.translation ?? 'kjv')) };
     case 'import_bible': return { done: true, value: null };
     case 'remove_bible': return { done: true };
+    case 'bible_cross_references': return { done: true, value: { available: false, items: [] } };
+    case 'has_cross_references': return { done: true, value: false };
+    case 'import_cross_references': return { done: true, value: false };
+    case 'remove_cross_references': return { done: true };
     default: return { done: false };
   }
 }

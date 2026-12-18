@@ -114,3 +114,22 @@ fn search_finds_verses_from_remembered_words_and_chapters_know_their_length() {
     let slide = &passage(&bibles, "John 3:16, 18", "kjv", None).slides[1];
     assert_eq!((slide.book, slide.chapter, slide.verse), (42, 3, 18));
 }
+
+#[test]
+fn cross_references_are_imported_from_openbible_and_removed_again() {
+    let dir = std::env::temp_dir().join(format!("palto-xref-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let list = dir.join("cross_references.txt");
+    std::fs::write(&list, "From Verse\tTo Verse\tVotes\nGen.1.1\tJohn.1.1\t120\n").unwrap();
+    let bibles = Bibles::new(Some(dir.join("bibles")));
+    assert!(!bibles.has_cross_references() && bibles.cross_references().is_none());
+    bibles.import_cross_references(&list).unwrap();
+    assert!(bibles.has_cross_references());
+    assert_eq!(bibles.cross_references().unwrap().of(0, 1, 1)[0].span.book, 42);
+    std::fs::write(&list, "nothing useful\n").unwrap();
+    assert!(bibles.import_cross_references(&list).unwrap_err().to_string().contains("no cross references"));
+    assert!(bibles.has_cross_references(), "a bad file leaves the good list alone");
+    bibles.remove_cross_references().unwrap();
+    assert!(!bibles.has_cross_references() && bibles.cross_references().is_none());
+    std::fs::remove_dir_all(dir).unwrap();
+}

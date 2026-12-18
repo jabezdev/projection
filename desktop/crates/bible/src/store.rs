@@ -4,6 +4,9 @@ use std::sync::{Arc, Mutex};
 use anyhow::{bail, Context, Result};
 
 use crate::bible::{Bible, BibleInfo};
+use crate::crossrefs::CrossRefs;
+
+const CROSSREFS_FILE: &str = "cross-references.tsv.gz";
 
 const BUNDLED: &[(&str, &[u8])] = &[("kjv", include_bytes!("../data/kjv.tsv.gz")), ("adb1905", include_bytes!("../data/adb1905.tsv.gz"))];
 const KEEP_LOADED: usize = 3;
@@ -12,11 +15,12 @@ pub struct Bibles {
     dir: Option<PathBuf>,
     loaded: Mutex<Vec<Arc<Bible>>>,
     infos: Mutex<Option<Vec<BibleInfo>>>,
+    crossrefs: Mutex<Option<Arc<CrossRefs>>>,
 }
 
 impl Bibles {
     pub fn new(dir: Option<PathBuf>) -> Self {
-        Self { dir, loaded: Mutex::new(Vec::new()), infos: Mutex::new(None) }
+        Self { dir, loaded: Mutex::new(Vec::new()), infos: Mutex::new(None), crossrefs: Mutex::new(None) }
     }
 
     pub fn list(&self) -> Vec<BibleInfo> {
@@ -94,6 +98,46 @@ impl Bibles {
             }
         }
         self.forget(id);
+        Ok(())
+    }
+
+    pub fn cross_references(&self) -> Option<Arc<CrossRefs>> {
+        let mut loaded = self.crossrefs.lock().expect("bibles poisoned");
+        if loaded.is_none() {
+            let bytes = std::fs::read(self.dir.as_ref()?.join(CROSSREFS_FILE)).ok()?;
+            *loaded = Some(Arc::new(CrossRefs::from_gz(&bytes).ok()?));
+        }
+        loaded.clone()
+    }
+
+    pub fn has_cross_references(&self) -> bool {
+        self.dir.as_ref().is_some_and(|dir| dir.join(CROSSREFS_FILE).exists())
+    }
+
+    pub fn import_cross_references(&self, file: &Path) -> Result<usize> {
+        let dir = self.dir.as_ref().context("no folder for imported Bibles")?;
+        let text = std::fs::read_to_string(file).with_context(|| format!("read {}", file.display()))?;
+        let refs = CrossRefs::from_openbible(&text);
+        if refs.is_empty() {
+            bail!("That file has no cross references. Use the cross_references.txt list from openbible.info.");
+        }
+        std::fs::create_dir_all(dir)?;
+        let tmp = dir.join(format!("{CROSSREFS_FILE}.tmp"));
+        std::fs::write(&tmp, refs.to_gz()?)?;
+        std::fs::rename(&tmp, dir.join(CROSSREFS_FILE))?;
+        let count = text.lines().count();
+        *self.crossrefs.lock().expect("bibles poisoned") = None;
+        Ok(count)
+    }
+
+    pub fn remove_cross_references(&self) -> Result<()> {
+        if let Some(dir) = &self.dir {
+            let path = dir.join(CROSSREFS_FILE);
+            if path.exists() {
+                std::fs::remove_file(path)?;
+            }
+        }
+        *self.crossrefs.lock().expect("bibles poisoned") = None;
         Ok(())
     }
 
