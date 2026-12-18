@@ -104,6 +104,8 @@ pub struct ProgramState {
     pub background: Option<Background>,
     #[serde(default)]
     pub stage: StageState,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub captions: String,
     #[serde(default)]
     pub cleared: Cleared,
     #[serde(default)]
@@ -155,6 +157,7 @@ impl Default for ProgramState {
             active_caption: String::new(),
             background: None,
             stage: StageState::default(),
+            captions: String::new(),
             cleared: Cleared::default(),
             frozen: false,
             can_restore: false,

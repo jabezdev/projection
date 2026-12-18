@@ -74,6 +74,7 @@ pub(super) fn hold(held: &mut Option<(MainScene, ConfidenceScene)>, program: &Pr
         *held = None;
         return (main, confidence);
     }
+    let band = main.band.clone();
     let (main, confidence) = held.get_or_insert((main, confidence)).clone();
-    (main, ConfidenceScene { stage: stage_overlay(program), ..confidence })
+    (MainScene { band, ..main }, ConfidenceScene { stage: stage_overlay(program), ..confidence })
 }

@@ -41,6 +41,7 @@ pub fn main_scene(config: &OutputConfig, program: &ProgramState, service: Option
         text: text(&program.active_text),
         parallel: text(&program.active_parallel),
         caption: text(&program.active_caption),
+        band: if cleared.messages { String::new() } else { program.captions.clone() },
         display: match program.display {
             DisplayMode::Live => Display::Live,
             DisplayMode::Clear => Display::Clear,

@@ -1,3 +1,4 @@
+mod band;
 mod fit;
 mod geometry;
 mod lyrics;

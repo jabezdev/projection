@@ -24,6 +24,7 @@ pub struct MainRenderer {
     pub(super) logo_text: Option<(u32, Arc<TextLayout>)>,
     pub(super) motion: MotionStage,
     pub(super) overlay: Option<DrawList>,
+    pub(super) band: Option<super::band::BandLayout>,
 }
 
 impl Default for MainRenderer {
@@ -38,6 +39,7 @@ impl Default for MainRenderer {
             logo_text: None,
             motion: MotionStage::default(),
             overlay: None,
+            band: None,
         }
     }
 }
@@ -96,10 +98,12 @@ impl MainRenderer {
         let motion = self.motion.active();
         self.draw_lyrics(fonts, if motion { &mut top } else { &mut list }, &geometry, &style, now);
         if motion {
+            self.draw_band(fonts, &mut top, size);
             self.draw_logo(fonts, &mut top, &geometry, size, now);
             self.overlay = Some(top);
         } else {
             self.overlay = None;
+            self.draw_band(fonts, &mut list, size);
             self.draw_logo(fonts, &mut list, &geometry, size, now);
         }
         list

@@ -328,3 +328,19 @@ fn a_bible_passage_on_air_uses_its_look() {
     assert_eq!(on("b").style, lyric_style(&config));
     assert_ne!(on("a").style, on("b").style);
 }
+
+#[test]
+fn captions_show_as_a_band_until_the_messages_layer_is_cleared_and_ignore_a_freeze() {
+    let config = OutputConfig::default();
+    let mut program = ProgramState { captions: "Welcome, everyone".into(), ..Default::default() };
+    assert_eq!(main_scene(&config, &program, None, None, &[]).band, "Welcome, everyone");
+    let frozen = ProgramState { frozen: true, active_text: "one".into(), ..program.clone() };
+    let mut held = None;
+    let first = hold(&mut held, &frozen, main_scene(&config, &frozen, None, None, &[]), confidence_scene(&config, &frozen, None, None)).0;
+    assert_eq!((first.text.as_str(), first.band.as_str()), ("one", "Welcome, everyone"));
+    let later = ProgramState { captions: "Please stand".into(), active_text: "two".into(), ..frozen };
+    let second = hold(&mut held, &later, main_scene(&config, &later, None, None, &[]), confidence_scene(&config, &later, None, None)).0;
+    assert_eq!((second.text.as_str(), second.band.as_str()), ("one", "Please stand"));
+    program.cleared.messages = true;
+    assert_eq!(main_scene(&config, &program, None, None, &[]).band, "");
+}

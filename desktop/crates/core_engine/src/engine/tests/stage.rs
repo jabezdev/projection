@@ -43,3 +43,15 @@ fn scripture_slides_carry_their_reference_and_second_translation() {
     let p = &h.engine.snapshot().program_state;
     assert_eq!((p.active_parallel.as_str(), p.active_caption.as_str()), ("", ""));
 }
+
+#[test]
+fn captions_are_trimmed_capped_and_cleared() {
+    let mut h = setup();
+    let events = h.send(EngineCommand::SetCaptions { text: "  Welcome, everyone  ".into() });
+    assert!(events.iter().any(|e| matches!(e, EngineEvent::ProgramChanged { .. })));
+    assert_eq!(h.engine.snapshot().program_state.captions, "Welcome, everyone");
+    h.send(EngineCommand::SetCaptions { text: "x".repeat(900) });
+    assert_eq!(h.engine.snapshot().program_state.captions.chars().count(), 400);
+    h.send(EngineCommand::SetCaptions { text: String::new() });
+    assert_eq!(h.engine.snapshot().program_state.captions, "");
+}

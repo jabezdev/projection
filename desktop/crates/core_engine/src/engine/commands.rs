@@ -4,6 +4,8 @@ use protocol::{
 };
 
 use super::layers::CLEAR;
+
+const MAX_CAPTION: usize = 400;
 use super::*;
 
 impl Engine {
@@ -39,6 +41,7 @@ impl Engine {
                 program.active_caption.clear();
             }
             EngineCommand::SetStageMessage { text } => program.stage.message = text.trim().to_string(),
+            EngineCommand::SetCaptions { text } => program.captions = text.trim().chars().take(MAX_CAPTION).collect(),
             EngineCommand::StageTimer { action } => program.stage.timer = stage_timer(program.stage.timer, action, ports.now_ms),
             EngineCommand::SetBackground { path } => {
                 let background = Background { kind: background_kind(&path), path };

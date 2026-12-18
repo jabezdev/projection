@@ -100,6 +100,15 @@ impl SpeechSettings {
         Ok(())
     }
 
+    pub fn vocabulary_glossary(&self) -> String {
+        self.vocabulary.lines().filter(|l| l.contains('=')).collect::<Vec<_>>().join("\n")
+    }
+
+    pub fn prompt(&self) -> String {
+        let words: Vec<&str> = self.vocabulary.lines().map(|l| l.split_once('=').map_or(l, |(_, to)| to).trim()).filter(|w| !w.is_empty()).take(40).collect();
+        words.join(", ")
+    }
+
     pub fn translator(&self) -> bool {
         !self.translate_url.trim().is_empty() || (!self.ai_url.trim().is_empty() && !self.ai_model.trim().is_empty())
     }
@@ -124,6 +133,16 @@ mod tests {
         let mut settings = SpeechSettings { caption_rows: 9, speech_rate: 99, wake_word: " Palto ".into(), ..SpeechSettings::default() };
         settings.validate().unwrap();
         assert_eq!((settings.caption_rows, settings.speech_rate, settings.wake_word.as_str()), (3, 10, "palto"));
+    }
+
+    #[test]
+    fn the_vocabulary_feeds_both_the_recogniser_hint_and_the_fixes() {
+        let settings = SpeechSettings { vocabulary: "Grace Church
+palto = PALTO
+
+".into(), ..SpeechSettings::default() };
+        assert_eq!(settings.prompt(), "Grace Church, PALTO");
+        assert_eq!(settings.vocabulary_glossary(), "palto = PALTO");
     }
 
     #[test]
