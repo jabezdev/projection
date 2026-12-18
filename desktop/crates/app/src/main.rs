@@ -9,6 +9,7 @@ mod input;
 mod library;
 mod output;
 mod remote;
+mod room;
 mod settings;
 mod shutdown;
 mod startup;

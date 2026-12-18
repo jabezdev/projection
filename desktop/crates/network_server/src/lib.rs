@@ -1,4 +1,5 @@
 pub mod api;
+pub mod discover;
 mod client;
 mod feed;
 mod guard;

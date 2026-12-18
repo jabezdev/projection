@@ -62,7 +62,7 @@ pub async fn choose_presentation_images(app: tauri::AppHandle) -> Result<Vec<Str
     Ok(imported)
 }
 
-pub(super) async fn import_into_library(app: &tauri::AppHandle, path: std::path::PathBuf) -> Result<String, String> {
+pub(crate) async fn import_into_library(app: &tauri::AppHandle, path: std::path::PathBuf) -> Result<String, String> {
     let data_dir = app.state::<DataDir>().0.clone();
     let copy = tauri::async_runtime::spawn_blocking(move || crate::library::import_file(&data_dir, &path).map_err(|e| format!("Copying {} into the library: {e}", path.display())))
         .await.map_err(|e| e.to_string())??;
@@ -105,7 +105,7 @@ pub async fn create_media(app: tauri::AppHandle, title: String, kind: MediaKind,
     add_media(&app, title.trim().into(), kind, copy)
 }
 
-pub(super) fn add_media(app: &tauri::AppHandle, title: String, kind: MediaKind, path: String) -> Result<MediaFile, String> {
+pub(crate) fn add_media(app: &tauri::AppHandle, title: String, kind: MediaKind, path: String) -> Result<MediaFile, String> {
     let db = app.state::<AppState>().db.clone();
     let db = db.lock().map_err(|e| e.to_string())?;
     if let Some(existing) = db.media_file_at(&path).map_err(|e| e.to_string())? {

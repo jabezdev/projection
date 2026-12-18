@@ -6,6 +6,14 @@ use super::*;
 #[derive(Default)]
 pub struct ChosenPdf(std::sync::Mutex<Option<std::path::PathBuf>>);
 
+impl ChosenPdf {
+    pub fn choose(&self, path: std::path::PathBuf) {
+        if let Ok(mut chosen) = self.0.lock() {
+            *chosen = Some(path);
+        }
+    }
+}
+
 #[tauri::command]
 pub async fn choose_pdf(app: tauri::AppHandle) -> Result<Option<String>, String> {
     let (sender, receiver) = tokio::sync::oneshot::channel();

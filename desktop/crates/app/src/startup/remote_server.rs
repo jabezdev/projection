@@ -21,7 +21,9 @@ pub(super) fn start(app: &tauri::App, channels: &Channels, config: &RwLock<AppCo
 
     let identity = remote::identity();
     let hub = Arc::new(feeds::FeedHub::new());
-    let server = RemoteServer::new(listen_rx, Arc::new(actions.clone()), channels.events.clone(), pairing.clone(), identity.clone(), channels.shutdown_rx.clone()).with_pages(hub.pages());
+    let room = Arc::new(room::Room::load(dir));
+    let server = RemoteServer::new(listen_rx, Arc::new(actions.clone()), channels.events.clone(), pairing.clone(), identity.clone(), channels.shutdown_rx.clone()).with_pages(hub.pages()).with_room(room.clone());
+    crate::room::start(app, room, pairing.clone(), actions.clone(), channels.shutdown_rx.clone());
     app.manage(crate::output::feeds::Feeds(hub));
 
     let state = remote::RemoteState {

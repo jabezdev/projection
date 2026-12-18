@@ -192,6 +192,7 @@ dependencies = [
  "raw-window-handle",
  "render_engine",
  "reqwest",
+ "room",
  "rustls",
  "serde",
  "serde_json",

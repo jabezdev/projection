@@ -123,6 +123,7 @@ pub fn get_remote_status(remote: tauri::State<RemoteState>, config: tauri::State
     };
     let code = remote.pairing.code(Instant::now());
     let osc = remote.osc_status.lock().map_err(|e| e.to_string())?.clone();
+    let scan_url = address_urls.first().map(|url| code.as_ref().map_or_else(|| url.clone(), |(code, ..)| format!("{url}?code={code}")));
     Ok(RemoteStatus {
         lan_enabled: config.lan_enabled,
         port: config.ws_port,
@@ -131,7 +132,7 @@ pub fn get_remote_status(remote: tauri::State<RemoteState>, config: tauri::State
         remote_clients: server.remote_clients,
         feed: FeedInfo { enabled: config.feed_enabled, name: identity().name, clients: server.feed_clients.iter().map(|peer| peer.ip().to_string()).collect() },
         name_url: format!("http://{}:{}/", mdns::HOSTNAME, config.ws_port),
-        qr_svg: address_urls.first().and_then(|url| network_server::qr_svg(url)),
+        qr_svg: scan_url.as_deref().and_then(network_server::qr_svg),
         address_urls,
         pairing_code: code.as_ref().map(|(code, ..)| code.clone()),
         pairing_role: code.as_ref().map(|(.., role)| *role),

@@ -24,7 +24,7 @@ fn wanted(room: &Room) -> Option<Following> {
     room.read(|s| s.saved.following.clone().filter(|f| f.enabled))
 }
 
-pub(super) async fn run(room: Arc<Room>, local: Arc<dyn Local>, status: Shared, mut shutdown: watch::Receiver<bool>) {
+pub async fn run(room: Arc<Room>, local: Arc<dyn Local>, status: Shared, mut shutdown: watch::Receiver<bool>) {
     let mut changes = room.subscribe();
     let mut retry = RETRY_FIRST;
     loop {

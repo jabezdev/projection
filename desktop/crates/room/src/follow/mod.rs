@@ -6,11 +6,9 @@ use std::sync::{Arc, Mutex};
 
 use protocol::{Action, EngineCommand};
 use serde::Serialize;
-use tokio::sync::watch;
-
-use crate::Room;
 
 pub use plan::{plan, Step};
+pub use session::run;
 pub use wire::{address_of, pair, ping};
 
 pub trait Local: Send + Sync + 'static {
@@ -36,7 +34,3 @@ pub struct Status {
 }
 
 pub type Shared = Arc<Mutex<Status>>;
-
-pub fn start(room: Arc<Room>, local: Arc<dyn Local>, status: Shared, shutdown: watch::Receiver<bool>) {
-    tokio::spawn(session::run(room, local, status, shutdown));
-}
