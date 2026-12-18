@@ -1,0 +1,9 @@
+:root[data-touch] { --control-h: 44px; }
+:root[data-touch] :where(button, select, summary, [role=menuitem], [role=tab]) { min-height: 40px; }
+:root[data-touch] .icon-button { width: 44px; height: 44px; }
+:root[data-touch] :where(input:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file]), select) { min-height: 40px; }
+:root[data-touch] :where(input[type=checkbox], input[type=radio]) { width: 22px; height: 22px; }
+:root[data-touch] :where(input[type=range]) { min-height: 32px; }
+:root[data-reduce-motion] *, :root[data-reduce-motion] *::before, :root[data-reduce-motion] *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
+:root[data-high-contrast] { --fg-2: #d6d5cf; --fg-3: #b4b3ad; --seam: #000; --bg-5: #3d3e43; }
+:root[data-high-contrast] :focus-visible { outline: 3px solid var(--select); outline-offset: -3px; }

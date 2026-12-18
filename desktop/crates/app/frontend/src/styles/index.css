@@ -4,6 +4,7 @@
 @import "../ui/modal/modal.css";
 @import "../ui/forms.css";
 @import "../ui/action-menu.css";
+@import "../ui/display/display.css";
 @import "../app/attention/attention.css";
 @import "../columns/columns.css";
 @import "../columns/rundown/rundown.css";

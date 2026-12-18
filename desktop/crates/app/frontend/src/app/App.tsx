@@ -25,6 +25,7 @@ import Dialogs from './dialogs/Dialogs';
 import { useDialogs } from './dialogs/useDialogs';
 import { useCatalog } from './useCatalog';
 import { useShortcuts } from './useShortcuts';
+import { useZoomKeys } from '../ui/display/useZoomKeys';
 import type { Operator } from './operator';
 
 export default function App() {
@@ -43,6 +44,7 @@ export default function App() {
   const operator: Operator = { live, program, serviceRef, saveQueue, media, outputsShown, run, actions, confirm, catalog };
   const dialogs = useDialogs(operator);
   const { streamRef, scrollToCue } = useLyricScroll();
+  useZoomKeys();
   useShortcuts({ run, quickSearch: dialogs.openQuickSearch, bible: () => dialogs.setBible(true) });
 
   const select = useCallback(async (item: SessionItem, index = 0) => { await invoke('cue', { itemId: item.id, index }); }, []);
