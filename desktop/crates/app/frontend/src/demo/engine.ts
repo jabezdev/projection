@@ -52,7 +52,7 @@ export class UiOnlyEngine {
     return this.live()?.items ?? [];
   }
 
-  snapshot(): UiOnlyEngineSnapshot & { playback: UiOnlyPlayback | null; playback_revision: number; music: UiOnlyPlayback | null; music_revision: number } {
+  snapshot(): UiOnlyEngineSnapshot & { playback: UiOnlyPlayback | null; playback_revision: number; music: UiOnlyPlayback | null; music_revision: number; music_playlist: unknown } {
     return structuredClone({
       program_state: this.store.program_state,
       version: this.store.version,
@@ -61,6 +61,7 @@ export class UiOnlyEngine {
       playback_revision: this.playbackRevision,
       music: this.music.playback,
       music_revision: this.music.revision,
+      music_playlist: this.music.playlist,
     });
   }
 

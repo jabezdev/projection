@@ -29,6 +29,8 @@ pub enum EngineEvent {
     MusicChanged {
         music: Option<PlaybackState>,
         revision: u64,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        playlist: Option<PlaylistPlaybackState>,
     },
 
     Error {
@@ -60,6 +62,7 @@ impl EngineSnapshot {
             EngineEvent::MusicChanged {
                 music: self.music.clone(),
                 revision: self.music_revision,
+                playlist: self.music_playlist.clone(),
             },
         ]
     }

@@ -238,20 +238,8 @@ impl MediaBackend for NativeMediaBackend {
         let media = &self.media.engine;
         let now = now_us();
         match directive {
-            MediaDirective::Open { playback } => {
-                let index = slot(&playback);
-                self.track(index, playback.session_id, playback.generation);
-                let opened = if index == MUSIC {
-                    media.open_music(playback.session_id, &playback.path, options(&playback))
-                } else {
-                    media.open(playback.session_id, &playback.path, options(&playback))
-                };
-                match opened {
-                    Ok(session) if playback.running() => session.play(now),
-                    Ok(_) => {}
-                    Err(e) => log::error!("Opening {}: {e:#}", playback.path),
-                }
-            }
+            MediaDirective::Open { playback } => self.open_session(playback, 0, now),
+            MediaDirective::OpenFade { playback, fade_ms } => self.open_session(playback, fade_ms, now),
             MediaDirective::Play { session_id } => {
                 if let Some(session) = media.session(session_id) {
                     session.play(now);
@@ -275,15 +263,36 @@ impl MediaBackend for NativeMediaBackend {
                     session.configure(options(&playback), now);
                 }
             }
-            MediaDirective::Close { session_id } => {
-                let mut tracked = self.media.tracked.lock().expect("tracked session poisoned");
-                for slot in tracked.iter_mut().filter(|t| t.is_some_and(|t| t.session_id == session_id)) {
-                    *slot = None;
-                }
-                drop(tracked);
-                media.close(session_id);
-            }
+            MediaDirective::Close { session_id } => self.close_session(session_id, 0),
+            MediaDirective::CloseFade { session_id, fade_ms } => self.close_session(session_id, fade_ms),
         }
+    }
+}
+
+impl NativeMediaBackend {
+    fn open_session(&self, playback: PlaybackState, fade_ms: u32, now: i64) {
+        let media = &self.media.engine;
+        let index = slot(&playback);
+        self.track(index, playback.session_id, playback.generation);
+        let opened = if index == MUSIC {
+            media.open_music_with_fade(playback.session_id, &playback.path, options(&playback), fade_ms)
+        } else {
+            media.open(playback.session_id, &playback.path, options(&playback))
+        };
+        match opened {
+            Ok(session) if playback.running() => session.play(now),
+            Ok(_) => {}
+            Err(e) => log::error!("Opening {}: {e:#}", playback.path),
+        }
+    }
+
+    fn close_session(&self, session_id: u64, fade_ms: u32) {
+        let mut tracked = self.media.tracked.lock().expect("tracked session poisoned");
+        for slot in tracked.iter_mut().filter(|t| t.is_some_and(|t| t.session_id == session_id)) {
+            *slot = None;
+        }
+        drop(tracked);
+        self.media.engine.close_with_fade(session_id, fade_ms);
     }
 }
 

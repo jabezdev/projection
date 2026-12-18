@@ -2,8 +2,8 @@ import { useCallback, useLayoutEffect, useRef } from 'react';
 import { invoke } from '../api/tauri';
 import { historyKey } from '../api/history';
 import { useInputBindings, useKeyboardInput } from '../api/input';
-import { useMusic } from '../api/playback';
-import { MusicContext } from '../api/musicContext';
+import { useMusicState } from '../api/playback';
+import { MusicContext, MusicPlaylistContext } from '../api/musicContext';
 import { useEngine, type DisplayMode, type LayerCommand } from '../api/useEngine';
 import { layerCommand } from '../columns/outputs/layerCommand';
 import type { ServiceItem, SessionItem } from '../api/models';
@@ -32,7 +32,7 @@ export default function App() {
   const { live, serviceRef, services, setServices, program, media, setMedia, issue, setError, run, persist, adopt, saveQueue } = useEngine();
   const { panesRef, panesStyle, divider } = useColumns();
   const bindings = useInputBindings();
-  const music = useMusic();
+  const { music, playlist } = useMusicState();
   useKeyboardInput(bindings, setError);
   const outputsShown = useOutputsShown();
   const projectionShown = useOutputsShown('projection');
@@ -65,7 +65,7 @@ export default function App() {
     return true;
   }
 
-  return <OutputConfigContext.Provider value={outputConfig}><MusicContext.Provider value={music}><div className="operator-shell" onKeyDown={event => {
+  return <OutputConfigContext.Provider value={outputConfig}><MusicContext.Provider value={music}><MusicPlaylistContext.Provider value={playlist}><div className="operator-shell" onKeyDown={event => {
     if (event.defaultPrevented || overlayOpen()) return;
     const key = historyKey(event);
     if (key) { event.preventDefault(); void run(() => actions.step(key === 'redo')); }
@@ -87,5 +87,5 @@ export default function App() {
     <Dialogs operator={operator} dialogs={dialogs} config={outputConfig} onConfig={setOutputConfig} bindings={bindings}/>
     <Toasts issue={issue} onDismissIssue={() => setError('')} onSettings={tab => dialogs.setSettings({ tab })}/>
     {confirmDialog}
-  </div></MusicContext.Provider></OutputConfigContext.Provider>;
+  </div></MusicPlaylistContext.Provider></MusicContext.Provider></OutputConfigContext.Provider>;
 }

@@ -68,6 +68,11 @@ impl Engine {
             EngineCommand::ShowEmphasis { item_id, cue_id } => self.show_emphasis(&item_id, &cue_id, ports),
             EngineCommand::HideEmphasis => self.hide_emphasis(ports.now_ms),
             EngineCommand::PlayMusic { source } => self.play_music(source, ports, errors),
+            EngineCommand::PlayMusicPlaylist { playlist, start_index } => self.play_music_playlist(playlist, start_index, ports, errors),
+            EngineCommand::NextMusicTrack => self.next_music_track(ports, errors),
+            EngineCommand::PrevMusicTrack => self.prev_music_track(ports, errors),
+            EngineCommand::JumpMusicTrack { order_index } => self.jump_music_track(order_index, ports, errors),
+            EngineCommand::UpdateMusicPlaylist { looping, shuffle, crossfade_ms } => self.update_music_playlist(looping, shuffle, crossfade_ms, ports),
             EngineCommand::CloseMusic => self.close_music(ports),
             EngineCommand::Cue { item_id, .. } | EngineCommand::GoToItem { item_id } if self.audio_item(&item_id).is_some() => {
                 self.play_music(MusicSource::Item { item_id }, ports, errors);

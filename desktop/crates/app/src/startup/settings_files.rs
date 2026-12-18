@@ -6,6 +6,7 @@ use media_engine::hwaccel::{self, DecoderChoice};
 use tauri::Manager;
 
 use super::{NoticeAction, StartupNotice};
+use crate::commands::PlaylistStore;
 use crate::output::displays::OutputRoutes;
 use crate::engine_host::EngineHandle;
 use crate::input::InputState;
@@ -18,17 +19,20 @@ pub(super) fn load_output_and_input_settings(app: &tauri::App, dir: &Path) -> Ve
     let routes_path = dir.join("output-displays.json");
     let saved_routes = load_or_set_aside(&routes_path, now_ms());
     let (input_state, input_aside) = InputState::load(dir, now_ms());
+    let (playlist_store, playlist_aside) = PlaylistStore::load(dir, now_ms());
 
     let warnings = [
         output_config.set_aside.as_ref().map(|aside| reset_notice("projection and confidence settings", aside, "Check the look in Settings, Projection and Confidence, before the service.").with(NoticeAction::Projection)),
         saved_routes.set_aside.as_ref().map(|aside| reset_notice("screen assignments", aside, "Choose the display for each screen again with the settings button next to each screen in the Outputs column.")),
         input_aside.as_ref().map(|aside| reset_notice("controls and shortcuts", aside, "Check your keyboard, MIDI and Stream Deck bindings in Settings, Controls.").with(NoticeAction::Controls)),
+        playlist_aside.as_ref().map(|aside| reset_notice("walk-in audio playlists", aside, "Recreate your walk-in playlists from the Audio panel or Settings, Audio.")),
     ]
     .into_iter()
     .flatten()
     .collect();
 
     app.manage(input_state);
+    app.manage(playlist_store);
     app.manage(OutputState { config: Mutex::new(output_config.value), path: output_path });
     app.manage(OutputRoutes::new(saved_routes.value, routes_path));
     warnings

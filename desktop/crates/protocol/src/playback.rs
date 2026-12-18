@@ -79,9 +79,11 @@ pub struct PlaybackReport {
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum MediaDirective {
     Open { playback: PlaybackState },
+    OpenFade { playback: PlaybackState, fade_ms: u32 },
     Play { session_id: SessionId },
     Pause { session_id: SessionId },
     Seek { session_id: SessionId, generation: u64, position_ms: u64 },
     Configure { playback: PlaybackState },
     Close { session_id: SessionId },
+    CloseFade { session_id: SessionId, fade_ms: u32 },
 }

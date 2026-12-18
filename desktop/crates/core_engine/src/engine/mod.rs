@@ -9,6 +9,7 @@ mod layers;
 mod motion;
 mod music;
 mod navigation;
+mod playlist;
 mod selection;
 mod session;
 mod themes;
@@ -55,6 +56,8 @@ pub struct Engine {
     restore: Option<Cleared>,
     preset_from: Option<Cleared>,
     held_session: Option<SessionId>,
+    playlist_advancing_session: Option<SessionId>,
+    playlist_failures: usize,
 }
 
 impl Default for Engine {
@@ -69,7 +72,17 @@ impl Engine {
     }
 
     pub fn with_session_seed(seed: SessionId) -> Self {
-        Self { state: EngineSnapshot::default(), song_background: None, next_session_id: seed, autoplay: true, restore: None, preset_from: None, held_session: None }
+        Self {
+            state: EngineSnapshot::default(),
+            song_background: None,
+            next_session_id: seed,
+            autoplay: true,
+            restore: None,
+            preset_from: None,
+            held_session: None,
+            playlist_advancing_session: None,
+            playlist_failures: 0,
+        }
     }
 
     pub fn snapshot(&self) -> &EngineSnapshot {
@@ -99,17 +112,21 @@ impl Engine {
     }
 
     pub fn handle_report(&mut self, report: PlaybackReport, ports: &mut Ports) -> Vec<EngineEvent> {
-        self.observe(ports, |engine, ports, _| {
+        self.observe(ports, |engine, ports, errors| {
             let state = &mut engine.state;
             let matches = |p: &&mut PlaybackState| report.session_id == p.session_id && report.generation == p.generation;
+            let is_music = state.music.as_ref().is_some_and(|m| report.session_id == m.session_id && report.generation == m.generation);
             let Some(playback) = state.playback.as_mut().filter(matches).or_else(|| state.music.as_mut().filter(matches)) else { return false };
             playback.phase = report.phase;
             playback.position_ms = report.position_ms;
             playback.position_at_ms = ports.now_ms;
             playback.duration_ms = report.duration_ms.or(playback.duration_ms);
-            playback.error = report.error;
+            playback.error = report.error.clone();
             if report.phase == PlaybackPhase::Ended && !playback.looping {
                 playback.paused = true;
+            }
+            if is_music {
+                engine.check_playlist_report(&report, ports, errors);
             }
             false
         })
@@ -123,6 +140,7 @@ impl Engine {
         let program_before = self.state.program_state.clone();
         let playback_before = self.state.playback.clone();
         let music_before = self.state.music.clone();
+        let playlist_before = self.state.music_playlist.clone();
         let themes_before = self.state.themes.clone();
         let mut errors = Vec::new();
         let service_changed = change(self, ports, &mut errors);
@@ -158,9 +176,13 @@ impl Engine {
                 revision: self.state.playback_revision,
             });
         }
-        if self.state.music != music_before {
+        if self.state.music != music_before || self.state.music_playlist != playlist_before {
             self.state.music_revision += 1;
-            events.push(EngineEvent::MusicChanged { music: self.state.music.clone(), revision: self.state.music_revision });
+            events.push(EngineEvent::MusicChanged {
+                music: self.state.music.clone(),
+                revision: self.state.music_revision,
+                playlist: self.state.music_playlist.clone(),
+            });
         }
         events.extend(errors);
         events

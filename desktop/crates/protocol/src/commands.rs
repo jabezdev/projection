@@ -76,6 +76,22 @@ pub enum EngineCommand {
     HideEmphasis,
 
     PlayMusic { source: MusicSource },
+    PlayMusicPlaylist {
+        playlist: AudioPlaylist,
+        #[serde(default)]
+        start_index: Option<usize>,
+    },
+    NextMusicTrack,
+    PrevMusicTrack,
+    JumpMusicTrack { order_index: usize },
+    UpdateMusicPlaylist {
+        #[serde(default)]
+        looping: Option<bool>,
+        #[serde(default)]
+        shuffle: Option<bool>,
+        #[serde(default)]
+        crossfade_ms: Option<u32>,
+    },
     CloseMusic,
 }
 

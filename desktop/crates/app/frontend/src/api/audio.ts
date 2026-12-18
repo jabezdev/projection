@@ -113,3 +113,50 @@ export function testAudioBus(bus: AudioBus): Promise<void> {
 export function getAudioLevels(): Promise<AudioLevels> {
   return invoke<AudioLevels>('get_audio_levels');
 }
+
+export type AudioPlaylistTrack = {
+  id: string;
+  title: string;
+  path: string;
+  media_id?: string | null;
+};
+
+export type AudioPlaylist = {
+  id: string;
+  name: string;
+  tracks: AudioPlaylistTrack[];
+  looping: boolean;
+  shuffle: boolean;
+  crossfade_ms: number;
+};
+
+export type PlaylistPlaybackState = {
+  playlist_id: string;
+  name: string;
+  tracks: AudioPlaylistTrack[];
+  order: number[];
+  current_index: number;
+  looping: boolean;
+  shuffle: boolean;
+  crossfade_ms: number;
+};
+
+export const CROSSFADE_LENGTHS = [0, 2000, 4000, 6000, 8000, 10000];
+
+export function listAudioPlaylists(): Promise<AudioPlaylist[]> {
+  return invoke<AudioPlaylist[]>('list_audio_playlists');
+}
+
+export function saveAudioPlaylist(playlist: AudioPlaylist): Promise<AudioPlaylist> {
+  return invoke<AudioPlaylist>('save_audio_playlist', { playlist });
+}
+
+export function deleteAudioPlaylist(id: string): Promise<void> {
+  return invoke('delete_audio_playlist', { id });
+}
+
+export const PLAYLISTS_CHANGED_EVENT = 'palto:playlists-changed';
+
+export function notifyPlaylistsChanged(): void {
+  window.dispatchEvent(new Event(PLAYLISTS_CHANGED_EVENT));
+}

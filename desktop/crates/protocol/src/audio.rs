@@ -70,3 +70,49 @@ pub struct AudioLevels {
     pub music: f32,
     pub master: f32,
 }
+
+pub const MAX_CROSSFADE_MS: u32 = 10_000;
+pub const DEFAULT_CROSSFADE_MS: u32 = 3_000;
+
+fn default_true() -> bool {
+    true
+}
+
+fn default_crossfade_ms() -> u32 {
+    DEFAULT_CROSSFADE_MS
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct AudioPlaylistTrack {
+    pub id: String,
+    pub title: String,
+    pub path: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub media_id: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct AudioPlaylist {
+    pub id: String,
+    pub name: String,
+    #[serde(default)]
+    pub tracks: Vec<AudioPlaylistTrack>,
+    #[serde(default = "default_true")]
+    pub looping: bool,
+    #[serde(default)]
+    pub shuffle: bool,
+    #[serde(default = "default_crossfade_ms")]
+    pub crossfade_ms: u32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct PlaylistPlaybackState {
+    pub playlist_id: String,
+    pub name: String,
+    pub tracks: Vec<AudioPlaylistTrack>,
+    pub order: Vec<usize>,
+    pub current_index: usize,
+    pub looping: bool,
+    pub shuffle: bool,
+    pub crossfade_ms: u32,
+}

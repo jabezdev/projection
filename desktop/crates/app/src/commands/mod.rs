@@ -5,6 +5,7 @@ use crate::output::displays;
 use crate::system::updates;
 mod missing_media;
 mod pdf;
+mod playlists;
 mod services;
 mod songs;
 mod templates;
@@ -18,6 +19,7 @@ pub use history::*;
 pub use media::*;
 pub use missing_media::*;
 pub use pdf::*;
+pub use playlists::*;
 pub use services::*;
 pub use songs::*;
 pub use templates::*;
@@ -55,6 +57,9 @@ pub fn handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static 
         set_audio_routing,
         test_audio_bus,
         get_audio_levels,
+        list_audio_playlists,
+        save_audio_playlist,
+        delete_audio_playlist,
         crate::capture::get_capture_methods,
         crate::capture::set_capture_method,
         crate::capture::list_capture_sources,

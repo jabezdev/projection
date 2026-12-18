@@ -9,7 +9,7 @@ use serde::Serialize;
 use persistence::Repository;
 use protocol::SessionItemKind;
 
-const SETTINGS_FILES: [&str; 4] = ["app-config.json", "output-settings.json", "output-displays.json", "input-bindings.json"];
+const SETTINGS_FILES: [&str; 5] = ["app-config.json", "output-settings.json", "output-displays.json", "input-bindings.json", "audio-playlists.json"];
 pub const FOLDER: &str = "backups";
 const AUTO_PREFIX: &str = "auto-";
 const AUTO_EVERY: Duration = Duration::from_secs(7 * 24 * 60 * 60);

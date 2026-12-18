@@ -1,7 +1,7 @@
 import type { UiOnlyEngine } from './engine';
 import type { UiOnlyProgramState } from './types';
 import type { LayerCommand, TimerAction } from '../api/useEngine';
-import type { AudioRouting } from '../api/audio';
+import type { AudioPlaylist, AudioRouting } from '../api/audio';
 import { DEFAULT_AUDIO_ROUTING } from '../api/audio';
 import type { MusicSource } from '../api/playback';
 import { runThemeCommand } from './themes';
@@ -31,6 +31,14 @@ export function runProgramCommand(engine: UiOnlyEngine, command: string, args: R
       const cmd = args?.command as { type: string; payload?: { session_id?: number; action?: { type: string; payload?: Record<string, number | boolean> } } } | undefined;
       if (cmd?.type === 'media' && cmd.payload?.action) engine.mediaAction(cmd.payload.action, cmd.payload.session_id);
       if (cmd?.type === 'play_music') engine.music.play((cmd.payload as unknown as { source: MusicSource }).source, engine.items(), engine.store.media);
+      if (cmd?.type === 'play_music_playlist') {
+        const p = cmd.payload as unknown as { playlist: AudioPlaylist; start_index?: number | null };
+        engine.music.playPlaylist(p.playlist, p.start_index);
+      }
+      if (cmd?.type === 'next_music_track') engine.music.nextTrack();
+      if (cmd?.type === 'prev_music_track') engine.music.prevTrack();
+      if (cmd?.type === 'jump_music_track') engine.music.jumpTrack(Number((cmd.payload as unknown as { order_index?: number }).order_index ?? 0));
+      if (cmd?.type === 'update_music_playlist') engine.music.updatePlaylist((cmd.payload as unknown as { looping?: boolean; shuffle?: boolean; crossfade_ms?: number }) ?? {});
       if (cmd?.type === 'close_music') engine.music.close();
       if (cmd && ['clear_layer', 'clear_all', 'toggle_black', 'restore_clears', 'set_frozen'].includes(cmd.type)) {
         engine.layers.apply(engine.store.program_state, cmd as unknown as LayerCommand);
@@ -58,6 +66,20 @@ export function runProgramCommand(engine: UiOnlyEngine, command: string, args: R
     }
     case 'test_audio_bus': return { done: true };
     case 'get_audio_levels': return { done: true, value: { video: 0, music: 0, master: 0 } };
+    case 'list_audio_playlists': return { done: true, value: structuredClone(engine.music.playlists) };
+    case 'save_audio_playlist': {
+      const incoming = args?.playlist as AudioPlaylist;
+      const saved: AudioPlaylist = { ...incoming, id: incoming.id || `pl-${now}` };
+      const idx = engine.music.playlists.findIndex(p => p.id === saved.id);
+      if (idx >= 0) engine.music.playlists[idx] = saved;
+      else engine.music.playlists.push(saved);
+      return { done: true, value: structuredClone(saved) };
+    }
+    case 'delete_audio_playlist': {
+      const id = String(args?.id ?? '');
+      engine.music.playlists = engine.music.playlists.filter(p => p.id !== id);
+      return { done: true };
+    }
     case 'get_media_autoplay': return { done: true, value: engine.autoplay };
     case 'set_media_autoplay': engine.autoplay = Boolean(args?.enabled); return { done: true };
     default: return { done: false };

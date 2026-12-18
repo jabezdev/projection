@@ -9,11 +9,17 @@ import {
   testAudioBus,
   type AudioBus,
   type AudioDeviceInfo,
+  type AudioPlaylist,
   type AudioRouting,
   type AudioRoutingStatus,
   type BusRoute,
   type BusStatus,
 } from '../../../api/audio';
+import type { MediaFile } from '../../../api/models';
+import { playMusicPlaylist } from '../../../api/playback';
+import { invoke } from '../../../api/tauri';
+import { usePlaylists } from '../../../columns/outputs/audio/usePlaylists';
+import PlaylistEditorModal from '../../../modals/playlist/PlaylistEditorModal';
 import { Icon } from '../../../ui/Icons';
 
 type Props = { onError: (message: string) => void };
@@ -39,10 +45,13 @@ export default function AudioSettings({ onError }: Props) {
   const [status, setStatus] = useState<AudioRoutingStatus | null>(null);
   const [loading, setLoading] = useState(true);
   const [testing, setTesting] = useState<AudioBus | null>(null);
+  const [media, setMedia] = useState<MediaFile[]>([]);
+  const [editing, setEditing] = useState<{ playlist: AudioPlaylist | null } | null>(null);
+  const { playlists } = usePlaylists(onError);
 
   const load = useCallback(async () => {
-    const [devices, state] = await Promise.all([getAudioDevices(), getAudioRouting()]);
-    return { outputs: devices.outputs, routing: state.routing, status: state.status };
+    const [devices, state, files] = await Promise.all([getAudioDevices(), getAudioRouting(), invoke<MediaFile[]>('list_media')]);
+    return { outputs: devices.outputs, routing: state.routing, status: state.status, files: files ?? [] };
   }, []);
 
   useEffect(() => {
@@ -52,6 +61,7 @@ export default function AudioSettings({ onError }: Props) {
       setOutputs(data.outputs);
       setRouting(data.routing);
       setStatus(data.status);
+      setMedia(data.files);
     }).catch(e => {
       if (!cancelled) onError(String(e));
     }).finally(() => {
@@ -67,6 +77,7 @@ export default function AudioSettings({ onError }: Props) {
       setOutputs(data.outputs);
       setRouting(data.routing);
       setStatus(data.status);
+      setMedia(data.files);
     } catch (e) {
       onError(String(e));
     } finally {
@@ -148,5 +159,25 @@ export default function AudioSettings({ onError }: Props) {
       {renderBus('video', 'Video and program audio', 'Carries sound from cued video items.')}
       {renderBus('music', 'Music and walk-in playlists', 'Carries audio items and walk-in playlists.')}
     </fieldset>
+    <fieldset>
+      <legend>Walk-in playlists</legend>
+      <div className="audio-settings-bar">
+        <small>Build reusable playlists with crossfade, shuffle and loop. Start any playlist from the Audio panel in the right column.</small>
+        <button type="button" onClick={() => setEditing({ playlist: null })}>New playlist</button>
+      </div>
+      {playlists.length > 0 ? <ul className="audio-playlist-list">
+        {playlists.map(pl => <li key={pl.id}>
+          <div>
+            <strong>{pl.name}</strong>
+            <small>{pl.tracks.length} {pl.tracks.length === 1 ? 'track' : 'tracks'}, {pl.crossfade_ms ? `${pl.crossfade_ms / 1000}s crossfade` : 'no crossfade'}{pl.shuffle ? ', shuffle' : ''}{pl.looping ? ', loop' : ''}</small>
+          </div>
+          <div className="audio-playlist-actions">
+            <button type="button" disabled={!pl.tracks.length} onClick={() => void playMusicPlaylist(pl).catch(e => onError(String(e)))}>Play</button>
+            <button type="button" onClick={() => setEditing({ playlist: pl })}>Edit</button>
+          </div>
+        </li>)}
+      </ul> : <small>No walk-in playlists yet.</small>}
+    </fieldset>
+    {editing && <PlaylistEditorModal initial={editing.playlist} media={media} onClose={() => setEditing(null)} onError={onError}/>}
   </div>;
 }

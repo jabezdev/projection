@@ -29,6 +29,9 @@ impl Engine {
             return;
         }
         self.unclear_audio(ports);
+        self.state.music_playlist = None;
+        self.playlist_advancing_session = None;
+        self.playlist_failures = 0;
         if let Some(music) = self.state.music.as_mut().filter(|m| m.item_id == item_id && m.path == path) {
             if music.paused {
                 if music.phase == PlaybackPhase::Ended {
@@ -72,6 +75,9 @@ impl Engine {
     }
 
     pub(super) fn close_music(&mut self, ports: &mut Ports) {
+        self.state.music_playlist = None;
+        self.playlist_advancing_session = None;
+        self.playlist_failures = 0;
         if let Some(old) = self.state.music.take() {
             ports.media.send(MediaDirective::Close { session_id: old.session_id });
         }
