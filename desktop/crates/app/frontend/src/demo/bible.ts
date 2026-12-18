@@ -1,5 +1,5 @@
 import books from '../../../../../fixtures/bible-books.json';
-import type { BibleHit, BibleInfo, BookOutline, Passage, PassageSlide, SessionItem } from '../api/models';
+import type { BibleHit, BibleInfo, BibleLookup, BibleSearchResults, BibleSearchScope, BookOutline, Passage, PassageSlide, SessionItem } from '../api/models';
 
 const BIBLES: BibleInfo[] = [
   { id: 'kjv', name: 'King James Version', abbreviation: 'KJV', language: 'en', bundled: true, versification: 'english' },
@@ -62,12 +62,36 @@ export function demoScripture(item: SessionItem, content: { reference: string; t
   return { ...item, title: item.title && !item.title.includes(' (') ? item.title : found.title, kind: { kind: 'text', data: { steps: found.slides.map(s => s.text), captions: found.slides.map(s => s.caption), ...(parallel.some(Boolean) ? { parallel } : {}) } } };
 }
 
-function search(query: string, translation: string): BibleHit[] {
-  const words = fold(query).split(' ').filter(Boolean);
-  return Object.entries(KNOWN).filter(([key, text]) => key.startsWith(`${translation} `) && words.every(w => fold(text).split(/[^a-z']+/).some(t => t.startsWith(w)))).map(([key, text]) => {
-    const [, book, chapter, verse] = key.split(' ').map(Number);
-    return { book, chapter, verse, text, reference: `${nameOf(book, translation)} ${chapter}:${verse}` };
+function inScope(book: number, chapter: number, scope?: BibleSearchScope) {
+  if (!scope || scope.kind === 'all') return true;
+  if (scope.kind === 'old_testament') return book < 39;
+  if (scope.kind === 'new_testament') return book >= 39;
+  if (scope.kind === 'book') return book === scope.book;
+  return book === scope.book && chapter === scope.chapter;
+}
+
+function search(query: string, translation?: string | null, scope?: BibleSearchScope): BibleSearchResults {
+  const words = fold(query).replace(/["“”]/g, '').split(' ').filter(w => w && w !== 'or' && !w.startsWith('-'));
+  const hits: BibleHit[] = Object.entries(KNOWN).filter(([key, text]) => {
+    const [id, b, c] = key.split(' ');
+    if (translation && translation !== 'all' && id !== translation) return false;
+    if (!inScope(Number(b), Number(c), scope)) return false;
+    return words.every(w => fold(text).split(/[^a-z']+/).some(t => t.startsWith(w)));
+  }).map(([key, text]) => {
+    const [id, book, chapter, verse] = key.split(' ');
+    const info = BIBLES.find(b => b.id === id);
+    return { book: Number(book), chapter: Number(chapter), verse: Number(verse), text, reference: `${nameOf(Number(book), id)} ${chapter}:${verse}`, translation: id, abbreviation: info?.abbreviation ?? id.toUpperCase() };
   });
+  return { total: hits.length, hits };
+}
+
+function lookup(query: string, translation: string, scope?: BibleSearchScope, allTranslations?: boolean): BibleLookup {
+  const hasDigit = /\d/.test(query) && !/["“”|]|\bOR\b/.test(query);
+  if (hasDigit) {
+    const p = demoPassage(query, translation, null);
+    if (p.slides.length) return { kind: 'reference', interpreted: p.title.split(' (')[0], passage: p };
+  }
+  return { kind: 'search', results: search(query, allTranslations ? null : translation, scope) };
 }
 
 const outline = (translation: string): BookOutline[] => books.map((b, i) => ({ name: nameOf(i, translation), short: b.osis, verses: Array.from({ length: b.chapters }, (_, c) => versesIn(i, c + 1)) }));
@@ -76,7 +100,8 @@ export function runBibleCommand(command: string, args: Record<string, unknown> =
   switch (command) {
     case 'list_bibles': return { done: true, value: BIBLES };
     case 'bible_passage': return { done: true, value: demoPassage(String(args.reference ?? ''), String(args.translation ?? 'kjv'), args.parallel as string | null) };
-    case 'search_bible': return { done: true, value: search(String(args.query ?? ''), String(args.translation ?? 'kjv')) };
+    case 'search_bible': return { done: true, value: search(String(args.query ?? ''), args.translation as string | null, args.scope as BibleSearchScope | undefined) };
+    case 'lookup_bible': return { done: true, value: lookup(String(args.query ?? ''), String(args.translation ?? 'kjv'), args.scope as BibleSearchScope | undefined, Boolean(args.allTranslations)) };
     case 'bible_outline': return { done: true, value: outline(String(args.translation ?? 'kjv')) };
     case 'import_bible': return { done: true, value: null };
     case 'remove_bible': return { done: true };

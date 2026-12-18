@@ -1,15 +1,20 @@
-import type { BibleHit, BibleInfo } from '../../api/models';
+import { useState } from 'react';
+import type { BibleHit, BibleInfo, BibleSearchResults, BibleSearchScope } from '../../api/models';
 import { Icon } from '../../ui/Icons';
 
 type Props = {
   query: string; onQuery: (query: string) => void; onClear: () => void;
   bibles: BibleInfo[]; translation: string; parallel: string; onVersion: (translation: string, parallel: string) => void;
-  hits: BibleHit[] | null; words: boolean; onHit: (hit: BibleHit, add: boolean) => void;
+  interpreted: string; results: BibleSearchResults | null; searching: boolean;
+  scope: BibleSearchScope; onScope: (scope: BibleSearchScope) => void;
+  allTranslations: boolean; onAllTranslations: (all: boolean) => void;
+  currentBook: { index: number; name: string } | null;
+  onHit: (hit: BibleHit, add: boolean) => void;
 };
 
 function Marked({ text, query }: { text: string; query: string }) {
-  const words = query.toLowerCase().split(/\s+/).filter(w => w.length > 1);
-  return <>{text.split(/(\s+)/).map((part, i) => words.some(w => part.toLowerCase().replace(/[^\p{L}']/gu, '').startsWith(w)) ? <mark key={i}>{part}</mark> : part)}</>;
+  const words = query.replace(/["“”|]/g, ' ').split(/\s+/).filter(w => w.length > 1 && w !== 'OR' && !w.startsWith('-')).map(w => w.toLowerCase());
+  return <>{text.split(/(\s+)/).map((part, i) => words.some(w => part.toLowerCase().replace(/[^\p{L}\p{N}']/gu, '').startsWith(w)) ? <mark key={i}>{part}</mark> : part)}</>;
 }
 
 function Versions({ bibles, translation, parallel, onVersion }: Pick<Props, 'bibles' | 'translation' | 'parallel' | 'onVersion'>) {
@@ -25,22 +30,41 @@ function Versions({ bibles, translation, parallel, onVersion }: Pick<Props, 'bib
   </div>;
 }
 
-export default function SearchBar({ query, onQuery, onClear, hits, words, onHit, ...versions }: Props) {
+export default function SearchBar({
+  query, onQuery, onClear, interpreted, results, searching, scope, onScope, allTranslations, onAllTranslations, currentBook, onHit, ...versions
+}: Props) {
+  const [hovered, setHovered] = useState(0);
+  const hits = results?.hits ?? [];
+  const active = hits[hovered] ?? hits[0] ?? null;
+  const scopeKind = scope.kind;
+
   return <div className="bible-search">
     <div className="bible-search-box">
-      <input autoFocus aria-label="Reference or words" placeholder="John 3:16, Awit 23, or words you remember" value={query} onChange={e => onQuery(e.target.value)}/>
+      <input autoFocus aria-label="Reference or words" placeholder='John 3:16, jn 3 16, "for god so loved", shepherd OR flock, -world' value={query} onChange={e => { setHovered(0); onQuery(e.target.value); }}/>
       <button type="button" className="icon-button" aria-label="Clear the search and the picked verses" title="Clear the search and the picked verses" onClick={onClear}><Icon name="close"/></button>
     </div>
     <Versions {...versions}/>
-    {words && <div className="bible-hits" aria-live="polite">
-      {hits === null ? <span className="field-hint">Keep typing to search the words…</span>
-        : !hits.length ? <span className="field-hint">No verses have these words.</span>
-          : <>
-            <div className="bible-hit-list"><span className="field-hint">{hits.length === 200 ? '200+' : hits.length} found</span>
-              {hits.slice(0, 12).map(hit => <button key={hit.reference} type="button" title={`${hit.text}\nCtrl+click adds it to the picks`} onClick={e => onHit(hit, e.ctrlKey || e.metaKey || e.shiftKey)}>{hit.reference}</button>)}
-            </div>
-            <p className="bible-hit-text"><strong>{hits[0].reference}</strong> <Marked text={hits[0].text} query={query}/></p>
-          </>}
+    {interpreted && <p className="bible-interpreted">Interpreted: <strong>{interpreted}</strong></p>}
+    {searching && <div className="bible-hits" aria-live="polite">
+      <div className="bible-search-filters" role="group" aria-label="Search scope">
+        <button type="button" aria-pressed={scopeKind === 'all'} onClick={() => onScope({ kind: 'all' })}>All</button>
+        <button type="button" aria-pressed={scopeKind === 'old_testament'} onClick={() => onScope({ kind: 'old_testament' })}>OT</button>
+        <button type="button" aria-pressed={scopeKind === 'new_testament'} onClick={() => onScope({ kind: 'new_testament' })}>NT</button>
+        {currentBook && <button type="button" aria-pressed={scopeKind === 'book'} onClick={() => onScope({ kind: 'book', book: currentBook.index })}>{currentBook.name}</button>}
+        {versions.bibles.length > 1 && <button type="button" aria-pressed={allTranslations} onClick={() => onAllTranslations(!allTranslations)}>All Bibles</button>}
+        {results && <span className="field-hint">{results.total === 0 ? 'No verses found' : `${results.total} found`}</span>}
+      </div>
+      {results === null ? <span className="field-hint">Searching…</span>
+        : hits.length > 0 && <>
+          <div className="bible-hit-list">
+            {hits.slice(0, 18).map((hit, i) => <button key={`${hit.translation ?? ''}:${hit.reference}`} type="button" aria-pressed={active === hit}
+              title={`${hit.text}\nCtrl+click adds it to the picks`} onMouseEnter={() => setHovered(i)} onFocus={() => setHovered(i)}
+              onClick={e => onHit(hit, e.ctrlKey || e.metaKey || e.shiftKey)}>
+              {hit.reference}{allTranslations && hit.abbreviation ? ` (${hit.abbreviation})` : ''}
+            </button>)}
+          </div>
+          {active && <p className="bible-hit-text"><strong>{active.reference}{allTranslations && active.abbreviation ? ` (${active.abbreviation})` : ''}</strong> <Marked text={active.text} query={query}/></p>}
+        </>}
     </div>}
   </div>;
 }

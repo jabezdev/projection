@@ -125,6 +125,37 @@ fn point(text: &str) -> Result<(Option<u16>, u16)> {
     }
 }
 
+fn normalize_numbers(raw: &str) -> String {
+    let trimmed = raw.trim();
+    let mut normalized = String::with_capacity(trimmed.len());
+    let chars: Vec<char> = trimmed.chars().collect();
+    let mut i = 0;
+    while i < chars.len() {
+        let c = chars[i];
+        if c.is_whitespace() {
+            let prev_digit = normalized.chars().last().is_some_and(|p| p.is_ascii_digit());
+            while i < chars.len() && chars[i].is_whitespace() {
+                i += 1;
+            }
+            let next_digit = i < chars.len() && chars[i].is_ascii_digit();
+            if prev_digit && next_digit {
+                normalized.push(':');
+            }
+            continue;
+        }
+        let mapped = match c {
+            '.' | '：' => ':',
+            'v' | 'V' if normalized.chars().last().is_some_and(|p| p.is_ascii_digit()) => ':',
+            '+' => ',',
+            '–' | '—' | '‑' | '‒' => '-',
+            other => other.to_ascii_lowercase(),
+        };
+        normalized.push(mapped);
+        i += 1;
+    }
+    normalized
+}
+
 pub fn parse_reference(input: &str) -> Result<Vec<Span>> {
     let mut spans = Vec::new();
     let mut current: Option<u8> = None;
@@ -133,15 +164,7 @@ pub fn parse_reference(input: &str) -> Result<Vec<Span>> {
         let index = if name.trim().is_empty() { current.ok_or_else(|| anyhow!("Start with a book name, like John 3:16"))? } else { find_book(name)? };
         current = Some(index);
         let info = book(index).expect("book index");
-        let numbers: String = numbers
-            .chars()
-            .filter(|c| !c.is_whitespace())
-            .map(|c| match c {
-                '.' | '：' => ':',
-                '–' | '—' | '‑' | '‒' => '-',
-                c => c.to_ascii_lowercase(),
-            })
-            .collect();
+        let numbers = normalize_numbers(numbers);
         if numbers.is_empty() {
             spans.push(Span { book: index, from: (1, 1), to: (info.chapters, END) });
             continue;
@@ -155,33 +178,42 @@ pub fn parse_reference(input: &str) -> Result<Vec<Span>> {
             let (start_chapter, start_value) = point(start)?;
             let span = match (start_chapter, chapter, info.single_chapter()) {
                 (Some(c), _, _) => {
-                    let to = match end.map(point).transpose()? {
+                    let to = match end {
                         None => (c, start_value),
-                        Some((Some(c2), v2)) => (c2, v2),
-                        Some((None, v2)) => (c, v2),
+                        Some("") => (c, END),
+                        Some(e) => match point(e)? {
+                            (Some(c2), v2) => (c2, v2),
+                            (None, v2) => (c, v2),
+                        },
                     };
                     chapter = Some(to.0);
                     Span { book: index, from: (c, start_value), to }
                 }
                 (None, context, single) if context.is_some() || single => {
                     let c = if single { 1 } else { context.unwrap_or(1) };
-                    let to = match end.map(point).transpose()? {
+                    let to = match end {
                         None => (c, start_value),
-                        Some((Some(c2), v2)) => (c2, v2),
-                        Some((None, v2)) => (c, v2),
+                        Some("") => (c, END),
+                        Some(e) => match point(e)? {
+                            (Some(c2), v2) => (c2, v2),
+                            (None, v2) => (c, v2),
+                        },
                     };
                     chapter = Some(to.0);
                     Span { book: index, from: (c, start_value), to }
                 }
                 (None, _, _) => {
-                    let last = match end.map(point).transpose()? {
+                    let last = match end {
                         None => start_value,
-                        Some((None, c2)) => c2,
-                        Some((Some(c2), v2)) => {
-                            chapter = Some(c2);
-                            spans.push(Span { book: index, from: (start_value, 1), to: (c2, v2) });
-                            continue;
-                        }
+                        Some("") => info.chapters,
+                        Some(e) => match point(e)? {
+                            (None, c2) => c2,
+                            (Some(c2), v2) => {
+                                chapter = Some(c2);
+                                spans.push(Span { book: index, from: (start_value, 1), to: (c2, v2) });
+                                continue;
+                            }
+                        },
                     };
                     Span { book: index, from: (start_value, 1), to: (last, END) }
                 }

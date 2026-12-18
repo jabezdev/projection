@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { invoke } from './tauri';
-import type { BibleHit, BibleInfo, BookOutline, Passage } from './models';
+import type { BibleInfo, BibleLookup, BibleSearchResults, BibleSearchScope, BookOutline, Passage } from './models';
 
 const PREFERENCE_KEY = 'palto.bible';
 export type BiblePreference = { translation: string; parallel: string; look?: string; background?: string };
@@ -70,16 +70,35 @@ export function usePassage(reference: string, translation: string, parallel: str
   return key && passage?.key === key ? passage.value : null;
 }
 
-export function useBibleSearch(query: string, translation: string) {
-  const key = query.trim().length >= 3 ? JSON.stringify([query.trim(), translation]) : '';
-  const [hits, setHits] = useState<{ key: string; value: BibleHit[] } | null>(null);
+export function useBibleSearch(query: string, translation: string, scope: BibleSearchScope = { kind: 'all' }) {
+  const key = query.trim().length >= 2 ? JSON.stringify([query.trim(), translation, scope]) : '';
+  const [hits, setHits] = useState<{ key: string; value: BibleSearchResults } | null>(null);
   useEffect(() => {
     if (!key) return;
     let disposed = false;
     const timer = window.setTimeout(() => {
-      void invoke<BibleHit[]>('search_bible', { query, translation }).then(found => { if (!disposed) setHits({ key, value: found ?? [] }); }).catch(() => { if (!disposed) setHits({ key, value: [] }); });
-    }, 250);
+      void invoke<BibleSearchResults>('search_bible', { query, translation, scope })
+        .then(found => { if (!disposed) setHits({ key, value: found ?? { total: 0, hits: [] } }); })
+        .catch(() => { if (!disposed) setHits({ key, value: { total: 0, hits: [] } }); });
+    }, 200);
     return () => { disposed = true; window.clearTimeout(timer); };
-  }, [key, query, translation]);
+  }, [key, query, translation, scope]);
   return key && hits?.key === key ? hits.value : null;
+}
+
+export function useBibleLookup(query: string, translation: string, scope: BibleSearchScope, allTranslations: boolean) {
+  const trimmed = query.trim();
+  const key = trimmed.length >= 2 ? JSON.stringify([trimmed, translation, scope, allTranslations]) : '';
+  const [result, setResult] = useState<{ key: string; value: BibleLookup } | null>(null);
+  useEffect(() => {
+    if (!key) return;
+    let disposed = false;
+    const timer = window.setTimeout(() => {
+      void invoke<BibleLookup>('lookup_bible', { query: trimmed, translation, scope, allTranslations })
+        .then(found => { if (!disposed) setResult({ key, value: found }); })
+        .catch(() => { if (!disposed) setResult({ key, value: { kind: 'search', results: { total: 0, hits: [] } } }); });
+    }, 180);
+    return () => { disposed = true; window.clearTimeout(timer); };
+  }, [key, trimmed, translation, scope, allTranslations]);
+  return key && result?.key === key ? result.value : null;
 }

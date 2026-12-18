@@ -1,6 +1,6 @@
-import { useEffect, useEffectEvent, useRef, useState, type KeyboardEvent } from 'react';
-import type { LiveService, MediaFile, PassageSlide, ServiceItem } from '../../api/models';
-import { readLayout, readPreference, useBibles, useBibleSearch, useOutline, usePassage, writeLayout, writePreference, type BibleLayout, type BiblePreference } from '../../api/bible';
+import { useEffect, useEffectEvent, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import type { BibleHit, BibleSearchScope, LiveService, MediaFile, PassageSlide, ServiceItem } from '../../api/models';
+import { readLayout, readPreference, useBibleLookup, useBibles, useOutline, usePassage, writeLayout, writePreference, type BibleLayout, type BiblePreference } from '../../api/bible';
 import { backgroundPath } from '../../api/resolve';
 import { scriptureItem } from '../../service/serviceItems';
 import type { OutputConfig } from '../../output/outputState';
@@ -27,14 +27,19 @@ export default function BibleDialog({ live, activeItemId, activeStep, media, con
   const [pref, setPref] = useState(readPreference);
   const [layout, setLayout] = useState(readLayout);
   const [query, setQuery] = useState('');
+  const [scope, setScope] = useState<BibleSearchScope>({ kind: 'all' });
+  const [allTranslations, setAllTranslations] = useState(false);
   const [status, setStatus] = useState('');
   const picks = usePicks();
   const outline = useOutline(pref.translation);
   const split = useSplit(layout.slidesWidth, slidesWidth => changeLayout({ slidesWidth }));
   const onAir = useOnAir({ live, activeItemId, activeStep, onCue });
-  const words = !!query.trim() && !/\d/.test(query);
-  const typed = usePassage(words ? '' : query, pref.translation, '');
-  const hits = useBibleSearch(words ? query : '', pref.translation);
+  const activeScope = useMemo<BibleSearchScope>(() => scope.kind === 'book' ? { kind: 'book', book: picks.view.book } : scope, [scope, picks.view.book]);
+  const lookup = useBibleLookup(query, pref.translation, activeScope, allTranslations);
+  const interpreted = lookup?.kind === 'reference' ? lookup.interpreted : '';
+  const searchResults = lookup?.kind === 'search' ? lookup.results : null;
+  const hits = searchResults?.hits ?? [];
+  const searching = query.trim().length >= 2 && lookup?.kind !== 'reference';
   const reference = referenceOf(picks.picks, outline);
   const loaded = usePassage(reference, pref.translation, pref.parallel);
   const lastPassage = useRef(loaded);
@@ -50,7 +55,12 @@ export default function BibleDialog({ live, activeItemId, activeStep, media, con
   const build = () => scriptureItem(reference, pref.translation, pref.parallel || undefined, pref.look, pref.background);
 
   const pickTyped = useEffectEvent((slides: PassageSlide[]) => picks.choose(slides.map(({ book, chapter, verse }) => ({ book, chapter, verse }))));
-  useEffect(() => { if (typed?.slides.length) pickTyped(typed.slides); }, [typed]);
+  useEffect(() => { if (lookup?.kind === 'reference' && lookup.passage.slides.length) pickTyped(lookup.passage.slides); }, [lookup]);
+
+  function selectHit(hit: BibleHit, more: boolean) {
+    if (hit.translation && hit.translation !== pref.translation) choose({ translation: hit.translation, parallel: pref.parallel === hit.translation ? '' : pref.parallel });
+    if (more) picks.add(hit); else picks.choose([hit]);
+  }
 
   const followOnAir = useEffectEvent(() => {
     const saved = onAir.saved;
@@ -81,7 +91,7 @@ export default function BibleDialog({ live, activeItemId, activeStep, media, con
     if (e.key !== 'Enter' || target.closest('button, select, textarea, [role="dialog"] [role="dialog"]') || (target instanceof HTMLInputElement && target.type !== 'text' && target.type !== 'search')) return;
     e.preventDefault();
     if (reference) void show();
-    else if (hits?.length) picks.choose([hits[0]]);
+    else if (hits.length) selectHit(hits[0], false);
   }
 
   const none = !reference || !live;
@@ -91,8 +101,11 @@ export default function BibleDialog({ live, activeItemId, activeStep, media, con
       <div className="bible-dialog-body" ref={split.box} style={{ gridTemplateColumns: `minmax(0, 1fr) 9px ${split.column}` }}>
         <div className="bible-finder">
           <SearchBar query={query} onQuery={setQuery} onClear={() => { setQuery(''); picks.clear(); }} bibles={bibles} translation={pref.translation} parallel={pref.parallel}
-            onVersion={(translation, parallel) => choose({ translation, parallel })} hits={hits} words={words} onHit={(hit, more) => more ? picks.add(hit) : picks.choose([hit])}/>
-          <PassageGrid outline={outline} picks={picks} hits={words ? hits ?? [] : []} liveVerse={onAirPlace && onAirPlace.book === picks.view.book && onAirPlace.chapter === picks.view.chapter ? onAirPlace.verse : null}/>
+            onVersion={(translation, parallel) => choose({ translation, parallel })} interpreted={interpreted} results={searchResults} searching={searching}
+            scope={activeScope} onScope={setScope} allTranslations={allTranslations} onAllTranslations={setAllTranslations}
+            currentBook={outline?.[picks.view.book] ? { index: picks.view.book, name: outline[picks.view.book].name } : null}
+            onHit={selectHit}/>
+          <PassageGrid outline={outline} picks={picks} hits={searching ? hits : []} liveVerse={onAirPlace && onAirPlace.book === picks.view.book && onAirPlace.chapter === picks.view.chapter ? onAirPlace.verse : null}/>
         </div>
         <div className="bible-split" role="separator" aria-orientation="vertical" aria-label="Resize the slides" tabIndex={0} onPointerDown={split.start} onKeyDown={split.keys}/>
         <SlidesPanel passage={passage} reference={reference} config={lookConfig} background={background} onAir={onAirPlace} size={layout.previewSize} onSize={previewSize => changeLayout({ previewSize })}

@@ -186,3 +186,36 @@ fn versification_detects_synodal_and_aligns_parallel_passages() {
     assert_eq!(p2.slides[0].caption, "Psalms 23:1 (KJV, SYN)");
     std::fs::remove_dir_all(&dir).unwrap();
 }
+
+#[test]
+fn forgiving_references_handle_spaces_v_open_ranges_and_plus() {
+    let john = 42;
+    assert_eq!(parse_reference("jn 3 16").unwrap(), [span(john, (3, 16), (3, 16))]);
+    assert_eq!(parse_reference("jn 3 16-18").unwrap(), [span(john, (3, 16), (3, 18))]);
+    assert_eq!(parse_reference("John 3v16").unwrap(), [span(john, (3, 16), (3, 16))]);
+    assert_eq!(parse_reference("John 3:16-").unwrap(), [span(john, (3, 16), (3, END))]);
+    assert_eq!(parse_reference("Gen 1:1-2+5").unwrap(), [span(0, (1, 1), (1, 2)), span(0, (1, 5), (1, 5))]);
+}
+
+#[test]
+fn full_text_search_supports_phrases_negation_or_scopes_and_all_bibles() {
+    let bibles = Bibles::default();
+    let phrase = search_bibles(&bibles, "\"for god so loved\"", Some("kjv"), SearchScope::All, 20);
+    assert_eq!(phrase.total, 1);
+    assert_eq!((phrase.hits[0].book, phrase.hits[0].chapter, phrase.hits[0].verse), (42, 3, 16));
+
+    let excluded = search_bibles(&bibles, "shepherd -want", Some("kjv"), SearchScope::Book { book: 18 }, 20);
+    assert!(excluded.hits.iter().all(|h| !(h.book == 18 && h.chapter == 23 && h.verse == 1)));
+
+    let either = search_bibles(&bibles, "\"jesus wept\" OR \"for god so loved\"", Some("kjv"), SearchScope::NewTestament, 20);
+    assert_eq!(either.total, 2);
+
+    let ot_only = search_bibles(&bibles, "\"jesus wept\"", Some("kjv"), SearchScope::OldTestament, 20);
+    assert_eq!(ot_only.total, 0);
+
+    let numeric = search_bibles(&bibles, "forty days", Some("kjv"), SearchScope::All, 50);
+    assert!(numeric.total > 5);
+
+    let all = search_bibles(&bibles, "pagsinta sanglibutan", None, SearchScope::All, 20);
+    assert!(all.hits.iter().any(|h| h.translation == "adb1905" && h.book == 42 && h.chapter == 3 && h.verse == 16));
+}

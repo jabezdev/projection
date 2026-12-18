@@ -69,7 +69,10 @@ export type BibleInfo = { id: string; name: string; abbreviation: string; langua
 export type VersePlace = { book: number; chapter: number; verse: number };
 export type PassageSlide = VersePlace & { text: string; parallel: string; caption: string };
 export type Passage = { title: string; warning?: string | null; slides: PassageSlide[] };
-export type BibleHit = VersePlace & { reference: string; text: string };
+export type BibleHit = VersePlace & { reference: string; text: string; translation?: string; abbreviation?: string };
+export type BibleSearchScope = { kind: 'all' } | { kind: 'old_testament' } | { kind: 'new_testament' } | { kind: 'book'; book: number } | { kind: 'chapter'; book: number; chapter: number };
+export type BibleSearchResults = { total: number; hits: BibleHit[] };
+export type BibleLookup = { kind: 'reference'; interpreted: string; passage: Passage } | { kind: 'search'; results: BibleSearchResults };
 export type BookOutline = { name: string; short: string; verses: number[] };
 
 export type TemplatePart = { id: string; title: string; optional?: boolean; notes?: string; items: ServiceItem[] };

@@ -1,5 +1,6 @@
 use std::collections::HashMap;
 use std::io::{Read, Write};
+use std::sync::OnceLock;
 
 use anyhow::{Context, Result};
 use flate2::read::GzDecoder;
@@ -33,6 +34,7 @@ pub struct Bible {
     pub info: BibleInfo,
     verses: Vec<Verse>,
     chapters: HashMap<(u8, u16), (usize, usize)>,
+    folded: OnceLock<Vec<String>>,
 }
 
 impl Bible {
@@ -43,7 +45,15 @@ impl Bible {
         for (i, v) in verses.iter().enumerate() {
             chapters.entry((v.book, v.chapter)).and_modify(|r| r.1 = i + 1).or_insert((i, i + 1));
         }
-        Self { info, verses, chapters }
+        Self { info, verses, chapters, folded: OnceLock::new() }
+    }
+
+    pub fn verses(&self) -> &[Verse] {
+        &self.verses
+    }
+
+    pub(crate) fn folded_texts(&self) -> &[String] {
+        self.folded.get_or_init(|| self.verses.iter().map(|v| fold(&v.text)).collect())
     }
 
     pub fn len(&self) -> usize {
@@ -63,35 +73,11 @@ impl Bible {
     }
 
     pub fn search(&self, query: &str, limit: usize) -> Vec<&Verse> {
-        let words: Vec<String> = query.split_whitespace().map(fold).filter(|w| !w.is_empty()).collect();
-        if words.is_empty() {
-            return Vec::new();
-        }
-        let phrase = words.join(" ");
-        let enough = if words.len() >= 3 { words.len() - 1 } else { words.len() };
-        let mut tiers: [Vec<&Verse>; 3] = Default::default();
-        for v in &self.verses {
-            let text = fold(&v.text);
-            let tier = if text.contains(&phrase) {
-                0
-            } else {
-                let found = words.iter().filter(|w| text.split(|c: char| !c.is_alphanumeric()).any(|t| t.starts_with(w.as_str()))).count();
-                match found {
-                    n if n == words.len() => 1,
-                    n if n >= enough => 2,
-                    _ => continue,
-                }
-            };
-            if tiers[tier].len() < limit {
-                tiers[tier].push(v);
-            }
-            if tiers[0].len() >= limit {
-                break;
-            }
-        }
-        let mut found: Vec<&Verse> = tiers.into_iter().flatten().collect();
-        found.truncate(limit);
-        found
+        crate::search::search_in_bible(self, query, crate::search::SearchScope::All, limit)
+            .1
+            .into_iter()
+            .map(|(v, _)| v)
+            .collect()
     }
 
     pub fn verse_counts(&self, book: u8) -> Vec<u16> {
@@ -162,17 +148,33 @@ impl Bible {
 }
 
 pub(crate) fn fold(text: &str) -> String {
-    text.chars()
-        .filter_map(|c| match c {
-            'á' | 'à' | 'â' | 'ä' | 'Á' | 'À' | 'Â' | 'Ä' => Some('a'),
-            'é' | 'è' | 'ê' | 'ë' | 'É' | 'È' | 'Ê' | 'Ë' => Some('e'),
-            'í' | 'ì' | 'î' | 'ï' | 'Í' | 'Ì' | 'Î' | 'Ï' => Some('i'),
-            'ó' | 'ò' | 'ô' | 'ö' | 'Ó' | 'Ò' | 'Ô' | 'Ö' => Some('o'),
-            'ú' | 'ù' | 'û' | 'ü' | 'Ú' | 'Ù' | 'Û' | 'Ü' => Some('u'),
-            'ñ' | 'Ñ' => Some('n'),
-            '\'' | '’' | '‘' | ',' | '.' | ';' | ':' | '!' | '?' | '"' | '“' | '”' => None,
-            c => Some(c.to_ascii_lowercase()),
-        })
-        .collect::<String>()
-        .to_lowercase()
+    let mut out = String::with_capacity(text.len());
+    for c in text.chars() {
+        match c {
+            'á' | 'à' | 'â' | 'ä' | 'ã' | 'å' | 'ă' | 'ą' | 'Á' | 'À' | 'Â' | 'Ä' | 'Ã' | 'Å' | 'Ă' | 'Ą' => out.push('a'),
+            'é' | 'è' | 'ê' | 'ë' | 'ě' | 'ę' | 'É' | 'È' | 'Ê' | 'Ë' | 'Ě' | 'Ę' => out.push('e'),
+            'í' | 'ì' | 'î' | 'ï' | 'ī' | 'Í' | 'Ì' | 'Î' | 'Ï' | 'Ī' => out.push('i'),
+            'ó' | 'ò' | 'ô' | 'ö' | 'õ' | 'ø' | 'ő' | 'Ó' | 'Ò' | 'Ô' | 'Ö' | 'Õ' | 'Ø' | 'Ő' => out.push('o'),
+            'ú' | 'ù' | 'û' | 'ü' | 'ů' | 'ű' | 'Ú' | 'Ù' | 'Û' | 'Ü' | 'Ů' | 'Ű' => out.push('u'),
+            'ñ' | 'ń' | 'ň' | 'Ñ' | 'Ń' | 'Ň' => out.push('n'),
+            'ç' | 'ć' | 'č' | 'Ç' | 'Ć' | 'Č' => out.push('c'),
+            'ş' | 'ș' | 'ś' | 'š' | 'Ş' | 'Ș' | 'Ś' | 'Š' => out.push('s'),
+            'ţ' | 'ț' | 'ť' | 'Ţ' | 'Ț' | 'Ť' => out.push('t'),
+            'ý' | 'ÿ' | 'Ý' | 'Ÿ' => out.push('y'),
+            'ź' | 'ż' | 'ž' | 'Ź' | 'Ż' | 'Ž' => out.push('z'),
+            'ł' | 'Ł' => out.push('l'),
+            'ř' | 'Ř' => out.push('r'),
+            'ď' | 'Ď' => out.push('d'),
+            'ß' => out.push_str("ss"),
+            'æ' | 'Æ' => out.push_str("ae"),
+            'œ' | 'Œ' => out.push_str("oe"),
+            '\'' | '’' | '‘' | ',' | '.' | ';' | ':' | '!' | '?' | '"' | '“' | '”' | '(' | ')' | '[' | ']' | '—' | '–' => {}
+            c => {
+                for lc in c.to_lowercase() {
+                    out.push(lc);
+                }
+            }
+        }
+    }
+    out
 }

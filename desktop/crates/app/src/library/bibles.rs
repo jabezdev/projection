@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use bible::{BibleInfo, Bibles};
+use bible::{BibleInfo, Bibles, SearchHit, SearchResults, SearchScope};
 use protocol::EngineCommand;
 use serde::Serialize;
 use tauri::Manager;
@@ -34,20 +34,17 @@ pub struct PassageView {
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
-pub struct SearchHit {
-    reference: String,
-    text: String,
-    book: u8,
-    chapter: u16,
-    verse: u16,
-}
-
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
 pub struct BookOutline {
     name: String,
     short: String,
     verses: Vec<u16>,
+}
+
+#[derive(Serialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum BibleLookup {
+    Reference { interpreted: String, passage: PassageView },
+    Search { results: SearchResults },
 }
 
 fn store(app: &tauri::AppHandle) -> Arc<Bibles> {
@@ -75,19 +72,75 @@ pub async fn bible_passage(app: tauri::AppHandle, reference: String, translation
 }
 
 #[tauri::command]
-pub async fn search_bible(app: tauri::AppHandle, query: String, translation: String) -> Result<Vec<SearchHit>, String> {
+pub async fn search_bible(
+    app: tauri::AppHandle,
+    query: String,
+    translation: Option<String>,
+    scope: Option<SearchScope>,
+) -> Result<SearchResults, String> {
     let bibles = store(&app);
     tauri::async_runtime::spawn_blocking(move || {
-        let Some(found) = bibles.get(&translation) else { return Err(format!("{} is not on this computer", translation.to_uppercase())) };
-        let language = found.info.language.clone();
-        Ok(found
-            .search(&query, SEARCH_LIMIT)
-            .into_iter()
-            .map(|v| {
-                let name = bible::book(v.book).map(|b| b.name(&language).to_string()).unwrap_or_default();
-                SearchHit { reference: format!("{name} {}:{}", v.chapter, v.verse), text: v.text.clone(), book: v.book, chapter: v.chapter, verse: v.verse }
-            })
-            .collect())
+        let scope = scope.unwrap_or_default();
+        if let Some(ref id) = translation {
+            if !id.is_empty() && id != "all" && bibles.get(id).is_none() {
+                return Err(format!("{} is not on this computer", id.to_uppercase()));
+            }
+        }
+        Ok(bible::search_bibles(&bibles, &query, translation.as_deref(), scope, SEARCH_LIMIT))
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+fn should_try_reference(query: &str) -> bool {
+    let q = query.trim();
+    if q.is_empty() || !q.chars().any(|c| c.is_ascii_digit()) {
+        return false;
+    }
+    if q.contains('"') || q.contains('“') || q.contains('|') || q.contains(" OR ") {
+        return false;
+    }
+    if q.split_whitespace().any(|w| w.starts_with('-') && w.len() > 1) {
+        return false;
+    }
+    true
+}
+
+#[tauri::command]
+pub async fn lookup_bible(
+    app: tauri::AppHandle,
+    query: String,
+    translation: String,
+    scope: Option<SearchScope>,
+    all_translations: Option<bool>,
+) -> Result<BibleLookup, String> {
+    let bibles = store(&app);
+    tauri::async_runtime::spawn_blocking(move || {
+        if should_try_reference(&query) {
+            if let Ok(spans) = bible::parse_reference(&query) {
+                let found = bible::passage(&bibles, &query, &translation, None);
+                let lang = bibles.get(&translation).map(|b| b.info.language.clone()).unwrap_or_else(|| "en".into());
+                let interpreted = bible::format_reference(&spans, &lang);
+                if !found.slides.is_empty() {
+                    return Ok(BibleLookup::Reference {
+                        interpreted,
+                        passage: PassageView {
+                            title: found.title,
+                            warning: found.warning,
+                            slides: found
+                                .slides
+                                .into_iter()
+                                .map(|s| PassageSlide { text: s.text, parallel: s.parallel, caption: s.caption, book: s.book, chapter: s.chapter, verse: s.verse })
+                                .collect(),
+                        },
+                    });
+                }
+            }
+        }
+        let target = if all_translations.unwrap_or(false) { None } else { Some(translation.as_str()) };
+        let results = bible::search_bibles(&bibles, &query, target, scope.unwrap_or_default(), SEARCH_LIMIT);
+        let _ = std::mem::size_of::<SearchHit>();
+        Ok(BibleLookup::Search { results })
     })
     .await
     .map_err(|e| e.to_string())?

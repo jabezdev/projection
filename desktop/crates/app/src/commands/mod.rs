@@ -37,6 +37,7 @@ pub fn handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static 
         crate::library::bibles::list_bibles,
         crate::library::bibles::bible_passage,
         crate::library::bibles::search_bible,
+        crate::library::bibles::lookup_bible,
         crate::library::bibles::bible_outline,
         crate::library::bibles::import_bible,
         crate::library::bibles::remove_bible,
