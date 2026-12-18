@@ -9,6 +9,7 @@ mod output;
 mod remote;
 mod settings;
 mod shutdown;
+mod speech;
 mod startup;
 mod sync;
 mod system;

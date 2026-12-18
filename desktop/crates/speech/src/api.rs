@@ -61,19 +61,28 @@ pub fn chat_text(reply: &Value) -> Result<String> {
     choice.pointer("/message/content").and_then(Value::as_str).map(|t| t.trim().to_string()).filter(|t| !t.is_empty()).ok_or_else(|| anyhow!("The AI answered with an empty reply"))
 }
 
-pub fn libre_request(text: &str, source: &str, target: &str, key: &str) -> Value {
-    let mut body = json!({"q": text, "source": if source.trim().is_empty() { "auto" } else { source.trim() }, "target": target.trim(), "format": "text"});
+pub fn libre_request(lines: &[String], source: &str, target: &str, key: &str) -> Value {
+    let q = if lines.len() == 1 { json!(lines[0]) } else { json!(lines) };
+    let mut body = json!({"q": q, "source": if source.trim().is_empty() { "auto" } else { source.trim() }, "target": target.trim(), "format": "text"});
     if !key.trim().is_empty() {
         body["api_key"] = json!(key.trim());
     }
     body
 }
 
-pub fn libre_text(reply: &Value) -> Result<String> {
+pub fn libre_texts(reply: &Value, expected: usize) -> Result<Vec<String>> {
     if let Some(error) = reply.get("error").and_then(Value::as_str) {
         bail!("The translator said: {error}");
     }
-    reply.get("translatedText").and_then(Value::as_str).map(str::to_string).ok_or_else(|| anyhow!("The translator answered without a translation"))
+    let found: Vec<String> = match reply.get("translatedText") {
+        Some(Value::String(one)) => vec![one.clone()],
+        Some(Value::Array(many)) => many.iter().filter_map(|v| v.as_str().map(str::to_string)).collect(),
+        _ => bail!("The translator answered without a translation"),
+    };
+    if found.len() != expected {
+        bail!("The translator returned {} lines for {expected}", found.len());
+    }
+    Ok(found)
 }
 
 #[cfg(test)]
@@ -117,15 +126,19 @@ mod tests {
         let cut = json!({"choices": [{"finish_reason": "length", "message": {"content": "{\"a\":"}}]});
         assert!(chat_text(&cut).unwrap_err().to_string().contains("cut off"));
         assert!(chat_text(&json!({"choices": []})).is_err());
-        assert_eq!(libre_text(&json!({"translatedText": "hola"})).unwrap(), "hola");
-        assert!(libre_text(&json!({"error": "Invalid API key"})).unwrap_err().to_string().contains("Invalid API key"));
+        assert_eq!(libre_texts(&json!({"translatedText": "hola"}), 1).unwrap(), ["hola"]);
+        assert_eq!(libre_texts(&json!({"translatedText": ["a", "b"]}), 2).unwrap(), ["a", "b"]);
+        assert!(libre_texts(&json!({"translatedText": ["a"]}), 2).is_err());
+        assert!(libre_texts(&json!({"error": "Invalid API key"}), 1).unwrap_err().to_string().contains("Invalid API key"));
     }
 
     #[test]
     fn requests_ask_for_json_only_when_needed() {
         assert!(chat_request("m", "s", "u", true).get("response_format").is_some());
         assert!(chat_request("m", "s", "u", false).get("response_format").is_none());
-        assert_eq!(libre_request("hi", "", "tl", "")["source"], "auto");
-        assert!(libre_request("hi", "en", "tl", "k").get("api_key").is_some());
+        assert_eq!(libre_request(&["hi".into()], "", "tl", "")["source"], "auto");
+        assert_eq!(libre_request(&["hi".into()], "", "tl", "")["q"], "hi");
+        assert_eq!(libre_request(&["a".into(), "b".into()], "", "tl", "")["q"], json!(["a", "b"]));
+        assert!(libre_request(&["hi".into()], "en", "tl", "k").get("api_key").is_some());
     }
 }

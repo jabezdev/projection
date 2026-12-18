@@ -13,6 +13,7 @@ use crate::system::recovery;
 const PENDING_SAVES_TIMEOUT: Duration = Duration::from_secs(5);
 
 pub(crate) fn shutdown_native<R: tauri::Runtime>(app: &tauri::AppHandle<R>) {
+    crate::speech::shutdown(app);
     if let Some(store) = app.try_state::<Storage>() {
         if !store.flush(PENDING_SAVES_TIMEOUT) {
             log::error!("Exiting with project saves still pending");

@@ -99,6 +99,11 @@ pub(crate) fn run(app: &mut tauri::App, channels: Channels) -> Result<(), Box<dy
     app.manage(updates::Updates::new(&dir));
     updates::start_background_checks(app.handle());
     app.manage(DataDir(dir.clone()));
+    let (speech_state, speech_aside) = crate::speech::SpeechState::load(&dir, crate::now_ms());
+    if let Some(aside) = speech_aside {
+        log::warn!("The speech settings could not be read; kept as {}", aside.display());
+    }
+    app.manage(speech_state);
     automatic_backups::start(app.handle().clone(), db.clone(), dir.clone())?;
     app.manage(awake::KeepAwake::start()?);
     midi::start(app.handle().clone())?;
