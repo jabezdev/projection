@@ -14,6 +14,9 @@ import PresentationEditor from '../../screens/presentation/PresentationEditor';
 import ServiceDetailsDialog from '../../modals/service-details/ServiceDetailsDialog';
 import QuickSearch from '../../modals/quick-search/QuickSearch';
 import BibleDialog from '../../modals/bible/BibleDialog';
+import HelpDialog from '../../modals/help/HelpDialog';
+import SetupChecklist from '../../modals/setup/SetupChecklist';
+import type { SetupTarget } from '../../modals/setup/setupSteps';
 import ThemesScreen from '../../screens/themes/ThemesScreen';
 import { themesChanged } from '../../screens/themes/useThemeList';
 import { MotionEditor } from '../../screens/motion-editor';
@@ -54,7 +57,18 @@ export default function Dialogs({ operator, dialogs, config, onConfig, bindings 
     dialogs.setSongEditor(null);
   }
 
+  function openTarget(target: SetupTarget) {
+    if (target.kind === 'settings') dialogs.setSettings({ tab: target.tab });
+    else dialogs.setHelp({ topic: target.topic });
+  }
+  async function finishSetup() {
+    await invoke('set_setup_done', { done: true });
+    dialogs.setSetup(false);
+  }
+
   return <>
+    {dialogs.setup && <SetupChecklist config={config} onTarget={openTarget} onClose={() => dialogs.setSetup(false)} onFinish={() => void run(finishSetup)}/>}
+    {dialogs.help && <HelpDialog bindings={bindings} topic={dialogs.help.topic} onClose={() => dialogs.setHelp(null)} onSetup={() => { dialogs.setHelp(null); dialogs.setSetup(true); }}/>}
     {settings && <SettingsScreen config={config} onChange={onConfig} bindings={bindings} initialTab={settings.tab} onClose={() => dialogs.setSettings(null)}/>}
     {songEditor && <SongEditor backgrounds={media} song={songEditor.song} heading={songEditor.song ? 'Library song' : 'New library song'} onClose={() => dialogs.setSongEditor(null)} onStepped={catalog.refresh} onSave={saveSong}/>}
     {itemEditor && <ItemEditorScreen key={itemEditor.item.id} isNew={!!itemEditor.creating} item={itemEditor.item} songs={catalog.songs} media={media} activeItemId={outputsShown ? program?.active_item_id : null} onClose={() => dialogs.setItemEditor(null)} onSave={async item => {

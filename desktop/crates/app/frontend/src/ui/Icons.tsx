@@ -1,7 +1,8 @@
-import { Sparkles, Palette, Eraser, ImageOff, LayoutGrid, MessageSquareOff, Rows3, Snowflake, TypeOutline, Undo, VolumeOff, BookOpen, MessageSquare, Timer, Type, ChevronRight, Cloud, CloudAlert, CloudCheck, CloudOff, Info, RefreshCw, LayoutList, Ellipsis, Undo2, Redo2, Copy, Search, Upload, Trash2, ScreenShare, ChevronDown, Monitor, MonitorOff, RemoveFormatting, ChevronUp, Film, GripVertical, Image, Library, MonitorPlay, Music, Pause, Pencil, Play, Plus, Settings, Square, Volume2, VolumeX, X, type LucideIcon } from 'lucide-react';
+import { Sparkles, Palette, Eraser, ImageOff, LayoutGrid, MessageSquareOff, Rows3, Snowflake, TypeOutline, Undo, VolumeOff, BookOpen, MessageSquare, Timer, Type, ChevronRight, Cloud, CloudAlert, CloudCheck, CloudOff, Info, RefreshCw, LayoutList, Ellipsis, Undo2, Redo2, Copy, Search, Upload, Trash2, ScreenShare, ChevronDown, Monitor, MonitorOff, RemoveFormatting, ChevronUp, Film, GripVertical, Image, Library, MonitorPlay, Music, Pause, Pencil, Play, Plus, Settings, CircleQuestionMark, Square, Volume2, VolumeX, X, type LucideIcon } from 'lucide-react';
 
 const icons = {
   settings: Settings,
+  help: CircleQuestionMark,
   play: Play,
   pause: Pause,
   volume: Volume2,

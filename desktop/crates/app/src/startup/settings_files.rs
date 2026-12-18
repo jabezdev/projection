@@ -10,7 +10,7 @@ use crate::output::displays::OutputRoutes;
 use crate::engine_host::EngineHandle;
 use crate::input::InputState;
 use crate::now_ms;
-use crate::settings::{load_config, load_or_set_aside, AppConfig, ConfigStore, OutputState, CONFIG_FILENAME};
+use crate::settings::{load_config, load_or_set_aside, save_config, AppConfig, ConfigStore, OutputState, CONFIG_FILENAME};
 
 pub(super) fn load_output_and_input_settings(app: &tauri::App, dir: &Path) -> Vec<StartupNotice> {
     let output_path = dir.join("output-settings.json");
@@ -42,9 +42,13 @@ fn reset_notice(what: &str, aside: &Path, next: &str) -> StartupNotice {
     )
 }
 
-pub(super) fn load_app_config(app: &tauri::App, dir: &Path, engine: &EngineHandle) -> (Arc<RwLock<AppConfig>>, PathBuf) {
+pub(super) fn load_app_config(app: &tauri::App, dir: &Path, engine: &EngineHandle, fresh: bool) -> (Arc<RwLock<AppConfig>>, PathBuf) {
     let path = dir.join(CONFIG_FILENAME);
-    let config = load_config(&path);
+    let mut config = load_config(&path);
+    if fresh {
+        config.setup_done = false;
+        save_config(&path, &config);
+    }
     hwaccel::set_choice(DecoderChoice::parse(&config.video_decoder));
     if let Err(e) = engine.command(EngineCommand::SetAutoplay { enabled: config.media_autoplay }) {
         log::warn!("Applying media autoplay: {e}");

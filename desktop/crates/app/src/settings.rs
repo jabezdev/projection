@@ -67,6 +67,7 @@ pub struct AppConfig {
     pub master_volume: u8,
     pub decoder_chosen: bool,
     pub system_check_version: String,
+    pub setup_done: bool,
 }
 
 impl Default for AppConfig {
@@ -85,6 +86,7 @@ impl Default for AppConfig {
             master_volume: 100,
             decoder_chosen: false,
             system_check_version: String::new(),
+            setup_done: true,
         }
     }
 }
@@ -153,6 +155,16 @@ pub fn get_media_autoplay(config: tauri::State<ConfigStore>) -> bool {
 pub fn set_media_autoplay(config: tauri::State<ConfigStore>, state: tauri::State<crate::AppState>, enabled: bool) -> Result<(), String> {
     config.update(|c| c.media_autoplay = enabled)?;
     state.send(core_engine::EngineCommand::SetAutoplay { enabled })
+}
+
+#[tauri::command]
+pub fn get_setup_done(config: tauri::State<ConfigStore>) -> bool {
+    config.get().setup_done
+}
+
+#[tauri::command]
+pub fn set_setup_done(config: tauri::State<ConfigStore>, done: bool) -> Result<(), String> {
+    config.update(|c| c.setup_done = done).map(|_| ())
 }
 
 #[tauri::command]
@@ -287,5 +299,12 @@ mod config_tests {
         assert_eq!(config.ws_port, 9000);
         assert!(!config.lan_enabled, "an old all-interfaces host no longer opens the remote to the network");
         assert_eq!(config.video_decoder, "software");
+    }
+
+    #[test]
+    fn only_a_brand_new_install_has_setup_left_to_do() {
+        assert!(AppConfig::default().setup_done);
+        let old: AppConfig = serde_json::from_str(r#"{"ws_port":8080}"#).unwrap();
+        assert!(old.setup_done, "an install from before the checklist never sees it");
     }
 }

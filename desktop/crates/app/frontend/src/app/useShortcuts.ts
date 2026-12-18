@@ -1,14 +1,18 @@
 import { useEffect, useRef } from 'react';
 import { overlayOpen } from '../ui/overlayOpen';
 
-type Shortcuts = { run: (work: () => Promise<unknown>) => Promise<void>; quickSearch: () => Promise<void>; bible: () => void };
+type Shortcuts = { run: (work: () => Promise<unknown>) => Promise<void>; quickSearch: () => Promise<void>; bible: () => void; help: () => void };
 
-export function useShortcuts({ run, quickSearch, bible }: Shortcuts) {
-  const latest = useRef({ quickSearch, bible });
-  useEffect(() => { latest.current = { quickSearch, bible }; });
+const editing = (target: EventTarget | null) => !!(target as HTMLElement | null)?.closest?.('input, textarea, select, [contenteditable=""], [contenteditable="true"]');
+
+export function useShortcuts({ run, quickSearch, bible, help }: Shortcuts) {
+  const latest = useRef({ quickSearch, bible, help });
+  useEffect(() => { latest.current = { quickSearch, bible, help }; });
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.defaultPrevented || overlayOpen()) return;
+      if (event.key === '?' && !event.ctrlKey && !event.altKey && !editing(event.target)) { event.preventDefault(); latest.current.help(); return; }
+      if ((event.ctrlKey || event.metaKey) && event.key === '/') { event.preventDefault(); latest.current.help(); return; }
       if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
       const key = event.key.toLowerCase();
       if (key === 'k') { event.preventDefault(); void run(() => latest.current.quickSearch()); }

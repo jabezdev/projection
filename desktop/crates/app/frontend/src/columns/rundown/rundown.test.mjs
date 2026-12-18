@@ -56,7 +56,7 @@ beforeEach(() => {
     program: { display: 'live', active_item_id: 'i101', active_step_index: 0, next_item_id: 'i102' },
     run: work => work(), persist: mock(async () => {}),
     actions: { history: {}, busy: false, notice: '', saveItem: mock(async () => {}), move: mock(async () => {}), duplicate: mock(async () => {}), remove: mock(async () => {}), removeEmpty: mock(async () => {}), step: mock(async () => {}), addPart: mock(async () => {}) },
-    onInsert: mock(), onAddSection: mock(), onOpenSettings: mock(), onOpenBible: mock(), onLoadService: mock(async () => true), onEditService: mock(), onOpenLibrary: mock(), onServicesChanged: mock(async () => {}), confirm: mock(async () => false), onError: mock(), onOpenSearch: mock(), onOpenThemes: mock(), media: demoMedia, onCue: mock(async () => {}),
+    onInsert: mock(), onAddSection: mock(), onOpenSettings: mock(), onOpenHelp: mock(), onOpenBible: mock(), onLoadService: mock(async () => true), onEditService: mock(), onOpenLibrary: mock(), onServicesChanged: mock(async () => {}), confirm: mock(async () => false), onError: mock(), onOpenSearch: mock(), onOpenThemes: mock(), media: demoMedia, onCue: mock(async () => {}),
   };
 });
 afterEach(async () => { await act(async () => root.unmount()); });

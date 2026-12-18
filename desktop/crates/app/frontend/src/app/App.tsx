@@ -25,6 +25,7 @@ import Dialogs from './dialogs/Dialogs';
 import { useDialogs } from './dialogs/useDialogs';
 import { useCatalog } from './useCatalog';
 import { useShortcuts } from './useShortcuts';
+import { useFirstRun } from '../modals/setup/useFirstRun';
 import { useZoomKeys } from '../ui/display/useZoomKeys';
 import type { Operator } from './operator';
 
@@ -45,7 +46,9 @@ export default function App() {
   const dialogs = useDialogs(operator);
   const { streamRef, scrollToCue } = useLyricScroll();
   useZoomKeys();
-  useShortcuts({ run, quickSearch: dialogs.openQuickSearch, bible: () => dialogs.setBible(true) });
+  const { setHelp, setSetup } = dialogs;
+  useShortcuts({ run, quickSearch: dialogs.openQuickSearch, bible: () => dialogs.setBible(true), help: () => setHelp({}) });
+  useFirstRun(useCallback(() => setSetup(true), [setSetup]));
 
   const select = useCallback(async (item: SessionItem, index = 0) => { await invoke('cue', { itemId: item.id, index }); }, []);
   const cueFromRundown = (item: SessionItem, index = 0) => { requestAnimationFrame(() => scrollToCue(item.id, index)); return select(item, index); };
@@ -75,7 +78,7 @@ export default function App() {
     <div ref={panesRef} className="operator-panes" style={panesStyle}>
       <RundownColumn live={live} pending={outputsLoading.projection} projectionShown={projectionShown} serviceRef={serviceRef} services={services} media={media} program={program} run={run} persist={persist} actions={actions}
         onInsert={(after, anchor) => void run(() => dialogs.openInsert(after, anchor))} onAddSection={dialogs.addSection}
-        onOpenSettings={tab => dialogs.setSettings({ tab })} onOpenSearch={() => void run(dialogs.openQuickSearch)} onOpenBible={() => dialogs.setBible(true)} onOpenThemes={() => dialogs.setThemes(true)}
+        onOpenSettings={tab => dialogs.setSettings({ tab })} onOpenHelp={() => setHelp({})} onOpenSearch={() => void run(dialogs.openQuickSearch)} onOpenBible={() => dialogs.setBible(true)} onOpenThemes={() => dialogs.setThemes(true)}
         onLoadService={loadService} onEditService={itemId => void run(() => dialogs.openService(itemId))} onOpenLibrary={() => void run(dialogs.openLibrary)}
         onServicesChanged={catalog.refreshServices} confirm={confirm} onError={setError} onCue={cueFromRundown}/>
       <ColumnDivider index={0} columns={divider}/>

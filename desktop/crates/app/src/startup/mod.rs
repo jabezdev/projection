@@ -67,9 +67,10 @@ pub(crate) fn run(app: &mut tauri::App, channels: Channels) -> Result<(), Box<dy
     std::fs::create_dir_all(&dir)?;
     announce_profile(app, &chosen);
 
+    let fresh = !dir.join(DB_FILENAME).exists();
     let mut warnings = settings_files::load_output_and_input_settings(app, &dir);
     warnings.extend(chosen.notice.clone());
-    let (config, config_path) = settings_files::load_app_config(app, &dir, &channels.engine);
+    let (config, config_path) = settings_files::load_app_config(app, &dir, &channels.engine, fresh);
     let mut repo = Repository::new(dir.join(DB_FILENAME))?;
     let bundled_demo = match demo::install(&repo, &dir, crate::now_ms()) {
         Ok(id) => id,

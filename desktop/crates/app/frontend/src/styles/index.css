@@ -52,4 +52,6 @@
 @import "../modals/bible/bible.css";
 @import "../modals/quick-search/quick-search.css";
 @import "../modals/templates/templates.css";
+@import "../modals/help/help.css";
+@import "../modals/setup/setup.css";
 @import "../modals/service-details/service-details.css";

@@ -51,6 +51,8 @@ pub fn handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static 
         crate::settings::set_video_decoder,
         crate::settings::get_media_autoplay,
         crate::settings::set_media_autoplay,
+        crate::settings::get_setup_done,
+        crate::settings::set_setup_done,
         crate::settings::get_master_volume,
         crate::settings::set_master_volume,
         crate::capture::get_capture_methods,

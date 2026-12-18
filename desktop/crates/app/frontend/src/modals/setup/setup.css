@@ -1,0 +1,14 @@
+.setup-checklist { width: min(620px, 100%); }
+.setup-checklist header { gap: 12px; }
+.setup-checklist header small { font-size: 12px; color: var(--fg-3); font-variant-numeric: tabular-nums; }
+.setup-checklist h2 { margin: 0; font-size: 18px; font-weight: 600; }
+.setup-checklist ol { display: grid; gap: 1px; margin: 0; padding: 0; list-style: none; background: var(--seam); }
+.setup-checklist li { display: grid; gap: 6px; justify-items: start; padding: 12px 14px; background: var(--bg-2); box-shadow: inset 3px 0 var(--bg-5); }
+.setup-checklist li.is-done { box-shadow: inset 3px 0 var(--ok); }
+.setup-checklist li p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--fg-2); }
+.setup-step-title { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.setup-step-title input { width: 18px; height: 18px; accent-color: var(--select); }
+.setup-step-title small { color: var(--fg-3); font-size: 11px; }
+.setup-checklist li > button { padding: 0 12px; height: var(--control-h); background: var(--bg-4); font-size: 13px; font-weight: 600; }
+.setup-checklist li > button:hover { background: var(--bg-5); }
+.setup-checklist .modal-actions > button:not(.primary-action) { padding: 0 12px; height: var(--control-h); background: var(--bg-4); font-weight: 600; }
