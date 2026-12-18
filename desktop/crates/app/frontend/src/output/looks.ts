@@ -2,7 +2,7 @@ import type { Look, OutputConfig } from './outputState';
 
 export const LOOK_KEYS = [
   'font', 'size', 'weight', 'italic', 'caps', 'color', 'align', 'vertical', 'marginX', 'marginY', 'lineHeight', 'letterSpacing',
-  'border', 'borderColor', 'boxColor', 'boxOpacity', 'bandMode', 'bandColor', 'bandOpacity', 'bandPadding', 'textIn', 'textInMs', 'transition', 'transitionKind', 'transitionEasing', 'transitionDirection',
+  'border', 'borderColor', 'boxColor', 'boxOpacity', 'bandMode', 'bandColor', 'bandOpacity', 'bandPadding', 'textGradient', 'gradientColor', 'textIn', 'textInMs', 'transition', 'transitionKind', 'transitionEasing', 'transitionDirection',
   'textShadow', 'shadowSize', 'shadowOffsetX', 'shadowOffsetY', 'shadowColor', 'shadowOpacity', 'textOutline', 'outlineWidth',
   'outlineColor', 'textGlow', 'glowSize', 'glowColor', 'glowOpacity',
 ] as const satisfies readonly (keyof OutputConfig)[];

@@ -95,3 +95,16 @@ fn text_types_on_and_then_settles() {
     assert!(early.len() < done.len(), "fewer letters early: {} vs {}", early.len(), done.len());
     assert!(!capture.busy(t0 + Duration::from_millis(600)), "idle once finished");
 }
+
+#[test]
+fn a_gradient_fill_shades_from_the_first_colour_to_the_second() {
+    let Some(mut capture) = capture() else { return };
+    let style = LyricStyle { size: 12.0, color: [1.0, 0.0, 0.0, 1.0], gradient: Some([0.0, 0.0, 1.0, 1.0]), ..Default::default() };
+    let t0 = Instant::now();
+    capture.set_scene(Scene::Main(MainScene { style, text: "MMM\nMMM".into(), ..scene(TransitionKind::Cut, Direction::Left) }), t0);
+    let frame = capture.render(SIZE, t0);
+    let lit: Vec<[u8; 4]> = (0..SIZE.1).flat_map(|y| (0..SIZE.0).map(move |x| (x, y))).map(|(x, y)| pixel(&frame, x, y)).filter(|p| p[0] as u16 + p[2] as u16 > 200).collect();
+    let reddest = lit.iter().filter(|p| p[0] > 200 && p[2] < 80).count();
+    let bluest = lit.iter().filter(|p| p[2] > 200 && p[0] < 80).count();
+    assert!(reddest > 200 && bluest > 200, "red at the top, blue at the bottom: {reddest} red, {bluest} blue pixels");
+}

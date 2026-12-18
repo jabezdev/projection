@@ -34,6 +34,7 @@ pub fn lyric_style(config: &OutputConfig) -> LyricStyle {
         box_color,
         band: band(config),
         text_in: text_in(config),
+        gradient: config.text_gradient.then(|| css_color(&config.gradient_color, [1.0, 0.84, 0.29, 1.0])),
         shadow: config.text_shadow.then(|| Shadow {
             color: opacity(css_color(&config.shadow_color, [0.0, 0.0, 0.0, 1.0]), config.shadow_opacity),
             x: config.shadow_offset_x as f32,

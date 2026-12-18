@@ -19,6 +19,7 @@ pub(super) const SOLID: f32 = 0.0;
 pub(super) const TEXTURE: f32 = 1.0;
 pub(super) const MASK: f32 = 2.0;
 pub(super) const SDF: f32 = 3.0;
+pub(super) const GRADIENT_MASK: f32 = 4.0;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum Binding {

@@ -145,15 +145,16 @@ impl MainRenderer {
                         bands::draw(list, parallel, band, pad, (shifted, y), (shifted, column), &look);
                     }
                 }
-                let text = |list: &mut DrawList, layout: &Arc<TextLayout>, px: f32, py: f32, color, reveal| {
-                    list.text_placed(layout, look.map(px, py), color, effects, Placement { scale: look.scale, reveal });
+                let text = |list: &mut DrawList, layout: &Arc<TextLayout>, px: f32, py: f32, color, reveal, gradient| {
+                    list.text_placed(layout, look.map(px, py), color, effects, Placement { scale: look.scale, reveal, gradient });
                 };
-                text(list, &laid.text, x, y, color, reveal);
+                let gradient = style.gradient.map(|to| [to[0], to[1], to[2], 1.0]);
+                text(list, &laid.text, x, y, color, reveal, gradient);
                 if let Some(parallel) = &laid.parallel {
-                    text(list, parallel, x + column + geometry.column_gap(), y, color, reveal);
+                    text(list, parallel, x + column + geometry.column_gap(), y, color, reveal, gradient);
                 }
                 if let Some(caption) = &laid.caption {
-                    text(list, caption, x, y + laid.body_height + geometry.caption_gap(), with_alpha(style.color, look.opacity * 0.8), None);
+                    text(list, caption, x, y + laid.body_height + geometry.caption_gap(), with_alpha(style.color, look.opacity * 0.8), None, None);
                 }
             }
             list.set_clip(None);

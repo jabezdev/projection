@@ -26,7 +26,7 @@ export default function ProjectionTab({ config, update, onReset }: Props) {
     <fieldset><legend>Typography</legend>{fontField('font', 'Font family')}
       {range('size', 'Font size (% of screen width)', 1, 16, .1)}{range('weight', 'Font weight', 100, 900, 100)}
       <div className="setting-toggles"><button aria-pressed={config.weight >= 700} onClick={() => update({ weight: config.weight >= 700 ? 400 : 700 })}><b>Bold</b></button><button aria-pressed={config.italic} onClick={() => update({ italic: !config.italic })}><i>Italic</i></button><button aria-pressed={config.caps} onClick={() => update({ caps: !config.caps })}>ALL CAPS</button></div>
-      {color('color', 'Text color')}{range('lineHeight', 'Line height', .8, 2, .05)}{range('letterSpacing', 'Letter spacing', -2, 15, .5)}
+      {color('color', 'Text color')}{toggle('textGradient', 'Fade to a second color')}<fieldset className="setting-group" disabled={!config.textGradient}>{color('gradientColor', 'Bottom color')}</fieldset>{range('lineHeight', 'Line height', .8, 2, .05)}{range('letterSpacing', 'Letter spacing', -2, 15, .5)}
     </fieldset>
     <FontUploads/>
     <fieldset><legend>Placement</legend>{select('vertical', 'Vertical position', [['top', 'Top'], ['center', 'Center'], ['bottom', 'Bottom']])}{select('align', 'Text alignment', [['left', 'Left'], ['center', 'Center'], ['right', 'Right']])}{range('marginX', 'Horizontal safe margin (%)', 0, 30)}{range('marginY', 'Vertical safe margin (%)', 0, 30)}</fieldset>

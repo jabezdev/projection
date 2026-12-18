@@ -81,11 +81,12 @@ impl TextEffects {
 pub struct Placement {
     pub scale: f32,
     pub reveal: Option<Reveal>,
+    pub gradient: Option<Rgba>,
 }
 
 impl Default for Placement {
     fn default() -> Self {
-        Self { scale: 1.0, reveal: None }
+        Self { scale: 1.0, reveal: None, gradient: None }
     }
 }
 

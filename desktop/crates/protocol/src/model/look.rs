@@ -7,9 +7,9 @@ use crate::OutputConfig;
 
 pub type LookChanges = BTreeMap<String, String>;
 
-pub const LOOK_KEYS: [&str; 39] = [
+pub const LOOK_KEYS: [&str; 41] = [
     "font", "size", "weight", "italic", "caps", "color", "align", "vertical", "marginX", "marginY", "lineHeight", "letterSpacing",
-    "border", "borderColor", "boxColor", "boxOpacity", "bandMode", "bandColor", "bandOpacity", "bandPadding", "textIn", "textInMs", "transition", "transitionKind", "transitionEasing", "transitionDirection",
+    "border", "borderColor", "boxColor", "boxOpacity", "bandMode", "bandColor", "bandOpacity", "bandPadding", "textGradient", "gradientColor", "textIn", "textInMs", "transition", "transitionKind", "transitionEasing", "transitionDirection",
     "textShadow", "shadowSize", "shadowOffsetX", "shadowOffsetY", "shadowColor", "shadowOpacity", "textOutline", "outlineWidth",
     "outlineColor", "textGlow", "glowSize", "glowColor", "glowOpacity",
 ];

@@ -56,6 +56,7 @@ impl Painter {
                         }
                         let Some(g) = self.atlas.glyph(fonts, queue, glyph.key)? else { continue };
                         let local = [(glyph.x + g.left) as f32, (glyph.y - g.top) as f32 + lift, g.width as f32, g.height as f32];
+                        let (fill, kind) = gradient_fill(*color, place.gradient, local, layout.height, alpha);
                         instances.push(Instance {
                             rect: local,
                             uv: [
@@ -64,10 +65,10 @@ impl Painter {
                                 (g.x + g.width) as f32 / atlas_size,
                                 (g.y + g.height) as f32 / atlas_size,
                             ],
-                            color: [color[0], color[1], color[2], color[3] * alpha],
+                            color: fill,
                             transform,
                             scale: [place.scale, place.scale],
-                            kind: [MASK, 0.0, 0.0, 0.0],
+                            kind,
                         });
                     }
                     push_batch(&mut batches, Binding::Atlas, scissor, fill_start..instances.len() as u32);
@@ -128,6 +129,17 @@ impl Painter {
         }
         Ok(())
     }
+}
+
+fn gradient_fill(color: Rgba, to: Option<Rgba>, rect: [f32; 4], height: f32, alpha: f32) -> (Rgba, [f32; 4]) {
+    let solid = [color[0], color[1], color[2], color[3] * alpha];
+    let Some(to) = to else { return (solid, [MASK, 0.0, 0.0, 0.0]) };
+    let at = |y: f32| {
+        let t = (y / height.max(1.0)).clamp(0.0, 1.0);
+        [0, 1, 2].map(|i| color[i] + (to[i] - color[i]) * t)
+    };
+    let (top, bottom) = (at(rect[1]), at(rect[1] + rect[3]));
+    ([top[0], top[1], top[2], solid[3]], [GRADIENT_MASK, bottom[0], bottom[1], bottom[2]])
 }
 
 pub(super) fn push_batch(batches: &mut Vec<Batch>, binding: Binding, scissor: Option<[u32; 4]>, range: std::ops::Range<u32>) {

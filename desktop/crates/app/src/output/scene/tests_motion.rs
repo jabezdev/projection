@@ -58,3 +58,10 @@ fn text_animations_follow_the_look_and_stop_with_reduce_motion() {
     assert_eq!((shown.kind, shown.ms), (RevealKind::Cascade, 900.0));
     assert!(lyric_style(&OutputConfig { reduce_motion: true, ..config }).text_in.is_none());
 }
+
+#[test]
+fn the_gradient_fill_follows_its_toggle_and_colour() {
+    assert!(lyric_style(&OutputConfig::default()).gradient.is_none());
+    let config = OutputConfig { text_gradient: true, gradient_color: "#0000ff".into(), ..Default::default() };
+    assert_eq!(lyric_style(&config).gradient, Some([0.0, 0.0, 1.0, 1.0]));
+}

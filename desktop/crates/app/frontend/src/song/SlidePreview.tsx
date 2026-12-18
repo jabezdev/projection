@@ -37,7 +37,8 @@ export function SlidePreview({ text, parallel, background, className = '', confi
   const type: CSSProperties = {
     fontFamily: `${JSON.stringify(c.font)}, sans-serif`, fontSize: `${c.size}cqw`, fontWeight: c.weight, fontStyle: c.italic ? 'italic' : 'normal',
     lineHeight: c.lineHeight, letterSpacing: px(c.letterSpacing), color: c.color, textAlign: c.align, textTransform: c.caps ? 'uppercase' : 'none',
-    textShadow: shadows || 'none',
+    textShadow: c.textGradient ? 'none' : shadows || 'none',
+    ...(c.textGradient ? { backgroundImage: `linear-gradient(${c.color}, ${c.gradientColor})`, WebkitBackgroundClip: 'text', backgroundClip: 'text', WebkitTextFillColor: 'transparent' } : {}),
     WebkitTextStroke: c.textOutline && c.outlineWidth > 0 ? `${px(c.outlineWidth * 2)} ${c.outlineColor}` : undefined, paintOrder: 'stroke fill',
   };
   const band = bandStyle(c);

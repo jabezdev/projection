@@ -33,6 +33,9 @@ fn vs_main(@builtin(vertex_index) index: u32, instance: Instance) -> VsOut {
     out.position = vec4<f32>(world.x / globals.size.x * 2.0 - 1.0, 1.0 - world.y / globals.size.y * 2.0, 0.0, 1.0);
     out.uv = mix(instance.uv.xy, instance.uv.zw, corner);
     out.color = instance.color;
+    if (instance.kind.x > 3.5) {
+        out.color = mix(instance.color, vec4<f32>(instance.kind.yzw, instance.color.a), corner.y);
+    }
     out.kind = instance.kind;
     return out;
 }
@@ -46,7 +49,7 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
     if (in.kind.x < 1.5) {
         return vec4<f32>(texel.rgb * in.color.rgb, texel.a * in.color.a);
     }
-    if (in.kind.x < 2.5) {
+    if (in.kind.x < 2.5 || in.kind.x > 3.5) {
         return vec4<f32>(in.color.rgb, in.color.a * texel.r);
     }
     let distance = (texel.r - 0.5) * 2.0 * in.kind.y;

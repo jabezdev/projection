@@ -20,7 +20,7 @@ export default function LookFields({ config, base, baseLabel, onChange }: Props)
       {row('font', 'Font', <input list="look-fonts" value={config.font} onChange={e => onChange({ font: e.target.value })}/>)}
       {range('size', 'Size', 1, 16, .1)}{range('weight', 'Weight', 100, 900, 100)}
       {toggle('italic', 'Italic')}{toggle('caps', 'All caps')}
-      {color('color', 'Colour')}{range('lineHeight', 'Line height', .8, 2, .05)}{range('letterSpacing', 'Letter spacing', -2, 15, .5)}
+      {color('color', 'Colour')}{toggle('textGradient', 'Fade to a second colour')}{config.textGradient && color('gradientColor', 'Bottom colour')}{range('lineHeight', 'Line height', .8, 2, .05)}{range('letterSpacing', 'Letter spacing', -2, 15, .5)}
     </fieldset>
     <fieldset><legend>Placement</legend>
       {select('vertical', 'Position', [['top', 'Top'], ['center', 'Middle'], ['bottom', 'Bottom']])}{select('align', 'Alignment', [['left', 'Left'], ['center', 'Center'], ['right', 'Right']])}
