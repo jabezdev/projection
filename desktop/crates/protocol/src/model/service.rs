@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use super::{EmphasisCue, Section, SectionPatch, SongVersion};
+use super::{EmphasisCue, Section, SectionPatch, SongVersion, Widget};
 use crate::{CaptureInput, CaptureOptions, CaptureSource, SlideSection, VideoOptions};
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -73,6 +73,7 @@ pub enum ItemContent {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         look: Option<String>,
     },
+    Widget { widget: Widget },
     Header,
 }
 

@@ -73,6 +73,11 @@ impl Repository {
                 let parallel = if parallel.iter().all(String::is_empty) { Vec::new() } else { parallel };
                 SessionItemKind::Text { steps, parallel, captions }
             }
+            ItemContent::Widget { widget } => {
+                fallback_title = Some(widget.default_title());
+                let cached = widget.cache_key().and_then(|key| self.widget_cache(&key));
+                SessionItemKind::text(widget.steps(cached.as_ref()))
+            }
             ItemContent::Header => SessionItemKind::Section {},
         };
         background = match item.background.as_ref().or(background.as_ref()) {
