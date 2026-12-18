@@ -3,7 +3,7 @@ use rusqlite::OptionalExtension;
 
 use super::Repository;
 
-const SCHEMA_VERSION: i64 = 5;
+const SCHEMA_VERSION: i64 = 6;
 
 impl Repository {
     pub(super) fn init_schema(&self) -> Result<()> {
@@ -72,4 +72,12 @@ const TABLES: &str = "CREATE TABLE IF NOT EXISTS song (
     );
     CREATE TABLE IF NOT EXISTS sync_deleted (kind TEXT NOT NULL, id TEXT NOT NULL, PRIMARY KEY (kind, id));
     CREATE TABLE IF NOT EXISTS sync_conflict (id TEXT PRIMARY KEY, record_id TEXT NOT NULL, at_ms INTEGER NOT NULL, body TEXT NOT NULL);
-    CREATE TABLE IF NOT EXISTS media_remote (media_id TEXT PRIMARY KEY, url TEXT, uploaded INTEGER NOT NULL DEFAULT 0);";
+    CREATE TABLE IF NOT EXISTS media_remote (media_id TEXT PRIMARY KEY, url TEXT, uploaded INTEGER NOT NULL DEFAULT 0);
+    CREATE TABLE IF NOT EXISTS bible_recent (
+        id TEXT PRIMARY KEY, reference TEXT NOT NULL, translation TEXT NOT NULL, parallel TEXT, look TEXT, used_at_ms INTEGER NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS bible_recent_by_time ON bible_recent(used_at_ms DESC);
+    CREATE TABLE IF NOT EXISTS bible_favourite (
+        id TEXT PRIMARY KEY, reference TEXT NOT NULL, translation TEXT NOT NULL, parallel TEXT, look TEXT, label TEXT, created_at_ms INTEGER NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS bible_favourite_by_time ON bible_favourite(created_at_ms DESC);";

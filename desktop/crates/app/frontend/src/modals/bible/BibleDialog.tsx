@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import type { BibleHit, BibleSearchScope, LiveService, MediaFile, PassageSlide, ServiceItem } from '../../api/models';
-import { readLayout, readPreference, useBibleLookup, useBibles, useOutline, usePassage, writeLayout, writePreference, type BibleLayout, type BiblePreference } from '../../api/bible';
+import type { BibleBookmark, BibleHit, BibleSearchScope, LiveService, MediaFile, PassageSlide, ServiceItem } from '../../api/models';
+import { readLayout, readPreference, sortBiblesByFavourite, useBibleBookmarks, useBibleLookup, useBibles, useFavouriteBibles, useOutline, usePassage, writeLayout, writePreference, type BibleLayout, type BiblePreference } from '../../api/bible';
 import { backgroundPath } from '../../api/resolve';
 import { scriptureItem } from '../../service/serviceItems';
 import type { OutputConfig } from '../../output/outputState';
@@ -11,6 +11,7 @@ import { useOnAir } from './useOnAir';
 import { useSplit } from './useSplit';
 import SearchBar from './SearchBar';
 import PassageGrid from './PassageGrid';
+import SavedPassages from './SavedPassages';
 import SlidesPanel from './SlidesPanel';
 import LookTiles from './LookTiles';
 import { scriptureConfig } from '../../output/looks';
@@ -23,7 +24,11 @@ type Props = {
 };
 
 export default function BibleDialog({ live, activeItemId, activeStep, media, config, onInsert, onSave, onCue, onEditLooks, onClose }: Props) {
-  const bibles = useBibles();
+  const rawBibles = useBibles();
+  const favBibles = useFavouriteBibles();
+  const bibles = useMemo(() => sortBiblesByFavourite(rawBibles, favBibles.ids), [rawBibles, favBibles.ids]);
+  const bookmarks = useBibleBookmarks();
+  const [tab, setTab] = useState<'browse' | 'recent' | 'favourites'>('browse');
   const [pref, setPref] = useState(readPreference);
   const [layout, setLayout] = useState(readLayout);
   const [query, setQuery] = useState('');
@@ -73,17 +78,50 @@ export default function BibleDialog({ live, activeItemId, activeStep, media, con
   });
   useEffect(() => followOnAir(), [reference, pref, picks.painting, onAir.following, layout.follow]);
 
+  const currentFav = reference
+    ? bookmarks.favourites.find(f => f.reference.toLowerCase() === reference.toLowerCase() && f.translation === pref.translation && (f.parallel ?? '') === pref.parallel) ?? null
+    : null;
+
+  async function toggleFavourite() {
+    if (!reference) return;
+    if (currentFav) await bookmarks.deleteFavourite(currentFav.id);
+    else await bookmarks.saveFavourite(reference, pref.translation, pref.parallel || undefined, pref.look);
+  }
+
+  async function pickBookmark(item: BibleBookmark, goLive: boolean) {
+    choose({ translation: item.translation, parallel: item.parallel ?? '', look: item.look });
+    setQuery(item.reference);
+    setTab('browse');
+    if (goLive && live) {
+      const built = scriptureItem(item.reference, item.translation, item.parallel, item.look, pref.background);
+      onAir.start(built.id, item.reference, '');
+      try {
+        await onInsert(built, 'live');
+        void bookmarks.recordRecent(item.reference, item.translation, item.parallel, item.look);
+        setStatus('');
+      } catch (e) { setStatus(String(e)); }
+    }
+  }
+
   async function show(target?: PassageSlide) {
     if (!reference) return;
     const at = target ? placeLabel(target, outline) : label(picks.picks[0]);
     if (onAir.following) { onAir.cueNow(at); return; }
     const item = build();
     onAir.start(item.id, reference, at);
-    try { await onInsert(item, 'live'); setStatus(''); } catch (e) { setStatus(String(e)); }
+    try {
+      await onInsert(item, 'live');
+      void bookmarks.recordRecent(reference, pref.translation, pref.parallel || undefined, pref.look);
+      setStatus('');
+    } catch (e) { setStatus(String(e)); }
   }
 
   async function add(where: Where) {
-    try { await onInsert(build(), where); setStatus(`Added ${reference} ${where === 'end' ? 'to the end' : 'after the item on air'}.`); } catch (e) { setStatus(String(e)); }
+    try {
+      await onInsert(build(), where);
+      void bookmarks.recordRecent(reference, pref.translation, pref.parallel || undefined, pref.look);
+      setStatus(`Added ${reference} ${where === 'end' ? 'to the end' : 'after the item on air'}.`);
+    } catch (e) { setStatus(String(e)); }
   }
 
   function keys(e: KeyboardEvent<HTMLElement>) {
@@ -100,16 +138,27 @@ export default function BibleDialog({ live, activeItemId, activeStep, media, con
       <header className="bible-dialog-head"><Icon name="bible"/><h2>Bible</h2><button type="button" className="icon-button" aria-label="Close" onClick={onClose}><Icon name="close"/></button></header>
       <div className="bible-dialog-body" ref={split.box} style={{ gridTemplateColumns: `minmax(0, 1fr) 9px ${split.column}` }}>
         <div className="bible-finder">
-          <SearchBar query={query} onQuery={setQuery} onClear={() => { setQuery(''); picks.clear(); }} bibles={bibles} translation={pref.translation} parallel={pref.parallel}
+          <SearchBar query={query} onQuery={q => { setQuery(q); if (q.trim()) setTab('browse'); }} onClear={() => { setQuery(''); picks.clear(); }} bibles={bibles} translation={pref.translation} parallel={pref.parallel}
             onVersion={(translation, parallel) => choose({ translation, parallel })} interpreted={interpreted} results={searchResults} searching={searching}
             scope={activeScope} onScope={setScope} allTranslations={allTranslations} onAllTranslations={setAllTranslations}
             currentBook={outline?.[picks.view.book] ? { index: picks.view.book, name: outline[picks.view.book].name } : null}
             onHit={selectHit}/>
-          <PassageGrid outline={outline} picks={picks} hits={searching ? hits : []} liveVerse={onAirPlace && onAirPlace.book === picks.view.book && onAirPlace.chapter === picks.view.chapter ? onAirPlace.verse : null}/>
+          <div className="bible-tabs" role="tablist" aria-label="Bible finder mode">
+            <button type="button" role="tab" aria-selected={tab === 'browse'} onClick={() => setTab('browse')}>Browse</button>
+            <button type="button" role="tab" aria-selected={tab === 'recent'} onClick={() => setTab('recent')}><Icon name="history"/>Recent ({bookmarks.recents.length})</button>
+            <button type="button" role="tab" aria-selected={tab === 'favourites'} onClick={() => setTab('favourites')}><Icon name="star"/>Favourites ({bookmarks.favourites.length})</button>
+          </div>
+          {tab === 'browse'
+            ? <PassageGrid outline={outline} picks={picks} hits={searching ? hits : []} liveVerse={onAirPlace && onAirPlace.book === picks.view.book && onAirPlace.chapter === picks.view.chapter ? onAirPlace.verse : null}/>
+            : <SavedPassages mode={tab} items={tab === 'recent' ? bookmarks.recents : bookmarks.favourites} bibles={bibles}
+                onPick={(item, go) => void pickBookmark(item, go)}
+                onClear={tab === 'recent' ? () => void bookmarks.clearRecents() : undefined}
+                onDelete={tab === 'favourites' ? id => void bookmarks.deleteFavourite(id) : undefined}/>}
         </div>
         <div className="bible-split" role="separator" aria-orientation="vertical" aria-label="Resize the slides" tabIndex={0} onPointerDown={split.start} onKeyDown={split.keys}/>
         <SlidesPanel passage={passage} reference={reference} config={lookConfig} background={background} onAir={onAirPlace} size={layout.previewSize} onSize={previewSize => changeLayout({ previewSize })}
           follow={layout.follow} onFollow={follow => changeLayout({ follow })} following={onAir.following}
+          favourite={!!currentFav} onToggleFavourite={() => void toggleFavourite()}
           onSlide={(slide, double) => { if (double || (onAir.following && layout.follow)) void show(slide); }}>
           <LookTiles config={config} sample={passage?.slides[0]?.text ?? 'For God so loved the world'} media={media} look={pref.look} onLook={look => choose({ look })} onEditLooks={onEditLooks}
             background={pref.background} onBackground={bg => choose({ background: bg })}/>

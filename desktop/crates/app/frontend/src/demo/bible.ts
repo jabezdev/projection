@@ -1,5 +1,10 @@
 import books from '../../../../../fixtures/bible-books.json';
-import type { BibleHit, BibleInfo, BibleLookup, BibleSearchResults, BibleSearchScope, BookOutline, Passage, PassageSlide, SessionItem } from '../api/models';
+import type { BibleBookmark, BibleHit, BibleInfo, BibleLookup, BibleSearchResults, BibleSearchScope, BookOutline, Passage, PassageSlide, SessionItem } from '../api/models';
+
+const DEMO_RECENTS: BibleBookmark[] = [];
+const DEMO_FAVOURITES: BibleBookmark[] = [];
+const DEMO_FAV_BIBLES: string[] = [];
+const bmKey = (ref: string, tr: string, par?: string | null) => `${ref.trim().toLowerCase()}|${tr.trim().toLowerCase()}|${(par ?? '').trim().toLowerCase()}`;
 
 const BIBLES: BibleInfo[] = [
   { id: 'kjv', name: 'King James Version', abbreviation: 'KJV', language: 'en', bundled: true, versification: 'english' },
@@ -106,6 +111,38 @@ export function runBibleCommand(command: string, args: Record<string, unknown> =
     case 'import_bible': return { done: true, value: null };
     case 'remove_bible': return { done: true };
     case 'set_bible_versification': return { done: true, value: BIBLES.find(b => b.id === args.id) ?? BIBLES[0] };
+    case 'list_bible_recents': return { done: true, value: [...DEMO_RECENTS] };
+    case 'record_bible_recent': {
+      const ref = String(args.reference ?? ''), tr = String(args.translation ?? 'kjv'), par = (args.parallel as string | null) || undefined, look = (args.look as string | null) || undefined;
+      const id = bmKey(ref, tr, par);
+      const entry: BibleBookmark = { id, reference: ref, translation: tr, parallel: par, look, atMs: Date.now() };
+      const idx = DEMO_RECENTS.findIndex(r => r.id === id);
+      if (idx >= 0) DEMO_RECENTS.splice(idx, 1);
+      DEMO_RECENTS.unshift(entry);
+      return { done: true, value: entry };
+    }
+    case 'clear_bible_recents': DEMO_RECENTS.length = 0; return { done: true };
+    case 'list_bible_favourites': return { done: true, value: [...DEMO_FAVOURITES] };
+    case 'save_bible_favourite': {
+      const ref = String(args.reference ?? ''), tr = String(args.translation ?? 'kjv'), par = (args.parallel as string | null) || undefined, look = (args.look as string | null) || undefined, label = (args.label as string | null) || undefined;
+      const id = bmKey(ref, tr, par);
+      const entry: BibleBookmark = { id, reference: ref, translation: tr, parallel: par, look, label, atMs: Date.now() };
+      const idx = DEMO_FAVOURITES.findIndex(f => f.id === id);
+      if (idx >= 0) DEMO_FAVOURITES[idx] = entry; else DEMO_FAVOURITES.unshift(entry);
+      return { done: true, value: entry };
+    }
+    case 'delete_bible_favourite': {
+      const idx = DEMO_FAVOURITES.findIndex(f => f.id === args.id);
+      if (idx >= 0) DEMO_FAVOURITES.splice(idx, 1);
+      return { done: true };
+    }
+    case 'list_favourite_bibles': return { done: true, value: [...DEMO_FAV_BIBLES] };
+    case 'toggle_favourite_bible': {
+      const id = String(args.id ?? '');
+      const idx = DEMO_FAV_BIBLES.indexOf(id);
+      if (idx >= 0) DEMO_FAV_BIBLES.splice(idx, 1); else DEMO_FAV_BIBLES.push(id);
+      return { done: true, value: [...DEMO_FAV_BIBLES] };
+    }
     default: return { done: false };
   }
 }

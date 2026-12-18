@@ -198,3 +198,74 @@ pub fn set_bible_versification(app: tauri::AppHandle, id: String, versification:
     app.state::<AppState>().send(EngineCommand::RefreshService)?;
     Ok(info)
 }
+
+#[tauri::command]
+pub fn list_bible_recents(app: tauri::AppHandle) -> Result<Vec<persistence::BibleBookmark>, String> {
+    let state = app.state::<AppState>();
+    let repo = state.db.lock().map_err(|e| e.to_string())?;
+    repo.list_bible_recents(50).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn record_bible_recent(
+    app: tauri::AppHandle,
+    reference: String,
+    translation: String,
+    parallel: Option<String>,
+    look: Option<String>,
+) -> Result<persistence::BibleBookmark, String> {
+    let state = app.state::<AppState>();
+    let repo = state.db.lock().map_err(|e| e.to_string())?;
+    repo.record_bible_recent(&reference, &translation, parallel.as_deref(), look.as_deref(), crate::now_ms())
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn clear_bible_recents(app: tauri::AppHandle) -> Result<(), String> {
+    let state = app.state::<AppState>();
+    let repo = state.db.lock().map_err(|e| e.to_string())?;
+    repo.clear_bible_recents().map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn list_bible_favourites(app: tauri::AppHandle) -> Result<Vec<persistence::BibleBookmark>, String> {
+    let state = app.state::<AppState>();
+    let repo = state.db.lock().map_err(|e| e.to_string())?;
+    repo.list_bible_favourites().map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn save_bible_favourite(
+    app: tauri::AppHandle,
+    reference: String,
+    translation: String,
+    parallel: Option<String>,
+    look: Option<String>,
+    label: Option<String>,
+) -> Result<persistence::BibleBookmark, String> {
+    let state = app.state::<AppState>();
+    let repo = state.db.lock().map_err(|e| e.to_string())?;
+    repo.save_bible_favourite(&reference, &translation, parallel.as_deref(), look.as_deref(), label.as_deref(), crate::now_ms())
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn delete_bible_favourite(app: tauri::AppHandle, id: String) -> Result<(), String> {
+    let state = app.state::<AppState>();
+    let repo = state.db.lock().map_err(|e| e.to_string())?;
+    repo.delete_bible_favourite(&id).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn list_favourite_bibles(app: tauri::AppHandle) -> Result<Vec<String>, String> {
+    let state = app.state::<AppState>();
+    let repo = state.db.lock().map_err(|e| e.to_string())?;
+    repo.list_favourite_bibles().map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn toggle_favourite_bible(app: tauri::AppHandle, id: String) -> Result<Vec<String>, String> {
+    let state = app.state::<AppState>();
+    let repo = state.db.lock().map_err(|e| e.to_string())?;
+    repo.toggle_favourite_bible(&id).map_err(|e| e.to_string())
+}

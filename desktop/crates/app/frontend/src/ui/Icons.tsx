@@ -1,4 +1,4 @@
-import { Sparkles, Palette, Eraser, ImageOff, LayoutGrid, MessageSquareOff, Rows3, Snowflake, TypeOutline, Undo, VolumeOff, BookOpen, MessageSquare, Timer, Type, ChevronRight, Cloud, CloudAlert, CloudCheck, CloudOff, Info, RefreshCw, LayoutList, Ellipsis, Undo2, Redo2, Copy, Search, Upload, Trash2, ScreenShare, ChevronDown, Monitor, MonitorOff, RemoveFormatting, ChevronUp, Film, GripVertical, Image, Library, MonitorPlay, Music, Pause, Pencil, Play, Plus, Settings, Square, Volume2, VolumeX, X, type LucideIcon } from 'lucide-react';
+import { ChevronLeft, Download, Globe, History, KeyRound, ShieldCheck, Star, Sparkles, Palette, Eraser, ImageOff, LayoutGrid, MessageSquareOff, Rows3, Snowflake, TypeOutline, Undo, VolumeOff, BookOpen, MessageSquare, Timer, Type, ChevronRight, Cloud, CloudAlert, CloudCheck, CloudOff, Info, RefreshCw, LayoutList, Ellipsis, Undo2, Redo2, Copy, Search, Upload, Trash2, ScreenShare, ChevronDown, Monitor, MonitorOff, RemoveFormatting, ChevronUp, Film, GripVertical, Image, Library, MonitorPlay, Music, Pause, Pencil, Play, Plus, Settings, Square, Volume2, VolumeX, X, type LucideIcon } from 'lucide-react';
 
 const icons = {
   settings: Settings,
@@ -54,6 +54,13 @@ const icons = {
   stream: Rows3,
   theme: Palette,
   sparkle: Sparkles,
+  star: Star,
+  history: History,
+  download: Download,
+  globe: Globe,
+  left: ChevronLeft,
+  key: KeyRound,
+  shield: ShieldCheck,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;

@@ -2,11 +2,13 @@ use anyhow::{anyhow, Context, Result};
 use rusqlite::{params, Connection};
 use std::path::Path;
 
+pub use bible_history::BibleBookmark;
 pub use history::History;
 pub use demo::DemoBundle;
 pub use remote::Applied;
 pub use sync::DirtyRecord;
 
+mod bible_history;
 mod history;
 mod demo;
 mod media;

@@ -2,19 +2,25 @@ import type { ReactNode } from 'react';
 import type { Passage, PassageSlide, VersePlace } from '../../api/models';
 import { SlidePreview } from '../../song/SlidePreview';
 import type { OutputConfig } from '../../output/outputState';
+import { Icon } from '../../ui/Icons';
 import { samePlace } from './picks';
 
 type Props = {
   passage: Passage | null; reference: string; config: OutputConfig; background: string; onAir: VersePlace | null;
   size: number; onSize: (size: number) => void; follow: boolean; onFollow: (follow: boolean) => void; following: boolean;
+  favourite: boolean; onToggleFavourite: () => void;
   onSlide: (slide: PassageSlide, show: boolean) => void; children: ReactNode;
 };
 
-export default function SlidesPanel({ passage, reference, config, background, onAir, size, onSize, follow, onFollow, following, onSlide, children }: Props) {
+export default function SlidesPanel({ passage, reference, config, background, onAir, size, onSize, follow, onFollow, following, favourite, onToggleFavourite, onSlide, children }: Props) {
   const slides = reference ? passage?.slides ?? [] : [];
   return <section className="bible-slides" aria-label="Slides">
     <header>
       <strong>{reference ? passage?.title ?? reference : 'Nothing picked yet'}</strong>
+      {reference && <button type="button" className={`icon-button bible-star ${favourite ? 'is-active' : ''}`} aria-pressed={favourite}
+        aria-label={favourite ? 'Remove from favourites' : 'Save to favourites'} title={favourite ? 'Remove from favourites' : 'Save to favourites'} onClick={onToggleFavourite}>
+        <Icon name="star"/>
+      </button>}
       <label className="bible-size" title="Preview size">Size<input type="range" aria-label="Preview size" min={140} max={640} step={10} value={size} onChange={e => onSize(Number(e.target.value))}/></label>
     </header>
     <div className="bible-slides-bar">

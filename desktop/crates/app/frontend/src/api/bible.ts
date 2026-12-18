@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { invoke } from './tauri';
-import type { BibleInfo, BibleLookup, BibleSearchResults, BibleSearchScope, BookOutline, Passage } from './models';
+import type { BibleBookmark, BibleInfo, BibleLookup, BibleSearchResults, BibleSearchScope, BookOutline, Passage } from './models';
 
 const PREFERENCE_KEY = 'palto.bible';
 export type BiblePreference = { translation: string; parallel: string; look?: string; background?: string };
@@ -101,4 +101,62 @@ export function useBibleLookup(query: string, translation: string, scope: BibleS
     return () => { disposed = true; window.clearTimeout(timer); };
   }, [key, trimmed, translation, scope, allTranslations]);
   return key && result?.key === key ? result.value : null;
+}
+
+export function useBibleBookmarks() {
+  const [recents, setRecents] = useState<BibleBookmark[]>([]);
+  const [favourites, setFavourites] = useState<BibleBookmark[]>([]);
+  const refresh = useCallback(() => {
+    void invoke<BibleBookmark[]>('list_bible_recents').then(list => setRecents(list ?? [])).catch(() => {});
+    void invoke<BibleBookmark[]>('list_bible_favourites').then(list => setFavourites(list ?? [])).catch(() => {});
+  }, []);
+  useEffect(() => { refresh(); }, [refresh]);
+  const recordRecent = useCallback(async (reference: string, translation: string, parallel?: string, look?: string) => {
+    if (!reference.trim()) return;
+    try {
+      await invoke('record_bible_recent', { reference, translation, parallel: parallel || null, look: look || null });
+      refresh();
+    } catch { return; }
+  }, [refresh]);
+  const clearRecents = useCallback(async () => {
+    await invoke('clear_bible_recents');
+    setRecents([]);
+  }, []);
+  const saveFavourite = useCallback(async (reference: string, translation: string, parallel?: string, look?: string, label?: string) => {
+    if (!reference.trim()) return;
+    await invoke('save_bible_favourite', { reference, translation, parallel: parallel || null, look: look || null, label: label || null });
+    refresh();
+  }, [refresh]);
+  const deleteFavourite = useCallback(async (id: string) => {
+    await invoke('delete_bible_favourite', { id });
+    refresh();
+  }, [refresh]);
+  return { recents, favourites, recordRecent, clearRecents, saveFavourite, deleteFavourite };
+}
+
+export function useFavouriteBibles() {
+  const [ids, setIds] = useState<string[]>([]);
+  useEffect(() => {
+    let disposed = false;
+    void invoke<string[]>('list_favourite_bibles').then(list => { if (!disposed) setIds(list ?? []); }).catch(() => {});
+    return () => { disposed = true; };
+  }, []);
+  const toggle = useCallback(async (id: string) => {
+    const next = await invoke<string[]>('toggle_favourite_bible', { id });
+    setIds(next ?? []);
+  }, []);
+  return { ids, toggle };
+}
+
+export function sortBiblesByFavourite(bibles: BibleInfo[], favouriteIds: string[]) {
+  if (!favouriteIds.length) return bibles;
+  const order = new Map(favouriteIds.map((id, i) => [id, i]));
+  return [...bibles].sort((a, b) => {
+    const ai = order.get(a.id);
+    const bi = order.get(b.id);
+    if (ai !== undefined && bi !== undefined) return ai - bi;
+    if (ai !== undefined) return -1;
+    if (bi !== undefined) return 1;
+    return 0;
+  });
 }

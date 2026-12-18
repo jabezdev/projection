@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { invoke, isTauri } from '../../api/tauri';
 import type { BibleInfo, Versification } from '../../api/models';
-import { readPreference, useBibles, writePreference } from '../../api/bible';
+import { readPreference, sortBiblesByFavourite, useBibles, useFavouriteBibles, writePreference } from '../../api/bible';
 import { TranslationPicker } from '../../modals/bible/ScriptureFields';
 import { Icon } from '../../ui/Icons';
 import type { OutputConfig } from '../../output/outputState';
@@ -16,7 +16,9 @@ const VERSIFICATIONS: [Versification, string][] = [
 
 export default function BibleSettings({ config, update }: { config: OutputConfig; update: (patch: Partial<OutputConfig>) => void }) {
   const [revision, setRevision] = useState(0);
-  const bibles = useBibles(revision);
+  const rawBibles = useBibles(revision);
+  const favBibles = useFavouriteBibles();
+  const bibles = sortBiblesByFavourite(rawBibles, favBibles.ids);
   const [preference, setPreference] = useState(readPreference);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
@@ -42,13 +44,20 @@ export default function BibleSettings({ config, update }: { config: OutputConfig
     <TranslationPicker bibles={bibles} translation={preference.translation} parallel={preference.parallel}
       onTranslation={id => choose({ translation: id, parallel: preference.parallel === id ? '' : preference.parallel })} onParallel={id => choose({ ...preference, parallel: id })}/>
     <h3>Bibles on this computer</h3>
-    <ul className="bible-list">{bibles.map(b => <li key={b.id}>
-      <strong>{b.abbreviation}</strong><span>{b.name}</span><small className="metadata-row"><span>{b.bundled ? 'Included' : 'Imported'}</span><span>{b.language}</span></small>
-      {!b.bundled ? <select aria-label={`${b.name} versification`} value={b.versification ?? 'english'} onChange={e => void setVersification(b, e.target.value as Versification)}>
-        {VERSIFICATIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-      </select> : <span/>}
-      {!b.bundled && <button className="icon-button" aria-label={`Remove ${b.name}`} onClick={() => void remove(b)}><Icon name="trash"/></button>}
-    </li>)}</ul>
+    <ul className="bible-list">{bibles.map(b => {
+      const starred = favBibles.ids.includes(b.id);
+      return <li key={b.id}>
+        <button type="button" className={`icon-button bible-star ${starred ? 'is-active' : ''}`} aria-pressed={starred}
+          aria-label={starred ? `Unpin ${b.name}` : `Pin ${b.name} first`} title={starred ? 'Pinned first' : 'Pin first in translation bar'} onClick={() => void favBibles.toggle(b.id)}>
+          <Icon name="star"/>
+        </button>
+        <strong>{b.abbreviation}</strong><span>{b.name}</span><small className="metadata-row"><span>{b.bundled ? 'Included' : 'Imported'}</span><span>{b.language}</span></small>
+        {!b.bundled ? <select aria-label={`${b.name} versification`} value={b.versification ?? 'english'} onChange={e => void setVersification(b, e.target.value as Versification)}>
+          {VERSIFICATIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        </select> : <span/>}
+        {!b.bundled ? <button className="icon-button" aria-label={`Remove ${b.name}`} onClick={() => void remove(b)}><Icon name="trash"/></button> : <span/>}
+      </li>;
+    })}</ul>
     <div><button disabled={busy || !isTauri()} title={isTauri() ? undefined : 'Needs the desktop app'} onClick={() => void importBible()}><Icon name="import"/>{busy ? 'Importing…' : 'Import a Bible…'}</button></div>
     <p className="field-hint">Zefania XML, OSIS XML or USFM (a file or a zip of book files). Only import translations the church has a license for. Imported Bibles stay on this computer and never sync.</p>
     {message && <p role="status" className="field-hint">{message}</p>}
