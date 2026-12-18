@@ -132,12 +132,21 @@ impl RenderEngine {
 
 pub(super) fn scene_sources(scene: &Scene) -> Vec<MediaSource> {
     match scene {
-        Scene::Main(main) => main
-            .background
-            .iter()
-            .map(|layer| layer.source.clone())
-            .chain(main.logo.clone().filter(|_| main.display == Display::Logo))
-            .collect(),
+        Scene::Main(main) => {
+            let mut sources = Vec::new();
+            if let Some(layer) = &main.background {
+                sources.push(layer.source.clone());
+                if layer.fit == crate::scene::Fit::BlurFill {
+                    if let MediaSource::Image(path) = &layer.source {
+                        sources.push(MediaSource::Image(crate::media::blurred_image(path, crate::media::BLUR_FILL_PERCENT)));
+                    }
+                }
+            }
+            if main.display == Display::Logo {
+                sources.extend(main.logo.clone());
+            }
+            sources
+        }
         Scene::Confidence(confidence) => confidence.media.iter().map(|layer| layer.source.clone()).collect(),
     }
 }

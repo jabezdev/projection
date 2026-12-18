@@ -19,7 +19,12 @@ pub fn main_scene(config: &OutputConfig, program: &ProgramState, service: Option
     let is_presentation = matches!(item.map(|i| &i.kind), Some(SessionItemKind::Presentation { .. }));
     let cleared = program.cleared;
     let background_cleared = if is_presentation { cleared.slide } else { cleared.background };
-    let fit = item_fit(item, Fit::cover(config.background_fit == BackgroundFit::Cover));
+    let default_fit = match config.background_fit {
+        BackgroundFit::Cover => Fit::Cover,
+        BackgroundFit::Contain => Fit::Contain,
+        BackgroundFit::BlurFill => Fit::BlurFill,
+    };
+    let fit = item_fit(item, default_fit);
     let shows_media = matches!(item.map(|i| &i.kind), Some(SessionItemKind::Image { .. } | SessionItemKind::Video { .. } | SessionItemKind::Presentation { .. }));
     let capture = capture_on(item, program, false).map(|(key, fit)| MediaLayer { source: MediaSource::Video(key), fit });
     let background = capture.or_else(|| program.background.as_ref().and_then(|bg| match bg.kind {

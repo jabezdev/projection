@@ -58,3 +58,8 @@
 .about-settings fieldset > button { justify-self: start; }
 .settings-look-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 8px 0; }
 .settings-base-style > summary { cursor: pointer; padding: 8px 0; color: var(--fg-2); font-size: 13px; font-weight: 600; }
+.shader-palettes { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+.shader-palette { display: inline-flex; align-items: center; gap: 6px; padding: 5px 8px; background: var(--bg-3); color: var(--fg-2); font-size: 12px; font-weight: 600; }
+.shader-palette:hover { background: var(--bg-4); color: var(--fg-1); }
+.shader-palette[aria-pressed=true] { background: var(--select); color: var(--select-ink); }
+.shader-swatch { width: 14px; height: 14px; flex-shrink: 0; box-shadow: inset 0 0 0 1px #fff3; }

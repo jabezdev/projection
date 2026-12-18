@@ -154,6 +154,7 @@ pub struct CaptureInput {
 pub enum MediaFit {
     Fit,
     Fill,
+    BlurFill,
     Stretch,
 }
 

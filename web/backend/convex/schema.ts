@@ -54,7 +54,7 @@ export const videoOptions = v.object({
   end_ms: v.union(v.number(), v.null()),
   volume: v.number(),
   rate_percent: v.number(),
-  fit: v.optional(v.union(v.literal("fit"), v.literal("fill"), v.literal("stretch"))),
+  fit: v.optional(v.union(v.literal("fit"), v.literal("fill"), v.literal("blur_fill"), v.literal("stretch"))),
   advance_ms: v.optional(v.number()),
 });
 

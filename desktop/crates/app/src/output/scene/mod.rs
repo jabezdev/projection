@@ -59,6 +59,7 @@ fn media_fit(fit: Option<MediaFit>, fallback: Fit) -> Fit {
     match fit {
         Some(MediaFit::Fit) => Fit::Contain,
         Some(MediaFit::Fill) => Fit::Cover,
+        Some(MediaFit::BlurFill) => Fit::BlurFill,
         Some(MediaFit::Stretch) => Fit::Stretch,
         None => fallback,
     }

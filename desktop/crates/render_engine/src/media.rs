@@ -10,9 +10,11 @@ use crate::{Gpu, FRAME_CAPACITY};
 const MAX_IMAGE: u32 = 3840;
 const BLUR_WIDTH: u32 = 480;
 const BLUR_MARK: char = '\u{1f}';
+pub const BLUR_FILL_PERCENT: u8 = 55;
 
 pub fn blurred_image(path: &str, percent: u8) -> String {
-    format!("{percent}{BLUR_MARK}{path}")
+    let raw = blur_request(path).0;
+    format!("{percent}{BLUR_MARK}{raw}")
 }
 
 fn blur_request(key: &str) -> (&str, Option<u8>) {
@@ -157,6 +159,7 @@ mod tests {
     #[test]
     fn a_blurred_key_names_the_file_and_the_amount() {
         assert_eq!(blur_request(&blurred_image("/media/hills.png", 40)), ("/media/hills.png", Some(40)));
+        assert_eq!(blur_request(&blurred_image(&blurred_image("/media/hills.png", 40), 55)), ("/media/hills.png", Some(55)));
         assert_eq!(blur_request("/media/hills.png"), ("/media/hills.png", None));
         assert_eq!(blur_request(&blurred_image("/media/hills.png", 0)).1, None);
     }

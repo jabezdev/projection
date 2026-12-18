@@ -7,15 +7,23 @@ import { mediaSource } from '../library/media';
 import { withDefaultLook } from '../output/looks';
 import type { OutputConfig } from '../output/outputState';
 
-export function Background({ path, fit, small }: { path: string; fit?: 'cover' | 'contain'; small?: boolean }) {
+export function Background({ path, fit, small }: { path: string; fit?: 'cover' | 'contain' | 'blur_fill'; small?: boolean }) {
   const config = useOutputConfig();
   if (!path) return null;
   if (isShader(path)) return <span className="preview-bg is-shader" style={shaderStyle(path.slice(7), config)}/>;
-  return isVideoPath(path) ? <VideoStill path={path} fit={fit ?? config.backgroundFit}/> : <ImageFill path={path} fit={fit ?? config.backgroundFit} small={small}/>;
+  const resolved = fit ?? config.backgroundFit;
+  return isVideoPath(path) ? <VideoStill path={path} fit={resolved === 'cover' ? 'cover' : 'contain'}/> : <ImageFill path={path} fit={resolved} small={small}/>;
 }
-function ImageFill({ path, fit, small }: { path: string; fit: 'cover' | 'contain'; small?: boolean }) {
+function ImageFill({ path, fit, small }: { path: string; fit: 'cover' | 'contain' | 'blur_fill'; small?: boolean }) {
   const url = useMediaResource(path, small ? 'image_thumbnail' : 'resolve_media_path').url;
-  return url ? <img className="preview-bg" src={url} alt="" decoding="async" style={{ objectFit: fit }} draggable={false}/> : null;
+  if (!url) return null;
+  if (fit === 'blur_fill') {
+    return <>
+      <img className="preview-bg" src={url} alt="" decoding="async" style={{ objectFit: 'cover', filter: 'blur(10px) brightness(0.75)', transform: 'scale(1.1)' }} draggable={false}/>
+      <img className="preview-bg" src={url} alt="" decoding="async" style={{ objectFit: 'contain' }} draggable={false}/>
+    </>;
+  }
+  return <img className="preview-bg" src={url} alt="" decoding="async" style={{ objectFit: fit }} draggable={false}/>;
 }
 function VideoStill({ path, fit }: { path: string; fit: 'cover' | 'contain' }) {
   const poster = useVideoPoster(path);

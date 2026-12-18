@@ -11,7 +11,7 @@ export type OutputConfig = {
   color: string; align: 'left' | 'center' | 'right'; vertical: 'top' | 'center' | 'bottom';
   marginX: number; marginY: number; lineHeight: number; letterSpacing: number;
   border: number; borderColor: string; boxColor: string; boxOpacity: number;
-  backgroundFit: 'cover' | 'contain'; backgroundDim: number; backgroundBlur: number; transition: number;
+  backgroundFit: 'cover' | 'contain' | 'blur_fill'; backgroundDim: number; backgroundBlur: number; transition: number;
   transitionKind: TransitionKind; transitionEasing: Easing; transitionDirection: TransitionDirection;
   textShadow: boolean; shadowSize: number; shadowOffsetX: number; shadowOffsetY: number; shadowColor: string; shadowOpacity: number;
   textOutline: boolean; outlineWidth: number; outlineColor: string;

@@ -29,6 +29,7 @@ pub enum Fit {
     #[default]
     Contain,
     Cover,
+    BlurFill,
     Stretch,
 }
 

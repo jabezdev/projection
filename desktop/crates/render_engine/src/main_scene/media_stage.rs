@@ -60,7 +60,26 @@ pub(super) struct Layer {
     pub(super) source: MediaSource,
     pub(super) fit: Fit,
     pub(super) handle: Handle,
+    pub(super) backdrop: Option<Arc<ImageSlot>>,
     pub(super) opacity: Fade,
+}
+
+fn backdrop_for(source: &MediaSource, mode: Fit, media: &MediaTextures) -> Option<Arc<ImageSlot>> {
+    match (mode, source) {
+        (Fit::BlurFill, MediaSource::Image(path)) => Some(media.image(&crate::media::blurred_image(path, crate::media::BLUR_FILL_PERCENT))),
+        _ => None,
+    }
+}
+
+fn draw_layer(layer: &Layer, list: &mut DrawList, area: Rect, opacity: f32) {
+    if let Some(slot) = &layer.backdrop {
+        if let Some((texture, size)) = slot.ready() {
+            let (rect, uv) = fit(size, area, Fit::Cover);
+            list.image(rect, uv, &texture, opacity);
+            list.fill(area, [0.0, 0.0, 0.0, 0.2 * opacity]);
+        }
+    }
+    layer.handle.draw(list, area, layer.fit, opacity);
 }
 
 #[derive(Default)]
@@ -93,7 +112,11 @@ impl MediaStage {
         let easing = self.transition.easing;
         let key = layer.map(|l| l.source.clone());
         if let Some(existing) = layer.and_then(|l| self.layers.iter_mut().find(|x| x.source == l.source)) {
-            existing.fit = layer.map(|l| l.fit).unwrap_or_default();
+            let next_fit = layer.map(|l| l.fit).unwrap_or_default();
+            if existing.fit != next_fit {
+                existing.fit = next_fit;
+                existing.backdrop = backdrop_for(&existing.source, next_fit, media);
+            }
         }
         if key == self.target {
             return;
@@ -106,6 +129,7 @@ impl MediaStage {
                     source: layer.source.clone(),
                     fit: layer.fit,
                     handle: Handle::open(&layer.source, media),
+                    backdrop: backdrop_for(&layer.source, layer.fit, media),
                     opacity: Fade::fixed(0.0, now),
                 });
             }
@@ -151,9 +175,9 @@ impl MediaStage {
             if sliding {
                 let incoming = layer.opacity.target() > 0.0;
                 let (dx, dy) = slide_offset(&self.transition, incoming, progress, area);
-                layer.handle.draw(list, Rect::new(area.x + dx, area.y + dy, area.w, area.h), layer.fit, 1.0);
+                draw_layer(layer, list, Rect::new(area.x + dx, area.y + dy, area.w, area.h), 1.0);
             } else {
-                layer.handle.draw(list, area, layer.fit, progress);
+                draw_layer(layer, list, area, progress);
             }
         }
         if sliding {

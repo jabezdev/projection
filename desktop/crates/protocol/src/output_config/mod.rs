@@ -62,6 +62,7 @@ pub enum BackgroundFit {
     #[default]
     Cover,
     Contain,
+    BlurFill,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]

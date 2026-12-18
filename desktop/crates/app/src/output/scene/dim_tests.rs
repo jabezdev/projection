@@ -52,3 +52,16 @@ fn no_blur_leaves_the_path_alone() {
     let source = main_scene(&OutputConfig::default(), &program(), Some(&words), None, &[]).background.unwrap().source;
     assert_eq!(source, MediaSource::Image("/bg/hills.png".into()));
 }
+
+#[test]
+fn blur_fill_mode_passes_through_from_settings_and_per_item_options() {
+    let picture = service(SessionItemKind::Image { path: "/bg/flyer.png".into(), options: VideoOptions::default() });
+    let config = OutputConfig { background_fit: protocol::BackgroundFit::BlurFill, ..Default::default() };
+    assert_eq!(main_scene(&config, &program(), Some(&picture), None, &[]).background.unwrap().fit, render_engine::Fit::BlurFill);
+
+    let per_item = service(SessionItemKind::Image {
+        path: "/bg/flyer.png".into(),
+        options: VideoOptions { fit: Some(protocol::MediaFit::BlurFill), ..Default::default() },
+    });
+    assert_eq!(main_scene(&OutputConfig::default(), &program(), Some(&per_item), None, &[]).background.unwrap().fit, render_engine::Fit::BlurFill);
+}
