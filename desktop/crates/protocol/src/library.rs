@@ -84,6 +84,20 @@ pub struct SessionItem {
     pub background: Option<String>,
 }
 
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Hash)]
+#[serde(rename_all = "snake_case")]
+pub enum TextSpanKind {
+    RedLetter,
+    VerseNumber,
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Hash)]
+pub struct TextSpan {
+    pub start: usize,
+    pub end: usize,
+    pub kind: TextSpanKind,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(tag = "kind", content = "data", rename_all = "snake_case")]
 pub enum SessionItemKind {
@@ -93,6 +107,10 @@ pub enum SessionItemKind {
         parallel: Vec<String>,
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         captions: Vec<String>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        spans: Vec<Vec<TextSpan>>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        parallel_spans: Vec<Vec<TextSpan>>,
     },
     Image { path: String, #[serde(default)] options: VideoOptions },
     Video { path: String, #[serde(default)] options: VideoOptions },
@@ -116,7 +134,7 @@ pub enum SessionItemKind {
 
 impl SessionItemKind {
     pub fn text(steps: Vec<String>) -> Self {
-        SessionItemKind::Text { steps, parallel: Vec::new(), captions: Vec::new() }
+        SessionItemKind::Text { steps, parallel: Vec::new(), captions: Vec::new(), spans: Vec::new(), parallel_spans: Vec::new() }
     }
 
     pub fn is_cueable(&self) -> bool {

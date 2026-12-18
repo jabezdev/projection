@@ -5,6 +5,7 @@ export const LOOK_KEYS = [
   'border', 'borderColor', 'boxColor', 'boxOpacity', 'transition', 'transitionKind', 'transitionEasing', 'transitionDirection',
   'textShadow', 'shadowSize', 'shadowOffsetX', 'shadowOffsetY', 'shadowColor', 'shadowOpacity', 'textOutline', 'outlineWidth',
   'outlineColor', 'textGlow', 'glowSize', 'glowColor', 'glowOpacity',
+  'verseNumbers', 'verseNumberColor', 'redLetter', 'redLetterColor', 'referencePosition', 'showTranslationName', 'versesPerSlide',
 ] as const satisfies readonly (keyof OutputConfig)[];
 
 function decode(old: unknown, raw: string) {

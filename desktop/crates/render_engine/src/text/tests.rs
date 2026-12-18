@@ -104,3 +104,18 @@ fn sdf_gutter_reads_as_far_outside() {
     assert_eq!(inner, field);
     assert!([0, 1, 2, 3, 4, 7, 8, 11, 12, 13, 14, 15].iter().all(|&i| padded[i] == u8::MAX));
 }
+
+#[test]
+fn styled_layout_tags_red_letter_and_raises_superscript_verse_numbers() {
+    let style = TextStyle::new("sans-serif", 48.0);
+    let ranges = [
+        StyledRange { start: 0, end: 2, kind: StyledKind::SuperscriptVerseNumber },
+        StyledRange { start: 3, end: 11, kind: StyledKind::RedLetter },
+    ];
+    let laid = layout_styled(&fonts(), "16 For God", &style, None, &ranges);
+    let sup = laid.glyphs.iter().find(|g| g.char_index == 0).unwrap();
+    let red = laid.glyphs.iter().find(|g| g.char_index == 3).unwrap();
+    assert_eq!(sup.style, GlyphStyle::VerseNumber);
+    assert_eq!(red.style, GlyphStyle::RedLetter);
+    assert!(sup.y < red.y, "superscript baseline {} should be higher than normal {}", sup.y, red.y);
+}

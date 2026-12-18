@@ -9,6 +9,14 @@ pub enum Vertical {
     Bottom,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum CaptionPosition {
+    #[default]
+    Bottom,
+    Top,
+    Hidden,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Shadow {
     pub color: Rgba,
@@ -43,6 +51,10 @@ pub struct LyricStyle {
     pub shadow: Option<Shadow>,
     pub outline: Option<Stroke>,
     pub glow: Option<Stroke>,
+    pub superscript_verse_numbers: bool,
+    pub verse_number_color: Option<Rgba>,
+    pub red_letter_color: Rgba,
+    pub caption_position: CaptionPosition,
 }
 
 impl Default for LyricStyle {
@@ -66,6 +78,10 @@ impl Default for LyricStyle {
             shadow: None,
             outline: None,
             glow: None,
+            superscript_verse_numbers: false,
+            verse_number_color: None,
+            red_letter_color: [0.878, 0.322, 0.322, 1.0],
+            caption_position: CaptionPosition::Bottom,
         }
     }
 }

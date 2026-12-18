@@ -1,6 +1,7 @@
-use super::{clean, Parsed};
+use super::Parsed;
 use crate::bible::Verse;
 use crate::books::by_code;
+use crate::red_letter::clean_with_red_letter;
 
 const DROPPED_LINES: &[&str] = &["id", "ide", "h", "toc1", "toc2", "toc3", "mt", "mt1", "mt2", "mt3", "ms", "ms1", "ms2", "mr", "s", "s1", "s2", "s3", "sr", "r", "d", "cl", "cp", "rem", "sts", "usfm", "ip", "is", "imt", "io1", "io2", "iot"];
 const DROPPED_SPANS: &[&str] = &["f", "fe", "x", "fig", "rq"];
@@ -20,9 +21,9 @@ fn read_book(text: &str, parsed: &mut Parsed) {
     let mut buffer = String::new();
     let flush = |book: Option<u8>, chapter: u16, verse: &mut Option<u16>, buffer: &mut String, verses: &mut Vec<Verse>| {
         if let (Some(b), Some(v)) = (book, verse.take()) {
-            let text = clean(&strip(buffer));
+            let (text, red_letter) = strip_with_red_letter(buffer);
             if !text.is_empty() && chapter > 0 {
-                verses.push(Verse { book: b, chapter, verse: v, text });
+                verses.push(Verse { book: b, chapter, verse: v, text, red_letter });
             }
         }
         buffer.clear();
@@ -66,17 +67,34 @@ fn read_book(text: &str, parsed: &mut Parsed) {
     flush(book, chapter, &mut verse, &mut buffer, &mut parsed.verses);
 }
 
-fn strip(text: &str) -> String {
-    let mut out = String::new();
+fn strip_word_attrs(text: &str) -> String {
+    text.split('|')
+        .enumerate()
+        .map(|(i, part)| if i == 0 { part.to_string() } else { part.split_once(' ').map_or(String::new(), |(_, t)| format!(" {t}")) })
+        .collect()
+}
+
+fn strip_with_red_letter(text: &str) -> (String, Vec<(usize, usize)>) {
+    let mut segments: Vec<(String, bool)> = Vec::new();
+    let mut red_depth = 0usize;
     let mut rest = text;
     while let Some(start) = rest.find('\\') {
-        out.push_str(&rest[..start]);
+        if start > 0 {
+            segments.push((strip_word_attrs(&rest[..start]), red_depth > 0));
+        }
         let after = &rest[start + 1..];
         let marker: String = after.chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '+').collect();
         let closing = after[marker.len()..].starts_with('*');
         let name = marker.trim_start_matches('+');
         let mut next = &after[marker.len() + usize::from(closing)..];
-        if !closing && DROPPED_SPANS.contains(&name) {
+        if name == "wj" {
+            if closing {
+                red_depth = red_depth.saturating_sub(1);
+            } else {
+                red_depth += 1;
+                next = next.strip_prefix(' ').unwrap_or(next);
+            }
+        } else if !closing && DROPPED_SPANS.contains(&name) {
             let end = format!("\\{marker}*");
             next = next.find(&end).map_or("", |i| &next[i + end.len()..]);
         } else if !closing && name == "v" {
@@ -86,6 +104,8 @@ fn strip(text: &str) -> String {
         }
         rest = next;
     }
-    out.push_str(rest);
-    out.split('|').enumerate().map(|(i, part)| if i == 0 { part.to_string() } else { part.split_once(' ').map_or(String::new(), |(_, t)| format!(" {t}")) }).collect()
+    if !rest.is_empty() {
+        segments.push((strip_word_attrs(rest), red_depth > 0));
+    }
+    clean_with_red_letter(&segments)
 }

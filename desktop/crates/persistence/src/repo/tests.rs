@@ -170,7 +170,7 @@ fn scripture_items_resolve_to_verse_slides_with_references() {
     let item = |id: &str, reference: &str, translation: &str, parallel: Option<&str>| ServiceItem { id: id.into(), title: None, notes: None, background: None, content: ItemContent::Scripture { reference: reference.into(), translation: translation.into(), parallel: parallel.map(Into::into), look: None } };
     let service = Service { id: "s".into(), scheduled_at_ms: 0, title: "Sunday".into(), leader: None, notes: None, ended_at_ms: None, items: vec![item("a", "Ps 23:1-2", "kjv", Some("adb1905")), item("b", "Nowhere 1:1", "kjv", None)] };
     let live = repo.resolve_service(&service).unwrap();
-    let SessionItemKind::Text { steps, parallel, captions } = &live.items[0].kind else { panic!("text slides") };
+    let SessionItemKind::Text { steps, parallel, captions, .. } = &live.items[0].kind else { panic!("text slides") };
     assert_eq!(steps.len(), 2);
     assert!(steps[0].starts_with("The LORD is my shepherd"));
     assert!(parallel[0].contains("Panginoon"));

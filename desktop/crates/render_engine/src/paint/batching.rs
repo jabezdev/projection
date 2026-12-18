@@ -1,4 +1,4 @@
-use crate::text::{AtlasFull, Fonts, TextLayout};
+use crate::text::{AtlasFull, Fonts, GlyphStyle, TextLayout};
 
 use super::*;
 
@@ -38,7 +38,7 @@ impl Painter {
                     push_batch(&mut batches, Binding::Sdf, scissor, start..instances.len() as u32);
                     continue;
                 }
-                Item::Text { layout, x, y, color, angle, effects } => {
+                Item::Text { layout, x, y, colors, angle, effects } => {
                     let (sin, cos) = angle.sin_cos();
                     let transform = [x.round(), y.round(), cos, sin];
                     if !effects.is_empty() {
@@ -46,10 +46,15 @@ impl Painter {
                         push_batch(&mut batches, Binding::Sdf, scissor, start..instances.len() as u32);
                     }
                     let fill_start = instances.len() as u32;
-                    if color[3] <= 0.0 {
-                        continue;
-                    }
                     for glyph in &layout.glyphs {
+                        let glyph_color = match glyph.style {
+                            GlyphStyle::Normal => colors.main,
+                            GlyphStyle::RedLetter => colors.red_letter,
+                            GlyphStyle::VerseNumber => colors.verse_number,
+                        };
+                        if glyph_color[3] <= 0.0 {
+                            continue;
+                        }
                         let Some(g) = self.atlas.glyph(fonts, queue, glyph.key)? else { continue };
                         let local = [(glyph.x + g.left) as f32, (glyph.y - g.top) as f32, g.width as f32, g.height as f32];
                         instances.push(Instance {
@@ -60,7 +65,7 @@ impl Painter {
                                 (g.x + g.width) as f32 / atlas_size,
                                 (g.y + g.height) as f32 / atlas_size,
                             ],
-                            color: *color,
+                            color: glyph_color,
                             transform,
                             scale: [1.0, 1.0],
                             kind: [MASK, 0.0, 0.0, 0.0],

@@ -13,6 +13,8 @@ pub struct Slide {
     pub book: u8,
     pub chapter: u16,
     pub verse: u16,
+    pub red_letter: Vec<(usize, usize)>,
+    pub parallel_red_letter: Vec<(usize, usize)>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -67,14 +69,19 @@ pub fn passage(bibles: &Bibles, reference: &str, translation: &str, parallel: Op
                     warnings.push(format!("Only the first {MAX_SLIDES} verses are shown"));
                     break 'spans;
                 }
-                let (parallel, parallel_place) = match second.as_ref() {
+                let (parallel, parallel_red_letter, parallel_place) = match second.as_ref() {
                     Some(s) => {
                         let (pb, pc, pv) = map_verse(primary.info.versification, s.info.versification, span.book, chapter, verse.verse);
-                        let text = s
-                            .chapter(pb, pc)
-                            .iter()
-                            .find(|v| v.verse == pv)
-                            .map(|v| v.text.clone())
+                        let found = s.chapter(pb, pc).iter().find(|v| v.verse == pv);
+                        let text = found.map(|v| v.text.clone()).unwrap_or_default();
+                        let red = found
+                            .map(|v| {
+                                if v.red_letter.is_empty() {
+                                    crate::red_letter::kjv_fallback_red_letter(&s.info.id, pb, pc, pv, &v.text)
+                                } else {
+                                    v.red_letter.clone()
+                                }
+                            })
                             .unwrap_or_default();
                         let diff = (pb, pc, pv) != (span.book, chapter, verse.verse);
                         let place = diff.then(|| {
@@ -84,16 +91,21 @@ pub fn passage(bibles: &Bibles, reference: &str, translation: &str, parallel: Op
                                 format!("{pc}:{pv}")
                             }
                         });
-                        (text, place)
+                        (text, red, place)
                     }
-                    None => (String::new(), None),
+                    None => (String::new(), Vec::new(), None),
+                };
+                let red_letter = if verse.red_letter.is_empty() {
+                    crate::red_letter::kjv_fallback_red_letter(&primary.info.id, span.book, chapter, verse.verse, &verse.text)
+                } else {
+                    verse.red_letter.clone()
                 };
                 let place = if info.single_chapter() { format!("{}", verse.verse) } else { format!("{chapter}:{}", verse.verse) };
                 let caption = match (&second, parallel_place) {
                     (Some(s), Some(p_place)) => format!("{} {place} ({}), {p_place} ({})", info.name(&language), primary.info.abbreviation, s.info.abbreviation),
                     _ => format!("{} {place} ({names})", info.name(&language)),
                 };
-                slides.push(Slide { text: verse.text.clone(), parallel, caption, book: span.book, chapter, verse: verse.verse });
+                slides.push(Slide { text: verse.text.clone(), parallel, caption, book: span.book, chapter, verse: verse.verse, red_letter, parallel_red_letter });
             }
         }
     }

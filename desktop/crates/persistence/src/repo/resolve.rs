@@ -64,14 +64,25 @@ impl Repository {
                     Some(warning) => format!("{} — {warning}", found.title),
                     None => found.title.clone(),
                 });
-                let (steps, parallel, captions) = found.slides.into_iter().map(|s| (s.text, s.parallel, s.caption)).fold((Vec::new(), Vec::new(), Vec::new()), |mut acc, (t, p, c)| {
-                    acc.0.push(t);
-                    acc.1.push(p);
-                    acc.2.push(c);
-                    acc
-                });
+                let to_spans = |ranges: Vec<(usize, usize)>| {
+                    ranges
+                        .into_iter()
+                        .map(|(start, end)| protocol::TextSpan { start, end, kind: protocol::TextSpanKind::RedLetter })
+                        .collect::<Vec<_>>()
+                };
+                let (mut steps, mut parallel, mut captions, mut spans, mut parallel_spans) =
+                    (Vec::new(), Vec::new(), Vec::new(), Vec::new(), Vec::new());
+                for s in found.slides {
+                    steps.push(s.text);
+                    parallel.push(s.parallel);
+                    captions.push(s.caption);
+                    spans.push(to_spans(s.red_letter));
+                    parallel_spans.push(to_spans(s.parallel_red_letter));
+                }
                 let parallel = if parallel.iter().all(String::is_empty) { Vec::new() } else { parallel };
-                SessionItemKind::Text { steps, parallel, captions }
+                let spans = if spans.iter().all(Vec::is_empty) { Vec::new() } else { spans };
+                let parallel_spans = if parallel_spans.iter().all(Vec::is_empty) { Vec::new() } else { parallel_spans };
+                SessionItemKind::Text { steps, parallel, captions, spans, parallel_spans }
             }
             ItemContent::Header => SessionItemKind::Section {},
         };

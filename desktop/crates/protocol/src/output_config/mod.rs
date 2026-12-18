@@ -64,6 +64,25 @@ pub enum BackgroundFit {
     Contain,
 }
 
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum VerseNumberStyle {
+    #[default]
+    Hidden,
+    Inline,
+    Superscript,
+    Bracketed,
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum ReferencePosition {
+    #[default]
+    Bottom,
+    Top,
+    Hidden,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(default, rename_all = "camelCase")]
 pub struct OutputConfig {
@@ -119,6 +138,13 @@ pub struct OutputConfig {
     pub confidence_timer_warn: f64,
     pub confidence_transition: f64,
     pub logo_path: String,
+    pub verse_numbers: VerseNumberStyle,
+    pub verse_number_color: String,
+    pub red_letter: bool,
+    pub red_letter_color: String,
+    pub reference_position: ReferencePosition,
+    pub show_translation_name: bool,
+    pub verses_per_slide: u8,
     pub bible_looks: Vec<crate::model::Look>,
     pub looks: Vec<crate::model::Look>,
     pub default_look: String,
@@ -181,6 +207,13 @@ impl Default for OutputConfig {
             confidence_timer_warn: 2.0,
             confidence_transition: 250.0,
             logo_path: String::new(),
+            verse_numbers: VerseNumberStyle::Hidden,
+            verse_number_color: String::new(),
+            red_letter: true,
+            red_letter_color: "#e05252".into(),
+            reference_position: ReferencePosition::Bottom,
+            show_translation_name: true,
+            verses_per_slide: 1,
             bible_looks: crate::default_bible_looks(),
             looks: crate::model::preset_looks(),
             default_look: crate::model::STANDARD_LOOK.into(),

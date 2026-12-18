@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { invoke, listen } from './tauri';
-import { startOfToday, type LiveService, type MediaFile, type Service } from './models';
+import { startOfToday, type LiveService, type MediaFile, type Service, type TextSpan } from './models';
 import type { MotionState } from './motion';
 import { sameValue, ServiceSaves } from './serviceSave';
 import { describeIssue, type Issue } from './issues';
@@ -16,6 +16,8 @@ export type ProgramState = {
   active_text: string;
   active_parallel?: string;
   active_caption?: string;
+  active_spans?: TextSpan[];
+  active_parallel_spans?: TextSpan[];
   background: Background | null;
   stage?: StageState;
   cleared?: Cleared;

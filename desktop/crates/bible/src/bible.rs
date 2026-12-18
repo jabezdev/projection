@@ -28,6 +28,7 @@ pub struct Verse {
     pub chapter: u16,
     pub verse: u16,
     pub text: String,
+    pub red_letter: Vec<(usize, usize)>,
 }
 
 pub struct Bible {
@@ -97,7 +98,11 @@ impl Bible {
             info.versification.as_str()
         )?;
         for v in &self.verses {
-            writeln!(out, "{}\t{}\t{}\t{}", v.book, v.chapter, v.verse, v.text)?;
+            if v.red_letter.is_empty() {
+                writeln!(out, "{}\t{}\t{}\t{}", v.book, v.chapter, v.verse, v.text)?;
+            } else {
+                writeln!(out, "{}\t{}\t{}\t{}\t{}", v.book, v.chapter, v.verse, v.text, crate::red_letter::format_ranges(&v.red_letter))?;
+            }
         }
         Ok(out.finish()?)
     }
@@ -134,9 +139,10 @@ impl Bible {
                 }
                 continue;
             }
-            let mut cols = line.splitn(4, '\t');
+            let mut cols = line.splitn(5, '\t');
             let (Some(b), Some(c), Some(v), Some(t)) = (cols.next(), cols.next(), cols.next(), cols.next()) else { continue };
-            verses.push(Verse { book: b.parse()?, chapter: c.parse()?, verse: v.parse()?, text: t.to_string() });
+            let red_letter = cols.next().map(crate::red_letter::parse_ranges).unwrap_or_default();
+            verses.push(Verse { book: b.parse()?, chapter: c.parse()?, verse: v.parse()?, text: t.to_string(), red_letter });
         }
         anyhow::ensure!(!info.id.is_empty(), "bible data has no id");
         let mut bible = Self::new(info, verses);

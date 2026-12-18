@@ -1271,6 +1271,13 @@ export const outputConfig = {
   "confidenceTimerWarn": 2.0,
   "confidenceTransition": 250.0,
   "logoPath": "",
+  "verseNumbers": "hidden",
+  "verseNumberColor": "",
+  "redLetter": true,
+  "redLetterColor": "#e05252",
+  "referencePosition": "bottom",
+  "showTranslationName": true,
+  "versesPerSlide": 1,
   "bibleLooks": [
     {
       "id": "bible-lower-third",
@@ -1319,7 +1326,9 @@ export const outputConfig = {
         "align": "left",
         "lineHeight": "1.45",
         "marginX": "10",
+        "redLetter": "true",
         "size": "4.2",
+        "verseNumbers": "superscript",
         "vertical": "center",
         "weight": "500"
       }

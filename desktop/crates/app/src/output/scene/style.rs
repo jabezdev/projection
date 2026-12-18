@@ -1,13 +1,15 @@
 use protocol::{
-    OutputConfig, TextAlign as ConfigAlign, VerticalAlign,
+    OutputConfig, ReferencePosition, TextAlign as ConfigAlign, VerseNumberStyle, VerticalAlign,
 };
 use render_engine::{
-    css_color, ConfidenceStyle, Direction, Easing, LyricStyle, Shadow, ShaderSpec, Stroke, TextAlign, Transition, TransitionKind, Vertical, VideoKey,
+    css_color, CaptionPosition, ConfidenceStyle, Direction, Easing, LyricStyle, Shadow, ShaderSpec, Stroke, TextAlign, Transition, TransitionKind, Vertical, VideoKey,
 };
 
 pub fn lyric_style(config: &OutputConfig) -> LyricStyle {
     let mut box_color = css_color(&config.box_color, [0.0, 0.0, 0.0, 1.0]);
     box_color[3] *= (config.box_opacity as f32 / 100.0).clamp(0.0, 1.0);
+    let verse_number_color = (!config.verse_number_color.trim().is_empty())
+        .then(|| css_color(&config.verse_number_color, [1.0, 1.0, 1.0, 0.75]));
     LyricStyle {
         font: config.font.clone(),
         size: config.size as f32,
@@ -42,6 +44,15 @@ pub fn lyric_style(config: &OutputConfig) -> LyricStyle {
             .then(|| Stroke { color: css_color(&config.outline_color, [0.0, 0.0, 0.0, 1.0]), size: config.outline_width as f32 }),
         glow: (config.text_glow && config.glow_size > 0.0)
             .then(|| Stroke { color: opacity(css_color(&config.glow_color, [1.0; 4]), config.glow_opacity), size: config.glow_size as f32 }),
+        superscript_verse_numbers: config.verse_numbers == VerseNumberStyle::Superscript
+            || (config.verses_per_slide > 1 && config.verse_numbers == VerseNumberStyle::Hidden),
+        verse_number_color,
+        red_letter_color: css_color(&config.red_letter_color, [0.878, 0.322, 0.322, 1.0]),
+        caption_position: match config.reference_position {
+            ReferencePosition::Bottom => CaptionPosition::Bottom,
+            ReferencePosition::Top => CaptionPosition::Top,
+            ReferencePosition::Hidden => CaptionPosition::Hidden,
+        },
     }
 }
 

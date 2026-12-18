@@ -34,7 +34,7 @@ fn stage_messages_are_trimmed_and_cleared() {
 #[test]
 fn scripture_slides_carry_their_reference_and_second_translation() {
     let mut h = setup();
-    h.items()[2].kind = SessionItemKind::Text { steps: vec!["For God so loved".into(), "For God sent not".into()], parallel: vec!["Sapagka't".into(), "Sapagka't hindi".into()], captions: vec!["John 3:16 (KJV)".into(), "John 3:17 (KJV)".into()] };
+    h.items()[2].kind = SessionItemKind::Text { steps: vec!["For God so loved".into(), "For God sent not".into()], parallel: vec!["Sapagka't".into(), "Sapagka't hindi".into()], captions: vec!["John 3:16 (KJV)".into(), "John 3:17 (KJV)".into()], spans: Vec::new(), parallel_spans: Vec::new() };
     h.load();
     h.send(EngineCommand::Cue { item_id: "30".into(), index: 1 });
     let p = &h.engine.snapshot().program_state;

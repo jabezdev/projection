@@ -3,7 +3,7 @@ mod style;
 mod transition;
 
 pub use confidence::{ConfidenceGroup, ConfidenceScene, ConfidenceStyle, StageClock, StageOverlay};
-pub use style::{LyricStyle, Shadow, Stroke, Vertical};
+pub use style::{CaptionPosition, LyricStyle, Shadow, Stroke, Vertical};
 pub(crate) use transition::{millis, Fade};
 pub use transition::{Direction, Easing, Transition, TransitionKind};
 
@@ -44,11 +44,26 @@ pub struct MediaLayer {
     pub fit: Fit,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum SlideSpanKind {
+    RedLetter,
+    VerseNumber,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct SlideSpan {
+    pub start: usize,
+    pub end: usize,
+    pub kind: SlideSpanKind,
+}
+
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct MainScene {
     pub text: String,
     pub parallel: String,
     pub caption: String,
+    pub spans: Vec<SlideSpan>,
+    pub parallel_spans: Vec<SlideSpan>,
     pub display: Display,
     pub background: Option<MediaLayer>,
     pub logo: Option<MediaSource>,

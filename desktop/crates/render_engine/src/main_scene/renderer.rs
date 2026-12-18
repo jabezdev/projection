@@ -3,8 +3,8 @@ use std::sync::Arc;
 use std::time::Instant;
 
 use crate::media::MediaTextures;
-use crate::paint::{with_alpha, DrawList, Rect};
-use crate::scene::{Activity, Display, LyricStyle, MainScene, MediaLayer, TransitionKind};
+use crate::paint::{with_alpha, DrawList, Rect, TextColors};
+use crate::scene::{Activity, CaptionPosition, Display, LyricStyle, MainScene, MediaLayer, TransitionKind};
 use crate::text::{layout, Fonts, TextAlign, TextLayout, TextStyle};
 
 use super::fit::{fit, Fitted, SlideText};
@@ -20,7 +20,7 @@ pub struct MainRenderer {
     pub(super) logo: MediaStage,
     pub(super) lyrics: Lyrics,
     pub(super) layouts: HashMap<SlideText, Arc<Fitted>>,
-    pub(super) layout_key: Option<(LyricGeometry, bool)>,
+    pub(super) layout_key: Option<(LyricGeometry, bool, bool, CaptionPosition)>,
     pub(super) logo_text: Option<(u32, Arc<TextLayout>)>,
     pub(super) motion: MotionStage,
     pub(super) overlay: Option<DrawList>,
@@ -54,7 +54,13 @@ impl MainRenderer {
             self.logo.clear();
         }
         let slide = if scene.display == Display::Live {
-            SlideText { text: scene.text.clone(), parallel: scene.parallel.clone(), caption: scene.caption.clone() }
+            SlideText {
+                text: scene.text.clone(),
+                parallel: scene.parallel.clone(),
+                caption: scene.caption.clone(),
+                spans: scene.spans.clone(),
+                parallel_spans: scene.parallel_spans.clone(),
+            }
         } else {
             SlideText::default()
         };
@@ -87,7 +93,7 @@ impl MainRenderer {
 
         let style = self.scene.style.clone();
         let geometry = LyricGeometry::new(&style, size);
-        let key = (geometry.clone(), style.caps);
+        let key = (geometry.clone(), style.caps, style.superscript_verse_numbers, style.caption_position);
         if self.layout_key.as_ref() != Some(&key) {
             self.layouts.clear();
             self.layout_key = Some(key);
@@ -108,8 +114,12 @@ impl MainRenderer {
     fn draw_lyrics(&mut self, fonts: &Arc<Fonts>, list: &mut DrawList, geometry: &LyricGeometry, style: &LyricStyle, now: Instant) {
         let visible: Vec<(SlideText, f32, bool)> = self.lyrics.visible().map(|(l, incoming)| (l.slide.clone(), l.opacity.value(now), incoming)).collect();
         if !visible.is_empty() {
-            let layouts: Vec<(Arc<Fitted>, f32, bool)> =
-                visible.iter().map(|(slide, progress, incoming)| (self.layout(fonts, slide, geometry, style.caps), *progress, *incoming)).collect();
+            let layouts: Vec<(Arc<Fitted>, f32, bool)> = visible
+                .iter()
+                .map(|(slide, progress, incoming)| {
+                    (self.layout(fonts, slide, geometry, style.caps, style.superscript_verse_numbers, style.caption_position), *progress, *incoming)
+                })
+                .collect();
             let text_height = layouts.iter().map(|(l, ..)| l.height).fold(0.0, f32::max);
             let rect = geometry.text_box(style.vertical, text_height);
             list.fill(rect, style.box_color);
@@ -124,14 +134,30 @@ impl MainRenderer {
             for (laid, progress, incoming) in &layouts {
                 let (dx, dy) = if sliding { slide_offset(&transition, *incoming, *progress, inner) } else { (0.0, 0.0) };
                 let opacity = if sliding { 1.0 } else { *progress };
-                let (color, effects) = (with_alpha(style.color, opacity), geometry.effects.with_alpha(opacity));
-                list.text_with_effects(&laid.text, x + dx, y + dy, color, effects);
+                let main_color = with_alpha(style.color, opacity);
+                let red_color = with_alpha(style.red_letter_color, opacity);
+                let verse_color = match style.verse_number_color {
+                    Some(c) => with_alpha(c, opacity),
+                    None => with_alpha(style.color, opacity * 0.75),
+                };
+                let colors = TextColors { main: main_color, red_letter: red_color, verse_number: verse_color };
+                let effects = geometry.effects.with_alpha(opacity);
+                let caption_color = with_alpha(style.color, opacity * 0.8);
+                let body_y = match (style.caption_position, &laid.caption) {
+                    (CaptionPosition::Top, Some(caption)) => {
+                        list.text_with_effects(caption, x + dx, y + dy, caption_color, effects);
+                        y + dy + caption.height + geometry.caption_gap()
+                    }
+                    _ => y + dy,
+                };
+                list.text_styled(&laid.text, x + dx, body_y, colors, effects);
                 if let Some(parallel) = &laid.parallel {
-                    list.text_with_effects(parallel, x + dx + geometry.column_width() + geometry.column_gap(), y + dy, color, effects);
+                    list.text_styled(parallel, x + dx + geometry.column_width() + geometry.column_gap(), body_y, colors, effects);
                 }
-                if let Some(caption) = &laid.caption {
-                    let caption_color = with_alpha(style.color, opacity * 0.8);
-                    list.text_with_effects(caption, x + dx, y + dy + laid.body_height + geometry.caption_gap(), caption_color, effects);
+                if style.caption_position == CaptionPosition::Bottom {
+                    if let Some(caption) = &laid.caption {
+                        list.text_with_effects(caption, x + dx, body_y + laid.body_height + geometry.caption_gap(), caption_color, effects);
+                    }
                 }
             }
             if sliding {
@@ -173,11 +199,11 @@ impl MainRenderer {
         painter.clear = Some(wgpu::Color::BLACK);
     }
 
-    pub(super) fn layout(&mut self, fonts: &Fonts, slide: &SlideText, geometry: &LyricGeometry, caps: bool) -> Arc<Fitted> {
+    pub(super) fn layout(&mut self, fonts: &Fonts, slide: &SlideText, geometry: &LyricGeometry, caps: bool, superscript: bool, caption_pos: CaptionPosition) -> Arc<Fitted> {
         if let Some(laid) = self.layouts.get(slide) {
             return laid.clone();
         }
-        let laid = Arc::new(fit(fonts, geometry, caps, slide));
+        let laid = Arc::new(fit(fonts, geometry, caps, superscript, caption_pos, slide));
         self.layouts.insert(slide.clone(), laid.clone());
         laid
     }

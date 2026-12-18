@@ -2,6 +2,7 @@ mod bible;
 mod books;
 mod import;
 mod passage;
+mod red_letter;
 mod reference;
 mod search;
 mod step;

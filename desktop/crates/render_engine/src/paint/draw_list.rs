@@ -77,10 +77,23 @@ impl TextEffects {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct TextColors {
+    pub main: Rgba,
+    pub red_letter: Rgba,
+    pub verse_number: Rgba,
+}
+
+impl TextColors {
+    pub fn uniform(color: Rgba) -> Self {
+        Self { main: color, red_letter: color, verse_number: color }
+    }
+}
+
 pub enum Item {
     Fill { rect: Rect, color: Rgba },
     Image { rect: Rect, uv: [f32; 4], texture: Arc<GpuTexture>, opacity: f32 },
-    Text { layout: Arc<TextLayout>, x: f32, y: f32, color: Rgba, angle: f32, effects: TextEffects },
+    Text { layout: Arc<TextLayout>, x: f32, y: f32, colors: TextColors, angle: f32, effects: TextEffects },
     Motion(Box<MotionText>),
 }
 
@@ -130,8 +143,12 @@ impl DrawList {
     }
 
     pub fn text_with_effects(&mut self, layout: &Arc<TextLayout>, x: f32, y: f32, color: Rgba, effects: TextEffects) {
-        if (color[3] > 0.0 || !effects.is_empty()) && !layout.glyphs.is_empty() {
-            self.push(Item::Text { layout: layout.clone(), x, y, color, angle: 0.0, effects });
+        self.text_styled(layout, x, y, TextColors::uniform(color), effects);
+    }
+
+    pub fn text_styled(&mut self, layout: &Arc<TextLayout>, x: f32, y: f32, colors: TextColors, effects: TextEffects) {
+        if (colors.main[3] > 0.0 || colors.red_letter[3] > 0.0 || colors.verse_number[3] > 0.0 || !effects.is_empty()) && !layout.glyphs.is_empty() {
+            self.push(Item::Text { layout: layout.clone(), x, y, colors, angle: 0.0, effects });
         }
     }
 

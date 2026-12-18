@@ -92,7 +92,3 @@ fn abbreviate(name: &str) -> String {
     let letters: String = name.split_whitespace().filter_map(|w| w.chars().next()).filter(|c| c.is_alphanumeric()).collect();
     if letters.len() >= 2 { letters.to_uppercase() } else { name.chars().take(6).collect() }
 }
-
-pub(crate) fn clean(text: &str) -> String {
-    text.replace('¶', " ").split_whitespace().collect::<Vec<_>>().join(" ")
-}

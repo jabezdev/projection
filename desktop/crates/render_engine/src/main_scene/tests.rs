@@ -1,4 +1,4 @@
-use crate::scene::{LyricStyle, Vertical};
+use crate::scene::{CaptionPosition, LyricStyle, SlideSpan, SlideSpanKind, Vertical};
 
 use super::*;
 
@@ -37,26 +37,27 @@ fn slide(text: &str) -> SlideText {
 fn short_slides_keep_their_size_and_long_ones_shrink_before_splitting() {
     let style = LyricStyle { font: "sans-serif".into(), ..LyricStyle::default() };
     let g = LyricGeometry::new(&style, (1920, 1080));
-    let short = fit::fit(&fonts(), &g, false, &slide("Amazing grace"));
+    let short = fit::fit(&fonts(), &g, false, false, CaptionPosition::Bottom, &slide("Amazing grace"));
     assert!(short.fits && (short.text.lines == 1));
     let five = "one line here\ntwo line here\nthree line here\nfour line here\nfive line here\nsix line here";
-    let shrunk = fit::fit(&fonts(), &g, false, &slide(five));
+    let shrunk = fit::fit(&fonts(), &g, false, false, CaptionPosition::Bottom, &slide(five));
     assert!(shrunk.fits, "six short lines fit once shrunk: {}", shrunk.height);
     assert_eq!(split_to_fit(&fonts(), &style, (1920, 1080), &slide(five)).len(), 1);
     let long = (1..=14).map(|i| format!("line number {i}")).collect::<Vec<_>>().join("\n");
     let parts = split_to_fit(&fonts(), &style, (1920, 1080), &slide(&long));
     assert!(parts.len() >= 2, "{parts:?}");
     assert_eq!(parts.iter().map(|p| p.text.lines().count()).sum::<usize>(), 14);
-    assert!(parts.iter().all(|p| fit::fit(&fonts(), &g, false, p).fits));
+    assert!(parts.iter().all(|p| fit::fit(&fonts(), &g, false, false, CaptionPosition::Bottom, p).fits));
 }
 
 #[test]
 fn a_long_verse_splits_at_a_sentence_and_keeps_its_caption() {
     let style = LyricStyle { font: "sans-serif".into(), ..LyricStyle::default() };
     let verse = "And the LORD God formed man of the dust of the ground, and breathed into his nostrils the breath of life. And man became a living soul, and the LORD God planted a garden eastward in Eden; and there he put the man whom he had formed, and out of the ground made the LORD God to grow every tree that is pleasant to the sight, and good for food.";
-    let parts = split_to_fit(&fonts(), &style, (1920, 1080), &SlideText { text: verse.into(), parallel: String::new(), caption: "Genesis 2:7 (KJV)".into() });
+    let parts = split_to_fit(&fonts(), &style, (1920, 1080), &SlideText { text: verse.into(), parallel: String::new(), caption: "Genesis 2:7 (KJV)".into(), spans: vec![SlideSpan { start: 0, end: verse.chars().count(), kind: SlideSpanKind::RedLetter }], parallel_spans: Vec::new() });
     assert!(parts.len() >= 2, "{parts:?}");
     assert!(parts.iter().all(|p| p.caption == "Genesis 2:7 (KJV)"));
-    let two = split_to_fit(&fonts(), &style, (1920, 1080), &SlideText { text: verse.into(), parallel: verse.into(), caption: String::new() });
+    assert!(parts.iter().all(|p| !p.spans.is_empty()));
+    let two = split_to_fit(&fonts(), &style, (1920, 1080), &SlideText { text: verse.into(), parallel: verse.into(), caption: String::new(), spans: Vec::new(), parallel_spans: Vec::new() });
     assert!(two.len() >= 2 && two.iter().all(|p| !p.parallel.is_empty()));
 }

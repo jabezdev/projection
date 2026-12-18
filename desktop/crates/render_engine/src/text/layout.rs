@@ -38,6 +38,28 @@ impl TextStyle {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum GlyphStyle {
+    #[default]
+    Normal,
+    RedLetter,
+    VerseNumber,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum StyledKind {
+    RedLetter,
+    VerseNumber,
+    SuperscriptVerseNumber,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct StyledRange {
+    pub start: usize,
+    pub end: usize,
+    pub kind: StyledKind,
+}
+
 #[derive(Debug, Clone, Copy)]
 pub struct PlacedGlyph {
     pub key: CacheKey,
@@ -45,6 +67,7 @@ pub struct PlacedGlyph {
     pub y: i32,
     pub char_index: usize,
     pub line: usize,
+    pub style: GlyphStyle,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -56,9 +79,13 @@ pub struct TextLayout {
 }
 
 pub fn layout(fonts: &Fonts, text: &str, style: &TextStyle, width: Option<f32>) -> TextLayout {
+    layout_styled(fonts, text, style, width, &[])
+}
+
+pub fn layout_styled(fonts: &Fonts, text: &str, style: &TextStyle, width: Option<f32>, ranges: &[StyledRange]) -> TextLayout {
     fonts.with(|system| {
         let family = fonts.resolve(system, &style.family);
-        layout_with(fonts, system, &family, text, style, width)
+        layout_with(fonts, system, &family, text, style, width, ranges)
     })
 }
 
@@ -108,7 +135,28 @@ pub(super) fn css_weight(desired: u16, available: &[u16]) -> Option<u16> {
     }
 }
 
-pub(super) fn layout_with(fonts: &Fonts, system: &mut FontSystem, family: &FamilyChoice, text: &str, style: &TextStyle, width: Option<f32>) -> TextLayout {
+fn range_at(ranges: &[StyledRange], index: usize) -> Option<StyledKind> {
+    let mut found = None;
+    for r in ranges {
+        if index >= r.start && index < r.end {
+            if matches!(r.kind, StyledKind::VerseNumber | StyledKind::SuperscriptVerseNumber) {
+                return Some(r.kind);
+            }
+            found = Some(r.kind);
+        }
+    }
+    found
+}
+
+pub(super) fn layout_with(
+    fonts: &Fonts,
+    system: &mut FontSystem,
+    family: &FamilyChoice,
+    text: &str,
+    style: &TextStyle,
+    width: Option<f32>,
+    ranges: &[StyledRange],
+) -> TextLayout {
     let (name, weight, font_style) = resolve_face(system, family, style.weight.clamp(1, 1000), style.italic);
     let attrs = Attrs::new().family(Family::Name(&name)).weight(weight).style(font_style);
     let icon_attrs = attrs.clone().family(Family::Name(ICON_FAMILY)).weight(Weight::NORMAL).style(Style::Normal);
@@ -119,6 +167,7 @@ pub(super) fn layout_with(fonts: &Fonts, system: &mut FontSystem, family: &Famil
     };
     let size = style.size.max(1.0);
     let spacing_em = style.letter_spacing / size;
+    let has_superscript = ranges.iter().any(|r| r.kind == StyledKind::SuperscriptVerseNumber);
     let mut out = TextLayout::default();
     let mut top = 0.0f32;
     let mut char_base = 0usize;
@@ -131,8 +180,14 @@ pub(super) fn layout_with(fonts: &Fonts, system: &mut FontSystem, family: &Famil
             attrs_list.add_span(range.clone(), &icon_attrs);
         }
         let mut shaped = ShapeLine::new(system, paragraph, &attrs_list, Shaping::Advanced, 8);
-        if spacing_em != 0.0 {
+        if spacing_em != 0.0 || has_superscript {
             for glyph in shaped.spans.iter_mut().flat_map(|s| s.words.iter_mut()).flat_map(|w| w.glyphs.iter_mut()) {
+                if has_superscript {
+                    let ci = char_base + paragraph[..glyph.start.min(paragraph.len())].chars().count();
+                    if range_at(ranges, ci) == Some(StyledKind::SuperscriptVerseNumber) {
+                        glyph.x_advance *= 0.65;
+                    }
+                }
                 glyph.x_advance += spacing_em;
             }
         }
@@ -153,13 +208,25 @@ pub(super) fn layout_with(fonts: &Fonts, system: &mut FontSystem, family: &Famil
             let line_height = if style.line_height > 0.0 { style.line_height } else { content + gap };
             let baseline = top + (line_height - content) / 2.0 + ascent;
             for glyph in &line.glyphs {
-                let physical = glyph.physical((0.0, baseline), 1.0);
+                let char_index = char_base + paragraph[..glyph.start.min(paragraph.len())].chars().count();
+                let kind = range_at(ranges, char_index);
+                let (physical, glyph_style) = match kind {
+                    Some(StyledKind::SuperscriptVerseNumber) => {
+                        let mut small = glyph.clone();
+                        small.font_size = (size * 0.62).max(1.0);
+                        (small.physical((0.0, baseline - size * 0.32), 1.0), GlyphStyle::VerseNumber)
+                    }
+                    Some(StyledKind::VerseNumber) => (glyph.physical((0.0, baseline), 1.0), GlyphStyle::VerseNumber),
+                    Some(StyledKind::RedLetter) => (glyph.physical((0.0, baseline), 1.0), GlyphStyle::RedLetter),
+                    None => (glyph.physical((0.0, baseline), 1.0), GlyphStyle::Normal),
+                };
                 out.glyphs.push(PlacedGlyph {
                     key: physical.cache_key,
                     x: physical.x,
                     y: physical.y,
-                    char_index: char_base + paragraph[..glyph.start.min(paragraph.len())].chars().count(),
+                    char_index,
                     line: out.lines,
+                    style: glyph_style,
                 });
             }
             out.width = out.width.max(line.w);

@@ -41,8 +41,10 @@ export type Service = { id: string; scheduledAtMs: number; title: string; leader
 
 export type LiveCue = { cue: EmphasisCue; steps: number[] };
 export type LiveSong = { song_id: string; version_id: string; sections: Section[]; title?: string; credits?: Credits; cues?: LiveCue[]; look?: SongLook };
+export type TextSpanKind = 'red_letter' | 'verse_number';
+export type TextSpan = { start: number; end: number; kind: TextSpanKind };
 export type SessionItemKind =
-  | { kind: 'text'; data: { steps: string[]; parallel?: string[]; captions?: string[] } }
+  | { kind: 'text'; data: { steps: string[]; parallel?: string[]; captions?: string[]; spans?: TextSpan[][]; parallel_spans?: TextSpan[][] } }
   | { kind: 'image'; data: { path: string; options?: VideoOptions } }
   | { kind: 'video' | 'audio'; data: { path: string; options?: VideoOptions } }
   | { kind: 'presentation'; data: { path: string; slides?: string[]; sections?: SlideSection[] } }
@@ -67,7 +69,7 @@ export const isPast = (service: Service, todayStartsAt = startOfToday()) => serv
 export type Versification = 'english' | 'synodal' | 'vulgate' | 'hebrew';
 export type BibleInfo = { id: string; name: string; abbreviation: string; language: string; bundled: boolean; versification?: Versification };
 export type VersePlace = { book: number; chapter: number; verse: number };
-export type PassageSlide = VersePlace & { text: string; parallel: string; caption: string };
+export type PassageSlide = VersePlace & { text: string; parallel: string; caption: string; redLetter?: [number, number][]; parallelRedLetter?: [number, number][] };
 export type Passage = { title: string; warning?: string | null; slides: PassageSlide[] };
 export type BibleHit = VersePlace & { reference: string; text: string; translation?: string; abbreviation?: string };
 export type BibleSearchScope = { kind: 'all' } | { kind: 'old_testament' } | { kind: 'new_testament' } | { kind: 'book'; book: number } | { kind: 'chapter'; book: number; chapter: number };

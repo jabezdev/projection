@@ -3,10 +3,24 @@ use protocol::{
     BackgroundFit, BackgroundKind, DisplayMode, OutputConfig, PlaybackState, ProgramState, LiveService, SessionItemKind,
 };
 use render_engine::{
-    Display, MainScene, MediaLayer, MediaSource, MotionSceneInput, PhaseEffect, PhaseEffects, VideoKey,
+    Display, MainScene, MediaLayer, MediaSource, MotionSceneInput, PhaseEffect, PhaseEffects, SlideSpan, SlideSpanKind, VideoKey,
 };
 
 use super::*;
+
+fn to_slide_spans(spans: &[protocol::TextSpan]) -> Vec<SlideSpan> {
+    spans
+        .iter()
+        .map(|s| SlideSpan {
+            start: s.start,
+            end: s.end,
+            kind: match s.kind {
+                protocol::TextSpanKind::RedLetter => SlideSpanKind::RedLetter,
+                protocol::TextSpanKind::VerseNumber => SlideSpanKind::VerseNumber,
+            },
+        })
+        .collect()
+}
 
 pub fn main_scene(config: &OutputConfig, program: &ProgramState, service: Option<&LiveService>, playback: Option<&PlaybackState>, themes: &[Theme]) -> MainScene {
     let item = active_item(program, service);
@@ -41,6 +55,8 @@ pub fn main_scene(config: &OutputConfig, program: &ProgramState, service: Option
         text: text(&program.active_text),
         parallel: text(&program.active_parallel),
         caption: text(&program.active_caption),
+        spans: if cleared.slide { Vec::new() } else { to_slide_spans(&program.active_spans) },
+        parallel_spans: if cleared.slide { Vec::new() } else { to_slide_spans(&program.active_parallel_spans) },
         display: match program.display {
             DisplayMode::Live => Display::Live,
             DisplayMode::Clear => Display::Clear,

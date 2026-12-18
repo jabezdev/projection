@@ -7,11 +7,12 @@ use crate::OutputConfig;
 
 pub type LookChanges = BTreeMap<String, String>;
 
-pub const LOOK_KEYS: [&str; 33] = [
+pub const LOOK_KEYS: [&str; 40] = [
     "font", "size", "weight", "italic", "caps", "color", "align", "vertical", "marginX", "marginY", "lineHeight", "letterSpacing",
     "border", "borderColor", "boxColor", "boxOpacity", "transition", "transitionKind", "transitionEasing", "transitionDirection",
     "textShadow", "shadowSize", "shadowOffsetX", "shadowOffsetY", "shadowColor", "shadowOpacity", "textOutline", "outlineWidth",
     "outlineColor", "textGlow", "glowSize", "glowColor", "glowOpacity",
+    "verseNumbers", "verseNumberColor", "redLetter", "redLetterColor", "referencePosition", "showTranslationName", "versesPerSlide",
 ];
 
 pub const STANDARD_LOOK: &str = "standard";

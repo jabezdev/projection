@@ -22,6 +22,10 @@ pub struct PassageSlide {
     book: u8,
     chapter: u16,
     verse: u16,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    red_letter: Vec<(usize, usize)>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    parallel_red_letter: Vec<(usize, usize)>,
 }
 
 #[derive(Serialize)]
@@ -64,7 +68,20 @@ pub async fn bible_passage(app: tauri::AppHandle, reference: String, translation
         PassageView {
             title: found.title,
             warning: found.warning,
-            slides: found.slides.into_iter().map(|s| PassageSlide { text: s.text, parallel: s.parallel, caption: s.caption, book: s.book, chapter: s.chapter, verse: s.verse }).collect(),
+            slides: found
+                .slides
+                .into_iter()
+                .map(|s| PassageSlide {
+                    text: s.text,
+                    parallel: s.parallel,
+                    caption: s.caption,
+                    book: s.book,
+                    chapter: s.chapter,
+                    verse: s.verse,
+                    red_letter: s.red_letter,
+                    parallel_red_letter: s.parallel_red_letter,
+                })
+                .collect(),
         }
     })
     .await
@@ -130,7 +147,16 @@ pub async fn lookup_bible(
                             slides: found
                                 .slides
                                 .into_iter()
-                                .map(|s| PassageSlide { text: s.text, parallel: s.parallel, caption: s.caption, book: s.book, chapter: s.chapter, verse: s.verse })
+                                .map(|s| PassageSlide {
+                                    text: s.text,
+                                    parallel: s.parallel,
+                                    caption: s.caption,
+                                    book: s.book,
+                                    chapter: s.chapter,
+                                    verse: s.verse,
+                                    red_letter: s.red_letter,
+                                    parallel_red_letter: s.parallel_red_letter,
+                                })
                                 .collect(),
                         },
                     });

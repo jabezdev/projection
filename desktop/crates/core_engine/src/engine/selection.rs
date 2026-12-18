@@ -30,6 +30,8 @@ impl Engine {
         }
         program.active_parallel = sel.parallel;
         program.active_caption = sel.caption;
+        program.active_spans = sel.spans;
+        program.active_parallel_spans = sel.parallel_spans;
 
         if item_changed {
             program.advance_at_ms = match active_item.as_ref().map(|it| &it.kind) {
@@ -68,6 +70,8 @@ pub(super) struct Selection {
     text: String,
     parallel: String,
     caption: String,
+    spans: Vec<protocol::TextSpan>,
+    parallel_spans: Vec<protocol::TextSpan>,
 }
 
 pub(super) fn resolve_selection(service: &LiveService, item_id: Option<&str>, step: Option<u32>) -> Selection {
@@ -84,26 +88,27 @@ pub(super) fn resolve_selection(service: &LiveService, item_id: Option<&str>, st
     let next_item_id = next_cueable(items, idx + 1).map(|i| items[i].id.clone());
 
     let at = |list: &[String], i: u32| list.get(i as usize).cloned().unwrap_or_default();
-    let (step, text, parallel, caption) = match &item.kind {
-        SessionItemKind::Text { steps, parallel, captions } if !steps.is_empty() => {
+    let at_spans = |list: &[Vec<protocol::TextSpan>], i: u32| list.get(i as usize).cloned().unwrap_or_default();
+    let (step, text, parallel, caption, spans, parallel_spans) = match &item.kind {
+        SessionItemKind::Text { steps, parallel, captions, spans, parallel_spans } if !steps.is_empty() => {
             let i = step.filter(|&i| (i as usize) < steps.len()).unwrap_or(0);
-            (Some(i), at(steps, i), at(parallel, i), at(captions, i))
+            (Some(i), at(steps, i), at(parallel, i), at(captions, i), at_spans(spans, i), at_spans(parallel_spans, i))
         }
         SessionItemKind::Presentation { slides, .. } if !slides.is_empty() => {
-            (Some(step.filter(|&i| (i as usize) < slides.len()).unwrap_or(0)), String::new(), String::new(), String::new())
+            (Some(step.filter(|&i| (i as usize) < slides.len()).unwrap_or(0)), String::new(), String::new(), String::new(), Vec::new(), Vec::new())
         }
         SessionItemKind::Capture { inputs, .. } if !inputs.is_empty() => {
-            (Some(step.filter(|&i| (i as usize) < inputs.len()).unwrap_or(0)), String::new(), String::new(), String::new())
+            (Some(step.filter(|&i| (i as usize) < inputs.len()).unwrap_or(0)), String::new(), String::new(), String::new(), Vec::new(), Vec::new())
         }
-        _ => (None, String::new(), String::new(), String::new()),
+        _ => (None, String::new(), String::new(), String::new(), Vec::new(), Vec::new()),
     };
 
-    Selection { active_item_id: Some(item.id.clone()), next_item_id, step, text, parallel, caption }
+    Selection { active_item_id: Some(item.id.clone()), next_item_id, step, text, parallel, caption, spans, parallel_spans }
 }
 
 impl Selection {
     fn empty() -> Self {
-        Selection { active_item_id: None, next_item_id: None, step: None, text: String::new(), parallel: String::new(), caption: String::new() }
+        Selection { active_item_id: None, next_item_id: None, step: None, text: String::new(), parallel: String::new(), caption: String::new(), spans: Vec::new(), parallel_spans: Vec::new() }
     }
 }
 

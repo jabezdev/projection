@@ -4,6 +4,8 @@ import { invoke, isTauri, listen } from '../api/tauri';
 export type TransitionKind = 'fade' | 'cut' | 'slide';
 export type Easing = 'linear' | 'ease' | 'ease_in' | 'ease_out' | 'ease_in_out';
 export type TransitionDirection = 'left' | 'right' | 'up' | 'down';
+export type VerseNumberStyle = 'hidden' | 'inline' | 'superscript' | 'bracketed';
+export type ReferencePosition = 'bottom' | 'top' | 'hidden';
 export type Look = { id: string; name: string; changes: Record<string, string> };
 export type OutputConfig = {
   version?: number;
@@ -21,6 +23,13 @@ export type OutputConfig = {
   confidenceFocus: number; confidenceTitles: boolean;
   confidenceClock: boolean; confidenceClock24h: boolean; confidenceTape: boolean; confidenceTimerWarn: number; confidenceTransition: number;
   logoPath: string;
+  verseNumbers: VerseNumberStyle;
+  verseNumberColor: string;
+  redLetter: boolean;
+  redLetterColor: string;
+  referencePosition: ReferencePosition;
+  showTranslationName: boolean;
+  versesPerSlide: number;
   bibleLooks: Look[];
   looks: Look[];
   defaultLook: string;
@@ -37,11 +46,18 @@ export const defaultOutputConfig: OutputConfig = {
   confidenceFocus: 35, confidenceTitles: true,
   confidenceClock: true, confidenceClock24h: true, confidenceTape: true, confidenceTimerWarn: 2, confidenceTransition: 250,
   logoPath: '',
+  verseNumbers: 'hidden',
+  verseNumberColor: '',
+  redLetter: true,
+  redLetterColor: '#e05252',
+  referencePosition: 'bottom',
+  showTranslationName: true,
+  versesPerSlide: 1,
   bibleLooks: [
     { id: 'bible-lower-third', name: 'Lower third', changes: { vertical: 'bottom', align: 'left', size: '3.6', weight: '600', marginX: '6', marginY: '6', lineHeight: '1.3', boxColor: '#000000', boxOpacity: '70' } },
     { id: 'bible-big-centered', name: 'Big centered', changes: { vertical: 'center', size: '6.5', lineHeight: '1.15', textShadow: 'true', shadowSize: '16', shadowOpacity: '85' } },
     { id: 'bible-clean-white', name: 'Clean white', changes: { vertical: 'center', size: '4.6', weight: '600', color: '#111111', boxColor: '#ffffff', boxOpacity: '92', lineHeight: '1.3' } },
-    { id: 'bible-reading', name: 'Reading', changes: { vertical: 'center', align: 'left', size: '4.2', weight: '500', marginX: '10', lineHeight: '1.45' } },
+    { id: 'bible-reading', name: 'Reading', changes: { vertical: 'center', align: 'left', size: '4.2', weight: '500', marginX: '10', lineHeight: '1.45', verseNumbers: 'superscript', redLetter: 'true' } },
   ],
   looks: [
     { id: 'standard', name: 'Standard', changes: {} },

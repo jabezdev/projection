@@ -165,7 +165,7 @@ fn generated() -> String {
                     },
                 ),
                 item(7, SessionItemKind::Section {}),
-                item(8, SessionItemKind::Text { steps: vec!["For God so loved".into()], parallel: vec!["Sapagka't".into()], captions: vec!["John 3:16 (KJV, ADB1905)".into()] }),
+                item(8, SessionItemKind::Text { steps: vec!["For God so loved".into()], parallel: vec!["Sapagka't".into()], captions: vec!["John 3:16 (KJV, ADB1905)".into()], spans: Vec::new(), parallel_spans: Vec::new() }),
             ],
         ),
         sample(

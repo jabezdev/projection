@@ -10,7 +10,7 @@ pub fn default_bible_looks() -> Vec<Look> {
         look("bible-lower-third", "Lower third", &[("vertical", "bottom"), ("align", "left"), ("size", "3.6"), ("weight", "600"), ("marginX", "6"), ("marginY", "6"), ("lineHeight", "1.3"), ("boxColor", "#000000"), ("boxOpacity", "70")]),
         look("bible-big-centered", "Big centered", &[("vertical", "center"), ("size", "6.5"), ("lineHeight", "1.15"), ("textShadow", "true"), ("shadowSize", "16"), ("shadowOpacity", "85")]),
         look("bible-clean-white", "Clean white", &[("vertical", "center"), ("size", "4.6"), ("weight", "600"), ("color", "#111111"), ("boxColor", "#ffffff"), ("boxOpacity", "92"), ("lineHeight", "1.3")]),
-        look("bible-reading", "Reading", &[("vertical", "center"), ("align", "left"), ("size", "4.2"), ("weight", "500"), ("marginX", "10"), ("lineHeight", "1.45")]),
+        look("bible-reading", "Reading", &[("vertical", "center"), ("align", "left"), ("size", "4.2"), ("weight", "500"), ("marginX", "10"), ("lineHeight", "1.45"), ("verseNumbers", "superscript"), ("redLetter", "true")]),
     ]
 }
 

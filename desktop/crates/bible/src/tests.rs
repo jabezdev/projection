@@ -141,19 +141,19 @@ fn versification_detects_synodal_and_aligns_parallel_passages() {
     std::fs::create_dir_all(&dir).unwrap();
     let mut verses = Vec::new();
     for v in 1..=9 {
-        verses.push(Verse { book: 18, chapter: 3, verse: v, text: format!("Syn Ps 3:{v}") });
+        verses.push(Verse { book: 18, chapter: 3, verse: v, text: format!("Syn Ps 3:{v}"), red_letter: Vec::new() });
     }
     for v in 1..=6 {
-        verses.push(Verse { book: 18, chapter: 22, verse: v, text: format!("Господь — Пастырь мой ({v})") });
+        verses.push(Verse { book: 18, chapter: 22, verse: v, text: format!("Господь — Пастырь мой ({v})"), red_letter: Vec::new() });
     }
     for v in 1..=10 {
-        verses.push(Verse { book: 18, chapter: 23, verse: v, text: format!("Syn Ps 23:{v}") });
+        verses.push(Verse { book: 18, chapter: 23, verse: v, text: format!("Syn Ps 23:{v}"), red_letter: Vec::new() });
     }
     for v in 1..=21 {
-        verses.push(Verse { book: 18, chapter: 50, verse: v, text: format!("Syn Ps 50:{v}") });
+        verses.push(Verse { book: 18, chapter: 50, verse: v, text: format!("Syn Ps 50:{v}"), red_letter: Vec::new() });
     }
     for v in 1..=100 {
-        verses.push(Verse { book: 42, chapter: 1, verse: v, text: format!("Syn Jn 1:{v}") });
+        verses.push(Verse { book: 42, chapter: 1, verse: v, text: format!("Syn Jn 1:{v}"), red_letter: Vec::new() });
     }
     let syn_info = BibleInfo {
         id: "syn".into(),
@@ -249,4 +249,50 @@ fn verse_stepping_moves_across_verses_chapters_and_appends() {
 
     let prev_ch = step_reference(&bibles, "John 4:5", "kjv", VerseStep::PrevChapter).unwrap();
     assert_eq!(prev_ch.reference, "John 3:1");
+}
+
+#[test]
+fn red_letter_imports_and_round_trips_through_tsv() {
+    let dir = std::env::temp_dir().join(format!("bible-redletter-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+
+    let mut osis_verses = String::from("<verse osisID=\"John.11.25\">Jesus said, <q who=\"Jesus\">I am the resurrection</q>.</verse>");
+    for v in 2..=120 {
+        osis_verses.push_str(&format!("<verse osisID=\"John.1.{v}\">Plain verse {v}</verse>"));
+    }
+    let osis = format!("<osis><osisText osisIDWork=\"RED\" xml:lang=\"en\"><header><work><title>Red Letter</title></work></header>{osis_verses}</osisText></osis>");
+    std::fs::write(dir.join("red.xml"), osis).unwrap();
+    let mut b = import_file(&dir.join("red.xml")).unwrap();
+    b.info.id = "red".into();
+    let v = &b.chapter(42, 11)[0];
+    assert_eq!(v.text, "Jesus said, I am the resurrection.");
+    assert_eq!(v.red_letter, vec![(12, 33)]);
+    let reloaded = Bible::from_tsv_gz(&b.to_tsv_gz().unwrap(), false).unwrap();
+    assert_eq!(reloaded.chapter(42, 11)[0].red_letter, vec![(12, 33)]);
+
+    let mut usfm = String::from("\\id JHN\n\\c 14\n\\v 6 Jesus said, \\wj I am the way\\wj*.\n");
+    for v in 7..=120 {
+        usfm.push_str(&format!("\\v {v} Plain {v}\n"));
+    }
+    std::fs::write(dir.join("jhn.usfm"), usfm).unwrap();
+    let ub = import_file(&dir.join("jhn.usfm")).unwrap();
+    let uv = &ub.chapter(42, 14)[0];
+    assert_eq!(uv.text, "Jesus said, I am the way.");
+    assert_eq!(uv.red_letter, vec![(12, 24)]);
+
+    let mut zef = String::from("<VERS vnumber=\"1\">He said, <STYLE css=\"color:#ff0000\">Follow me</STYLE>.</VERS>");
+    for v in 2..=120 {
+        zef.push_str(&format!("<VERS vnumber=\"{v}\">Plain {v}</VERS>"));
+    }
+    let zefania = format!("<XMLBIBLE biblename=\"Zef Red\"><BIBLEBOOK bnumber=\"43\"><CHAPTER cnumber=\"1\">{zef}</CHAPTER></BIBLEBOOK></XMLBIBLE>");
+    std::fs::write(dir.join("zef.xml"), zefania).unwrap();
+    let zb = import_file(&dir.join("zef.xml")).unwrap();
+    let zv = &zb.chapter(42, 1)[0];
+    assert_eq!(zv.text, "He said, Follow me.");
+    assert_eq!(zv.red_letter, vec![(9, 18)]);
+
+    let kjv = passage(&Bibles::default(), "John 3:16", "kjv", None);
+    assert_eq!(kjv.slides[0].red_letter, vec![(0, kjv.slides[0].text.chars().count())]);
+    std::fs::remove_dir_all(&dir).unwrap();
 }
