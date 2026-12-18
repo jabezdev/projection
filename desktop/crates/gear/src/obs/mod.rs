@@ -1,4 +1,6 @@
 mod auth;
+#[cfg(test)]
+pub(crate) mod fake;
 mod message;
 mod session;
 mod status;

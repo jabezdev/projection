@@ -71,7 +71,10 @@ impl Actor {
                     match message {
                         Message::Configure(config) => {
                             devices.configure(config);
-                            file_problem = None;
+                            file_problem = match &last {
+                                Some(now) => write_file(&devices, &now.text).await,
+                                None => None,
+                            };
                         }
                         Message::Do(action) => devices.act(action),
                         Message::Observed(now) => {
@@ -111,8 +114,15 @@ async fn handle(devices: &mut Devices, before: Option<&Observed>, now: &Observed
         }
         None => devices.apply_look(now.look),
     }
-    let path = devices.text_file();
-    if !path.is_empty() && before.is_none_or(|b| b.text != now.text) {
-        *file_problem = write_text(path, &now.text).await.err();
+    if before.is_none_or(|b| b.text != now.text) {
+        *file_problem = write_file(devices, &now.text).await;
     }
+}
+
+async fn write_file(devices: &Devices, text: &str) -> Option<String> {
+    let path = devices.text_file();
+    if path.is_empty() {
+        return None;
+    }
+    write_text(path, text).await.err()
 }

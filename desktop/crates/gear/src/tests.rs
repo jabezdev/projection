@@ -79,3 +79,34 @@ async fn nothing_happens_while_everything_is_off() {
     tokio::time::sleep(Duration::from_millis(100)).await;
     assert_eq!(gear.status(), GearStatus::default());
 }
+
+#[tokio::test]
+async fn obs_is_switched_when_the_look_changes_and_again_when_it_reconnects() {
+    let (port, mut seen) = crate::obs::fake::serve(None).await;
+    let (gear, actor) = Gear::channel();
+    tokio::spawn(actor.run());
+    let mut config = GearConfig { obs: ObsSettings { enabled: true, port, ..ObsSettings::default() }, ..GearConfig::default() };
+    config.looks.insert(Look::Song, LookActions { obs_scene: "Lyrics".into(), ..LookActions::default() });
+    config.looks.insert(Look::Black, LookActions { obs_scene: "Camera".into(), ..LookActions::default() });
+    gear.observed(shown(Look::Song, 0, 0, "Words"));
+    gear.configure(config);
+
+    let mut scenes = Vec::new();
+    while scenes.is_empty() {
+        let request = tokio::time::timeout(Duration::from_secs(5), seen.recv()).await.expect("no request").unwrap();
+        if request["d"]["requestType"] == "SetCurrentProgramScene" {
+            scenes.push(request["d"]["requestData"]["sceneName"].as_str().unwrap().to_string());
+        }
+    }
+    assert_eq!(scenes, ["Lyrics"], "the look that was already on air is applied once OBS is connected");
+
+    gear.observed(Observed { look: Look::Black, text: String::new(), item: Some(0), step: Some(0), hidden: true });
+    loop {
+        let request = tokio::time::timeout(Duration::from_secs(5), seen.recv()).await.expect("no request").unwrap();
+        if request["d"]["requestType"] == "SetCurrentProgramScene" {
+            assert_eq!(request["d"]["requestData"]["sceneName"], "Camera");
+            break;
+        }
+    }
+    assert!(gear.status().obs.is_some_and(|obs| obs.scenes.len() == 2));
+}
