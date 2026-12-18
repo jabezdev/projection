@@ -41,7 +41,7 @@ Built: one data model shared with Convex (song versions, service-only variations
 - [ ] **18. Audio.** Walk-in playlists with crossfade, separate devices and channels, recording.
 - [ ] **19. Presentations** (Canva after 3). PowerPoint as images or native, driving PowerPoint, Word documents. **Open:** an installed office suite or a PDF export.
 - [ ] **20. Styling and motion.** Text effects, text bands, font upload, more transitions, kinetic text, reduce motion.
-- [ ] **21. Bible extras.** Full-text search, recent and favourites, verse stepping, red letter and verse-number styles, versification, download catalogue, online and paid Bibles.
+- [x] **21. Bible extras.** Built on branch `group-21-bible`: full-text search with operators and scopes, recent and favourite passages plus pinned translations, live verse stepping and appending, red letter and verse-number styles, versification mapping, downloadable public-domain catalogue and extra XML importers, online Bible sources with 28-day offline cache, and local-only licensed Bible pack support.
 
 ## Polish, integrations, platforms
 
